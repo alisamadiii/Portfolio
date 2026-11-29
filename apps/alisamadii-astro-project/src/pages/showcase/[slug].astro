@@ -245,7 +245,7 @@ const screenFrame = "absolute top-0 left-0 border-0 origin-top-left bg-white";
     if (/closed/i.test(text)) return [];
     const out: [number, number][] = [];
     for (const part of text.split(",")) {
-      const [a = "", b = ""] = part.split(/\s*[-–—]\s*/);
+      const [a = "", b = ""] = part.split(/\s*[-–\u2014]\s*/);
       const closeAp = b.match(/[AP]M/i)?.[0];
       const open = toHour(a, closeAp);
       let close = toHour(b);

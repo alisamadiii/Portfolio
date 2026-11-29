@@ -30,7 +30,7 @@ const schema = [
   breadcrumbSchema([{ name: "Blog", path: "/blog" }, { name: data.title, path }]),
 ];
 ---
-<Layout page={`post-${post.id}`} title={`${data.title} · Blog | ${site.name}`} description={data.description} image={data.heroImage} bodyClass="bg-paper" schema={schema}>
+<Layout page={`post-${post.id}`} title={`${data.title} | ${site.name}`} description={data.description} image={data.heroImage} bodyClass="bg-paper" schema={schema}>
 <div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
 <PostHero
   title={data.title}

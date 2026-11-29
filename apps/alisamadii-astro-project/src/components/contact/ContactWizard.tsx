@@ -81,7 +81,7 @@ export default class ContactWizard extends Component<{}, State> {
 
   private next2 = (e?: Event) => {
     e?.preventDefault();
-    if (!SERVICES.some((s) => this.state.picked[s.k])) return this.setState({ err2: "Pick at least one service — or “Not sure yet”." });
+    if (!SERVICES.some((s) => this.state.picked[s.k])) return this.setState({ err2: "Pick at least one service, or “Not sure yet”." });
     this.setState({ err2: "", step: 3, dir: "inR" });
   };
 
@@ -152,11 +152,11 @@ export default class ContactWizard extends Component<{}, State> {
           <form key="s1" class={formCls} onSubmit={this.next1}>
             <div class={`${RISE} flex flex-col gap-1.5`}>
               <span class="text-[clamp(28px,3vw,38px)] font-semibold tracking-[-0.035em] leading-[1.1]">{first ? "Hi " + first + "!" : "Nice to meet you."}</span>
-              <span class="text-[16px] text-muted">{first ? "How can we reach you?" : "First — who are we talking to?"}</span>
+              <span class="text-[16px] text-muted">{first ? "How can we reach you?" : "First, who are we talking to?"}</span>
             </div>
             <label class={`${LABEL} [animation-delay:.06s]`}>Your name<input class={`${FIELD} min-h-14 py-0 px-4.5`} type="text" required autocomplete="name" placeholder="Jane Smith" value={st.name} onInput={set("name")} /></label>
             <label class={`${LABEL} [animation-delay:.14s]`}>Email<input class={`${FIELD} min-h-14 py-0 px-4.5`} type="email" required autocomplete="email" placeholder="you@business.com" value={st.email} onInput={set("email")} /></label>
-            <label class={`${LABEL} [animation-delay:.22s]`}>Phone <span class="font-normal text-muted">(optional — if you’d like a call)</span><input class={`${FIELD} min-h-14 py-0 px-4.5`} type="tel" autocomplete="tel" placeholder="(904) 555-0123" value={st.phone} onInput={set("phone")} /></label>
+            <label class={`${LABEL} [animation-delay:.22s]`}>Phone <span class="font-normal text-muted">(optional, if you’d like a call)</span><input class={`${FIELD} min-h-14 py-0 px-4.5`} type="tel" autocomplete="tel" placeholder="(904) 555-0123" value={st.phone} onInput={set("phone")} /></label>
             <div class="flex-1"></div>
             {st.err1 && <span class={ERROR} role="alert">{st.err1}</span>}
             <div class={`${RISE} [animation-delay:.3s] flex justify-end`}>
@@ -226,7 +226,7 @@ export default class ContactWizard extends Component<{}, State> {
           <form key="s3" class={formCls} onSubmit={this.submit}>
             <div class={`${RISE} flex flex-col gap-1.5`}>
               <span class="text-[clamp(28px,3vw,38px)] font-semibold tracking-[-0.035em] leading-[1.1]">Anything else we should know?</span>
-              <span class="text-[16px] text-muted">Totally optional — your current site, what you sell, your area.</span>
+              <span class="text-[16px] text-muted">Totally optional: your current site, what you sell, your area.</span>
             </div>
             <label class={`${LABEL} [animation-delay:.06s]`}><span class="absolute w-[1px] h-[1px] overflow-hidden [clip:rect(0_0_0_0)]">Message</span><textarea class={`${FIELD} py-3.5 px-4.5 resize-y min-h-30`} rows={4} placeholder="e.g. We have a Wix site and want something faster…" value={st.msg} onInput={set("msg")}></textarea></label>
 
@@ -273,7 +273,7 @@ export default class ContactWizard extends Component<{}, State> {
             <span class="animate-[contact-popin_.5s_cubic-bezier(.3,1.4,.5,1)_both] w-26 h-26 rounded-[50%] bg-coral text-ink flex items-center justify-center shadow-[0_0_0_12px_color-mix(in_srgb,var(--color-coral)_15%,transparent)] [animation-delay:.25s] motion-reduce:animate-[none]"><svg aria-hidden="true" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="[stroke-dasharray:40] [stroke-dashoffset:40] animate-[contact-draw_.6s_.25s_ease-out_forwards] [animation-delay:.6s] motion-reduce:animate-[none] motion-reduce:[stroke-dashoffset:0]" d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
             <div class={`${RISE} flex flex-col gap-2 [animation-delay:.7s]`}>
               <span class="text-[clamp(34px,3.8vw,50px)] font-semibold tracking-[-0.045em] leading-none">Request received!</span>
-              <span class="text-[17px] text-smoke">Thanks, {first || "friend"} — we’ve got your details.</span>
+              <span class="text-[17px] text-smoke">Thanks, {first || "friend"}, we’ve got your details.</span>
             </div>
 
             <div class={`${RISE} w-full max-w-[460px] text-left py-4.5 px-5 rounded-[20px] bg-ink-2 flex flex-col gap-2.5 [animation-delay:.85s]`}>

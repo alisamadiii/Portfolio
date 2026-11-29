@@ -43,13 +43,13 @@ const bars = [
   </aside>
 
   <article class="text-[18px] leading-[1.7] text-text flex-[999_1_600px] min-w-[0] max-w-[760px]">
-    <p class="mt-0 mx-0 mb-4.5 text-[21px] leading-[1.6] text-ink">Most “speed up your website” lists give you twenty tips. In practice, one thing usually causes most of the slowdown. Here’s how that played out on the Hazara Community of Oregon site — a nonprofit I built that looked great at launch but loaded slowly.</p>
+    <p class="mt-0 mx-0 mb-4.5 text-[21px] leading-[1.6] text-ink">Most “speed up your website” lists give you twenty tips. In practice, one thing usually causes most of the slowdown. Here’s how that played out on the Hazara Community of Oregon site, a nonprofit I built that looked great at launch but loaded slowly.</p>
 
     <h2 class="text-[clamp(28px,2.6vw,36px)] leading-[1.15] tracking-[-0.03em] text-ink mt-16 mx-0 mb-4 font-semibold" id="answer">The direct answer</h2>
     <div class="py-6.5 px-7 rounded-[24px] bg-ink text-linen mt-0 mx-0 mb-7">
       <ol class="m-0 pl-5">
         <li class="my-2 mx-0">Run <strong class="font-semibold text-white">Google Lighthouse</strong> and actually read the report.</li>
-        <li class="my-2 mx-0">Fix the <strong class="font-semibold text-white">largest, heaviest asset first</strong> — usually an image.</li>
+        <li class="my-2 mx-0">Fix the <strong class="font-semibold text-white">largest, heaviest asset first</strong>, usually an image.</li>
         <li class="my-2 mx-0">Tell the browser what to load first: preload, <code class="font-mono text-[.82em] bg-code py-0.5 px-1.5 rounded-[6px] text-ink">fetchpriority</code>, preconnect.</li>
         <li class="my-2 mx-0">Compress and resize the other images; lazy-load below the fold.</li>
         <li class="my-2 mx-0">Clear the accessibility and best-practice flags.</li>
@@ -98,7 +98,7 @@ const bars = [
     </table>
 
     <h2 class="text-[clamp(28px,2.6vw,36px)] leading-[1.15] tracking-[-0.03em] text-ink mt-16 mx-0 mb-4 font-semibold" id="slow">What was actually slow</h2>
-    <p class="mt-0 mx-0 mb-4.5">The main image took <strong class="text-ink font-semibold">19.9 seconds</strong> to appear on mobile. The culprit: the homepage hero was a <strong class="text-ink font-semibold">2.7 MB raw JPG at 4032×3024</strong> — straight off a phone camera. On its own it was roughly <strong class="text-ink font-semibold">90%</strong> of the problem.</p>
+    <p class="mt-0 mx-0 mb-4.5">The main image took <strong class="text-ink font-semibold">19.9 seconds</strong> to appear on mobile. The culprit: the homepage hero was a <strong class="text-ink font-semibold">2.7 MB raw JPG at 4032×3024</strong>, straight off a phone camera. On its own it was roughly <strong class="text-ink font-semibold">90%</strong> of the problem.</p>
     <p class="mt-0 mx-0 mb-4.5">Smaller issues stacked on top: images with no set dimensions, tap targets too small for thumbs, and a few links search engines couldn’t read.</p>
 
     <h2 class="text-[clamp(28px,2.6vw,36px)] leading-[1.15] tracking-[-0.03em] text-ink mt-16 mx-0 mb-4 font-semibold" id="fixes">The five fixes, in order</h2>
@@ -107,14 +107,14 @@ const bars = [
     <h3 class="text-[22px] tracking-[-0.02em] text-ink mt-9 mx-0 mb-2.5 font-semibold">2. Loading hints</h3>
     <p class="mt-0 mx-0 mb-4.5">Added <code class="font-mono text-[.82em] bg-code py-0.5 px-1.5 rounded-[6px] text-ink">fetchpriority="high"</code> and eager loading on the hero, a preload in the page head, and a preconnect to the image host.</p>
     <h3 class="text-[22px] tracking-[-0.02em] text-ink mt-9 mx-0 mb-2.5 font-semibold">3. Every other image</h3>
-    <p class="mt-0 mx-0 mb-4.5">Re-encoded and resized <strong class="text-ink font-semibold">24 images</strong> to WebP. Total weight went from <strong class="text-ink font-semibold">5.71 MB to 3.21 MB</strong> — a 43% cut. Some raw photos shrank by up to 90%.</p>
+    <p class="mt-0 mx-0 mb-4.5">Re-encoded and resized <strong class="text-ink font-semibold">24 images</strong> to WebP. Total weight went from <strong class="text-ink font-semibold">5.71 MB to 3.21 MB</strong>, a 43% cut. Some raw photos shrank by up to 90%.</p>
     <h3 class="text-[22px] tracking-[-0.02em] text-ink mt-9 mx-0 mb-2.5 font-semibold">4. Lazy-loading</h3>
     <p class="mt-0 mx-0 mb-4.5">Images below the fold now load as you scroll. The hero stays eager so it’s never delayed.</p>
     <h3 class="text-[22px] tracking-[-0.02em] text-ink mt-9 mx-0 mb-2.5 font-semibold">5. Accessibility, 91 → 100</h3>
     <p class="mt-0 mx-0 mb-4.5">Carousel dots grew to a 24px tap target, six “Learn more” links became descriptive, images got dimensions to stop layout shifts, and the logo link got a label.</p>
 
     <h2 class="text-[clamp(28px,2.6vw,36px)] leading-[1.15] tracking-[-0.03em] text-ink mt-16 mx-0 mb-4 font-semibold" id="left">The honest part: what’s left</h2>
-    <p class="mt-0 mx-0 mb-4.5">Lighthouse still flags <strong class="text-ink font-semibold">cache lifetimes</strong> and <strong class="text-ink font-semibold">modern HTTP</strong>. The images live on a public dev URL without long cache headers or newer protocols. The fix is infrastructure — a Cloudflare custom domain for long caching, HTTP/2 and HTTP/3, and on-the-fly resizing. That’s the next step past 93.</p>
+    <p class="mt-0 mx-0 mb-4.5">Lighthouse still flags <strong class="text-ink font-semibold">cache lifetimes</strong> and <strong class="text-ink font-semibold">modern HTTP</strong>. The images live on a public dev URL without long cache headers or newer protocols. The fix is infrastructure: a Cloudflare custom domain for long caching, HTTP/2 and HTTP/3, and on-the-fly resizing. That’s the next step past 93.</p>
 
     <h2 class="text-[clamp(28px,2.6vw,36px)] leading-[1.15] tracking-[-0.03em] text-ink mt-16 mx-0 mb-4 font-semibold" id="check">Check any website’s speed yourself</h2>
     <div class="py-5 px-5.5 rounded-[18px] bg-tint text-ink mt-2 mx-0 mb-6">
@@ -128,13 +128,13 @@ const bars = [
     </div>
 
     <h2 class="text-[clamp(28px,2.6vw,36px)] leading-[1.15] tracking-[-0.03em] text-ink mt-16 mx-0 mb-4 font-semibold" id="opinion">The opinion, backed by the numbers</h2>
-    <p class="mt-0 mx-0 mb-4.5">The biggest win is usually one large, measured fix — not many small tweaks. Taking about 2.5 MB out of a single image did more than a list of nineteen micro-optimizations would have. And if your site already scores well, you don’t need a paid “optimization.” Run Lighthouse first.</p>
+    <p class="mt-0 mx-0 mb-4.5">The biggest win is usually one large, measured fix, not many small tweaks. Taking about 2.5 MB out of a single image did more than a list of nineteen micro-optimizations would have. And if your site already scores well, you don’t need a paid “optimization.” Run Lighthouse first.</p>
 
     <h2 class="text-[clamp(28px,2.6vw,36px)] leading-[1.15] tracking-[-0.03em] text-ink mt-16 mx-0 mb-4 font-semibold" id="faq">Straight answers</h2>
     <details class="group/faq border-b border-b-ink/12" open=""><summary class="cursor-pointer list-none py-4.5 px-0 font-semibold text-[18px] text-ink flex justify-between gap-4 [&::-webkit-details-marker]:hidden after:content-['+'] after:font-mono after:text-coral-deep group-open/faq:after:content-['–']">How do I fix a slow website?</summary><p class="mt-0 mx-0 mb-4.5">Run Lighthouse, fix the heaviest asset (usually an image), compress the rest, lazy-load, and add loading hints.</p></details>
     <details class="group/faq border-b border-b-ink/12"><summary class="cursor-pointer list-none py-4.5 px-0 font-semibold text-[18px] text-ink flex justify-between gap-4 [&::-webkit-details-marker]:hidden after:content-['+'] after:font-mono after:text-coral-deep group-open/faq:after:content-['–']">What usually makes a site slow?</summary><p class="mt-0 mx-0 mb-4.5">Oversized images most often, then cheap hosting, no caching or CDN, and script bloat. Here, one 2.7 MB image was about 90% of it.</p></details>
     <details class="group/faq border-b border-b-ink/12"><summary class="cursor-pointer list-none py-4.5 px-0 font-semibold text-[18px] text-ink flex justify-between gap-4 [&::-webkit-details-marker]:hidden after:content-['+'] after:font-mono after:text-coral-deep group-open/faq:after:content-['–']">How do I reduce LCP?</summary><p class="mt-0 mx-0 mb-4.5">Shrink and modernize the main image, then preload it and set <code class="font-mono text-[.82em] bg-code py-0.5 px-1.5 rounded-[6px] text-ink">fetchpriority="high"</code>. That took LCP from 19.9s to about 2s.</p></details>
-    <details class="group/faq border-b border-b-ink/12"><summary class="cursor-pointer list-none py-4.5 px-0 font-semibold text-[18px] text-ink flex justify-between gap-4 [&::-webkit-details-marker]:hidden after:content-['+'] after:font-mono after:text-coral-deep group-open/faq:after:content-['–']">How do I check my speed?</summary><p class="mt-0 mx-0 mb-4.5">Chrome’s Lighthouse tab — Mobile, Analyze page load. More in <a class="text-ink" href="/blog/why-is-my-website-slow">why your website is slow</a>.</p></details>
+    <details class="group/faq border-b border-b-ink/12"><summary class="cursor-pointer list-none py-4.5 px-0 font-semibold text-[18px] text-ink flex justify-between gap-4 [&::-webkit-details-marker]:hidden after:content-['+'] after:font-mono after:text-coral-deep group-open/faq:after:content-['–']">How do I check my speed?</summary><p class="mt-0 mx-0 mb-4.5">Chrome’s Lighthouse tab: Mobile, Analyze page load. More in <a class="text-ink" href="/blog/why-is-my-website-slow">why your website is slow</a>.</p></details>
     <details class="group/faq border-b border-b-ink/12"><summary class="cursor-pointer list-none py-4.5 px-0 font-semibold text-[18px] text-ink flex justify-between gap-4 [&::-webkit-details-marker]:hidden after:content-['+'] after:font-mono after:text-coral-deep group-open/faq:after:content-['–']">Does image size really matter?</summary><p class="mt-0 mx-0 mb-4.5">Yes. Images are often the heaviest part of a page, and one unoptimized photo can add many seconds on mobile.</p></details>
   </article>
 </section>

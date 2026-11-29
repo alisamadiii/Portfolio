@@ -27,16 +27,16 @@ const quoteHref = contactHref({ type: industries[startIndustry].id as ContactTyp
 
 const factors = [
   { n: "1", title: "Your industry", text: "A restaurant menu and a pest control site need very different pages and tools." },
-  { n: "2", title: "Pages & features", text: "How many pages, services and locations — and things like booking or ordering." },
+  { n: "2", title: "Pages & features", text: "How many pages, services and locations, and things like booking or ordering." },
   { n: "3", title: "Your reach", text: "One service in one town, or many services across many cities." },
-  { n: "4", title: "Integrations", text: "Shopify, Square, booking tools, CRMs — whatever we connect to." },
-  { n: "5", title: "Ongoing help", text: "Care plan, newsletter and monitoring — only if you want them." },
+  { n: "4", title: "Integrations", text: "Shopify, Square, booking tools, CRMs: whatever we connect to." },
+  { n: "5", title: "Ongoing help", text: "Care plan, newsletter and monitoring, only if you want them." },
 ];
 
 const always = ["Written quote before any work", "Domain, code & content in your name", "Hosting & SSL", "Editing in Client Hub", "Mobile-first design"];
 
 const steps = [
-  { n: "01", title: "Tell us about you", text: "Your business, your area and what you need — by form, email, call or text." },
+  { n: "01", title: "Tell us about you", text: "Your business, your area and what you need, by form, email, call or text." },
   { n: "02", title: "Get a plan & quote", text: "A written plan and price built for your niche. Usually the same day." },
   { n: "03", title: "Say yes, we start", text: "Nothing starts and nothing is charged until you approve the quote." },
 ];
@@ -45,7 +45,7 @@ const faqs = [
   { q: "Why don’t you list prices on your website?", a: "Because a restaurant, a handyman and a pest control company need very different things. Ali Samadi Agency gives every business a written quote built for it, usually the same day." },
   { q: "What do I need to get started?", a: "Just your business name, what you do and the areas you serve. Ali Samadi Agency takes it from there with a free 20-minute call, a written plan and a quote. Logo, photos and existing content help, but they aren’t required." },
   { q: "How fast do I get a quote?", a: "Usually the same day you send your details." },
-  { q: "Can I start with just a website?", a: "Yes. Pick only “Website” above — you can add a store, app or newsletter later." },
+  { q: "Can I start with just a website?", a: "Yes. Pick only “Website” above. You can add a store, app or newsletter later." },
   { q: "What happens if I leave?", a: "You keep everything: your domain, code and content are in your name." },
 ];
 ---
@@ -55,7 +55,7 @@ const faqs = [
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-16 pb-12 flex flex-col items-center text-center gap-5.5">
   <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">How pricing works</span>
   <h1 class="m-0 text-[clamp(44px,5.6vw,84px)] leading-none font-semibold tracking-[-0.05em] max-w-[960px]">Every business is different. <span class="text-coral-deep">So is every quote.</span></h1>
-  <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[640px]">No price list to decode. Tell us your industry and what you need — you get a written quote built for your business, usually the same day.</p>
+  <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[640px]">No price list to decode. Tell us your industry and what you need, and you get a written quote built for your business, usually the same day.</p>
 </section>
 
 <!-- quote builder -->
@@ -111,7 +111,7 @@ const faqs = [
   <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-11">
     <div class="flex flex-col gap-4 max-w-[760px]">
       <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">What shapes your quote</span>
-      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Five things decide the price — nothing hidden.</h2>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Five things decide the price. Nothing hidden.</h2>
     </div>
     <div class="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-3.5">
       {factors.map((f) => (<Fragment>
@@ -155,7 +155,7 @@ const faqs = [
 </section>
 
 <Faq items={faqs} eyebrow="Pricing questions" title="Quotes, in plain English." />
-<CtaBand title="Get a quote built for your business." text="Tell us your industry and what you need. You’ll have a plan and a written quote — usually the same day." />
+<CtaBand title="Get a quote built for your business." text="Tell us your industry and what you need. You’ll have a plan and a written quote, usually the same day." />
 </div>
 
 <script>

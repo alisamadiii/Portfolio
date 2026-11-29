@@ -35,20 +35,20 @@ const formCfg: StepFormConfig = {
       { key: "msg", label: "Message", area: true, optional: true, placeholder: "Current website, photos you have…" },
     ] },
   ],
-  done: { title: "Work order received!", text: "Thanks, {first} — we’ll reply within a day with a plan.", steps: [["Received", "Your request is in."], ["We plan your site", "Services, towns and gallery."], ["You get a written quote", "Usually within a day."]] },
+  done: { title: "Work order received!", text: "Thanks, {first}, we’ll reply within a day with a plan.", steps: [["Received", "Your request is in."], ["We plan your site", "Services, towns and gallery."], ["You get a written quote", "Usually within a day."]] },
 };
 
 const pains = [
   { n: "01", t: "Missed calls while your hands are full." },
-  { n: "02", t: "The same questions — drywall, fences, doors — every single day." },
+  { n: "02", t: "The same questions (drywall, fences, doors) every single day." },
   { n: "03", t: "Great work that only the neighbors ever see." },
 ];
 
 // Toolbox: the selected tool (initially the first) highlights its matching spot on the phone.
 const tools = [
-  { id: "T-01", title: "Call & text, one tap", text: "A sticky call and text bar on phones — customers can text you a photo of the problem." },
+  { id: "T-01", title: "Call & text, one tap", text: "A sticky call and text bar on phones. Customers can text you a photo of the problem." },
   { id: "T-02", title: "Before & after gallery", text: "Upload job photos from your phone in Client Hub. No developer needed." },
-  { id: "T-03", title: "“We do / we don’t” list", text: "List the jobs you take and the ones you don’t — stop fielding calls for work you won’t do." },
+  { id: "T-03", title: "“We do / we don’t” list", text: "List the jobs you take and the ones you don’t. Stop fielding calls for work you won’t do." },
   { id: "T-04", title: "Estimate form with photos", text: "Address, job type and pictures land in your inbox, so you can quote without a site visit." },
   { id: "T-05", title: "Service-area pages", text: "One page per town you serve, written to rank for “near me” searches without an ad budget." },
   { id: "T-06", title: "Reviews, license & insurance", text: "Google reviews shown right next to your license and insurance, so people trust you fast." },
@@ -58,7 +58,7 @@ const spot = (i: number) => (i === initialTool ? "on" : "off");
 
 const steps = [
   { n: "1", t: "Measure", d: "A short call to scope your pages, then a written quote." },
-  { n: "2", t: "Build", d: "We write the copy, connect your phone and reviews — you review real pages within a week." },
+  { n: "2", t: "Build", d: "We write the copy, connect your phone and reviews. You review real pages within a week." },
   { n: "3", t: "Keys", d: "You own the domain and code. Add photos yourself, or we handle updates." },
 ];
 
@@ -66,8 +66,8 @@ const order = ["Custom design & build", "Service & area pages", "Gallery & estim
 
 const faqs = [
   { q: "What should a handyman website include?", a: "A handyman website should list the jobs you take and the ones you don’t, show before-and-after photos, offer one-tap call and text, and have an estimate form that accepts photos. Ali Samadi Agency builds handyman websites in Jacksonville with all of these." },
-  { q: "Is this overkill for a one-person shop?", a: "No. It’s made for solo operators — one written quote, and we handle the website work." },
-  { q: "Can I add job photos myself?", a: "Yes, from your phone in Client Hub — or just text them to us." },
+  { q: "Is this overkill for a one-person shop?", a: "No. It’s made for solo operators: one written quote, and we handle the website work." },
+  { q: "Can I add job photos myself?", a: "Yes, from your phone in Client Hub, or just text them to us." },
   { q: "Who writes the content?", a: "We do. Every service and area page, in plain language, based on what you tell us." },
   { q: "How long until it’s live?", a: "You see the design within a week. Simple sites launch a day after approval; most take a few days, and fully custom builds one to two weeks." },
   { q: "Who owns the site?", a: "You do: domain, code and content are in your name and transfer to you in full once the project is paid." },
@@ -98,7 +98,7 @@ const SPOT = "[transition:outline-color_.3s,box-shadow_.3s,transform_.3s] outlin
           <span class="font-mono text-[12px] font-semibold">ESTIMATE REQUEST</span>
           <span class="font-mono text-[11px] py-1 px-2 rounded-[6px] bg-handy-ok text-handy-ok-ink">NEW</span>
         </div>
-        <span class="text-[26px] font-bold tracking-[-0.035em] leading-[1.05]">Drywall patch — hallway, 2 holes</span>
+        <span class="text-[26px] font-bold tracking-[-0.035em] leading-[1.05]">Drywall patch: hallway, 2 holes</span>
         <div class="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2">
           <span class="aspect-square rounded-[10px] bg-handy-line"></span>
           <span class="aspect-square rounded-[10px] bg-handy-line-2"></span>
@@ -225,7 +225,7 @@ const SPOT = "[transition:outline-color_.3s,box-shadow_.3s,transform_.3s] outlin
         <span class="font-mono text-[13px] font-semibold">WORK ORDER</span>
         <span class="font-mono text-[12px] py-1.5 px-2.5 rounded-[6px] bg-handy-paper">QUOTED FOR YOUR BUSINESS</span>
       </div>
-      <span class="text-[clamp(30px,3.4vw,44px)] font-bold tracking-[-0.045em] leading-[1.02]">Your website, built and run — quoted in writing.</span>
+      <span class="text-[clamp(30px,3.4vw,44px)] font-bold tracking-[-0.045em] leading-[1.02]">Your website, built and run, quoted in writing.</span>
       <div class="flex flex-col border-0 border-t-2 border-dashed border-t-handy">
         {order.map((o) => (
           <span class="flex justify-between gap-4 py-3.5 px-0 border-b border-b-barber-line text-[16px]"><span>{o}</span><span class="font-mono text-[13px]">INCLUDED</span></span>

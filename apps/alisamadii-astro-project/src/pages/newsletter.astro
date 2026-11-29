@@ -14,11 +14,11 @@ const perks = ["Your own domain", "Your own brand", "Flat monthly quote", "You o
 const bars = [{ label: "Delivered", w: "96%" }, { label: "Opened", w: "58%" }, { label: "Clicked", w: "24%" }];
 const steps = [
   { n: "1", title: "Set up on your domain", text: "Add your logo, colors and address. We verify email authentication, import your contacts and build branded templates." },
-  { n: "2", title: "Write — or hand it off", text: "The editor is simple enough that a monthly update takes minutes. Or send us the news and we write, design and send it." },
+  { n: "2", title: "Write, or hand it off", text: "The editor is simple enough that a monthly update takes minutes. Or send us the news and we write, design and send it." },
   { n: "3", title: "Customers come back", text: "Offers, events and reminders land in inboxes you control. Opens and clicks show what brings people back." }
 ];
 const feats = [
-  { title: "See what’s working", text: "Delivered, opened and clicked for every send — with early warnings on bounces and complaints.", icon: "M4 19V9M10 19V5M16 19v-7M22 19H2" },
+  { title: "See what’s working", text: "Delivered, opened and clicked for every send, with early warnings on bounces and complaints.", icon: "M4 19V9M10 19V5M16 19v-7M22 19H2" },
   { title: "Write like a doc", text: "A clean editor that feels like writing in a document.", icon: "M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h5" },
   { title: "Send in minutes", text: "Pick a template, write, preview, send.", icon: "M3 11l18-8-8 18-2-8-8-2z" },
   { title: "Your customers, organized", text: "One clean list you can sort, tag and export.", icon: "M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1a3 3 0 0 0-2-2.8M4 19v-1a3 3 0 0 1 2-2.8" },
@@ -26,12 +26,12 @@ const feats = [
   { title: "Every email, tracked", text: "See every send and every result in Client Hub.", icon: "M3 12l4 4L17 6M13 16l2 2 6-6" }
 ];
 const diy = ["Cost rises with every contact you add", "You design templates and fight the editor", "Shared sending address and their logo in your footer", "You handle deliverability, list cleanup and setup"];
-const managed = ["One flat quote as your list grows", "Your domain and branded templates, set up for you", "We handle deliverability, suppressions and upkeep", "Writing and sending done for you — if you want", "Export your list any time"];
+const managed = ["One flat quote as your list grows", "Your domain and branded templates, set up for you", "We handle deliverability, suppressions and upkeep", "Writing and sending done for you, if you want", "Export your list any time"];
 const faqs = [
-  { q: "What does it cost?", a: "A flat monthly amount quoted for your business — never per contact. You get the price in writing before you commit." },
+  { q: "What does it cost?", a: "A flat monthly amount quoted for your business, never per contact. You get the price in writing before you commit." },
   { q: "Do I have to write it myself?", a: "No. The editor is simple, or we can write, design and send it from your news." },
   { q: "Can I bring my existing contacts?", a: "Yes. Spreadsheets, exports from other tools and loyalty-card emails can be imported and cleaned during setup." },
-  { q: "Is this just Mailchimp under the hood?", a: "No. It’s a private platform we run, branded for your business and sending from your domain — no third-party logo or shared address." },
+  { q: "Is this just Mailchimp under the hood?", a: "No. It’s a private platform we run, branded for your business and sending from your domain, with no third-party logo or shared address." },
   { q: "Who owns the subscriber list?", a: "You do. Export it with one click, and it stays yours even if you cancel." }
 ];
 
@@ -44,7 +44,7 @@ const btn = "inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 r
   <div class="flex-[1_1_460px] flex flex-col gap-6 items-start">
     <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Managed newsletter</span>
     <h1 class="m-0 text-[clamp(44px,5.2vw,76px)] leading-none font-semibold tracking-[-0.045em]">Stay in touch with your customers.</h1>
-    <p class="m-0 text-[19px] leading-[1.55] text-body">Branded emails sent from your own domain. Write an issue in minutes — or send us the news and we write, design and send it for you.</p>
+    <p class="m-0 text-[19px] leading-[1.55] text-body">Branded emails sent from your own domain. Write an issue in minutes, or send us the news and we write, design and send it for you.</p>
     <div class="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2.5 w-full max-w-[460px]">
       {perks.map((p) => (
         <span class="flex items-center gap-2.5 py-3 px-3.5 rounded-[14px] bg-white border border-ink/8 text-[14px] font-medium"><svg class="stroke-coral-deep" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{p}</span>
@@ -85,7 +85,7 @@ const btn = "inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 r
   <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-12">
     <div class="flex flex-col gap-4 max-w-[760px]">
       <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">How it works</span>
-      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Three steps — most of them ours.</h2>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Three steps, most of them ours.</h2>
     </div>
     <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
       {steps.map((s) => (

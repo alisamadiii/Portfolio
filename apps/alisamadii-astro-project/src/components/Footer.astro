@@ -29,7 +29,7 @@ const { footer, socials } = site;
     </div>
     <div class="text-[clamp(64px,15.5vw,220px)] font-bold tracking-[-0.065em] leading-[.8] text-ink-2 whitespace-nowrap overflow-hidden" aria-hidden="true">{site.short}<span class="text-coral">.</span></div>
     <div class="flex flex-wrap justify-between gap-4 text-[13px] text-taupe pt-6 border-t border-paper/10">
-      <span>© 2026 {site.legalName} · {site.address.city}, {site.address.region}</span>
+      <span>© {new Date().getFullYear()} {site.legalName} · {site.address.city}, {site.address.region}</span>
       <span class="flex gap-6">
         {footer.legal.map((l) => <a class="text-stone no-underline" href={l.href}>{l.label}</a>)}
         <a class="text-stone no-underline" href={site.tel}>{site.phone}</a>

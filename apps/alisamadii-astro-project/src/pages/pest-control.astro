@@ -38,7 +38,7 @@ const formCfg: StepFormConfig = {
       { key: "msg", label: "Message", area: true, optional: true, placeholder: "Anything we should know?" },
     ] },
   ],
-  done: { title: "Got it!", text: "Thanks, {first} — we’ll reply within a day with a plan.", steps: [["Received", "Your request is in."], ["We plan your site", "Pest and city pages."], ["You get a written quote", "No contracts, no pressure."]] },
+  done: { title: "Got it!", text: "Thanks, {first}, we’ll reply within a day with a plan.", steps: [["Received", "Your request is in."], ["We plan your site", "Pest and city pages."], ["You get a written quote", "No contracts, no pressure."]] },
 };
 
 const heroPests = ["Roaches", "Termites", "Ants", "Rodents", "Spiders"];
@@ -47,21 +47,21 @@ const checks = [
   { t: "Click-to-call everywhere", d: "A sticky call bar on phones and your number in every section." },
   { t: "Service-area pages", d: "One page per city you serve, built to rank without ads." },
   { t: "Review wall", d: "Your Google reviews, front and center." },
-  { t: "Booking & quote form", d: "Pest type, address and an optional photo — straight to your inbox." },
+  { t: "Booking & quote form", d: "Pest type, address and an optional photo, straight to your inbox." },
   { t: "Before-and-after proof", d: "Photos of real jobs you’ve done." },
   { t: "License & trust badges", d: "License number, insurance, guarantees and association logos." },
 ];
 
 // Pest page preview: the selected pest (initially the first) fills the sample page.
 const pests = [
-  { name: "Roaches", slug: "roaches", blurb: "German and American roaches, kitchens to crawl spaces — what to look for and how we get rid of them for good." },
+  { name: "Roaches", slug: "roaches", blurb: "German and American roaches, kitchens to crawl spaces: what to look for and how we get rid of them for good." },
   { name: "Termites", slug: "termites", blurb: "Subterranean and drywood termites: inspections, treatment options and protecting your home’s value." },
-  { name: "Ants", slug: "ants", blurb: "Fire ants, ghost ants and carpenter ants — inside and out." },
-  { name: "Spiders", slug: "spiders", blurb: "From harmless house spiders to widows — safe removal and prevention." },
+  { name: "Ants", slug: "ants", blurb: "Fire ants, ghost ants and carpenter ants, inside and out." },
+  { name: "Spiders", slug: "spiders", blurb: "From harmless house spiders to widows: safe removal and prevention." },
   { name: "Rodents", slug: "rodents", blurb: "Rats and mice: exclusion, trapping and sealing the gaps they use." },
   { name: "Mosquitoes", slug: "mosquitoes", blurb: "Yard treatments that make summer evenings outside bearable again." },
   { name: "Bed bugs", slug: "bed-bugs", blurb: "Discreet inspections and treatment that ends the cycle." },
-  { name: "Wildlife", slug: "wildlife", blurb: "Raccoons, squirrels and more — humane removal and repairs." },
+  { name: "Wildlife", slug: "wildlife", blurb: "Raccoons, squirrels and more: humane removal and repairs." },
   { name: "Wasps", slug: "wasps", blurb: "Nest removal around doors, eaves and play areas." },
 ];
 const initialPest = 0;
@@ -69,7 +69,7 @@ const cur = pests[initialPest];
 
 const steps = [
   { n: "01", t: "Design & build", d: "Tell us the pests you treat and your area. You see a homepage design within a week." },
-  { n: "02", t: "Approve & launch", d: "Phone, reviews, quote form and domain connected — old pages redirected to keep your rankings." },
+  { n: "02", t: "Approve & launch", d: "Phone, reviews, quote form and domain connected, old pages redirected to keep your rankings." },
   { n: "03", t: "Ongoing management", d: "Hosting, security, edits, new pages and seasonal updates, every month." },
 ];
 
@@ -202,7 +202,7 @@ const faqs = [
   <div class="flex flex-wrap gap-8 p-[clamp(28px,4vw,52px)] rounded-[36px] bg-pest-lime items-center">
     <div class="flex-[1_1_380px] flex flex-col gap-3.5">
       <span class="font-mono text-[13px] tracking-[.06em]">PEST CONTROL WEBSITE</span>
-      <span class="text-[clamp(32px,3.6vw,48px)] font-[650] tracking-[-0.045em] leading-[1.02]">New build or redesign — quoted in writing.</span>
+      <span class="text-[clamp(32px,3.6vw,48px)] font-[650] tracking-[-0.045em] leading-[1.02]">New build or redesign, quoted in writing.</span>
       <span class="text-[16px] leading-[1.55]">You own the domain and the site. Hosting, security and updates are covered every month.</span>
     </div>
     <div class="flex-[1_1_380px] grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2.5">

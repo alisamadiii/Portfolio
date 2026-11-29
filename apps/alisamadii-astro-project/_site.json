@@ -26,7 +26,7 @@
       },
       "services": {
         "title": "Website Services in Jacksonville | Ali Samadi Agency",
-        "description": "We build it, you own it, and you can edit it yourself. Stores and apps are add-ons when you need them.",
+        "description": "Custom websites, hosting and Client Hub editing for Jacksonville businesses. You own the site, and stores or apps are add-ons when you need them.",
         "path": "/services"
       },
       "pricing": {
@@ -35,18 +35,18 @@
         "path": "/pricing"
       },
       "work": {
-        "title": "Our Work — Real Client Websites | Ali Samadi Agency",
-        "description": "Live websites we built for real clients in Jacksonville and beyond.",
+        "title": "Our Work: Real Client Websites | Ali Samadi Agency",
+        "description": "Live websites we built for real clients: an auto repair shop, a donut shop, nonprofits and contractors in Jacksonville and beyond.",
         "path": "/work"
       },
       "about": {
-        "title": "About Ali Samadi — Jacksonville Web Designer | Ali Samadi Agency",
-        "description": "One person, start to finish. You talk to the developer who builds your site, not a sales rep.",
+        "title": "About Ali Samadi | Jacksonville Web Designer",
+        "description": "One person, start to finish. You talk to the developer who designs, builds and supports your site, not a sales rep. Based in Jacksonville, FL.",
         "path": "/about"
       },
       "contact": {
-        "title": "Contact — Free 20-Minute Call | Ali Samadi Agency, Jacksonville",
-        "description": "Three quick steps. You get a plan and a written quote, usually the same day.",
+        "title": "Book a Free 20-Minute Call | Ali Samadi Agency",
+        "description": "Three quick steps to tell us about your business. You get a plan and a written quote, usually the same day. No cost, no obligation.",
         "path": "/contact"
       },
       "pest-control": {
@@ -55,7 +55,7 @@
         "path": "/pest-control"
       },
       "handyman": {
-        "title": "Handyman & Remodeling Websites in Jacksonville | Ali Samadi Agency",
+        "title": "Handyman Websites in Jacksonville | Ali Samadi Agency",
         "description": "A website that answers customers’ questions, shows your work and sends ready-to-quote estimate requests to your inbox.",
         "path": "/handyman"
       },
@@ -66,11 +66,11 @@
       },
       "barbershops": {
         "title": "Barbershop Websites in Jacksonville | Ali Samadi Agency",
-        "description": "Your cuts, your barbers and your booking on one clean page that looks as sharp as your work.",
+        "description": "Your cuts, your barbers and your booking on one clean page that looks as sharp as your work. Keep Squire or Booksy for appointments.",
         "path": "/barbershops"
       },
       "showcase": {
-        "title": "Free Website Previews for Jacksonville Businesses | Ali Samadi Agency",
+        "title": "Free Website Previews in Jacksonville | Ali Samadi Agency",
         "description": "We design websites for local businesses before they ask. Find yours, watch the preview, and if you like it, it’s yours to keep.",
         "path": "/showcase"
       },
@@ -85,18 +85,18 @@
         "path": "/newsletter"
       },
       "locations": {
-        "title": "Websites for Jacksonville & Florida Businesses | Ali Samadi Agency",
+        "title": "Locations: Jacksonville, FL | Ali Samadi Agency",
         "description": "Based in Jacksonville. We meet local clients in person and work with the rest of Florida over video calls and Client Hub.",
         "path": "/locations"
       },
       "city-jacksonville": {
         "title": "Web Design in Jacksonville, FL | Ali Samadi Agency",
-        "description": "We’re local. Meet in person, call a 904 number, and get a site that’s fast, easy to edit and 100% yours.",
+        "description": "We’re local. Meet in person, call a 904 number, and get a site that’s fast, easy to edit and 100% yours, like Jax Auto Lab and Bunny’s.",
         "path": "/locations/jacksonville"
       },
       "blog": {
-        "title": "Blog — Ali Samadi Agency",
-        "description": "Local search, fast websites, and running your own site after launch, written from real projects.",
+        "title": "Blog | Ali Samadi Agency",
+        "description": "Notes on websites for local businesses: local search, fast sites, domains and running your own site after launch, written from real projects.",
         "path": "/blog"
       },
       "post-hazara": {
@@ -125,8 +125,8 @@
         "path": ""
       },
       "journal": {
-        "title": "Journal — Client Builds, Start to Launch | Ali Samadi Agency",
-        "description": "Photos with the owners, screenshots, and how each client website was made. One email when a new entry is up.",
+        "title": "Journal: Client Builds, Start to Launch | Ali Samadi Agency",
+        "description": "Photos with the owners, screenshots, and how each client website was made, from first visit to launch. One email when a new entry is up.",
         "path": "/journal"
       },
       "journal-jax": {
@@ -136,7 +136,7 @@
       },
       "journal-bunnys": {
         "title": "#02 Bunny’s Donut Shop · Journal | Ali Samadi Agency",
-        "description": "A custom website for a family-owned Jacksonville donut shop, built around the Wix ordering they already used.",
+        "description": "A custom website for a family-owned Jacksonville donut shop, built around the Wix ordering they already used, plus a box builder for dozens.",
         "path": "/journal/bunnys-donut-shop"
       },
       "terms": {
@@ -150,7 +150,7 @@
         "path": "/services/ui-ux-design"
       },
       "service-brand-identity": {
-        "title": "Brand Identity & Logo Design in Jacksonville | Ali Samadi Agency",
+        "title": "Brand Identity in Jacksonville | Ali Samadi Agency",
         "description": "Logo, colors and type that fit your trade, so your sign, your truck and your website all look like the same business.",
         "path": "/services/brand-identity"
       },
@@ -166,7 +166,7 @@
       },
       "service-custom-web-apps": {
         "title": "Custom Web Apps & Client Portals | Ali Samadi Agency",
-        "description": "Booking systems, dashboards and client portals: custom web apps for the jobs a template can’t handle.",
+        "description": "Booking systems, dashboards and client portals: custom web apps for the jobs a template can’t handle, built to fit how your business works.",
         "path": "/services/custom-web-apps"
       },
       "service-ios-apps": {
@@ -175,7 +175,7 @@
         "path": "/services/ios-apps"
       },
       "partners": {
-        "title": "Partner Program — Refer a Business, Earn 20% | Ali Samadi Agency",
+        "title": "Partner Program: Refer a Business, Earn 20% | Ali Samadi Agency",
         "description": "Know a local business that needs a website? Introduce them to us. When they pay for their website, you earn 20% of the setup fee.",
         "path": "/partners"
       },
@@ -192,7 +192,7 @@
     "legalName": "Ali Samadii LLC d/b/a Ali Samadi Agency",
     "company": "Ali Samadii LLC",
     "short": "Ali Samadi",
-    "tagline": "Custom websites for local businesses in Jacksonville — live fast, easy to edit, and 100% yours.",
+    "tagline": "Custom websites for local businesses in Jacksonville: live fast, easy to edit, and 100% yours.",
     "phone": "(904) 274-2126",
     "tel": "tel:+19042742126",
     "email": "a@alisamadii.com",
