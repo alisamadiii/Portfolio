@@ -9,14 +9,8 @@ import {
 import { toTRPCError } from "@workspace/trpc/lib/cms/errors";
 import { isProjectOwnerOrAdmin } from "@workspace/trpc/lib/cms/authz";
 import { installationCommitAuthor } from "@workspace/trpc/lib/github-app";
-import { requireFeature } from "@workspace/trpc/lib/payment/entitlements";
 import { getBranchHeadSha } from "@workspace/trpc/lib/cms/github-cache-file";
 import { createOctokitInstance } from "@workspace/trpc/lib/cms/octokit";
-import {
-  deployProjectToNetlify,
-  type NetlifyDeployStatus,
-  netlifyPlan,
-} from "@workspace/trpc/lib/netlify";
 import {
   cancelPreviewMessage,
   closePreviewSession,
@@ -24,13 +18,16 @@ import {
   getPreviewEnv,
   getPreviewSession,
   listLivePreviewSessions,
-  publishPreviewSession,
   resetPreviewSession,
   restartPreviewSession,
   savePreviewEnv,
   type PreviewSession,
 } from "@workspace/trpc/lib/content-pilot";
-import { backupRepoForPublish } from "@workspace/trpc/lib/github-backup";
+import {
+  deleteBranchRef,
+  publishSession,
+  sessionForRepo,
+} from "@workspace/trpc/lib/cms/publish-session";
 import { db } from "@workspace/drizzle/index";
 import { hubProject } from "@workspace/drizzle/schema";
 
@@ -55,17 +52,6 @@ import {
  * into the default branch and deletes it. One clone per repo on content-pilot
  * means one live session per repo, so switching = close + start.
  */
-
-const sessionForRepo = async (projectId: string, sessionId: string) => {
-  const session = await getPreviewSession(projectId);
-  if (!session || session.id !== sessionId) {
-    throw new TRPCError({
-      code: "NOT_FOUND",
-      message: "This editing session has already ended.",
-    });
-  }
-  return session;
-};
 
 /**
  * Env values are secrets: only a project owner (importer or agency owner) or an
@@ -94,20 +80,6 @@ const envValuesSchema = z
       .refine((value) => !/[\r\n]/.test(value), "Values can't contain line breaks.")
   )
   .refine((values) => Object.keys(values).length <= 100, "Too many variables.");
-
-const deleteBranchRef = async (
-  token: string,
-  owner: string,
-  repo: string,
-  branch: string
-) => {
-  const octokit = createOctokitInstance(token);
-  await octokit.rest.git
-    .deleteRef({ owner, repo, ref: `heads/${branch}` })
-    .catch(() => {
-      // Branch may never have been pushed (no commits) — nothing to delete.
-    });
-};
 
 const projectDefaultBranch = async (projectId: string) => {
   const [project] = await db
@@ -491,54 +463,5 @@ export const previewSessionRouter = createTRPCRouter({
    */
   publish: cmsFullAccessProcedure
     .input(z.object({ sessionId: z.string() }))
-    .mutation(async ({ ctx, input }) => {
-      await requireFeature(ctx.user, ctx.projectId, "ai-chat");
-      const session = await sessionForRepo(ctx.projectId, input.sessionId);
-
-      // Uploads deploy to the project's linked Netlify site. With no site and
-      // no owner Netlify to create one on, the publish is refused BEFORE the
-      // squash, so the edits stay in the editor.
-      if (ctx.source === "upload") {
-        const plan = await netlifyPlan(ctx.projectId, ctx.user);
-        if (plan.action === "needs_netlify") {
-          throw new TRPCError({
-            code: "PRECONDITION_FAILED",
-            message: "Connect Netlify to host your website.",
-          });
-        }
-      }
-
-      // Throws CONFLICT when production moved under the session (the pilot
-      // restores the session branch, so nothing is lost). The client's host
-      // (Netlify) deploys the pushed commit.
-      // Upload projects also mirror main to their backup-org repo (the hub
-      // links or creates it; pilot pushes). Never blocks the publish.
-      const backupRepo = ctx.source === "upload" ? await backupRepoForPublish(ctx.projectId) : null;
-      const { sha, changed } = await publishPreviewSession(session.id, { backupRepo });
-
-      await closePreviewSession(session.id, "published");
-      // Upload projects only: "deploying" to the project's Netlify site,
-      // whoever publishes (project-scoped, see planNetlifyHost).
-      let netlify: NetlifyDeployStatus | "failed" | null = null;
-      if (ctx.source === "upload") {
-        // Local-only publish: no GitHub refs to clean up. Bump the activity
-        // timestamp so the gallery sorts the freshly published site up.
-        await db
-          .update(hubProject)
-          .set({ githubUpdatedAt: new Date() })
-          .where(eq(hubProject.id, ctx.projectId));
-        // The squash already landed, so a Netlify failure must not fail the
-        // publish: the Netlify page shows the error and can redeploy.
-        netlify = await deployProjectToNetlify(ctx.projectId, ctx.user).catch(
-          (error) => {
-            console.error("[publish] netlify deploy failed", error);
-            return "failed" as const;
-          }
-        );
-      } else {
-        const token = requireGithubToken(ctx);
-        await deleteBranchRef(token, ctx.owner, ctx.repo, session.branch);
-      }
-      return { merged: changed, sha, netlify };
-    }),
+    .mutation(({ ctx, input }) => publishSession(ctx, input.sessionId)),
 });

@@ -1,4 +1,4 @@
-import { createHmac } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 
 /**
  * Short-lived, repo-scoped edit-session token for the canvas editor.
@@ -68,4 +68,67 @@ export function signImportToken(
   const body = b64url(Buffer.from(JSON.stringify(payload)));
   const sig = b64url(createHmac("sha256", secret).update(body).digest());
   return `${body}.${sig}`;
+}
+
+// ─── Scoped tokens (MCP connector) ──────────────────────────────
+// content-pilot's MCP connector uses the same envelope with other `scope`
+// claims: pilot → api calls carry `{ scope: "mcp-hub", sub, exp }`, and the
+// consent page hands pilot a `{ scope: "mcp-grant", sub, nonce, exp }`
+// assertion. Pilot's verifier (src/lib/hmac-token.ts) is byte-compatible.
+
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+
+/** `base64url(JSON payload).base64url(hmacSHA256)` with `exp = now + ttl`. */
+export function signScopedToken(
+  payload: Record<string, unknown> & { scope: string },
+  secret: string,
+  ttlSeconds: number
+): string {
+  const body = b64url(
+    Buffer.from(JSON.stringify({ ...payload, exp: nowSeconds() + ttlSeconds }))
+  );
+  const sig = b64url(createHmac("sha256", secret).update(body).digest());
+  return `${body}.${sig}`;
+}
+
+/**
+ * Verifies a scoped token: signature (constant-time), `scope` claim, and a
+ * live `exp` (at most `maxTtlSeconds` ahead when given, which bounds replay
+ * of a leaked token). Returns the payload or null; never throws.
+ */
+export function verifyScopedToken<T extends Record<string, unknown>>(
+  value: string | null | undefined,
+  scope: string,
+  secret: string | undefined,
+  options: { maxTtlSeconds?: number } = {}
+): (T & { scope: string; exp: number }) | null {
+  if (!secret || !value) return null;
+  const parts = value.split(".");
+  if (parts.length !== 2) return null;
+  const [body, sig] = parts as [string, string];
+  const expected = createHmac("sha256", secret).update(body).digest();
+  let provided: Buffer;
+  try {
+    provided = Buffer.from(sig, "base64url");
+  } catch {
+    return null;
+  }
+  if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
+    return null;
+  }
+  let payload: unknown;
+  try {
+    payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+  } catch {
+    return null;
+  }
+  if (!payload || typeof payload !== "object") return null;
+  const record = payload as Record<string, unknown>;
+  if (record.scope !== scope) return null;
+  const exp = record.exp;
+  if (typeof exp !== "number" || !Number.isFinite(exp)) return null;
+  const now = nowSeconds();
+  if (exp <= now) return null;
+  if (options.maxTtlSeconds !== undefined && exp - now > options.maxTtlSeconds) return null;
+  return record as T & { scope: string; exp: number };
 }

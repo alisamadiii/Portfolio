@@ -13,6 +13,7 @@ import { googleReviewsRouter } from "./google-reviews";
 import { inspirationRouter } from "./inspiration";
 import { integrationsRouter } from "./integrations/index";
 import { leadsRouter } from "./leads";
+import { mcpRouter } from "./mcp";
 import { netlifyRouter } from "./netlify";
 import { partnersRouter } from "./partners";
 import { paymentsRouter } from "./payments";
@@ -65,6 +66,7 @@ export const appRouter = createTRPCRouter({
   doordash: doordashRouter,
   grubhub: grubhubRouter,
   siteMonitor: siteMonitorRouter,
+  mcp: mcpRouter,
 });
 
 // export type definition of API
