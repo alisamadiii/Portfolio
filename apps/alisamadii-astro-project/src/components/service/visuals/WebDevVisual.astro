@@ -1,0 +1,30 @@
+---
+// Hero picture for /services/web-development: deploy log + Lighthouse scores.
+const scores = [
+  { v: 99, l: "Performance" },
+  { v: 98, l: "Accessibility" },
+  { v: 100, l: "Best pr." },
+  { v: 100, l: "SEO" },
+];
+---
+<div class="flex-[1_1_420px] max-w-[520px] rounded-[26px] bg-ink text-linen shadow-[0_40px_80px_-40px_color-mix(in_srgb,var(--color-ink)_60%,transparent)] overflow-hidden">
+  <div class="flex gap-[7px] py-3.5 px-4.5 border-b border-b-paper/8"><span class="w-2.5 h-2.5 rounded-[50%] bg-coral"></span><span class="w-2.5 h-2.5 rounded-[50%] bg-food-mustard"></span><span class="w-2.5 h-2.5 rounded-[50%] bg-muted"></span><span class="font-mono ml-2.5 text-[12px] text-faint">yoursite.com</span></div>
+  <div class="font-mono p-5.5 text-[13px] leading-[1.9]">
+    <div class="text-faint">$ deploy --production</div>
+    <div class="overflow-hidden whitespace-nowrap border-r-2 border-r-coral w-[0] animate-[service-web-development-type_2.2s_steps(30)_.4s_forwards,service-web-development-blink_.8s_step-end_infinite] text-pest-lime inline-block motion-reduce:animate-[none] motion-reduce:w-full motion-reduce:border-0">✓ Live on a global CDN</div>
+    <div class="text-blush">✓ Sitemap · schema · llms.txt</div>
+    <div class="text-blush">✓ Forms → your inbox</div>
+  </div>
+  <div class="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-2 pt-0 px-5.5 pb-6">
+    {scores.map((sc) => (
+      <span class="flex flex-col items-center gap-1.5">
+        <span class="w-14 h-14 rounded-[50%] relative flex items-center justify-center bg-[conic-gradient(var(--color-live)_var(--deg),var(--color-ink-2)_0)]" style={`--deg: ${sc.v * 3.6}deg`}>
+          <span class="absolute inset-1.5 rounded-[50%] bg-ink"></span>
+          <span class="relative text-[16px] font-[650] text-white">{sc.v}</span>
+        </span>
+        <span class="text-[10px] text-stone text-center">{sc.l}</span>
+      </span>
+    ))}
+  </div>
+  <div class="font-mono py-2.5 px-5.5 border-t border-t-paper/8 text-[11px] text-faint">Lighthouse, mobile · mohammadsamadi.com · Aug 22, 2026</div>
+</div>

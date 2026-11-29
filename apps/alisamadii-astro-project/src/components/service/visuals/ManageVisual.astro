@@ -1,0 +1,27 @@
+---
+// Hero picture for /services/website-management: daily checks board.
+const bars = Array.from({ length: 30 }, (_, i) => ({ h: 62 + ((i * 37) % 38), d: (i * 0.03).toFixed(2) }));
+const checks = [
+  { t: "Site online", d: ".2" },
+  { t: "SSL valid", d: ".35" },
+  { t: "Forms working", d: ".5" },
+  { t: "Pages fast", d: ".65" },
+];
+---
+<div class="flex-[1_1_420px] max-w-[520px] rounded-[26px] bg-ink text-linen p-5.5 flex flex-col gap-4 shadow-[0_40px_80px_-40px_color-mix(in_srgb,var(--color-ink)_60%,transparent)]" aria-hidden="true">
+  <div class="flex justify-between items-center">
+    <span class="font-mono text-[12px] text-faint">yoursite.com</span>
+    <span class="inline-flex items-center gap-2 py-1.5 px-3 rounded-full bg-pest-lime/12 text-pest-lime text-[13px] font-medium"><span class="animate-[service-website-management-mglive_2s_ease-out_infinite] w-2 h-2 rounded-[50%] bg-pest-lime motion-reduce:animate-[none]"></span>All good</span>
+  </div>
+  <div class="flex items-end gap-1 h-17.5">
+    {bars.map((b) => <span class="[transform-origin:bottom] animate-[service-website-management-mgbar_1s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:var(--d)] h-(--h) flex-1 rounded-[3px] bg-live motion-reduce:animate-[none]" style={`--h: ${b.h}%; --d: ${b.d}s`}></span>)}
+  </div>
+  <span class="font-mono text-[11px] text-faint">LAST 30 DAILY CHECKS</span>
+  <div class="grid grid-cols-[1fr_1fr] gap-2">
+    {checks.map((c) => (
+      <span class="animate-[service-website-management-mgchk_.5s_cubic-bezier(.2,.75,.2,1)_both] flex items-center gap-2.5 p-3 rounded-[14px] bg-paper/6 text-[14px] [animation-delay:var(--d)] motion-reduce:animate-[none]" style={`--d: ${c.d}s`}>
+        <span class="w-5.5 h-5.5 rounded-[50%] bg-coral text-ink flex items-center justify-center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>{c.t}
+      </span>
+    ))}
+  </div>
+</div>

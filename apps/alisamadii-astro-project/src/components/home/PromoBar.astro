@@ -1,0 +1,36 @@
+---
+// Slim announcement above the Home header: promotes the Partner Program (/partners).
+// Closing it is remembered for the browser tab session (sessionStorage key below).
+import { site } from "../../data/site";
+const { commission, commissionText } = site.partnerProgram;
+---
+<div class="relative bg-ink text-paper font-sans antialiased overflow-hidden" role="region" aria-label="Announcement" data-promo>
+  <a class="group/promo relative flex items-center justify-center gap-3 min-h-11.5 py-2 px-14 no-underline text-paper text-[14px] leading-[1.3] text-center" href="/partners">
+    <span class="absolute top-0 bottom-0 left-[-30%] w-[30%] [background:linear-gradient(100deg,color-mix(in_srgb,var(--color-white)_0%,transparent),color-mix(in_srgb,var(--color-white)_12%,transparent),color-mix(in_srgb,var(--color-white)_0%,transparent))] animate-[home-shine_5s_ease-in-out_infinite] pointer-events-none motion-reduce:animate-[none]" aria-hidden="true"></span>
+    <span class="animate-[home-newpulse_2.4s_ease-out_infinite] flex-none py-[3px] px-[9px] rounded-full bg-coral text-ink font-mono text-[11px] font-semibold tracking-[.06em] motion-reduce:animate-[none]">NEW</span>
+    <span class="max-[640px]:hidden">Partner program: refer a local business, earn <strong class="font-semibold text-white">{commissionText.replace("the setup fee", "its setup fee")}</strong>.</span>
+    <span class="hidden max-[640px]:inline">Refer a business, earn <strong class="font-semibold text-white">{commission}</strong></span>
+    <span class="flex-none inline-flex items-center gap-1.5 font-semibold text-coral"><span class="max-[640px]:hidden">Learn more</span><svg class="[transition:transform_.2s] group-hover/promo:[transform:translateX(3px)]" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+  </a>
+  <button class="absolute right-2 top-[50%] [transform:translateY(-50%)] w-9 h-9 rounded-[50%] border-0 bg-transparent text-stone cursor-pointer flex items-center justify-center p-0" type="button" aria-label="Close announcement" data-promo-close>
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+  </button>
+</div>
+<!-- Hide before first paint if this visitor already closed it. -->
+<script is:inline>
+  try {
+    if (sessionStorage.getItem("promo:partners") === "closed") document.querySelector("[data-promo]")?.setAttribute("hidden", "");
+  } catch {}
+</script>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const bar = document.querySelector<HTMLElement>("[data-promo]");
+    bar?.querySelector("[data-promo-close]")?.addEventListener("click", () => {
+      bar.setAttribute("hidden", "");
+      try {
+        sessionStorage.setItem("promo:partners", "closed");
+      } catch {}
+    });
+  });
+</script>

@@ -1,0 +1,157 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { site } from "../data/site";
+
+// Payout facts come from the partners site (partners.alisamadii.com); the rate also lives in _site.json → variables.partnerProgram.
+const steps = [
+  { k: "intro", n: "01", who: "YOU", title: "Introduce a business", text: "Know a shop, a salon or a crew that needs a better website? Point them our way.", tone: "bg-tint text-ink", chip: "bg-white/70" },
+  { k: "build", n: "02", who: "US", title: "We build their site", text: "We meet them, give a written quote, and build the website.", tone: "bg-white text-ink", chip: "bg-sand" },
+  { k: "paid", n: "03", who: "YOU", title: "You get paid", text: "20% of their setup fee, after payment processing fees, sent by bank transfer once they pay.", tone: "bg-pest-lime text-pest", chip: "bg-white/55" },
+];
+---
+<Layout page="partners" bodyClass="bg-paper">
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- 1 · Hero -->
+<section class="max-w-[1440px] my-0 mx-auto px-[clamp(20px,4vw,40px)] pt-14 pb-22 grid grid-cols-[repeat(auto-fit,minmax(min(100%,480px),1fr))] gap-[clamp(40px,5vw,72px)] items-center">
+  <div class="flex flex-col gap-6 items-start">
+    <span class="animate-[partners-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] inline-flex items-center gap-2 py-2 px-3.5 rounded-full bg-tint text-coral-ink text-[13px] font-medium motion-reduce:animate-[none]"><span class="w-[7px] h-[7px] rounded-[50%] bg-coral"></span>Partner program · Free to join</span>
+    <h1 class="animate-[partners-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.08s] m-0 text-[clamp(40px,4.6vw,64px)] leading-none font-semibold tracking-[-0.055em] motion-reduce:animate-[none]">Know a business that needs a <span class="text-coral-deep">website?</span></h1>
+    <p class="animate-[partners-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.16s] m-0 text-[19px] leading-[1.55] text-body max-w-[480px] motion-reduce:animate-[none]">Introduce them to us. When they pay for their website, you earn <strong class="text-ink font-semibold">20% of the setup fee</strong>.</p>
+    <div class="animate-[partners-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.24s] flex gap-2.5 flex-wrap motion-reduce:animate-[none]">
+      <a class="group/btn inline-flex items-center justify-center gap-2.5 min-h-14 py-0 px-7 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-2px)]" href={site.links.partners} target="_blank" rel="noopener">Learn more
+        <svg class="[transition:transform_.2s] group-hover/btn:[transform:translate(2px,-2px)]" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+      </a>
+      <a class="group/btn inline-flex items-center justify-center gap-2.5 min-h-14 py-0 px-7 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-2px)]" href="#how">How it works</a>
+    </div>
+  </div>
+
+  <!-- animated story: you → business → website → 20% back to you -->
+  <div class="animate-[partners-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.16s] @container relative aspect-[560/460] rounded-[36px] bg-white border border-ink/8 overflow-hidden shadow-[0_40px_80px_-60px_color-mix(in_srgb,var(--color-ink)_45%,transparent)] motion-reduce:animate-[none]" role="img" aria-label="You introduce a local business, we build its website, and 20% of the setup fee comes back to you">
+    <svg class="absolute inset-0 block" viewBox="0 0 560 460" width="100%" height="100%" aria-hidden="true">
+      <defs>
+        <pattern id="pdots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" class="fill-line"></circle></pattern>
+        <path id="pRefer" d="M100 330 C 120 190 200 130 280 130 C 360 130 440 190 460 330"></path>
+        <path id="pPay" d="M460 340 C 400 430 160 430 100 340"></path>
+      </defs>
+      <rect width="560" height="460" fill="url(#pdots)"></rect>
+      <path d="M100 330 C 120 190 200 130 280 130 C 360 130 440 190 460 330" fill="none" class="stroke-mist" stroke-width="3"></path>
+      <path class="stroke-coral [stroke-dasharray:6_9] animate-[partners-flow_1.2s_linear_infinite] motion-reduce:animate-[none]" d="M100 330 C 120 190 200 130 280 130 C 360 130 440 190 460 330" fill="none" stroke-width="3" stroke-linecap="round"></path>
+      <path d="M460 340 C 400 430 160 430 100 340" fill="none" class="stroke-pest-lime" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"></path>
+      <!-- the introduction travelling -->
+      <g>
+        <circle class="fill-coral" r="9"></circle><circle class="fill-coral" r="16" opacity=".2"></circle>
+        <animateMotion dur="7s" repeatCount="indefinite" keyTimes="0;0.06;0.4;1" keyPoints="0;0;1;1" calcMode="linear"><mpath href="#pRefer"></mpath></animateMotion>
+        <animate attributeName="opacity" dur="7s" repeatCount="indefinite" keyTimes="0;0.05;0.08;0.38;0.42;1" values="0;0;1;1;0;0"></animate>
+      </g>
+      <!-- the payout travelling back -->
+      <g>
+        <circle class="fill-pest-lime" r="15"></circle>
+        <text x="0" y="5" text-anchor="middle" font-family="Geist, sans-serif" font-size="14" font-weight="700" class="fill-pest">$</text>
+        <animateMotion dur="7s" repeatCount="indefinite" keyTimes="0;0.5;0.74;1" keyPoints="0;0;1;1" calcMode="linear"><mpath href="#pPay"></mpath></animateMotion>
+        <animate attributeName="opacity" dur="7s" repeatCount="indefinite" keyTimes="0;0.49;0.52;0.72;0.76;1" values="0;0;1;1;0;0"></animate>
+      </g>
+    </svg>
+
+    <!-- node: you -->
+    <div class="absolute left-[17.9%] top-[71.7%] [transform:translate(-50%,-50%)] flex flex-col items-center gap-2.5">
+      <div class="relative">
+        <span class="animate-[partners-paid_7s_cubic-bezier(.3,1.4,.5,1)_infinite] [transform-origin:50%_100%] text-[clamp(12px,2.7cqw,15px)] absolute left-[50%] bottom-[calc(100%_+_10px)] ml-[-2.2em] w-[4.4em] flex justify-center py-[.45em] px-0 rounded-full bg-pest text-pest-lime font-bold tracking-[-0.02em] motion-reduce:animate-[none] motion-reduce:opacity-100">+20%</span>
+        <span class="animate-[partners-you_7s_ease-in-out_infinite] w-[13.6cqw] h-[13.6cqw] rounded-[50%] bg-ink text-paper flex items-center justify-center border-4 border-white shadow-[0_16px_30px_-18px_color-mix(in_srgb,var(--color-ink)_60%,transparent)] motion-reduce:animate-[none]">
+          <svg class="w-[5.4cqw] h-[5.4cqw]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>
+        </span>
+      </div>
+      <span class="text-[clamp(11px,2.5cqw,14px)] font-semibold bg-white py-[.3em] px-[.7em] rounded-full whitespace-nowrap">You</span>
+    </div>
+
+    <!-- node: business -->
+    <div class="absolute left-[50%] top-[28.3%] [transform:translate(-50%,-50%)] flex flex-col items-center gap-2.5">
+      <span class="animate-[partners-shop_7s_ease-in-out_infinite] w-[15.4cqw] h-[15.4cqw] rounded-[4.3cqw] bg-handy-yellow text-handy flex items-center justify-center border-4 border-white shadow-[0_16px_30px_-18px_color-mix(in_srgb,var(--color-ink)_60%,transparent)] motion-reduce:animate-[none]">
+        <svg class="w-[6.4cqw] h-[6.4cqw]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9h18M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8M10 20v-5h4v5"></path></svg>
+      </span>
+      <span class="text-[clamp(11px,2.5cqw,14px)] font-semibold bg-white py-[.3em] px-[.7em] rounded-full whitespace-nowrap">A local business</span>
+    </div>
+
+    <!-- node: website being built -->
+    <div class="absolute left-[82.1%] top-[71.7%] [transform:translate(-50%,-50%)] flex flex-col items-center gap-2.5">
+      <div class="animate-[partners-lit_7s_ease-in-out_infinite] w-[22.9cqw] rounded-[14px] bg-white border-[1.5px] border-ink overflow-hidden motion-reduce:animate-[none]">
+        <div class="flex gap-1 py-[7px] px-[9px] border-b border-b-ink/10"><span class="w-1.5 h-1.5 rounded-[50%] bg-coral"></span><span class="w-1.5 h-1.5 rounded-[50%] bg-mist"></span><span class="w-1.5 h-1.5 rounded-[50%] bg-mist"></span></div>
+        <div class="pt-2.5 px-2.5 pb-3 flex flex-col gap-1.5 bg-food-paper">
+          <span class="animate-[partners-build1_7s_ease-in-out_infinite] block h-[9px] rounded-[4px] bg-ink motion-reduce:animate-[none] motion-reduce:w-[72%]"></span>
+          <span class="animate-[partners-build2_7s_ease-in-out_infinite] block h-1.5 rounded-[3px] bg-smoke motion-reduce:animate-[none] motion-reduce:w-[52%]"></span>
+          <span class="animate-[partners-build3_7s_ease-in-out_infinite] block h-3.5 rounded-[7px] bg-coral motion-reduce:animate-[none] motion-reduce:w-[38%]"></span>
+        </div>
+      </div>
+      <span class="text-[clamp(11px,2.5cqw,14px)] font-semibold bg-white py-[.3em] px-[.7em] rounded-full whitespace-nowrap">Their new website</span>
+    </div>
+
+    <!-- corner chips -->
+    <span class="@max-[460px]:hidden animate-[partners-float_6s_ease-in-out_infinite] absolute left-5.5 top-5.5 py-2 px-3 rounded-[12px] bg-cream font-mono text-[11px] tracking-[.04em] text-muted motion-reduce:animate-[none]">FREE TO JOIN</span>
+    <span class="@max-[460px]:hidden animate-[partners-float_6s_ease-in-out_infinite] absolute right-5.5 top-5.5 py-2 px-3 rounded-[12px] bg-pest-paper font-mono text-[11px] tracking-[.04em] text-pest [animation-delay:-3s] motion-reduce:animate-[none]">PAID BY BANK TRANSFER</span>
+  </div>
+</section>
+
+<!-- 2 · How it works + the button out -->
+<section class="bg-sand text-ink" id="how">
+  <div class="max-w-[1440px] my-0 mx-auto px-[clamp(20px,4vw,40px)] py-24 flex flex-col gap-12">
+    <div class="flex flex-wrap gap-6 justify-between items-end">
+      <div class="flex flex-col gap-4">
+        <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">How it works</span>
+        <h2 class="m-0 text-[clamp(32px,3.6vw,48px)] leading-[1.02] font-semibold tracking-[-0.05em]">Three steps. <span class="text-coral-deep">One payout.</span></h2>
+      </div>
+      <p class="m-0 text-[16px] leading-[1.55] text-body max-w-[360px]">You make the introduction. We do the meeting, the quote and the build.</p>
+    </div>
+
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
+      {steps.map((s) => (
+        <div class:list={["[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] rounded-[28px] p-7 flex flex-col gap-5.5 min-h-85 hover:[transform:translateY(-6px)] hover:shadow-[0_30px_60px_-36px_color-mix(in_srgb,var(--color-ink)_35%,transparent)]", s.tone]}>
+          <div class="flex justify-between items-start">
+            <span class="font-mono text-[13px] opacity-70">{s.n}</span>
+            <span class:list={["font-mono text-[11px] tracking-[.05em] py-1.5 px-2.5 rounded-full", s.chip]}>{s.who}</span>
+          </div>
+          <!-- mini animation per step -->
+          <div class="flex-1 flex items-center justify-center">
+            {s.k === "intro" && (
+              <div class="flex items-center gap-3.5">
+                <span class="w-15 h-15 rounded-[50%] bg-ink text-paper flex items-center justify-center"><svg class="animate-[partners-wave_2.4s_ease-in-out_infinite] [transform-origin:70%_80%] motion-reduce:animate-[none]" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V11M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3.4 14.6a1.5 1.5 0 0 1 2.4-1.8L7 14.5V11"></path></svg></span>
+                <span class="flex flex-col gap-1.5 py-3 px-3.5 rounded-tl-[16px] rounded-tr-[16px] rounded-br-[16px] rounded-bl-[4px] bg-white text-[13px] font-medium text-ink">“You should talk to Ali.”<span class="text-[11px] font-normal text-faint">Sent · just now</span></span>
+              </div>
+            )}
+            {s.k === "build" && (
+              <div class="w-50 rounded-[14px] bg-white border-[1.5px] border-ink overflow-hidden">
+                <div class="flex gap-1 py-2 px-2.5 border-b border-b-ink/10"><span class="w-[7px] h-[7px] rounded-[50%] bg-coral"></span><span class="w-[7px] h-[7px] rounded-[50%] bg-mist"></span><span class="w-[7px] h-[7px] rounded-[50%] bg-mist"></span></div>
+                <div class="p-3.5 flex flex-col gap-2">
+                  <span class="animate-[partners-type_2.8s_steps(1)_infinite] block h-3 rounded-[6px] bg-ink motion-reduce:animate-[none]"></span>
+                  <span class="block w-[60%] h-[7px] rounded-[4px] bg-mist"></span>
+                  <span class="block w-[44%] h-5 rounded-[10px] bg-coral mt-1"></span>
+                </div>
+              </div>
+            )}
+            {s.k === "paid" && (
+              <div class="relative flex flex-col items-center">
+                <span class="animate-[partners-coin_2.6s_cubic-bezier(.3,1.3,.5,1)_infinite] w-10 h-10 rounded-[50%] bg-pest text-pest-lime flex items-center justify-center font-bold mb-1.5 motion-reduce:animate-[none] motion-reduce:opacity-100">$</span>
+                <span class="text-[clamp(64px,6vw,88px)] font-bold tracking-[-0.06em] leading-none">20%</span>
+              </div>
+            )}
+          </div>
+          <div class="flex flex-col gap-2">
+            <span class="text-[24px] font-semibold tracking-[-0.03em]">{s.title}</span>
+            <span class="text-[15px] leading-[1.5] opacity-80">{s.text}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- the way out -->
+    <div class="flex flex-wrap gap-6 items-center justify-between p-[clamp(24px,3vw,36px)] rounded-[28px] bg-ink text-paper">
+      <div class="flex flex-col gap-1.5">
+        <span class="text-[clamp(24px,2.4vw,32px)] font-semibold tracking-[-0.03em]">Want the details?</span>
+        <span class="text-[15px] text-stone">Payouts, rules and sign-up are on the partners site.</span>
+      </div>
+      <a class="group/btn inline-flex items-center justify-center gap-2.5 min-h-14 py-0 px-7 rounded-full no-underline text-[16px] [transition:transform_.2s] bg-coral text-ink font-semibold hover:[transform:translateY(-2px)]" href={site.links.partners} target="_blank" rel="noopener">Visit the partners site
+        <svg class="[transition:transform_.2s] group-hover/btn:[transform:translate(2px,-2px)]" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+      </a>
+    </div>
+  </div>
+</section>
+</div>
+</Layout>

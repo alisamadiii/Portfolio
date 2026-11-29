@@ -23,6 +23,8 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 | `src/data/seo.ts` | JSON-LD builders (business, website, page, FAQ, breadcrumb, service, article). |
 | `src/data/posts.ts` | Blog cards used by "Keep reading". |
 | `src/data/reviews.ts` | Google reviews (verbatim, newest first) shown on Home; keep `rating.count` in `_site.json` in sync. |
+| `src/data/services.ts` | Copy for the seven `/services/*` pages (rendered by `src/components/service/ServiceBody.astro`). |
+| `public/_redirects` | Netlify 301s from old URLs (e.g. `/services/seo-analytics` → `/services/seo-aeo`). |
 | `src/styles/global.css` | Tailwind import, **`@theme` design tokens** (every color, fonts), base resets, page keyframes. |
 | `src/layouts/Layout.astro` | `<html>`/`<head>` (SEO, Open Graph, JSON-LD, fonts, ClientRouter), Header, Footer. |
 | `src/components/` | Shared: `Header`, `Footer`, `CtaBand`, `Faq` (+ FAQPage schema), `PostHero`, `PostEnd`, `StepForm.tsx` (Preact 3-step form). Page-specific parts live in `src/components/<page>/`. |

@@ -1,0 +1,106 @@
+---
+// Shared body of every service page (/services/*). Copy lives in src/data/services.ts;
+// each page passes its hero picture through the "visual" slot.
+import Faq from "../Faq.astro";
+import CtaBand from "../CtaBand.astro";
+import { services, serviceByKey, pairCards, type ServiceKey } from "../../data/services";
+
+interface Props {
+  service: ServiceKey;
+}
+const { service } = Astro.props;
+const s = serviceByKey(service);
+const pairs = s.pairs.map((name) => pairCards[name]);
+---
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- service switcher -->
+<div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-5">
+  <nav class="flex gap-1.5 flex-wrap items-center" aria-label="Services">
+    <a class="font-mono text-[12px] text-muted no-underline mr-1.5" href="/services">SERVICES /</a>
+    {services.map((s) => (
+      <a
+        class:list={["inline-flex items-center min-h-9 px-3.5 rounded-full no-underline text-[13px]", s.key === service ? "bg-ink text-white" : "bg-white border border-ink/10 text-ink"]}
+        href={s.path}
+        aria-current={s.key === service ? "page" : undefined}
+      >{s.label}</a>
+    ))}
+  </nav>
+</div>
+
+<!-- hero -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-12 pb-24 flex flex-wrap gap-14 items-center">
+  <div class="flex-[1_1_480px] flex flex-col gap-6 items-start">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">{s.label}</span>
+    <h1 class="m-0 text-[clamp(40px,4.6vw,64px)] leading-[1.02] font-semibold tracking-[-0.05em]">{s.h1.lead}<span class="text-coral-deep">{s.h1.accent}</span>{s.h1.tail}</h1>
+    <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[520px]">{s.intro}</p>
+    <div class="flex flex-wrap gap-2">
+      {s.chips.map((c) => <span class="py-[9px] px-3.5 rounded-full bg-sand text-[14px]">{c}</span>)}
+    </div>
+    <div class="flex gap-3 flex-wrap">
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href="/contact">Get a free call</a>
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href="/pricing">How pricing works</a>
+    </div>
+  </div>
+  <!-- hero picture, different per service -->
+  <slot name="visual" />
+</section>
+
+<!-- why -->
+<section class="bg-sand">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-24 flex flex-col gap-10">
+    <div class="flex flex-col gap-4 max-w-[720px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Why it matters</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">{s.whyTitle}</h2>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
+      {s.why.map((w) => (
+        <div class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] p-7 rounded-[26px] bg-white flex flex-col gap-3 min-h-57.5 hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]">
+          <span class="w-12.5 h-12.5 rounded-[15px] bg-ink text-coral flex items-center justify-center"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={w.icon}></path></svg></span>
+          <span class="text-[21px] font-semibold tracking-[-0.02em]">{w.title}</span>
+          <span class="text-[15px] leading-[1.55] text-body">{w.text}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- how -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-24 flex flex-col gap-11">
+  <div class="flex flex-col gap-4">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">How we deliver</span>
+    <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">{s.stepsTitle}</h2>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-0 border-t-2 border-t-ink">
+    {s.steps.map((st, i) => (
+      <div class="pt-6.5 pr-6 pl-0 pb-0 flex flex-col gap-3 relative">
+        <span class="absolute top-[-9px] left-0 w-4 h-4 rounded-[50%] bg-coral border-[3px] border-paper"></span>
+        <span class="font-mono text-[13px] text-muted">{String(i + 1).padStart(2, "0")}</span>
+        <span class="text-[26px] font-semibold tracking-[-0.03em]">{st.title}</span>
+        <span class="text-[15px] leading-[1.55] text-body">{st.text}</span>
+      </div>
+    ))}
+  </div>
+  <div class="flex flex-wrap gap-2.5 items-center py-4.5 px-5.5 rounded-[20px] bg-white border border-ink/8">
+    <span class="font-mono text-[12px] text-muted mr-1.5">{s.techLabel}</span>
+    {s.tech.map((t) => (<span class="py-2 px-3.5 rounded-full bg-sand text-[14px] font-medium">{t}</span>))}
+  </div>
+</section>
+
+<Faq items={s.faqs} eyebrow={s.label} title="Questions, answered." />
+
+<!-- pairs -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26 flex flex-col gap-6">
+  <h2 class="m-0 text-[clamp(28px,3vw,40px)] font-semibold tracking-[-0.04em]">Pairs well with</h2>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3.5">
+    {pairs.map((p) => (
+      <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] p-5.5 rounded-[22px] bg-white border border-ink/8 no-underline text-ink flex flex-col gap-2 min-h-37.5 hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]" href={p.href}>
+        <span class="text-[18px] font-semibold">{p.title}</span>
+        <span class="text-[14px] leading-[1.5] text-body flex-1">{p.text}</span>
+        <span class="text-[14px] font-medium">Learn more →</span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<CtaBand title={s.cta} />
+</div>

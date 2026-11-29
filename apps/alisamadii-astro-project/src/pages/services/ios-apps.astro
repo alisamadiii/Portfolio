@@ -1,0 +1,21 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ServiceBody from "../../components/service/ServiceBody.astro";
+import IosVisual from "../../components/service/visuals/IosVisual.astro";
+import { seo } from "../../data/site";
+import { serviceSchema, breadcrumbSchema } from "../../data/seo";
+
+const path = "/services/ios-apps";
+const schema = [
+  serviceSchema({ name: "iOS apps", description: seo.pages["service-ios-apps"].description, path }),
+  breadcrumbSchema([
+    { name: "Services", path: "/services" },
+    { name: "iOS apps", path },
+  ]),
+];
+---
+<Layout page="service-ios-apps" nav="Services" bodyClass="bg-paper" schema={schema}>
+  <ServiceBody service="ios-apps">
+    <IosVisual slot="visual" />
+  </ServiceBody>
+</Layout>

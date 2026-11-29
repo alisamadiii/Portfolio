@@ -72,6 +72,7 @@ const preloadFonts = [geistLatin, geistMonoLatin];
     <ClientRouter />
   </head>
   <body class={bodyClass} data-box={boxSizing === "content" ? "content" : undefined}>
+    <slot name="top" />
     <Header active={nav} page={page} overlay={headerOverlay} />
     <slot />
     <Footer />

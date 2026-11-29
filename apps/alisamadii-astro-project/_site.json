@@ -146,6 +146,47 @@
         "title": "Terms of Service | Ali Samadi Agency",
         "description": "The terms for working with Ali Samadi Agency and using this website.",
         "path": "/terms"
+      },
+      "service-ui-ux-design": {
+        "title": "UI/UX Design in Jacksonville | Ali Samadi Agency",
+        "description": "Websites and apps designed around what customers came to do: call, book or order. Reviewed on your phone before anything is built.",
+        "path": "/services/ui-ux-design"
+      },
+      "service-brand-identity": {
+        "title": "Brand Identity & Logo Design in Jacksonville | Ali Samadi Agency",
+        "description": "Logo, colors and type that fit your trade, so your sign, your truck and your website all look like the same business.",
+        "path": "/services/brand-identity"
+      },
+      "service-seo-aeo": {
+        "title": "SEO & AEO in Jacksonville | Ali Samadi Agency",
+        "description": "We set up the technical side so Google and AI assistants can read your business clearly: who you are, what you do, and where.",
+        "path": "/services/seo-aeo"
+      },
+      "service-website-management": {
+        "title": "Website Management & Care Plans | Ali Samadi Agency",
+        "description": "Hosting, updates and daily checks for your website, and a real person to call when something looks off.",
+        "path": "/services/website-management"
+      },
+      "service-custom-web-apps": {
+        "title": "Custom Web Apps & Client Portals | Ali Samadi Agency",
+        "description": "Booking systems, dashboards and client portals: custom web apps for the jobs a template can’t handle.",
+        "path": "/services/custom-web-apps"
+      },
+      "service-ios-apps": {
+        "title": "iOS App Development (Add-on) | Ali Samadi Agency",
+        "description": "Native iPhone apps for rewards, ordering and booking. An add-on for businesses whose customers come back often.",
+        "path": "/services/ios-apps"
+      },
+      "partners": {
+        "title": "Partner Program — Refer a Business, Earn 20% | Ali Samadi Agency",
+        "description": "Know a local business that needs a website? Introduce them to us. When they pay for their website, you earn 20% of the setup fee.",
+        "path": "/partners"
+      },
+      "review": {
+        "title": "Leave a Review | Ali Samadi Agency",
+        "description": "A short guide for past clients: how to leave an honest Google review for Ali Samadi Agency in about two minutes.",
+        "path": "/review",
+        "sitemap": false
       }
     }
   },
@@ -179,7 +220,8 @@
       "clientHub": "https://app.alisamadii.com",
       "booking": "https://cal.com/alisamadii",
       "reviews": "https://www.google.com/maps/place/?q=place_id:ChIJT5scynmXKyIRlwFotSc8Yqc",
-      "writeReview": "https://search.google.com/local/writereview?placeid=ChIJT5scynmXKyIRlwFotSc8Yqc"
+      "writeReview": "https://search.google.com/local/writereview?placeid=ChIJT5scynmXKyIRlwFotSc8Yqc",
+      "partners": "https://partners.alisamadii.com/"
     },
     "socials": [
       {
@@ -316,6 +358,10 @@
               "href": "/journal"
             },
             {
+              "label": "Partners",
+              "href": "/partners"
+            },
+            {
               "label": "Docs",
               "href": "/docs"
             },
@@ -340,6 +386,10 @@
           "href": "/terms"
         }
       ]
+    },
+    "partnerProgram": {
+      "commission": "20%",
+      "commissionText": "20% of the setup fee"
     }
   }
 }

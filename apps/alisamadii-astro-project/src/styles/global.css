@@ -264,3 +264,42 @@
 @keyframes not-found-float {0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 @keyframes journal-pop {from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes journal-bunnys-pop {from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+/* ---- Added in update 2 (Partners, Review, service pages, Home promo bar) ---- */
+@keyframes partners-rise {from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes partners-flow {to{stroke-dashoffset:-30}}
+@keyframes partners-build1 {0%,30%{width:0}40%,100%{width:72%}}
+@keyframes partners-build2 {0%,34%{width:0}44%,100%{width:52%}}
+@keyframes partners-build3 {0%,38%{width:0}48%,100%{width:38%}}
+@keyframes partners-lit {0%,40%{box-shadow:0 0 0 0 color-mix(in srgb, var(--color-coral) 0%, transparent)}46%{box-shadow:0 0 0 10px color-mix(in srgb, var(--color-coral) 25%, transparent)}60%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--color-coral) 0%, transparent)}}
+@keyframes partners-shop {0%,14%{transform:none}20%{transform:translateY(-6px)}26%,100%{transform:none}}
+@keyframes partners-paid {0%,74%{opacity:0;transform:translateY(8px) scale(.6)}80%,94%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+@keyframes partners-you {0%,74%{transform:none}80%{transform:scale(1.08)}86%,100%{transform:none}}
+@keyframes partners-float {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes partners-wave {0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%{transform:rotate(-8deg)}}
+@keyframes partners-type {0%{width:20%}25%{width:45%}50%{width:70%}75%,100%{width:90%}}
+@keyframes partners-coin {0%,20%{transform:translateY(-18px);opacity:0}45%,80%{transform:none;opacity:1}100%{transform:translateY(4px);opacity:0}}
+@keyframes review-rise {from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes review-star {0%,6%{color:var(--color-mist);transform:scale(.8)}10%{color:var(--color-food-mustard);transform:scale(1.25)}14%,92%{color:var(--color-food-mustard);transform:none}100%{color:var(--color-mist);transform:scale(.8)}}
+@keyframes review-line {0%,18%{width:0}30%{width:var(--w)}92%{width:var(--w)}100%{width:0}}
+@keyframes review-line2 {0%,30%{width:0}42%{width:var(--w)}92%{width:var(--w)}100%{width:0}}
+@keyframes review-line3 {0%,42%{width:0}52%{width:var(--w)}92%{width:var(--w)}100%{width:0}}
+@keyframes review-caret {0%,16%{opacity:0}17%,55%{opacity:1}56%,100%{opacity:0}}
+@keyframes review-posted {0%,58%{opacity:0;transform:translateY(8px) scale(.8)}64%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes review-float {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes review-chk {from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes service-ui-ux-design-uxpaint {0%,30%{background:var(--color-mist)}42%,85%{background:var(--c)}100%{background:var(--color-mist)}}
+@keyframes service-ui-ux-design-uxcur {0%{transform:translate(70%,70%)}30%{transform:translate(160px,120px)}45%{transform:translate(300px,95px)}60%{transform:translate(380px,110px)}80%{transform:translate(170px,300px)}100%{transform:translate(70%,70%)}}
+@keyframes service-brand-identity-brmark {0%,8%{transform:scale(.6) rotate(-12deg);opacity:0}18%,88%{transform:none;opacity:1}100%{transform:scale(.9);opacity:0}}
+@keyframes service-brand-identity-brsw {0%,20%{transform:scale(0)}30%,90%{transform:none}100%{transform:scale(0)}}
+@keyframes service-seo-aeo-seoq {0%,4%{width:0}30%,92%{width:29ch}100%{width:0}}
+@keyframes service-seo-aeo-seor {0%,30%{opacity:0;transform:translateY(10px)}38%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes service-seo-aeo-seoai {0%,48%{opacity:0;transform:translateY(10px)}56%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes service-website-management-mglive {0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--color-pest-lime) 60%, transparent)}100%{box-shadow:0 0 0 8px color-mix(in srgb, var(--color-pest-lime) 0%, transparent)}}
+@keyframes service-website-management-mgbar {from{transform:scaleY(0)}to{transform:none}}
+@keyframes service-website-management-mgchk {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes service-custom-web-apps-wabar {0%{transform:scaleY(.2)}25%,85%{transform:none}100%{transform:scaleY(.2)}}
+@keyframes service-ios-apps-iosph {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes service-ios-apps-iospush {0%,20%{opacity:0;transform:translateY(-14px)}28%,80%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateY(-8px)}}
+@keyframes service-ios-apps-iosst {0%,10%{transform:scale(.4)}20%,100%{transform:none}}
+@keyframes home-shine {0%,55%{transform:translateX(0)}85%,100%{transform:translateX(480%)}}
+@keyframes home-newpulse {0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--color-coral) 50%, transparent)}70%,100%{box-shadow:0 0 0 8px color-mix(in srgb, var(--color-coral) 0%, transparent)}}

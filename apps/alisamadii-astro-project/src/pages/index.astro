@@ -4,6 +4,7 @@ import Layout from "../layouts/Layout.astro";
 import Faq from "../components/Faq.astro";
 import CtaBand from "../components/CtaBand.astro";
 import Hero from "../components/home/Hero";
+import PromoBar from "../components/home/PromoBar.astro";
 import { site } from "../data/site";
 import { reviews } from "../data/reviews";
 import shotBunny from "../assets/work/bunnys-donut-shop.png";
@@ -47,6 +48,7 @@ const faq5 = [
 ];
 ---
 <Layout page="home" headerOverlay boxSizing="content" bodyClass="bg-paper">
+<PromoBar slot="top" />
 <div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
 
 <!-- ============ HERO ============ -->

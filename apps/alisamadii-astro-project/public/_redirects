@@ -1,0 +1,5 @@
+# Old alisamadii.com URLs → their new homes (301 keeps search rankings and old links working).
+/services/seo-analytics   /services/seo-aeo   301
+/services/google-ads      /services           301
+/lead-generation          /services           301
+/quote                    /contact            301

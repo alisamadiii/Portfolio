@@ -1,0 +1,182 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { site } from "../data/site";
+
+// Thank-you page for past clients (linked from emails, kept out of search and the sitemap).
+const stars = [0, 0.15, 0.3, 0.45, 0.6];
+const noAi = [
+  { text: "AI reviews all sound alike, and people can tell.", icon: "M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" },
+  { text: "Google may flag them and take them down.", icon: "M5 21V4M5 4h12l-2.5 4.5L17 13H5" },
+  { text: "Length, grammar and polish don’t matter.", icon: "M5 12.5l4.5 4.5L19 7.5" },
+];
+const tips = [
+  { n: "01", title: "Say what we built", text: "Name the project: your website, your store, your newsletter.", tone: "bg-white text-ink", ico: "bg-sand", icon: "M3 4h18v16H3zM3 9h18M7 6.5h.01" },
+  { n: "02", title: "Share what changed", text: "One concrete result you noticed after it went live.", tone: "bg-tint text-ink", ico: "bg-white", icon: "M3 17l6-6 4 4 8-8M15 7h6v6" },
+  { n: "03", title: "Add one real detail", text: "Something that stood out to you while we worked.", tone: "bg-pest-lime text-pest", ico: "bg-white/60", icon: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" },
+  { n: "04", title: "Keep it in your own words", text: "Write it like you’d say it. No templates, no AI.", tone: "bg-ink text-paper", ico: "bg-paper/10", icon: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4" },
+];
+const prompts = [
+  "What did we build, and why did you reach out?",
+  "What was the biggest problem it solved?",
+  "What was working together like?",
+  "Would you recommend us? To what kind of business?",
+];
+---
+<Layout page="review" noindex={true} bodyClass="bg-paper">
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- 1 · Hero -->
+<section class="max-w-[1440px] my-0 mx-auto px-[clamp(20px,4vw,40px)] pt-14 pb-20 grid grid-cols-[repeat(auto-fit,minmax(min(100%,460px),1fr))] gap-[clamp(40px,5vw,72px)] items-center">
+  <div class="flex flex-col gap-5.5 items-start">
+    <span class="animate-[review-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] inline-flex items-center gap-2 py-2 px-3.5 rounded-full bg-tint text-coral-ink text-[13px] font-medium motion-reduce:animate-[none]">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" class="fill-coral"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.2 1.7-2 3.1-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"></path></svg>Thank you
+    </span>
+    <h1 class="animate-[review-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.08s] m-0 text-[clamp(40px,4.6vw,64px)] leading-none font-semibold tracking-[-0.05em] motion-reduce:animate-[none]">Would you leave us a <span class="text-coral-deep">quick review?</span></h1>
+    <p class="animate-[review-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.16s] m-0 text-[19px] leading-[1.55] text-body max-w-[480px] motion-reduce:animate-[none]">It takes about two minutes, and it helps a small Jacksonville agency get found by the next business owner.</p>
+    <div class="animate-[review-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.24s] flex gap-2.5 flex-wrap motion-reduce:animate-[none]">
+      <a class="group/btn inline-flex items-center justify-center gap-2.5 min-h-14 py-0 px-7 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-2px)]" href={site.links.writeReview} target="_blank" rel="noopener">Write your review on Google
+        <svg class="[transition:transform_.2s] group-hover/btn:[transform:translate(2px,-2px)]" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+      </a>
+      <a class="group/btn inline-flex items-center justify-center gap-2.5 min-h-14 py-0 px-7 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-2px)]" href="#tips">Tips first</a>
+    </div>
+    <span class="animate-[review-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.24s] inline-flex items-center gap-2 text-[14px] text-muted motion-reduce:animate-[none]">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg>About 2 minutes · Opens Google in a new tab
+    </span>
+  </div>
+
+  <!-- animated review card -->
+  <div class="animate-[review-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.16s] relative flex justify-center items-center p-[clamp(28px,4vw,56px)] rounded-[36px] bg-sand min-h-105 overflow-hidden motion-reduce:animate-[none]" role="img" aria-label="A five-star review being written">
+    <div class="absolute -right-22.5 -bottom-27.5 w-75 h-75 rounded-[50%] border-[54px] border-coral/25" aria-hidden="true"></div>
+    <div class="relative w-[min(100%,420px)] rounded-[26px] bg-white p-6.5 flex flex-col gap-4.5 shadow-[0_40px_80px_-50px_color-mix(in_srgb,var(--color-ink)_50%,transparent)]">
+      <div class="flex items-center gap-3">
+        <span class="w-11 h-11 rounded-[50%] bg-handy-yellow text-handy flex items-center justify-center font-bold">You</span>
+        <span class="flex flex-col gap-0.5"><span class="text-[15px] font-semibold">Your review</span><span class="text-[13px] text-faint">Ali Samadi Agency · Jacksonville</span></span>
+      </div>
+      <div class="flex gap-1" aria-hidden="true">
+        {stars.map((d) => (
+          <svg class="text-mist animate-[review-star_8s_cubic-bezier(.3,1.4,.5,1)_infinite] [animation-delay:var(--d)] motion-reduce:animate-none motion-reduce:text-food-mustard" style={`--d: ${d}s`} width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"></path></svg>
+        ))}
+      </div>
+      <div class="flex flex-col gap-2.5 min-h-16.5">
+        <span class="flex items-center gap-[3px]"><span class="w-[0] animate-[review-line_8s_ease-in-out_infinite] [--w:92%] [animation-delay:.2s] block h-2.5 rounded-[5px] bg-ink motion-reduce:animate-[none] motion-reduce:w-[92%]"></span><span class="animate-[review-caret_8s_steps(1)_infinite] w-0.5 h-4 bg-coral motion-reduce:animate-[none]"></span></span>
+        <span class="w-[0] animate-[review-line_8s_ease-in-out_infinite] [--w:78%] [animation-delay:.2s] [animation-name:review-line2] block h-2.5 rounded-[5px] bg-smoke motion-reduce:animate-[none] motion-reduce:w-[78%]"></span>
+        <span class="w-[0] animate-[review-line_8s_ease-in-out_infinite] [--w:54%] [animation-delay:.2s] [animation-name:review-line3] block h-2.5 rounded-[5px] bg-smoke motion-reduce:animate-[none] motion-reduce:w-[54%]"></span>
+      </div>
+      <div class="flex justify-between items-center gap-2.5">
+        <span class="font-mono text-[11px] tracking-[.05em] text-faint">IN YOUR OWN WORDS</span>
+        <span class="animate-[review-posted_8s_cubic-bezier(.3,1.4,.5,1)_infinite] inline-flex items-center gap-1.5 py-[7px] px-3 rounded-full bg-pest text-pest-lime text-[13px] font-semibold motion-reduce:animate-[none] motion-reduce:opacity-100">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Posted
+        </span>
+      </div>
+    </div>
+    <span class="animate-[review-float_6s_ease-in-out_infinite] absolute left-6 top-6 py-2 px-3 rounded-[12px] bg-white font-mono text-[11px] tracking-[.04em] text-muted motion-reduce:animate-[none]">~2 MIN</span>
+  </div>
+</section>
+
+<!-- 2 · Please write it yourself -->
+<section class="max-w-[1440px] my-0 mx-auto px-[clamp(20px,4vw,40px)] pb-20">
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-8 items-center p-[clamp(28px,4vw,48px)] rounded-[32px] bg-ink text-paper">
+    <div class="flex gap-4.5 items-start">
+      <span class="flex-none relative w-15 h-15 rounded-[18px] bg-coral text-ink flex items-center justify-center">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3.5l4.5 4.5L10 18.5H5.5V14z"></path><path d="M13.5 6l4.5 4.5"></path><path d="M3 21.5c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0"></path></svg>
+      </span>
+      <div class="flex flex-col gap-2.5">
+        <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-[1.02] font-semibold tracking-[-0.045em] text-paper">Please don’t use AI to write it.</h2>
+        <p class="m-0 text-[17px] leading-[1.55] text-stone">A few honest lines in your own words beat a perfect paragraph.</p>
+      </div>
+    </div>
+    <div class="grid gap-2.5">
+      {noAi.map((n) => (
+        <div class="flex gap-3.5 items-center py-3.5 px-4 rounded-[16px] bg-paper/6">
+          <span class="flex-none w-8 h-8 rounded-[50%] bg-coral/18 text-coral flex items-center justify-center">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={n.icon}></path></svg>
+          </span>
+          <span class="text-[15px] leading-[1.45]">{n.text}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- 3 · What makes a review land -->
+<section class="max-w-[1440px] my-0 mx-auto px-[clamp(20px,4vw,40px)] pb-22 flex flex-col gap-8" id="tips">
+  <div class="flex flex-col gap-3.5">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">What makes a review land</span>
+    <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-[1.02] font-semibold tracking-[-0.045em]">Four small things.</h2>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3.5">
+    {tips.map((t) => (
+      <div class:list={["[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] rounded-[26px] p-6 flex flex-col gap-4.5 min-h-57.5 hover:[transform:translateY(-5px)] hover:shadow-[0_26px_50px_-34px_color-mix(in_srgb,var(--color-ink)_40%,transparent)]", t.tone]}>
+        <div class="flex justify-between items-center">
+          <span class:list={["w-12 h-12 rounded-[14px] flex items-center justify-center", t.ico]}>
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={t.icon}></path></svg>
+          </span>
+          <span class="font-mono text-[13px] opacity-60">{t.n}</span>
+        </div>
+        <div class="mt-auto flex flex-col gap-2">
+          <span class="text-[21px] font-semibold tracking-[-0.025em]">{t.title}</span>
+          <span class="text-[15px] leading-[1.5] opacity-80">{t.text}</span>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- 4 · Not sure where to start -->
+<section class="bg-sand">
+  <div class="max-w-[1440px] my-0 mx-auto px-[clamp(20px,4vw,40px)] py-22 grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] gap-[clamp(32px,5vw,64px)] items-start">
+    <div class="flex flex-col gap-3.5">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Not sure where to start?</span>
+      <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-[1.02] font-semibold tracking-[-0.045em]">Pick one or two. Answer in a sentence.</h2>
+      <p class="m-0 text-[17px] leading-[1.55] text-body max-w-[420px]">Tap the ones you’ll answer. They’re only there to get you going.</p>
+      <span class="font-mono text-[13px] text-muted" data-picked-label aria-live="polite">None picked yet</span>
+    </div>
+    <div class="grid gap-2.5">
+      {prompts.map((q) => (
+        <button class="group/p [transition:background-color_.25s,color_.25s,border-color_.25s,transform_.2s] text-left cursor-pointer flex gap-4 items-center py-4.5 px-5 rounded-[20px] hover:[transform:translateY(-2px)] bg-white text-ink border border-solid border-ink/10 aria-pressed:bg-ink aria-pressed:text-white aria-pressed:border-ink" type="button" data-prompt aria-pressed="false">
+          <span class="flex-none w-7.5 h-7.5 rounded-[50%] flex items-center justify-center border-[1.5px] border-solid border-ink/25 group-aria-pressed/p:border-0 group-aria-pressed/p:bg-coral group-aria-pressed/p:text-ink">
+            <svg class="hidden group-aria-pressed/p:block animate-[review-chk_.3s_cubic-bezier(.3,1.4,.5,1)_both] motion-reduce:animate-[none]" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          </span>
+          <span class="text-[17px] leading-[1.4] font-medium">{q}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Thank you -->
+<section class="max-w-[1440px] my-0 mx-auto px-[clamp(20px,4vw,40px)] pt-22 pb-26">
+  <div class="relative overflow-hidden flex flex-wrap gap-8 items-end justify-between p-[clamp(28px,5vw,64px)] rounded-[36px] bg-coral">
+    <div class="absolute -right-20 -top-20 w-80 h-80 rounded-[50%] border-[56px] border-white/18" aria-hidden="true"></div>
+    <div class="relative flex-[1_1_420px] flex flex-col gap-3.5">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-ink opacity-70">Ready?</span>
+      <h2 class="m-0 text-[clamp(38px,4.6vw,64px)] leading-[.98] font-[650] tracking-[-0.05em]">Thank you, truly.</h2>
+      <p class="m-0 text-[17px] leading-[1.55] max-w-[480px]">Your review means a lot to us. Something not right with your site? Reply to our last email or reach out directly.</p>
+    </div>
+    <div class="relative flex gap-2.5 flex-wrap">
+      <a class="group/btn inline-flex items-center justify-center gap-2.5 min-h-14 py-0 px-7 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-2px)]" href={site.links.writeReview} target="_blank" rel="noopener">Write your review on Google
+        <svg class="[transition:transform_.2s] group-hover/btn:[transform:translate(2px,-2px)]" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+      </a>
+      <a class="group/btn inline-flex items-center justify-center gap-2.5 min-h-14 py-0 px-7 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-white/55 text-ink hover:[transform:translateY(-2px)]" href={`mailto:${site.email}`}>Email us instead</a>
+    </div>
+  </div>
+</section>
+</div>
+<script>
+  // "Not sure where to start?": tap prompts to tick them; the counter keeps it feeling small.
+  document.addEventListener("astro:page-load", () => {
+    const label = document.querySelector<HTMLElement>("[data-picked-label]");
+    const prompts = [...document.querySelectorAll<HTMLButtonElement>("[data-prompt]")];
+    if (!label || !prompts.length) return;
+    const update = () => {
+      const n = prompts.filter((p) => p.getAttribute("aria-pressed") === "true").length;
+      label.textContent = n ? `${n} picked · that’s plenty` : "None picked yet";
+    };
+    prompts.forEach((p) =>
+      p.addEventListener("click", () => {
+        p.setAttribute("aria-pressed", p.getAttribute("aria-pressed") === "true" ? "false" : "true");
+        update();
+      }),
+    );
+  });
+</script>
+</Layout>

@@ -1,0 +1,25 @@
+---
+// Hero picture for /services/ios-apps: an iPhone rewards app with an order notification.
+const stamps = Array.from({ length: 10 }, (_, i) => i);
+const reorder = ["Classic glaze", "Maple bar", "Box of 12"];
+---
+<div class="flex-[1_1_420px] max-w-[520px] relative flex justify-center items-center aspect-[5/4] rounded-[26px] bg-sand overflow-hidden" aria-hidden="true">
+  <div class="absolute -right-15 -bottom-20 w-65 h-65 rounded-[50%] border-[48px] border-coral/28"></div>
+  <div class="animate-[service-ios-apps-iosph_6s_ease-in-out_infinite] relative h-[88%] aspect-[9/19] rounded-[36px] bg-device p-2 shadow-[0_40px_70px_-40px_color-mix(in_srgb,var(--color-ink)_70%,transparent)] motion-reduce:animate-[none]">
+    <div class="w-full h-full rounded-[29px] bg-glaze-paper overflow-hidden flex flex-col pt-7.5 px-3 pb-3 gap-2.5 relative">
+      <span class="absolute top-[9px] left-[50%] [transform:translateX(-50%)] w-[34%] h-3.5 rounded-full bg-device"></span>
+      <span class="text-[10px] text-glaze-muted">Good morning</span>
+      <span class="text-[16px] font-bold tracking-[-0.03em] text-glaze-ink">Rewards</span>
+      <div class="rounded-[14px] bg-glaze-pink text-white p-2.5 flex flex-col gap-1.5">
+        <span class="text-[18px] font-extrabold tracking-[-0.04em]">7 of 10</span>
+        <span class="flex gap-[3px]">{stamps.map((i) => <span class:list={["animate-[service-ios-apps-iosst_6s_cubic-bezier(.3,1.4,.5,1)_infinite] [animation-delay:var(--d)] flex-1 aspect-square rounded-[50%] motion-reduce:animate-[none]", i < 7 ? "bg-white" : "bg-white/30"]} style={`--d: ${(0.4 + i * 0.08).toFixed(2)}s`}></span>)}</span>
+      </div>
+      {reorder.map((ro) => (
+        <span class="flex items-center gap-2 p-2 rounded-[12px] bg-white text-[10px] text-glaze-ink"><span class="w-5 h-5 rounded-[6px] bg-glaze-yellow"></span><span class="flex-1">{ro}</span><span class="text-glaze-pink font-semibold">Reorder</span></span>
+      ))}
+    </div>
+  </div>
+  <span class="animate-[service-ios-apps-iospush_6s_cubic-bezier(.3,1.3,.5,1)_infinite] absolute left-[4%] top-[8%] flex gap-2.5 items-center py-2.5 px-3.5 rounded-[16px] bg-white/92 shadow-[0_20px_40px_-24px_color-mix(in_srgb,var(--color-ink)_50%,transparent)] text-[12px] max-w-[46%] motion-reduce:animate-[none]">
+    <span class="w-7 h-7 rounded-[8px] bg-glaze-pink flex-none"></span><span><strong class="block">Your order is ready</strong>Pickup at the counter</span>
+  </span>
+</div>

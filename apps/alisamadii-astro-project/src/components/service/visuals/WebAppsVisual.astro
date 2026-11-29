@@ -1,0 +1,27 @@
+---
+// Hero picture for /services/custom-web-apps: a small app dashboard.
+const menu = ["Dashboard", "Requests", "Customers", "Settings"];
+const chart = [40, 62, 48, 80, 56, 92, 70];
+const rows = [
+  { t: "New request · Kitchen repair", tag: "New", tone: "bg-tint text-coral-ink" },
+  { t: "Booked · Fence install", tag: "Booked", tone: "bg-pest-ok text-handy-ok-ink" },
+];
+---
+<div class="flex-[1_1_420px] max-w-[520px] rounded-[26px] bg-white border border-ink/8 overflow-hidden grid grid-cols-[30%_1fr] shadow-[0_40px_80px_-48px_color-mix(in_srgb,var(--color-ink)_50%,transparent)] aspect-[5/4]" aria-hidden="true">
+  <div class="bg-ink py-4.5 px-3.5 flex flex-col gap-2">
+    <span class="text-[15px] font-bold text-paper tracking-[-0.03em] mb-2">Your app<span class="text-coral">.</span></span>
+    {menu.map((m, i) => <span class:list={["py-2 px-2.5 rounded-[10px] text-[12px]", i === 0 ? "bg-coral text-ink" : "text-stone"]}>{m}</span>)}
+  </div>
+  <div class="p-4.5 flex flex-col gap-3.5 bg-paper">
+    <div class="grid grid-cols-[1fr_1fr] gap-2">
+      <span class="p-3 rounded-[14px] bg-white border border-ink/8 flex flex-col gap-1"><span class="text-[11px] text-faint">New requests</span><span class="text-[26px] font-bold tracking-[-0.04em]">12</span></span>
+      <span class="p-3 rounded-[14px] bg-coral flex flex-col gap-1"><span class="text-[11px]">Booked today</span><span class="text-[26px] font-bold tracking-[-0.04em]">5</span></span>
+    </div>
+    <div class="flex-1 flex items-end gap-1.5 p-3 rounded-[14px] bg-white border border-ink/8">
+      {chart.map((v, i) => <span class="[transform-origin:bottom] animate-[service-custom-web-apps-wabar_4s_cubic-bezier(.2,.75,.2,1)_infinite] [animation-delay:var(--d)] h-(--h) flex-1 rounded-t-[6px] rounded-b-[2px] bg-ink motion-reduce:animate-[none]" style={`--h: ${v}%; --d: ${(i * 0.08).toFixed(2)}s`}></span>)}
+    </div>
+    {rows.map((r) => (
+      <span class="flex items-center gap-2.5 py-2.5 px-3 rounded-[12px] bg-white border border-ink/8 text-[12px]"><span class="w-6 h-6 rounded-[50%] bg-sand"></span><span class="flex-1">{r.t}</span><span class:list={["py-[3px] px-2 rounded-full text-[11px]", r.tone]}>{r.tag}</span></span>
+    ))}
+  </div>
+</div>

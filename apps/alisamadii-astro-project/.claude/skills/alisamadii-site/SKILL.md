@@ -24,13 +24,20 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 | Privacy / Terms text | `src/components/legal/LegalDoc.astro` (both documents; `/privacy` and `/terms` are thin wrappers) |
 | "Follow the journey" signup logic | `src/scripts/journey-signup.ts` |
 | "Keep reading" cards under blog posts | `src/data/posts.ts` |
+| Service pages copy (all 7 under `/services/*`) | `src/data/services.ts` (one entry per service) |
+| Service page layout (switcher, sections) | `src/components/service/ServiceBody.astro` |
+| A service page's hero picture | `src/components/service/visuals/<Name>Visual.astro` |
+| Partner program rate/text, partners site link | `_site.json` → `variables.partnerProgram`, `variables.links.partners` |
+| Home promo bar (above the header) | `src/components/home/PromoBar.astro` |
+| Google "write a review" link | `_site.json` → `variables.links.writeReview` |
+| Old URL redirects | `public/_redirects` (Netlify) |
 
 ## Pages (route → file, `_site.json` key)
 | Route | File | Key |
 |---|---|---|
 | `/` | `src/pages/index.astro` (hero island: `src/components/home/`) | `home` |
 | `/services` | `services.astro` | `services` |
-| `/services/web-development` | `services/web-development.astro` (service page template) | `service-web-development` |
+| `/services/<slug>` | `services/<slug>.astro`, 7 thin pages: web-development, ui-ux-design, brand-identity, seo-aeo, website-management, custom-web-apps, ios-apps | `service-<slug>` |
 | `/pricing` | `pricing.astro` (quote builder, **no prices**) | `pricing` |
 | `/work` | `work.astro` | `work` |
 | `/about` | `about.astro` | `about` |
@@ -47,6 +54,8 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 | `/docs/client-hub/getting-started` | `docs/client-hub/getting-started.astro` (doc template) | `doc-getting-started` |
 | `/journal` | `journal.astro` | `journal` |
 | `/journal/bunnys-donut-shop` | `journal/bunnys-donut-shop.astro` (journal entry template) | `journal-bunnys` |
+| `/partners` | `partners.astro` (links out to partners.alisamadii.com) | `partners` |
+| `/review` | `review.astro` (noindex, not in sitemap; for past clients) | `review` |
 | `/privacy`, `/terms` | `privacy.astro`, `terms.astro` | `privacy`, `terms` |
 | 404 | `404.astro` | `not-found` |
 
@@ -58,6 +67,10 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 change its content, add its `seo.pages` entry, and link it from the index page (blog/journal/docs/locations
 cards currently all point at the single existing example). For blog posts also add a card to
 `src/data/posts.ts`.
+
+**New service page:** add an entry to `src/data/services.ts` (it appears in every service page's switcher
+automatically), add a hero picture in `src/components/service/visuals/`, copy one of
+`src/pages/services/*.astro`, and add `seo.pages.service-<slug>` to `_site.json`.
 
 **New photo:** put it in `src/assets/…` and render it with `<Image src={…} alt="…" widths={[…]} sizes="…" />`.
 

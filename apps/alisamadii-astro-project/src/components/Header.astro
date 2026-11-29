@@ -4,13 +4,14 @@ import { navLinks, site, type NavKey } from "../data/site";
 interface Props {
   active?: NavKey;
   page?: string;
-  /** Float over the page's first section (Home draws its hero canvas behind the header) */
+  /** Float over the page's first section (Home draws its hero canvas behind the header). It keeps its place in the
+   * flow (no top offset), so anything in the Layout's `top` slot (Home's promo bar) stays above it. */
   overlay?: boolean;
 }
 const { active = "", page = "", overlay = false } = Astro.props;
 const links = navLinks(active, page);
 ---
-<header class:list={["w-full font-sans text-ink z-20", overlay ? "absolute top-0 left-0" : "relative"]} data-header>
+<header class:list={["w-full font-sans text-ink z-20", overlay ? "absolute left-0" : "relative"]} data-header>
   <div class="max-w-[1440px] mx-auto py-5.5 px-[clamp(20px,4vw,40px)] box-border flex items-center justify-between gap-4">
     <a class="no-underline text-ink text-[26px] font-bold tracking-[-0.04em]" href="/">{site.short}<span class="text-coral">.</span></a>
 

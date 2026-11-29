@@ -1,0 +1,21 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ServiceBody from "../../components/service/ServiceBody.astro";
+import UxVisual from "../../components/service/visuals/UxVisual.astro";
+import { seo } from "../../data/site";
+import { serviceSchema, breadcrumbSchema } from "../../data/seo";
+
+const path = "/services/ui-ux-design";
+const schema = [
+  serviceSchema({ name: "UI/UX design", description: seo.pages["service-ui-ux-design"].description, path }),
+  breadcrumbSchema([
+    { name: "Services", path: "/services" },
+    { name: "UI/UX design", path },
+  ]),
+];
+---
+<Layout page="service-ui-ux-design" nav="Services" bodyClass="bg-paper" schema={schema}>
+  <ServiceBody service="ui-ux-design">
+    <UxVisual slot="visual" />
+  </ServiceBody>
+</Layout>
