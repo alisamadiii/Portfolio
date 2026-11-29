@@ -1,0 +1,117 @@
+---
+// Docs search dialog. Opens from any [data-search-open] element, ⌘K / Ctrl+K or "/".
+// Fixed to the viewport (never moves the page), locks page scroll while open, results scroll inside the dialog.
+import { render } from "astro:content";
+import { getDocsFlat, docHref, docGroup, groupLabel, docIcons } from "../../data/docs";
+
+const docs = await getDocsFlat();
+const results = await Promise.all(
+  docs.map(async (d) => {
+    const { headings } = await render(d);
+    const group = groupLabel(docGroup(d)) + (d.data.section ? ` · ${d.data.section}` : "");
+    const words = [d.data.title, group, d.data.description, ...headings.filter((h) => h.depth === 2).map((h) => h.text)];
+    return { href: docHref(d), title: d.data.title, group, icon: docIcons[d.data.icon] ?? docIcons.start, index: words.join(" ").toLowerCase() };
+  }),
+);
+
+const kbd = "font-mono text-[11px] py-0.5 px-1.5 rounded-[6px] border border-ink/18 border-b-2 bg-white text-body";
+---
+<div class="[&[hidden]]:hidden font-sans text-ink antialiased animate-[docs-fade_.2s_ease-out_both] fixed inset-0 bg-ink/45 z-50 flex justify-center items-start pt-[max(16px,10vh)] pb-4 px-4" data-search hidden>
+  <button class="absolute inset-0 bg-transparent border-0 cursor-default" type="button" aria-label="Close search" data-search-close></button>
+  <div class="animate-[docs-drop_.28s_cubic-bezier(.2,.75,.2,1)_both] relative w-full max-w-[640px] max-h-full flex flex-col rounded-[22px] bg-white shadow-[0_40px_80px_-30px_color-mix(in_srgb,var(--color-black)_50%,transparent)] overflow-hidden" role="dialog" aria-modal="true" aria-label="Search docs">
+    <div class="flex items-center gap-3 px-4.5 border-b border-ink/8 flex-none">
+      <svg class="text-muted" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4-4"></path></svg>
+      <label class="absolute w-[1px] h-[1px] overflow-hidden [clip:rect(0_0_0_0)]" for="dq">Search docs</label>
+      <input class="focus:outline-none flex-1 min-w-0 min-h-15.5 border-0 bg-transparent text-[17px]" id="dq" type="search" autocomplete="off" placeholder="Search the docs…" data-search-input />
+      <kbd class={kbd}>esc</kbd>
+    </div>
+    <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2">
+      {results.map((r, i) => (
+        <a class="group [&[hidden]]:hidden [transition:background-color_.15s] flex items-center gap-3 py-3 px-3.5 rounded-[12px] no-underline text-ink data-[active]:bg-tint" href={r.href} data-result={r.index} data-active={i === 0 ? "" : undefined} hidden={i >= 6}>
+          <span class="w-7.5 h-7.5 rounded-[8px] bg-sand flex items-center justify-center flex-none"><svg class="text-coral-deep" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon}></path></svg></span>
+          <span class="flex-1 min-w-0 flex flex-col gap-[1px]"><span class="text-[15px] font-medium">{r.title}</span><span class="font-mono text-[11px] text-faint">{r.group}</span></span>
+          <kbd class:list={[kbd, "hidden group-data-[active]:inline"]}>↵</kbd>
+        </a>
+      ))}
+      <div class="p-7 text-center text-[15px] text-muted" data-search-none hidden>No guides match “<span data-search-q></span>”. Try “reviews” or “orders”.</div>
+    </div>
+    <div class="flex-none flex gap-4 py-3 px-4.5 border-t border-ink/8 bg-paper text-[12px] text-muted flex-wrap">
+      <span><kbd class={kbd}>↑</kbd> <kbd class={kbd}>↓</kbd> navigate</span><span><kbd class={kbd}>↵</kbd> open</span><span><kbd class={kbd}>esc</kbd> close</span><span class="font-mono ml-auto max-sm:hidden">{results.length} guides</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const overlay = document.querySelector<HTMLElement>("[data-search]");
+    const input = document.querySelector<HTMLInputElement>("[data-search-input]");
+    if (!overlay || !input) return;
+    const results = [...overlay.querySelectorAll<HTMLAnchorElement>("[data-result]")];
+    const none = overlay.querySelector<HTMLElement>("[data-search-none]")!;
+    const qOut = overlay.querySelector<HTMLElement>("[data-search-q]")!;
+    const root = document.documentElement;
+    const ac = new AbortController();
+    const { signal } = ac;
+    let shown: HTMLAnchorElement[] = [];
+    let sel = 0;
+    let opener: HTMLElement | null = null;
+
+    const highlight = () => {
+      results.forEach((r) => r.toggleAttribute("data-active", r === shown[sel]));
+      shown[sel]?.scrollIntoView({ block: "nearest" });
+    };
+    const filter = () => {
+      const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let n = 0;
+      shown = results.filter((r) => {
+        const hit = terms.length ? terms.every((t) => r.dataset.result!.includes(t)) : n++ < 6;
+        r.hidden = !hit;
+        return hit;
+      });
+      sel = 0;
+      qOut.textContent = input.value;
+      none.hidden = shown.length > 0;
+      highlight();
+    };
+    // Lock page scroll without a layout jump (pad by the scrollbar width the lock removes).
+    const lock = (on: boolean) => {
+      root.style.paddingRight = on ? `${innerWidth - root.clientWidth}px` : "";
+      root.style.overflow = on ? "hidden" : "";
+    };
+    const open = () => {
+      if (!overlay.hidden) { input.focus(); return; }
+      opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      input.value = "";
+      filter();
+      lock(true);
+      overlay.hidden = false;
+      input.focus({ preventScroll: true });
+    };
+    const close = () => {
+      if (overlay.hidden) return;
+      overlay.hidden = true;
+      lock(false);
+      opener?.focus({ preventScroll: true });
+    };
+
+    document.querySelectorAll("[data-search-open]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); open(); }, { signal }));
+    overlay.querySelector("[data-search-close]")?.addEventListener("click", close, { signal });
+    input.addEventListener("input", filter, { signal });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); highlight(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(sel - 1, 0); highlight(); }
+      else if (e.key === "Enter") { e.preventDefault(); shown[sel]?.click(); }
+    }, { signal });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !overlay.hidden) { e.preventDefault(); close(); return; }
+      const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
+      const shortcut = ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing);
+      if (!shortcut) return;
+      e.preventDefault();
+      open();
+    }, { signal });
+
+    document.addEventListener("astro:before-swap", () => { ac.abort(); lock(false); }, { once: true });
+  });
+</script>

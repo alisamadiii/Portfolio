@@ -1,36 +1,53 @@
 ---
 import { Image } from "astro:assets";
 import Layout from "../../layouts/Layout.astro";
+import AuthorAvatar from "../../components/AuthorAvatar.astro";
+import ZoomImage from "../../components/ZoomImage.astro";
 import { seo } from "../../data/site";
 import { articleSchema, breadcrumbSchema } from "../../data/seo";
-import photo from "../../assets/journal/bunnys-donut-shop.jpg";
+import photo from "../../assets/journal/bunnys-donut-shop/cover.jpg";
+import before from "../../assets/journal/bunnys-donut-shop/before.jpg";
+import after from "../../assets/journal/bunnys-donut-shop/after.jpg";
+import boxBuilder from "../../assets/journal/bunnys-donut-shop/box-builder.jpg";
+import hubHome from "../../assets/journal/bunnys-donut-shop/hub-home.jpg";
+import hubEditor from "../../assets/journal/bunnys-donut-shop/hub-editor.jpg";
+import hubPublish from "../../assets/journal/bunnys-donut-shop/hub-publish.jpg";
+import { contactFor } from "../../data/contact";
+import { project } from "../../data/projects";
+import { reviews } from "../../data/reviews";
 
 const path = "/journal/bunnys-donut-shop";
+const bunnys = project("bunnys-donut-shop");
+const review = reviews.find((r) => r.name === "Bunny’s Donut Shop");
 const title = "Bunny’s Donut Shop";
+const published = "2026-11-17";
 
 const facts = [
   { k: "Built", v: "Custom hand-coded site", bg: "bg-ink", ink: "text-paper", muted: "text-stone" },
   { k: "Kept", v: "Wix online ordering", bg: "bg-white", ink: "text-ink", muted: "text-faint" },
   { k: "Added", v: "Donut box builder", bg: "bg-bunny", ink: "text-bunny-ink", muted: "text-bunny-muted" },
-  { k: "Live", v: "bunnysdonutshop.com", bg: "bg-white", ink: "text-ink", muted: "text-faint" },
+  { k: "Live", v: bunnys.host, href: bunnys.url, bg: "bg-white", ink: "text-ink", muted: "text-faint" },
 ];
 
 // Accordion: one step open at a time, the first one open on load.
 const steps = [
-  { title: "Visit & photos", text: "Met Khai at the shop, took photos of the donuts and the space, and listed what the site needed." },
-  { title: "Design preview", text: "A full preview of the new site to review before anything was paid." },
-  { title: "Box builder + Wix ordering", text: "Built a box builder for half dozens and dozens that sends the order into their existing Wix checkout." },
-  { title: "Launch", text: "Went live at bunnysdonutshop.com, hosted and looked after by us." },
+  { title: "Showed the preview", date: "Nov 11", text: "Walked into the shop with a full preview of the new site. They loved it, but it was a busy morning, so they asked me to come back another day." },
+  { title: "Found a time", date: "Nov 12", text: "Messaged them again. That day didn’t work either, so we booked Tuesday at 8 AM." },
+  { title: "Build day + Wix ordering", date: "Nov 17", text: "Back at the shop at 8 AM. Built everything that day, including the box builder for half dozens and dozens that sends the order into their existing Wix checkout." },
+  { title: "Launch", date: "Nov 17", text: "Published the same day at bunnysdonutshop.com. It’s been live ever since, hosted and looked after by us." },
 ].map((s, i) => ({ ...s, n: String(i + 1).padStart(2, "0"), on: i === 0 }));
 
 const edits = [
-  { n: "01", t: "Log in to the Client Hub" },
-  { n: "02", t: "Change hours, photos or menu items" },
-  { n: "03", t: "Save. The site updates." },
+  { n: "01", t: "Log in to the Client Hub", d: "Home shows whether the site is up, visitors, top pages and Google reviews.", img: hubHome, alt: "Bunny’s Donut Shop in the Client Hub: site status, analytics with visitors and top pages, and Google reviews" },
+  { n: "02", t: "Describe the change", d: "Text, photos and hours: tell the AI what to change and watch it in the live preview. Menu items, prices and orders stay in Bunny’s Wix account: change them there and the website shows them right away.", img: hubEditor, alt: "The Client Hub editor with the AI chat on the left and a live preview of the Bunny’s homepage on the right" },
+  { n: "03", t: "Publish", d: "One click puts the change live. Every version is saved, so nothing is lost.", img: hubPublish, alt: "The Publish these changes dialog in the Client Hub, with Keep editing and Publish buttons" },
 ];
 
+const boxFacts = ["Dozen or half dozen", "Tap a donut to take it out", "Goes straight to Wix checkout"];
+const shot = { widths: [640, 960, 1280, 1800, 2400], sizes: "(min-width: 1440px) 1360px, 100vw" };
+
 const schema = [
-  articleSchema({ title, description: seo.pages["journal-bunnys"].description, path, image: photo.src }),
+  articleSchema({ title, description: seo.pages["journal-bunnys"].description, path, date: published, image: photo.src }),
   breadcrumbSchema([
     { name: "Journal", path: "/journal" },
     { name: title, path },
@@ -42,12 +59,12 @@ const schema = [
 <!-- Header -->
 <header class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pt-12 pb-10 flex flex-col gap-5">
   <a class="inline-flex items-center gap-2 text-muted no-underline text-[15px] min-h-11" href="/journal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Journal</a>
-  <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">#01 · Food · Bakery · Jacksonville</span>
+  <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">#02 · Food · Bakery · Jacksonville</span>
   <h1 class="m-0 text-[clamp(44px,6vw,84px)] leading-[.95] font-semibold tracking-[-0.055em]">Bunny’s Donut Shop</h1>
   <p class="m-0 leading-[1.65] text-body text-[20px]">A custom website for a family-owned donut shop, built around the Wix ordering they already used.</p>
   <div class="flex items-center gap-3 text-[14px] text-muted">
-    <span class="w-9 h-9 rounded-[50%] bg-ink text-paper flex items-center justify-center font-semibold text-[14px]">A</span>
-    <span>Ali Samadi · [Date]</span>
+    <AuthorAvatar class="w-9 h-9" />
+    <span>Ali Samadi · <time datetime={published}>Nov 17, 2026</time></span>
   </div>
 </header>
 
@@ -70,12 +87,19 @@ const schema = [
 <!-- Quick facts -->
 <section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pb-16">
   <div class="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-2.5">
-    {facts.map((f) => (
-      <div class:list={["py-4 px-4.5 rounded-[20px] flex flex-col gap-1.5", f.bg]}>
-        <span class:list={["font-mono text-[12px] tracking-[.05em] uppercase", f.muted]}>{f.k}</span>
-        <span class:list={["text-[16px] font-semibold leading-[1.3]", f.ink]}>{f.v}</span>
-      </div>
-    ))}
+    {facts.map((f) =>
+      f.href ? (
+        <a class:list={["group [transition:box-shadow_.25s,transform_.25s] min-w-0 py-4 px-4.5 rounded-[20px] flex flex-col gap-1.5 no-underline hover:[transform:translateY(-2px)] hover:shadow-[0_18px_36px_-24px_color-mix(in_srgb,var(--color-ink)_45%,transparent)]", f.bg]} href={f.href} target="_blank" rel="noopener">
+          <span class:list={["font-mono text-[12px] tracking-[.05em] uppercase flex items-center gap-2", f.muted]}><span class="relative flex w-2 h-2"><span class="absolute inset-0 rounded-[50%] bg-art-green-700 opacity-60 animate-ping motion-reduce:animate-none"></span><span class="relative w-2 h-2 rounded-[50%] bg-art-green-700"></span></span>{f.k}<svg class="ml-auto text-ink flex-none [transition:transform_.25s] group-hover:[transform:translate(2px,-2px)]" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg></span>
+          <span class:list={["text-[16px] font-semibold leading-[1.3] min-w-0 block truncate underline decoration-ink/25 underline-offset-[4px] group-hover:decoration-ink", f.ink]}>{f.v}</span>
+        </a>
+      ) : (
+        <div class:list={["py-4 px-4.5 rounded-[20px] flex flex-col gap-1.5", f.bg]}>
+          <span class:list={["font-mono text-[12px] tracking-[.05em] uppercase", f.muted]}>{f.k}</span>
+          <span class:list={["text-[16px] font-semibold leading-[1.3]", f.ink]}>{f.v}</span>
+        </div>
+      )
+    )}
   </div>
 </section>
 
@@ -88,13 +112,9 @@ const schema = [
 
 <!-- Before / after (the range input sets --pos) -->
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-20">
-  <div class="relative rounded-[28px] overflow-hidden aspect-[16/9] bg-shade select-none [--pos:50%]" data-compare>
-    <div class="absolute inset-0 bg-shade-2 flex items-center justify-center flex-col gap-2 text-muted-2">
-      <span class="font-mono text-[13px]">[ Drop old site / Google listing screenshot ]</span>
-    </div>
-    <div class="absolute inset-0 bg-bunny-green flex items-center justify-center [clip-path:inset(0_0_0_var(--pos))]">
-      <span class="font-mono text-[13px] text-bunny">[ Drop new bunnysdonutshop.com screenshot ]</span>
-    </div>
+  <div class="relative rounded-[28px] overflow-hidden aspect-[2400/1517] bg-shade select-none border border-ink/8 [--pos:50%]" data-compare>
+    <Image class="absolute inset-0 w-full h-full object-cover object-top block" src={before} alt="The old Bunny’s Donut Shop homepage on Wix: a donut photo with “Delicious Donut Shop in Jacksonville FL” and an Order Online button" widths={shot.widths} sizes={shot.sizes} loading="lazy" draggable="false" />
+    <Image class="absolute inset-0 w-full h-full object-cover object-top block [clip-path:inset(0_0_0_var(--pos))]" src={after} alt="The new bunnysdonutshop.com homepage: green hero with a neon “donut worry be happy” sign, Google rating, opening hours, Order online and Call buttons, and a row of donut photos" widths={shot.widths} sizes={shot.sizes} loading="lazy" draggable="false" />
     <div class="absolute top-0 bottom-0 left-[var(--pos)] w-0.5 bg-white [transform:translateX(-1px)] pointer-events-none" aria-hidden="true">
       <span class="absolute top-[50%] left-[50%] w-12 h-12 -mt-6 -ml-6 rounded-[50%] bg-white shadow-[0_8px_24px_color-mix(in_srgb,var(--color-black)_25%,transparent)] flex items-center justify-center text-ink">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"></path></svg>
@@ -122,7 +142,7 @@ const schema = [
       >
         <span class="w-10 h-10 rounded-[50%] flex-none flex items-center justify-center font-mono text-[14px] bg-chip text-muted group-data-[state=open]:bg-coral group-data-[state=open]:text-ink">{s.n}</span>
         <span class="flex flex-col gap-1.5 flex-1">
-          <span class="flex justify-between gap-3 flex-wrap"><span class="text-[18px] font-semibold">{s.title}</span><span class="font-mono text-[13px] text-faint">[Date]</span></span>
+          <span class="flex justify-between gap-3 flex-wrap"><span class="text-[18px] font-semibold">{s.title}</span><span class="font-mono text-[13px] text-faint">{s.date}</span></span>
           <span class="animate-[journal-bunnys-pop_.5s_cubic-bezier(.2,.9,.3,1.3)] text-[16px] leading-[1.55] text-body" data-step-text hidden={!s.on}>{s.text}</span>
         </span>
       </button>
@@ -130,23 +150,43 @@ const schema = [
   </div>
 </section>
 
+<!-- The box builder (the part the client liked most) -->
+<section class="bg-bunny">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-22 flex flex-col gap-9">
+    <div class="flex flex-col gap-3.5 max-w-[680px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-bunny-muted">03 · The favorite</span>
+      <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-none font-semibold tracking-[-0.045em] text-bunny-ink">Fill your dozen.</h2>
+      <p class="m-0 text-[18px] leading-[1.65] text-bunny-ink">Customers tap flavors to pack a dozen or a half dozen, and the pink box fills up as they go. One tap on <strong>Add to order</strong> sends the whole box into the Wix checkout Bunny’s already used.</p>
+      <p class="m-0 text-[18px] leading-[1.65] text-bunny-ink">When we showed it to the team, this was the part they got most excited about.</p>
+    </div>
+    <figure class="m-0 flex flex-col gap-5">
+      <div class="rounded-[28px] overflow-hidden border border-bunny-ink/12 bg-white shadow-[0_40px_80px_-40px_color-mix(in_srgb,var(--color-bunny-ink)_45%,transparent)]">
+        <Image class="w-full h-auto block" src={boxBuilder} alt="The box builder on bunnysdonutshop.com: a grid of donut flavors on the left and a pink dozen box on the right with three donuts packed, a progress bar and an Add to order button" widths={shot.widths} sizes={shot.sizes} loading="lazy" />
+      </div>
+      <figcaption class="flex flex-wrap gap-2.5">
+        {boxFacts.map((t) => (
+          <span class="inline-flex items-center gap-2 py-2 px-3.5 rounded-full bg-bunny-paper text-bunny-ink text-[14px] font-medium"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{t}</span>
+        ))}
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
 <!-- How Khai edits it -->
 <section class="bg-tint">
   <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-22 flex flex-col gap-8">
     <div class="flex flex-col gap-3.5 max-w-[640px]">
-      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-coral-ink-3">03 · After launch</span>
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-coral-ink-3">04 · After launch</span>
       <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-none font-semibold tracking-[-0.045em]">How Khai edits it.</h2>
-      <p class="m-0 text-[18px] leading-[1.65] text-body">No developer needed for everyday changes. Three steps in the Client Hub.</p>
+      <p class="m-0 text-[18px] leading-[1.65] text-body">No developer needed for everyday changes. Three steps in the Client Hub, and the menu updates itself from Wix.</p>
     </div>
     <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
       {edits.map((e) => (
         <div class="flex flex-col gap-3.5">
-          <div class="aspect-[4/3] rounded-[22px] bg-white border border-ink/6 flex items-center justify-center p-5 text-center">
-            <span class="font-mono text-[12px] text-faint">[ Client Hub screenshot ]</span>
-          </div>
+          <ZoomImage class="aspect-[1800/1138] rounded-[22px] overflow-hidden bg-white border border-ink/6 shadow-[0_24px_48px_-34px_color-mix(in_srgb,var(--color-ink)_45%,transparent)]" imgClass="block w-full h-full object-cover object-top" src={e.img} alt={e.alt} sizes="(min-width: 1200px) 440px, (min-width: 700px) 50vw, 100vw" />
           <div class="flex gap-3 items-baseline">
             <span class="font-mono text-[13px] text-coral-dark">{e.n}</span>
-            <span class="text-[17px] font-medium leading-[1.4]">{e.t}</span>
+            <span class="flex flex-col gap-1.5"><span class="text-[17px] font-medium leading-[1.4]">{e.t}</span><span class="text-[15px] leading-[1.55] text-body">{e.d}</span></span>
           </div>
         </div>
       ))}
@@ -154,24 +194,31 @@ const schema = [
   </div>
 </section>
 
-<!-- Quote -->
-<section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pt-24 pb-20 flex flex-col gap-5.5">
-  <svg class="fill-coral" aria-hidden="true" width="44" height="44" viewBox="0 0 24 24"><path d="M4 18v-5c0-4 2-7 6-8l1 2c-2 1-3 2-3 4h3v7zm9 0v-5c0-4 2-7 6-8l1 2c-2 1-3 2-3 4h3v7z"></path></svg>
-  <blockquote class="m-0 text-[clamp(26px,3vw,38px)] leading-[1.2] font-medium tracking-[-0.03em]">[Khai’s own words go here, only with his OK.]</blockquote>
-  <span class="text-[15px] text-muted">Khai · Owner, Bunny’s Donut Shop</span>
-</section>
+<!-- Their Google review: shows once it's in src/data/reviews.ts (name "Bunny’s Donut Shop") -->
+{review && (
+  <section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pt-24 pb-16 flex flex-col gap-5.5">
+    <span class="flex gap-1 text-coral-deep" aria-label="5 out of 5 stars">
+      {[0, 1, 2, 3, 4].map(() => <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.7-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.7z"></path></svg>)}
+    </span>
+    <blockquote class="m-0 text-[clamp(26px,3vw,38px)] leading-[1.2] font-medium tracking-[-0.03em]">“{review.text}”</blockquote>
+    <span class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-muted">
+      <span>{review.name} · {review.org}</span>
+      <a class="text-ink no-underline inline-flex items-center gap-1 min-h-11" href={review.href} target="_blank" rel="noopener">Google review <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg></a>
+    </span>
+  </section>
+)}
 
 <!-- Visit + nav -->
-<section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pb-24 flex flex-col gap-8">
+<section class:list={["max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pb-24 flex flex-col gap-8", !review && "pt-20"]}>
   <div class="flex gap-2.5 flex-wrap">
     <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href="https://bunnysdonutshop.com/" target="_blank" rel="noopener">Visit bunnysdonutshop.com
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
     </a>
-    <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium cursor-pointer [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href="/contact">Want a site like this?</a>
+    <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium cursor-pointer [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href={contactFor(Astro.url.pathname)}>Want a site like this?</a>
   </div>
   <div class="flex justify-between gap-4 flex-wrap pt-7 border-t border-t-ink/10 text-[15px]">
-    <a class="text-ink no-underline min-h-11 inline-flex items-center" href="/journal">← All entries</a>
-    <span class="text-faint min-h-11 inline-flex items-center">#02 · Coming soon</span>
+    <a class="text-ink no-underline min-h-11 inline-flex items-center" href="/journal/jax-auto-lab">← #01 · Jax Auto Lab</a>
+    <span class="text-faint min-h-11 inline-flex items-center">#03 · Coming soon</span>
   </div>
 </section>
 

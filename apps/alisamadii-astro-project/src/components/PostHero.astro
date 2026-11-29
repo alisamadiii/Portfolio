@@ -1,4 +1,5 @@
 ---
+import AuthorAvatar from "./AuthorAvatar.astro";
 interface Props {
   title: string;
   dek: string;
@@ -23,7 +24,7 @@ const { title, dek, date, read, mark, bg = "bg-coral", ink = "text-ink", ring = 
       <h1 class="m-0 text-[clamp(40px,5.4vw,80px)] leading-none font-semibold tracking-[-0.05em]">{title}</h1>
       <p class="m-0 text-[20px] leading-[1.55] text-body max-w-[720px]">{dek}</p>
       <div class="flex items-center gap-3 pt-1">
-        <span class="w-11 h-11 rounded-[50%] bg-ink text-coral flex items-center justify-center font-bold text-[15px]">AS</span>
+        <AuthorAvatar class="w-11 h-11" />
         <span class="flex flex-col gap-0.5"><span class="text-[15px] font-semibold">Ali Samadi</span><span class="text-[13px] text-muted">Web developer &amp; founder, Ali Samadi Agency</span></span>
       </div>
     </div>

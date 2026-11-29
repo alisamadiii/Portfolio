@@ -9,10 +9,13 @@
       "favicon": "/favicon.ico",
       "logo": "/icon-512.png",
       "sameAs": [
+        "https://www.instagram.com/italisamadi",
+        "https://www.tiktok.com/@italisamadi",
+        "https://www.youtube.com/@italisamadi",
+        "https://www.facebook.com/1455580197638935",
         "https://x.com/alisamadii_",
-        "https://github.com/alisamadiii",
         "https://www.linkedin.com/in/alireza17/",
-        "https://www.instagram.com/alisamadiillc/"
+        "https://github.com/alisamadiii"
       ]
     },
     "pages": {
@@ -102,14 +105,9 @@
         "path": "/blog/why-is-my-website-slow"
       },
       "docs": {
-        "title": "Docs — How Everything Works | Ali Samadi Agency",
+        "title": "Docs: How Everything Works | Ali Samadi Agency",
         "description": "Plain-language guides to your Client Hub, how we build and hand over your site, and what you own at every step.",
         "path": "/docs"
-      },
-      "doc-getting-started": {
-        "title": "Getting Started with Your Client Hub — Docs | Ali Samadi Agency",
-        "description": "One place to change your website with AI, see your messages, reviews and traffic, and get alerts if something’s wrong with your site.",
-        "path": "/docs/client-hub/getting-started"
       },
       "service-web-development": {
         "title": "Web Development in Jacksonville | Ali Samadi Agency",
@@ -131,8 +129,13 @@
         "description": "Photos with the owners, screenshots, and how each client website was made. One email when a new entry is up.",
         "path": "/journal"
       },
+      "journal-jax": {
+        "title": "#01 Jax Auto Lab · Journal | Ali Samadi Agency",
+        "description": "How our first client site went live: a free preview for a Jacksonville auto repair shop, a first no, and a new landing page next to their Shopify store.",
+        "path": "/journal/jax-auto-lab"
+      },
       "journal-bunnys": {
-        "title": "#01 Bunny’s Donut Shop — Journal | Ali Samadi Agency",
+        "title": "#02 Bunny’s Donut Shop · Journal | Ali Samadi Agency",
         "description": "A custom website for a family-owned Jacksonville donut shop, built around the Wix ordering they already used.",
         "path": "/journal/bunnys-donut-shop"
       },
@@ -220,24 +223,39 @@
     },
     "socials": [
       {
+        "label": "Instagram",
+        "icon": "instagram",
+        "href": "https://www.instagram.com/italisamadi"
+      },
+      {
+        "label": "TikTok",
+        "icon": "tiktok",
+        "href": "https://www.tiktok.com/@italisamadi"
+      },
+      {
+        "label": "YouTube",
+        "icon": "youtube",
+        "href": "https://www.youtube.com/@italisamadi"
+      },
+      {
+        "label": "Facebook",
+        "icon": "facebook",
+        "href": "https://www.facebook.com/1455580197638935"
+      },
+      {
         "label": "X (Twitter)",
-        "short": "X",
+        "icon": "x",
         "href": "https://x.com/alisamadii_"
       },
       {
-        "label": "GitHub",
-        "short": "GH",
-        "href": "https://github.com/alisamadiii"
-      },
-      {
         "label": "LinkedIn",
-        "short": "in",
+        "icon": "linkedin",
         "href": "https://www.linkedin.com/in/alireza17/"
       },
       {
-        "label": "Instagram",
-        "short": "IG",
-        "href": "https://www.instagram.com/alisamadiillc/"
+        "label": "GitHub",
+        "icon": "github",
+        "href": "https://github.com/alisamadiii"
       }
     ],
     "nav": [

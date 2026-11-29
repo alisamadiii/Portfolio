@@ -1,0 +1,14 @@
+---
+// Ali's round photo for bylines (blog posts, journal entries). Same square photo as /about, shown whole.
+import { Image } from "astro:assets";
+import photo from "../assets/about/ali-samadi.jpg";
+
+interface Props {
+  /** Full size utilities, e.g. "w-11 h-11". */
+  class?: string;
+}
+const { class: size = "w-11 h-11" } = Astro.props;
+---
+<span class:list={["block flex-none rounded-[50%] overflow-hidden bg-sand", size]}>
+  <Image class="block w-full h-full object-cover" src={photo} widths={[96, 192]} sizes="48px" alt="Ali Samadi" loading="lazy" />
+</span>

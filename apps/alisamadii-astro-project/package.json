@@ -17,6 +17,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^5.18.2",
     "aws4fetch": "^1.0.20",
+    "maplibre-gl": "5.24.1",
     "preact": "^11.2.0",
     "tailwindcss": "^4.3.5"
   },

@@ -2,25 +2,28 @@
 import Layout from "../layouts/Layout.astro";
 import Faq from "../components/Faq.astro";
 import CtaBand from "../components/CtaBand.astro";
+import { contactHref, type ContactNeed, type ContactType } from "../data/contact";
 
 // Quote builder: industry chips (one at a time) and needs (any). No prices anywhere.
 const industries = [
-  { label: "Pest control", word: "a pest control business" },
-  { label: "Handyman", word: "a handyman business" },
-  { label: "Restaurant", word: "a restaurant" },
-  { label: "Barbershop", word: "a barbershop" },
-  { label: "Something else", word: "your business" },
+  { label: "Pest control", id: "pest-control", word: "a pest control business" },
+  { label: "Handyman", id: "handyman", word: "a handyman business" },
+  { label: "Restaurant", id: "restaurant", word: "a restaurant" },
+  { label: "Barbershop", id: "barbershop", word: "a barbershop" },
+  { label: "Something else", id: "other", word: "your business" },
 ];
 const startIndustry = 0;
 
 const needs = [
-  { k: "web", label: "Website", sub: "Custom design, hand-coded", covers: "Custom design and build, hosting, SSL and editing in Client Hub.", icon: "M3 4h18v16H3zM3 9h18", on: true },
-  { k: "store", label: "Online store", sub: "Shopify, Wix or Square", covers: "A custom storefront on the platform you already use. Checkout stays put.", icon: "M5 8h14l-1.2 12H6.2L5 8zM9 8V6.5a3 3 0 0 1 6 0V8", on: false },
-  { k: "ios", label: "iOS app", sub: "Native SwiftUI", covers: "A native iPhone app matched to your brand, plus App Store launch.", icon: "M7 2.5h10v19H7zM11 18.5h2", on: false },
-  { k: "news", label: "Newsletter", sub: "From your own domain", covers: "Branded templates, your contacts imported, written and sent if you want.", icon: "M3 5h18v14H3zM3.5 6.5l8.5 6 8.5-6", on: false },
-  { k: "seo", label: "Local SEO & reviews", sub: "Google profile, NFC cards", covers: "Google Business Profile setup, review tools and local search basics.", icon: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", on: false },
+  { k: "web", contact: "new", label: "Website", sub: "Custom design, hand-coded", covers: "Custom design and build, hosting, SSL and editing in Client Hub.", icon: "M3 4h18v16H3zM3 9h18", on: true },
+  { k: "store", contact: "store", label: "Online store", sub: "Shopify, Wix or Square", covers: "A custom storefront on the platform you already use. Checkout stays put.", icon: "M5 8h14l-1.2 12H6.2L5 8zM9 8V6.5a3 3 0 0 1 6 0V8", on: false },
+  { k: "ios", contact: "ios", label: "iOS app", sub: "Native SwiftUI", covers: "A native iPhone app matched to your brand, plus App Store launch.", icon: "M7 2.5h10v19H7zM11 18.5h2", on: false },
+  { k: "news", contact: "newsletter", label: "Newsletter", sub: "From your own domain", covers: "Branded templates, your contacts imported, written and sent if you want.", icon: "M3 5h18v14H3zM3.5 6.5l8.5 6 8.5-6", on: false },
+  { k: "seo", contact: "seo", label: "Local SEO & reviews", sub: "Google profile, NFC cards", covers: "Google Business Profile setup, review tools and local search basics.", icon: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", on: false },
 ];
 const none = !needs.some((n) => n.on);
+// "Get my written quote" carries the picks into the contact wizard; the script below keeps it in sync.
+const quoteHref = contactHref({ type: industries[startIndustry].id as ContactType, need: needs.filter((n) => n.on).map((n) => n.contact as ContactNeed) });
 
 const factors = [
   { n: "1", title: "Your industry", text: "A restaurant menu and a pest control site need very different pages and tools." },
@@ -63,7 +66,7 @@ const faqs = [
         <span class="flex items-center gap-2.5 text-[18px] font-semibold"><span class="w-7.5 h-7.5 rounded-[50%] bg-ink text-white text-[13px] flex items-center justify-center">1</span>What kind of business?</span>
         <div class="flex flex-wrap gap-2" role="group" aria-label="Industry">
           {industries.map((i, index) => (<Fragment>
-            <button class="[transition:background-color_.25s,color_.25s,border-color_.25s,transform_.25s] min-h-12 py-0 px-4.5 rounded-full cursor-pointer text-[15px] font-medium border bg-white text-ink border-ink/14 aria-pressed:bg-ink aria-pressed:text-white aria-pressed:border-ink" type="button" data-quote-industry={i.word} aria-pressed={index === startIndustry ? "true" : "false"}>{i.label}</button>
+            <button class="[transition:background-color_.25s,color_.25s,border-color_.25s,transform_.25s] min-h-12 py-0 px-4.5 rounded-full cursor-pointer text-[15px] font-medium border bg-white text-ink border-ink/14 aria-pressed:bg-ink aria-pressed:text-white aria-pressed:border-ink" type="button" data-quote-industry={i.word} data-quote-type={i.id} aria-pressed={index === startIndustry ? "true" : "false"}>{i.label}</button>
           </Fragment>))}
         </div>
       </div>
@@ -71,7 +74,7 @@ const faqs = [
         <span class="flex items-center gap-2.5 text-[18px] font-semibold"><span class="w-7.5 h-7.5 rounded-[50%] bg-ink text-white text-[13px] flex items-center justify-center">2</span>What do you need? <span class="text-[14px] font-normal text-muted">Pick any</span></span>
         <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2.5">
           {needs.map((n) => (<Fragment>
-            <button class="group/need [transition:background-color_.25s,color_.25s,border-color_.25s,transform_.25s] text-left p-4 rounded-[18px] cursor-pointer flex gap-3 items-start border-[1.5px] bg-paper border-ink/10 aria-pressed:bg-tint aria-pressed:border-coral" type="button" data-quote-need={n.k} aria-pressed={n.on ? "true" : "false"}>
+            <button class="group/need [transition:background-color_.25s,color_.25s,border-color_.25s,transform_.25s] text-left p-4 rounded-[18px] cursor-pointer flex gap-3 items-start border-[1.5px] bg-paper border-ink/10 aria-pressed:bg-tint aria-pressed:border-coral" type="button" data-quote-need={n.k} data-quote-contact={n.contact} aria-pressed={n.on ? "true" : "false"}>
               <span class="w-10 h-10 rounded-[12px] flex items-center justify-center flex-none bg-white text-ink group-aria-pressed/need:bg-ink group-aria-pressed/need:text-coral"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={n.icon}></path></svg></span>
               <span class="flex flex-col gap-[3px]"><span class="text-[16px] font-semibold">{n.label}</span><span class="text-[13px] leading-[1.4] opacity-75">{n.sub}</span></span>
             </button>
@@ -96,7 +99,7 @@ const faqs = [
         <span class="text-[14px] text-smoke">Price</span>
         <span class="text-[15px] font-semibold text-coral">Quoted in writing · same day</span>
       </div>
-      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s] bg-coral text-ink hover:[transform:translateY(-1px)]" href="/contact">Get my written quote
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s] bg-coral text-ink hover:[transform:translateY(-1px)]" href={quoteHref} data-quote-cta>Get my written quote
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
       </a>
     </div>
@@ -156,6 +159,8 @@ const faqs = [
 </div>
 
 <script>
+  import { contactHref, type ContactNeed, type ContactType } from "../data/contact";
+
   // Quote builder: pick one industry, toggle any needs; the summary updates live.
   document.addEventListener("astro:page-load", () => {
     document.querySelectorAll<HTMLElement>("[data-quote]").forEach((root) => {
@@ -163,11 +168,21 @@ const faqs = [
       const needs = [...root.querySelectorAll<HTMLButtonElement>("[data-quote-need]")];
       const headline = root.querySelector<HTMLElement>("[data-quote-headline]");
       const none = root.querySelector<HTMLElement>("[data-quote-none]");
+      const cta = root.querySelector<HTMLAnchorElement>("[data-quote-cta]");
+      const pressed = (b: HTMLButtonElement) => b.getAttribute("aria-pressed") === "true";
+      const updateCta = () => {
+        if (!cta) return;
+        cta.href = contactHref({
+          type: chips.find(pressed)?.dataset.quoteType as ContactType | undefined,
+          need: needs.filter(pressed).map((n) => n.dataset.quoteContact as ContactNeed),
+        });
+      };
 
       chips.forEach((chip) => {
         chip.addEventListener("click", () => {
           chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
           if (headline) headline.textContent = `A plan for ${chip.dataset.quoteIndustry}.`;
+          updateCta();
         });
       });
 
@@ -178,6 +193,7 @@ const faqs = [
           const row = root.querySelector<HTMLElement>(`[data-quote-picked="${need.dataset.quoteNeed}"]`);
           if (row) row.hidden = !on;
           if (none) none.hidden = needs.some((n) => n.getAttribute("aria-pressed") === "true");
+          updateCta();
         });
       });
     });

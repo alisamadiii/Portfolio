@@ -5,6 +5,7 @@ import Faq from "../components/Faq.astro";
 import CtaBand from "../components/CtaBand.astro";
 import { site } from "../data/site";
 import photo from "../assets/about/ali-samadi.jpg";
+import { contactFor } from "../data/contact";
 
 const story = [
   { big: "5+", text: "years building for the web as a self-taught full-stack developer.", tone: "bg-coral text-ink" },
@@ -37,10 +38,10 @@ const faqs = [
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-14 pb-26 flex flex-wrap gap-14 items-center">
   <div class="flex-[1_1_520px] flex flex-col gap-6 items-start">
     <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">About</span>
-    <h1 class="m-0 text-[clamp(44px,5.4vw,80px)] leading-none font-semibold tracking-[-0.05em]">A Jacksonville web studio that builds sites <span class="text-coral-deep">you own.</span></h1>
-    <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[520px]">One person, start to finish. You talk to the developer who builds your site — not a sales rep.</p>
+    <h1 class="m-0 text-[clamp(44px,5.4vw,80px)] leading-none font-semibold tracking-[-0.05em]">A Jacksonville web agency that builds sites <span class="text-coral-deep">you own.</span></h1>
+    <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[520px]">One person, start to finish. You talk to the developer who builds your site, not a sales rep.</p>
     <div class="flex gap-3 flex-wrap">
-      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href="/contact">Get a free call</a>
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href={contactFor(Astro.url.pathname)}>Get a free call</a>
       <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href="/work">See our work</a>
     </div>
   </div>

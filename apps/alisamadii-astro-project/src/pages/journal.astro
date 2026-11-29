@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
-import photo from "../assets/journal/bunnys-donut-shop.jpg";
+import { entries } from "../data/journal";
 
 const shows = [
   { label: "A photo with the owner", icon: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z" },
@@ -11,8 +11,8 @@ const shows = [
 ];
 
 const next = [
-  { num: "#02 · In progress", title: "Next build", text: "Photos and the full story go up after launch." },
-  { num: "#03 · Coming up", title: "Your business?", text: "Want your shop in the journal? Start with a free call." },
+  { num: "#03 · In progress", title: "Next build", text: "Photos and the full story go up after launch." },
+  { num: "#04 · Coming up", title: "Your business?", text: "Want your shop in the journal? Start with a free call." },
 ];
 
 const btn =
@@ -59,33 +59,36 @@ const field =
   </div>
 </section>
 
-<!-- Featured entry -->
-<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-10">
-  <a class="group/feat [transition:transform_.4s_cubic-bezier(.2,.7,.2,1)] grid grid-cols-[repeat(auto-fit,minmax(min(100%,460px),1fr))] gap-0 no-underline text-ink bg-white border border-ink/8 rounded-[32px] overflow-hidden hover:[transform:translateY(-6px)]" href="/journal/bunnys-donut-shop">
-    <div class="relative aspect-[16/10] overflow-hidden bg-shade">
-      <Image
-        class="[transition:transform_.8s_cubic-bezier(.2,.7,.2,1)] w-full h-full object-cover block group-hover/feat:[transform:scale(1.03)]"
-        src={photo}
-        alt="Khai and Ali at Bunny’s Donut Shop with the new website on a laptop"
-        widths={[480, 720, 960, 1280]}
-        sizes="(min-width: 1280px) 600px, (min-width: 1000px) 50vw, 100vw"
-        loading="lazy"
-      />
-      <span class="absolute top-4.5 left-4.5 py-2 px-3.5 rounded-full bg-ink/82 text-white font-mono text-[13px]">#01</span>
-    </div>
-    <div class="p-[clamp(28px,4vw,48px)] flex flex-col gap-5 justify-center">
-      <div class="flex gap-2 flex-wrap">
-        <span class="py-1.5 px-3 rounded-full bg-bunny text-bunny-ink text-[13px] font-medium">Food · Bakery</span>
-        <span class="py-1.5 px-3 rounded-full bg-chip text-body text-[13px]">Jacksonville</span>
-        <span class="py-1.5 px-3 rounded-full bg-chip text-body text-[13px]">[Date]</span>
+<!-- Entries -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-10 flex flex-col gap-6">
+  {entries.map((e) => (
+    <a class="group/feat [transition:transform_.4s_cubic-bezier(.2,.7,.2,1)] grid grid-cols-[repeat(auto-fit,minmax(min(100%,460px),1fr))] gap-0 no-underline text-ink bg-white border border-ink/8 rounded-[32px] overflow-hidden hover:[transform:translateY(-6px)]" href={e.href} target={e.external ? "_blank" : undefined} rel={e.external ? "noopener" : undefined}>
+      <div class="relative aspect-[16/10] overflow-hidden bg-shade">
+        <Image
+          class="[transition:transform_.8s_cubic-bezier(.2,.7,.2,1)] w-full h-full object-cover block group-hover/feat:[transform:scale(1.03)]"
+          src={e.photo}
+          alt={e.alt}
+          widths={[480, 720, 960, 1280]}
+          sizes="(min-width: 1280px) 600px, (min-width: 1000px) 50vw, 100vw"
+          loading="lazy"
+        />
+        <span class="absolute top-4.5 left-4.5 py-2 px-3.5 rounded-full bg-ink/82 text-white font-mono text-[13px]">{e.num}</span>
       </div>
-      <h2 class="m-0 text-[clamp(32px,3.4vw,48px)] leading-none font-semibold tracking-[-0.045em]">Bunny’s Donut Shop</h2>
-      <p class="m-0 text-[17px] leading-[1.55] text-body">A custom site for a family-owned donut shop, built around the Wix ordering they already used. Plus a box builder for half dozens and dozens.</p>
-      <span class="inline-flex items-center gap-2.5 font-medium text-[16px]">Read the story
-        <span class="w-10 h-10 rounded-[50%] bg-ink text-white flex items-center justify-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
-      </span>
-    </div>
-  </a>
+      <div class="p-[clamp(28px,4vw,48px)] flex flex-col gap-5 justify-center">
+        <div class="flex gap-2 flex-wrap">
+          <span class:list={["py-1.5 px-3 rounded-full text-[13px] font-medium", e.tagClass]}>{e.tag}</span>
+          <span class="py-1.5 px-3 rounded-full bg-chip text-body text-[13px]">Jacksonville</span>
+          {e.date && <span class="py-1.5 px-3 rounded-full bg-chip text-body text-[13px]">{e.date}</span>}
+          {e.note && <span class="py-1.5 px-3 rounded-full border border-dashed border-ink/20 text-muted text-[13px]">{e.note}</span>}
+        </div>
+        <h2 class="m-0 text-[clamp(32px,3.4vw,48px)] leading-none font-semibold tracking-[-0.045em]">{e.title}</h2>
+        <p class="m-0 text-[17px] leading-[1.55] text-body">{e.text}</p>
+        <span class="inline-flex items-center gap-2.5 font-medium text-[16px]">{e.cta}
+          <span class="w-10 h-10 rounded-[50%] bg-ink text-white flex items-center justify-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={e.external ? "M7 17L17 7M8 7h9v9" : "M5 12h14M13 6l6 6-6 6"}></path></svg></span>
+        </span>
+      </div>
+    </a>
+  ))}
 </section>
 
 <!-- Next entries -->

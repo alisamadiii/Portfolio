@@ -1,0 +1,125 @@
+---
+/** Real street map (MapLibre GL + CARTO Positron tiles, tinted to the site palette) with a pin per client
+    business in a city. Pins link to the client's live site. MapLibre loads only when the map nears the
+    viewport. Overlays go in the default slot; mark the one pins must stay clear of with data-map-avoid.
+    Built with the client-map skill (~/.claude/skills/client-map). */
+import type { Project } from "../../data/projects";
+
+interface Props { clients: Project[]; class?: string }
+const { clients, class: cls } = Astro.props;
+const pins = clients.flatMap((p) => (p.location ? [{ slug: p.slug, lat: p.location.geo.lat, lng: p.location.geo.lng }] : []));
+---
+<div class:list={["relative overflow-hidden bg-art-ice", cls]} data-client-map={JSON.stringify(pins)}>
+  <div class="absolute inset-0"><div class="h-full w-full" data-map-canvas></div></div>
+  <div class="hidden">
+    {clients.map((p) => (
+      <a class="group flex flex-col items-center no-underline" href={p.url} target="_blank" rel="noopener" data-map-pin={p.slug} aria-label={`${p.name}, ${p.location?.address} (opens their website)`}>
+        <span class="inline-flex items-center gap-2 py-2 pr-3.5 pl-2.5 rounded-full bg-white text-ink text-[13px] font-semibold whitespace-nowrap shadow-[0_10px_24px_-10px_color-mix(in_srgb,var(--color-black)_45%,transparent)] [transition:transform_.2s] group-hover:[transform:scale(1.05)]">
+          <span class:list={["w-3 h-3 rounded-[50%] flex-none", p.bg]}></span>{p.name}
+        </span>
+        <i class="block w-0.5 h-5 bg-ink"></i>
+        <i class="block w-2.5 h-2.5 -mt-1 rounded-[50%] bg-coral border-2 border-white"></i>
+      </a>
+    ))}
+  </div>
+  <slot />
+</div>
+
+<script>
+  import type { Map as MapLibreMap } from "maplibre-gl";
+
+  type Pin = { slug: string; lat: number; lng: number };
+  const STYLE = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
+  let cleanup: AbortController | null = null;
+  let maps: MapLibreMap[] = [];
+
+  const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
+
+  // Recolor CARTO's layers to the site palette (ids are shared by every CARTO style; each is guarded).
+  const tint = (map: MapLibreMap) => {
+    const paint = (ids: string[], prop: string, value: string) => {
+      for (const id of ids) if (value && map.getLayer(id)) map.setPaintProperty(id, prop, value);
+    };
+    paint(["background"], "background-color", token("sand"));
+    paint(["landcover", "landuse", "park_national_park", "park_nature_reserve"], "fill-color", token("sand"));
+    paint(["water"], "fill-color", token("art-cyan-100"));
+    paint(["road_pri_fill_noramp", "road_trunk_fill_noramp", "road_mot_fill_noramp", "road_sec_fill_noramp", "bridge_trunk_fill", "bridge_mot_fill"], "line-color", token("white"));
+    paint(["road_minor_fill"], "line-color", token("cream"));
+  };
+
+  const mount = async (box: HTMLElement, signal: AbortSignal) => {
+    // maplibre-gl 5 ships its worker inside the bundle, so no worker URL is needed.
+    const [{ Map, Marker, NavigationControl, AttributionControl, LngLatBounds }] = await Promise.all([
+      import("maplibre-gl"),
+      import("maplibre-gl/dist/maplibre-gl.css"),
+    ]);
+    if (signal.aborted) return;
+    const pins = JSON.parse(box.dataset.clientMap ?? "[]") as Pin[];
+    if (!pins.length) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const map = new Map({
+      container: box.querySelector<HTMLElement>("[data-map-canvas]")!,
+      style: STYLE,
+      center: [pins[0].lng, pins[0].lat],
+      zoom: 12,
+      cooperativeGestures: true,
+      attributionControl: false,
+      fadeDuration: reduce ? 0 : 300,
+    });
+    maps.push(map);
+    map.addControl(new NavigationControl({ showCompass: false }), "top-left");
+    // Map credit is required by the OpenStreetMap licence and CARTO's terms: kept, folded into the (i) button.
+    map.addControl(new AttributionControl({ compact: true }), "top-right");
+    map.once("load", () => {
+      const el = box.querySelector(".maplibregl-ctrl-attrib");
+      el?.classList.remove("maplibregl-compact-show");
+      el?.removeAttribute("open");
+    });
+    map.on("style.load", () => tint(map));
+
+    for (const p of pins) {
+      const el = box.querySelector<HTMLElement>(`[data-map-pin="${p.slug}"]`);
+      if (el) new Marker({ element: el, anchor: "bottom" }).setLngLat([p.lng, p.lat]).addTo(map);
+    }
+
+    // Frame every pin, labels included, above the bottom overlay card ([data-map-avoid]).
+    const avoid = box.querySelector<HTMLElement>("[data-map-avoid]");
+    const bottom = avoid ? box.clientHeight - avoid.offsetTop + 24 : 40;
+    const side = Math.min(110, box.clientWidth / 4);
+    const bounds = pins.reduce((b, p) => b.extend([p.lng, p.lat]), new LngLatBounds());
+    map.fitBounds(bounds, { padding: { top: 90, bottom, left: side, right: side }, maxZoom: 14, duration: 0 });
+    // Pull back to a city-wide view so it reads as Jacksonville (river, neighborhoods), not two streets.
+    map.setZoom(Math.min(map.getZoom(), 11));
+  };
+
+  document.addEventListener("astro:page-load", () => {
+    cleanup = new AbortController();
+    const { signal } = cleanup;
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        io.unobserve(entry.target);
+        mount(entry.target as HTMLElement, signal);
+      }
+    }, { rootMargin: "300px" });
+    document.querySelectorAll<HTMLElement>("[data-client-map]").forEach((el) => io.observe(el));
+    signal.addEventListener("abort", () => io.disconnect());
+  });
+
+  document.addEventListener("astro:before-swap", (e) => {
+    // MapLibre's stylesheet is injected on first use, so it isn't in the next page's <head> and the router
+    // would drop it (markers then lose their positioning). Carry it over.
+    // One copy per sheet, so repeated swaps don't pile them up.
+    const sheets = document.head.querySelectorAll<HTMLElement>('link[rel="stylesheet"][href*="maplibre-gl"], style[data-vite-dev-id*="maplibre-gl"]');
+    const seen = new Set<string>();
+    for (const n of sheets) {
+      const key = n.getAttribute("href") ?? n.dataset.viteDevId ?? "";
+      if (seen.has(key)) continue;
+      seen.add(key);
+      e.newDocument.head.append(n.cloneNode(true));
+    }
+    cleanup?.abort();
+    maps.forEach((m) => m.remove());
+    maps = [];
+  });
+</script>

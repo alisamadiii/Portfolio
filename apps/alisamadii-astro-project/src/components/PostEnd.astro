@@ -1,5 +1,6 @@
 ---
 import { posts } from "../data/posts";
+import { contactFor } from "../data/contact";
 
 interface Props {
   /** id of the post being read, so it's left out of "Keep reading" */
@@ -74,7 +75,7 @@ const related = posts.filter((p) => p.id !== current).slice(0, 3);
         <span class="text-[17px] leading-[1.55]">Fast, owned by you, and quoted in writing. Simple sites can go live the day after you confirm.</span>
       </div>
       <div class="flex gap-3 flex-wrap">
-        <a class="inline-flex items-center gap-2.5 min-h-14 px-7 bg-ink text-white rounded-full no-underline text-[16px] font-medium" href="/contact">Get a free call</a>
+        <a class="inline-flex items-center gap-2.5 min-h-14 px-7 bg-ink text-white rounded-full no-underline text-[16px] font-medium" href={contactFor(Astro.url.pathname)}>Get a free call</a>
         <a class="inline-flex items-center min-h-14 px-6.5 bg-white/55 text-ink rounded-full no-underline text-[16px] font-medium" href="/pricing">How pricing works</a>
       </div>
     </div>

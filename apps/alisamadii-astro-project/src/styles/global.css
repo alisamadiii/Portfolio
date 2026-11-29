@@ -251,8 +251,6 @@
 @keyframes showcase-item-rise {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes showcase-item-spin {to{transform:rotate(360deg)}}
 @keyframes newsletter-float {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes city-jacksonville-pin {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes city-jacksonville-pulse {0%{transform:scale(.6);opacity:.7}100%{transform:scale(2.4);opacity:0}}
 @keyframes docs-fade {from{opacity:0}to{opacity:1}}
 @keyframes docs-drop {from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes doc-getting-started-pop {from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
@@ -303,3 +301,12 @@
 @keyframes service-ios-apps-iosst {0%,10%{transform:scale(.4)}20%,100%{transform:none}}
 @keyframes home-shine {0%,55%{transform:translateX(0)}85%,100%{transform:translateX(480%)}}
 @keyframes home-newpulse {0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--color-coral) 50%, transparent)}70%,100%{box-shadow:0 0 0 8px color-mix(in srgb, var(--color-coral) 0%, transparent)}}
+
+/* MapLibre controls in the site palette (components/locations/ClientMap). Unlayered and scoped so they
+   beat maplibre-gl.css, which loads later with the map. */
+[data-client-map] .maplibregl-ctrl-group { background: var(--color-white); border: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent); border-radius: 14px; box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--color-black) 40%, transparent); overflow: hidden; }
+[data-client-map] .maplibregl-ctrl-group button + button { border-top-color: color-mix(in srgb, var(--color-ink) 10%, transparent); }
+[data-client-map] .maplibregl-ctrl-group button:not(:disabled):hover { background: var(--color-sand); }
+[data-client-map] .maplibregl-ctrl.maplibregl-ctrl-attrib, [data-client-map] .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact { background: var(--color-white); color: var(--color-muted); border-radius: 14px; font-size: 11px; }
+[data-client-map] .maplibregl-ctrl-attrib a { color: var(--color-ink); }
+[data-client-map] .maplibregl-cooperative-gesture-screen { background: color-mix(in srgb, var(--color-ink) 70%, transparent); color: var(--color-paper); font-family: var(--font-sans); font-weight: 600; font-size: 18px; }

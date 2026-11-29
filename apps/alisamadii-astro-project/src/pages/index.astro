@@ -8,6 +8,7 @@ import PromoBar from "../components/home/PromoBar.astro";
 import { site } from "../data/site";
 import { reviews } from "../data/reviews";
 import { projects } from "../data/projects";
+import { entries as journal } from "../data/journal";
 
 // Industry cards: per-industry colors as full utility classes
 const inds = [
@@ -183,6 +184,37 @@ const faq5 = [
     });
   });
 </script>
+
+<!-- ============ JOURNAL ============ -->
+<section class="max-w-[1440px] mx-auto pb-26 px-[clamp(20px,4vw,40px)] box-border" id="journal">
+  <div class="rounded-[32px] bg-tint p-[clamp(24px,4vw,48px)] flex flex-wrap gap-8 items-center box-border">
+    <div class="flex-[1_1_320px] flex flex-col gap-4">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-coral-ink-3">From the journal</span>
+      <h2 class="m-0 text-[clamp(32px,3.6vw,48px)] leading-[1.04] font-semibold tracking-[-0.04em]">The story behind every build.</h2>
+      <p class="m-0 text-[17px] leading-[1.55] text-body max-w-[440px]">Photos with the owners, the first “no”, and launch day. How each client site really came together.</p>
+      <a class="self-start inline-flex items-center gap-2.5 min-h-12 px-5.5 rounded-full bg-ink text-white no-underline text-[15px] font-medium [transition:transform_.2s] hover:[transform:translateY(-1px)]" href="/journal">Read the journal
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </a>
+    </div>
+    <div class="flex-[2_1_520px] grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
+      {journal.slice(0, 2).map((e) => (
+        <a class="group [transition:transform_.35s_cubic-bezier(.2,.7,.2,1)] flex flex-col no-underline text-ink bg-white rounded-[24px] overflow-hidden hover:[transform:translateY(-4px)]" href={e.href}>
+          <span class="relative block aspect-[16/10] overflow-hidden bg-shade">
+            <Image class="[transition:transform_.8s_cubic-bezier(.2,.7,.2,1)] block w-full h-full object-cover group-hover:[transform:scale(1.04)]" src={e.photo} alt={e.alt} widths={[400, 640, 900]} sizes="(min-width: 1200px) 420px, (min-width: 700px) 45vw, 90vw" loading="lazy" />
+            <span class="absolute top-3.5 left-3.5 py-1.5 px-3 rounded-full bg-ink/82 text-white font-mono text-[12px]">{e.num}</span>
+          </span>
+          <span class="flex items-center justify-between gap-3 py-4 px-5">
+            <span class="flex flex-col gap-0.5 min-w-0">
+              <span class="text-[18px] font-semibold tracking-[-0.02em] truncate">{e.title}</span>
+              <span class="text-[13px] text-muted">{e.tag}{e.date && ` · ${e.date}`}</span>
+            </span>
+            <span class="w-9 h-9 rounded-[50%] bg-sand flex items-center justify-center flex-none [transition:background-color_.2s,color_.2s] group-hover:bg-ink group-hover:text-white" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
 
 <!-- ============ HOW IT WORKS ============ -->
 <section class="bg-ink text-paper" id="process">

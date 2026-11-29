@@ -1,0 +1,199 @@
+---
+// One page per guide in src/content/docs/<group>/<slug>.md → /docs/<group>/<slug>.
+import { render } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import DocsSearch from "../../components/docs/DocsSearch.astro";
+import { site } from "../../data/site";
+import { breadcrumbSchema } from "../../data/seo";
+import { getDocsTree, docHref, docGroup, groupLabel, type Doc } from "../../data/docs";
+
+export async function getStaticPaths() {
+  const tree = await getDocsTree();
+  return tree.flatMap((g) => g.docs).map((doc) => ({ params: { slug: doc.id }, props: { doc } }));
+}
+
+const { doc } = Astro.props as { doc: Doc };
+const { Content, headings } = await render(doc);
+const { data } = doc;
+const self = docHref(doc);
+const group = groupLabel(docGroup(doc));
+
+const tree = await getDocsTree();
+const flat = tree.flatMap((g) => g.docs);
+const i = flat.findIndex((d) => d.id === doc.id);
+const prev = flat[i - 1];
+const next = flat[i + 1];
+
+const toc = headings.filter((h) => h.depth === 2);
+const words = (doc.body ?? "").replace(/```[\s\S]*?```/g, " ").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 220));
+const updated = data.updatedDate?.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+const kbd = "font-mono text-[12px] py-0.5 px-[7px] rounded-[6px] border border-ink/18 border-b-2 bg-white text-body";
+const pn = "[transition:border-color_.2s,transform_.2s] flex flex-col gap-1 py-4.5 px-5 rounded-[16px] border border-ink/12 no-underline text-ink hover:[transform:translateY(-2px)]";
+const vote = "min-h-10 py-0 px-4 rounded-full border border-ink/16 bg-white cursor-pointer text-[14px]";
+---
+<Layout
+  page={`doc-${doc.id}`}
+  title={`${data.title} · Docs | ${site.name}`}
+  description={data.description}
+  bodyClass="bg-white"
+  pageType="TechArticle"
+  schema={[breadcrumbSchema([{ name: "Docs", path: "/docs" }, { name: group, path: `/docs#${docGroup(doc)}` }, { name: data.title, path: self }])]}
+>
+<div class="w-full font-sans text-ink bg-white overflow-x-clip antialiased">
+<!-- docs bar -->
+<div class="border-y border-ink/8 bg-paper">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,3vw,32px)] flex items-center gap-4 min-h-14 flex-wrap">
+    <a class="text-ink flex items-center gap-2.5 text-[15px] font-semibold no-underline" href="/docs"><span class="w-6.5 h-6.5 rounded-[8px] bg-ink text-coral flex items-center justify-center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 8h6M8 12h6"></path></svg></span>Docs</a>
+    <button class="flex-[1_1_260px] max-w-[420px] min-h-10 flex items-center gap-2.5 pr-2.5 pl-3.5 rounded-[10px] bg-white border border-ink/12 text-faint text-[14px] cursor-pointer text-left font-[inherit]" type="button" data-search-open><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4-4"></path></svg><span class="flex-1">Search docs…</span><kbd class={kbd}>⌘ K</kbd></button>
+    <a class="text-ink ml-auto text-[14px] font-medium no-underline" href={site.links.clientHub}>Open Client Hub ↗</a>
+  </div>
+</div>
+
+<div class="max-w-[1440px] mx-auto px-[clamp(20px,3vw,32px)] flex flex-wrap gap-10 items-start">
+
+  <!-- sidebar -->
+  <nav class="flex-[1_1_240px] max-w-[270px] max-md:max-w-none flex flex-col gap-4.5 md:border-r border-ink/6 pt-7 md:pb-10 pr-4" aria-label="Docs">
+    {tree.map((g) => (
+      <div class="group flex flex-col gap-0.5" data-group data-state="open">
+        <button class="[transition:background-color_.15s] flex items-center justify-between gap-2 py-1.5 px-2.5 border-0 bg-transparent rounded-[8px] cursor-pointer text-left" type="button" aria-expanded="true" data-group-toggle>
+          <span class="font-mono text-[11px] tracking-[.08em] text-muted uppercase">{g.label}</span>
+          <svg class="text-faint [transition:transform_.2s] group-data-[state=closed]:[transform:rotate(-90deg)]" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
+        <div class="contents [&[hidden]]:hidden" data-group-items>
+          {g.sections.map((sec) => (
+            <>
+              {sec.label && <span class="font-mono text-[10px] tracking-[.08em] text-ash pt-2.5 px-2.5 pb-0.5 uppercase">{sec.label}</span>}
+              {sec.docs.map((d) => (
+                <a
+                  class:list={[
+                    "flex items-center gap-2 py-[7px] px-2.5 rounded-[8px] no-underline text-[14px] leading-[1.35] [transition:background-color_.15s,color_.15s]",
+                    d.id === doc.id ? "bg-tint text-ink font-semibold" : "text-body hover:bg-sand hover:text-ink",
+                  ]}
+                  href={docHref(d)}
+                  aria-current={d.id === doc.id ? "page" : undefined}
+                >{d.data.title}</a>
+              ))}
+            </>
+          ))}
+        </div>
+      </div>
+    ))}
+  </nav>
+
+  <!-- article -->
+  <article class="text-[16px] leading-[1.75] text-text flex-[999_1_560px] min-w-0 max-w-[760px] pt-8 pb-20">
+    <nav class="font-mono text-[12px] text-faint flex flex-wrap gap-2 mb-4.5" aria-label="Breadcrumb"><a class="text-faint no-underline" href="/docs">Docs</a><span>/</span><a class="text-faint no-underline" href={`/docs#${docGroup(doc)}`}>{group}</a><span>/</span><span class="text-ink">{data.title}</span></nav>
+    <h1 class="mt-0 mb-3.5 text-[clamp(34px,3.6vw,48px)] leading-[1.05] font-semibold tracking-[-0.04em] text-ink">{data.title}</h1>
+    <p class="text-[19px] leading-[1.6] text-body mt-0 mb-4.5">{data.description}</p>
+    <div class="font-mono flex flex-wrap gap-y-2 gap-x-4.5 text-[12px] text-faint pb-5.5 mb-8 border-b border-ink/8">{updated && <><span>Updated {updated}</span><span>·</span></>}<span>{minutes} min read</span><span>·</span><span>{group}</span></div>
+
+    <!-- guide body (Markdown): styled through descendant selectors so the .md files stay plain -->
+    <div class="
+      [&_h2]:text-[26px] [&_h2]:leading-[1.2] [&_h2]:tracking-[-0.025em] [&_h2]:text-ink [&_h2]:mt-14 [&_h2]:mb-3.5 [&_h2]:font-semibold [&_h2]:scroll-mt-6
+      [&_h2]:before:content-['#'] [&_h2]:before:font-mono [&_h2]:before:text-[16px] [&_h2]:before:text-hash [&_h2]:before:font-normal [&_h2]:before:mr-2.5 [&_h2]:before:align-[3px]
+      [&_h3]:text-[19px] [&_h3]:leading-[1.3] [&_h3]:text-ink [&_h3]:mt-9 [&_h3]:mb-2.5 [&_h3]:font-semibold [&_h3]:scroll-mt-6
+      [&_p]:mt-0 [&_p]:mb-4
+      [&_strong]:text-ink [&_strong]:font-semibold
+      [&_a]:text-rust [&_a]:underline [&_a]:underline-offset-[3px]
+      [&_ul]:mt-0 [&_ul]:mb-4.5 [&_ul]:pl-5 [&_ol]:mt-0 [&_ol]:mb-4.5 [&_ol]:pl-5 [&_li]:my-1.5 [&_li::marker]:text-faint [&_ol>li::marker]:font-mono [&_ol>li::marker]:text-[13px]
+      [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[.85em] [&_:not(pre)>code]:bg-sand [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:rounded-[6px] [&_:not(pre)>code]:text-ink
+      [&_pre]:font-mono [&_pre]:text-[13px] [&_pre]:leading-[1.6] [&_pre]:py-4 [&_pre]:px-4.5 [&_pre]:rounded-[14px] [&_pre]:overflow-x-auto [&_pre]:mt-1 [&_pre]:mb-5.5 [&_pre]:border [&_pre]:border-ink/10
+      [&_img]:block [&_img]:w-full [&_img]:h-auto [&_img]:rounded-[16px] [&_img]:border [&_img]:border-ink/10 [&_img]:mt-1.5 [&_img]:mb-6 [&_img]:shadow-[0_24px_48px_-32px_color-mix(in_srgb,var(--color-ink)_45%,transparent)]
+      [&_p_svg]:inline-block
+      [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:text-[15px] [&_table]:leading-[1.55] [&_table]:mt-1.5 [&_table]:mb-5.5 [&_table]:border [&_table]:border-ink/10 [&_table]:rounded-[14px]
+      [&_th]:text-left [&_th]:py-[11px] [&_th]:px-3.5 [&_th]:border-b [&_th]:border-ink/8 [&_th]:font-mono [&_th]:text-[11px] [&_th]:tracking-[.06em] [&_th]:uppercase [&_th]:text-muted [&_th]:bg-paper [&_th]:font-medium
+      [&_td]:text-left [&_td]:py-[11px] [&_td]:px-3.5 [&_td]:border-b [&_td]:border-ink/8 [&_td]:align-top [&_tr:last-child_td]:border-b-0
+      [&_blockquote]:mx-0 [&_blockquote]:mt-1 [&_blockquote]:mb-5 [&_blockquote]:py-4 [&_blockquote]:px-4.5 [&_blockquote]:rounded-[14px] [&_blockquote]:bg-art-sky [&_blockquote]:border [&_blockquote]:border-art-sky-2 [&_blockquote_p]:m-0 [&_blockquote_p]:text-[15px]
+      [&_hr]:border-0 [&_hr]:border-t [&_hr]:border-ink/8 [&_hr]:my-10
+    ">
+      <Content />
+    </div>
+
+    <!-- feedback -->
+    <div class="mt-12 py-5 px-5.5 rounded-[16px] bg-paper border border-ink/8 flex flex-wrap items-center justify-between gap-3.5" data-feedback>
+      <div class="contents [&[hidden]]:hidden" data-feedback-ask>
+        <span class="text-[15px] font-medium">Was this page helpful?</span>
+        <span class="flex gap-2">
+          <button class={vote} type="button" data-vote="yes">Yes</button>
+          <button class={vote} type="button" data-vote="no">Not really</button>
+        </span>
+      </div>
+      {[
+        { vote: "yes", text: "Thanks, glad it helped!" },
+        { vote: "no", text: "Thanks, we’ll make this page clearer." },
+      ].map((t) => (
+        <span class="[&[hidden]]:hidden animate-[doc-getting-started-pop_.35s_cubic-bezier(.3,1.4,.5,1)_both] flex items-center gap-2.5 text-[15px] font-medium" data-thanks={t.vote} hidden><span class="w-6.5 h-6.5 rounded-[50%] bg-coral flex items-center justify-center"><svg class="text-ink" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>{t.text}</span>
+      ))}
+    </div>
+
+    <!-- prev / next -->
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3 mt-5">
+      <a class={pn} href={prev ? docHref(prev) : "/docs"}><span class="font-mono text-[11px] text-faint">← {prev ? "PREVIOUS" : "BACK"}</span><span class="text-[16px] font-semibold">{prev ? prev.data.title : "All docs"}</span></a>
+      {next && <a class:list={[pn, "text-right"]} href={docHref(next)}><span class="font-mono text-[11px] text-faint">NEXT →</span><span class="text-[16px] font-semibold">{next.data.title}</span></a>}
+    </div>
+  </article>
+
+  <!-- on this page -->
+  <aside class="flex-[1_1_180px] max-w-[220px] pt-9 pb-10 flex flex-col gap-4.5 self-stretch">
+    <div class="sticky top-6 flex flex-col gap-4.5">
+      {toc.length > 0 && (
+        <nav class="flex flex-col gap-0.5" aria-label="On this page" data-toc>
+          <span class="font-mono text-[11px] tracking-[.08em] text-muted pb-2">ON THIS PAGE</span>
+          {toc.map((t, n) => (
+            <a class="block pl-3 py-[5px] border-l-2 no-underline text-[13px] leading-[1.4] border-l-line text-muted hover:text-ink hover:border-l-ink data-[active]:border-l-coral data-[active]:text-ink data-[active]:font-medium" href={`#${t.slug}`} data-active={n === 0 ? "" : undefined}>{t.text}</a>
+          ))}
+        </nav>
+      )}
+      <div class="p-4 rounded-[14px] bg-ink text-paper flex flex-col gap-2.5">
+        <span class="text-[14px] font-semibold">Need a hand?</span>
+        <span class="text-[13px] leading-[1.5] text-smoke">Call or text Ali at {site.phone}.</span>
+        <a class="text-[13px] text-coral no-underline" href={site.links.clientHub}>Open Client Hub ↗</a>
+      </div>
+    </div>
+  </aside>
+</div>
+</div>
+
+<DocsSearch />
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    // Sidebar groups collapse / expand.
+    document.querySelectorAll<HTMLElement>("[data-group]").forEach((group) => {
+      const btn = group.querySelector<HTMLButtonElement>("[data-group-toggle]")!;
+      const items = group.querySelector<HTMLElement>("[data-group-items]")!;
+      btn.addEventListener("click", () => {
+        const open = group.dataset.state !== "open";
+        group.dataset.state = open ? "open" : "closed";
+        btn.setAttribute("aria-expanded", String(open));
+        items.hidden = !open;
+      });
+    });
+
+    // "Was this page helpful?": swap the question for the matching thank-you.
+    const feedback = document.querySelector<HTMLElement>("[data-feedback]");
+    feedback?.querySelectorAll<HTMLButtonElement>("[data-vote]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        feedback.querySelector<HTMLElement>("[data-feedback-ask]")!.hidden = true;
+        feedback.querySelector<HTMLElement>(`[data-thanks="${btn.dataset.vote}"]`)!.hidden = false;
+      });
+    });
+
+    // "On this page": mark the section being read.
+    const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc] a")];
+    const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter((el): el is HTMLElement => !!el);
+    if (!targets.length) return;
+    const ac = new AbortController();
+    const update = () => {
+      let cur = 0;
+      targets.forEach((t, n) => { if (t.getBoundingClientRect().top < 120) cur = n; });
+      links.forEach((a, n) => a.toggleAttribute("data-active", n === cur));
+    };
+    addEventListener("scroll", update, { passive: true, signal: ac.signal });
+    update();
+    document.addEventListener("astro:before-swap", () => ac.abort(), { once: true });
+  });
+</script>
+</Layout>

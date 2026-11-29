@@ -4,6 +4,7 @@ import Faq from "../components/Faq.astro";
 import CtaBand from "../components/CtaBand.astro";
 import { serviceSchema } from "../data/seo";
 import { seo } from "../data/site";
+import { contactFor } from "../data/contact";
 
 const schema = [
   serviceSchema({ name: "Managed email newsletter", description: seo.pages.newsletter.description, path: "/newsletter" }),
@@ -50,7 +51,7 @@ const btn = "inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 r
       ))}
     </div>
     <div class="flex gap-3 flex-wrap">
-      <a class:list={[btn, "border-0 bg-ink text-white"]} href="/contact">Get a quote</a>
+      <a class:list={[btn, "border-0 bg-ink text-white"]} href={contactFor(Astro.url.pathname)}>Get a quote</a>
       <a class:list={[btn, "border border-ink/16 text-ink"]} href="#how">See how it works</a>
     </div>
   </div>
@@ -151,7 +152,7 @@ const btn = "inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 r
       <span class="text-[clamp(30px,3.4vw,44px)] font-semibold tracking-[-0.04em] leading-[1.05]">One flat monthly quote. Never per contact.</span>
       <span class="text-[16px] leading-[1.55] text-body">Send us your business name and roughly how many customer emails you have. You’ll get the price in writing before you commit.</span>
     </div>
-    <a class:list={[btn, "border-0 bg-ink text-white"]} href="/contact">Get a newsletter quote</a>
+    <a class:list={[btn, "border-0 bg-ink text-white"]} href={contactFor(Astro.url.pathname)}>Get a newsletter quote</a>
   </div>
 </section>
 

@@ -2,6 +2,7 @@
 // Contact page wizard (island): 1 you → 2 project → 3 send, then a "request received" screen.
 // All colors are @theme token classes; only per-piece confetti geometry is passed as CSS variables.
 import { Component } from "preact";
+import { CONTACT_SERVICES, CONTACT_TYPES, readContactContext } from "../../data/contact";
 
 type Dir = "inR" | "inL";
 type State = {
@@ -11,15 +12,10 @@ type State = {
   err1: string; err2: string; sending: boolean; done: boolean;
 };
 
-const TYPES = ["Pest control", "Handyman", "Restaurant", "Barbershop", "Other"];
-const SERVICES = [
-  { k: "new", label: "New website", sub: "Custom design, live fast.", icon: "M3 4h18v16H3zM3 9h18M7 6.5h.01" },
-  { k: "redesign", label: "Redesign", sub: "Keep your content, new look.", icon: "M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" },
-  { k: "store", label: "Online store", sub: "Shopify, Wix or Square.", icon: "M5 8h14l-1.2 12H6.2L5 8zM9 8V6.5a3 3 0 0 1 6 0V8" },
-  { k: "ios", label: "iOS app", sub: "Your business on their home screen.", icon: "M7 2.5h10v19H7zM11 18.5h2" },
-  { k: "seo", label: "SEO & Google profile", sub: "Help nearby customers find you.", icon: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" },
-  { k: "unsure", label: "Not sure yet", sub: "We’ll figure it out on the call.", icon: "M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" },
-];
+// Business types and services are shared with every link into /contact (src/data/contact.ts), so a link
+// like /contact?type=handyman&need=new,store opens with those already picked.
+const TYPES = CONTACT_TYPES.map((t) => t.label);
+const SERVICES = CONTACT_SERVICES;
 const LABELS = ["You", "Project", "Send"];
 const TIMELINE = [
   { mark: "✓", title: "Received", sub: "Your request is in.", delay: "[animation-delay:1.2s]", line: true },
@@ -62,6 +58,16 @@ const CONFETTI = Array.from({ length: 34 }, (_, i) => {
 export default class ContactWizard extends Component<{}, State> {
   state: State = { ...INITIAL };
   private timer?: ReturnType<typeof setTimeout>;
+
+  // Pre-fill from the link the visitor came through (pricing picks, a service page, a feature card).
+  componentDidMount() {
+    const { typeIndex, need, note } = readContactContext(location.search);
+    this.setState({
+      ...(typeIndex >= 0 ? { type: typeIndex } : {}),
+      ...(need.length ? { picked: Object.fromEntries(need.map((k) => [k, true])) } : {}),
+      ...(note ? { msg: note } : {}),
+    });
+  }
 
   componentWillUnmount() {
     clearTimeout(this.timer);

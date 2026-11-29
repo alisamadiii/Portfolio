@@ -36,9 +36,9 @@ const metaOf = (p: (typeof all)[number]) => [p.category, p.city].filter(Boolean)
 Astro.response.headers.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
 
 const info = [
-  { n: "✓", title: "Like it?", text: "It’s yours to keep. We talk through the details, then put it live under your name.", badge: "bg-coral text-ink" },
-  { n: "…", title: "Not for you?", text: "No problem. It stays in the showcase until you’re ready to claim it.", badge: "bg-sand text-ink" },
-  { n: "+", title: "Not listed?", text: "Tell us about your business and we’ll design a free preview. No cost, no obligation.", badge: "bg-ink text-white" },
+  { icon: "M5 12.5l4.5 4.5L19 7.5", title: "Like it?", text: "It’s yours to keep. We talk through the details, then put it live under your name.", badge: "bg-coral text-ink" },
+  { icon: "M7 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM13 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM19 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0z", title: "Not for you?", text: "No problem. It stays in the showcase until you’re ready to claim it.", badge: "bg-sand text-ink" },
+  { icon: "M12 5v14M5 12h14", title: "Not listed?", text: "Tell us about your business and we’ll design a free preview. No cost, no obligation.", badge: "bg-ink text-white" },
 ];
 
 const formCfg = {
@@ -138,7 +138,7 @@ const faqs = [
   <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-22 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
     {info.map((i) => (
       <div class="p-7.5 rounded-[28px] bg-white flex flex-col gap-3">
-        <span class:list={["w-12 h-12 rounded-[50%] flex items-center justify-center font-mono text-[14px]", i.badge]}>{i.n}</span>
+        <span class:list={["w-12 h-12 rounded-[50%] flex items-center justify-center", i.badge]}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={i.icon}></path></svg></span>
         <span class="text-[24px] font-semibold tracking-[-0.025em]">{i.title}</span>
         <span class="text-[16px] leading-[1.55] text-body">{i.text}</span>
       </div>

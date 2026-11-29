@@ -1,5 +1,6 @@
 ---
 import { navLinks, site, type NavKey } from "../data/site";
+import { contactFor } from "../data/contact";
 
 interface Props {
   active?: NavKey;
@@ -30,7 +31,7 @@ const links = navLinks(active, page);
     </nav>
 
     <div class="flex items-center gap-2">
-      <a class="hidden min-[520px]:inline-flex items-center gap-2.5 min-h-11.5 px-5.5 bg-ink text-white rounded-full no-underline text-[15px] font-medium" href={site.cta.href}>{site.cta.label}
+      <a class="hidden min-[520px]:inline-flex items-center gap-2.5 min-h-11.5 px-5.5 bg-ink text-white rounded-full no-underline text-[15px] font-medium" href={contactFor(Astro.url.pathname)}>{site.cta.label}
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
       </a>
       <!-- mobile menu toggle -->
@@ -63,7 +64,7 @@ const links = navLinks(active, page);
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
         </a>
       ))}
-      <a class="mt-2 inline-flex items-center justify-center gap-2.5 min-h-13 px-5.5 bg-coral text-ink rounded-[16px] no-underline text-[16px] font-semibold" href={site.cta.href}>{site.cta.label}
+      <a class="mt-2 inline-flex items-center justify-center gap-2.5 min-h-13 px-5.5 bg-coral text-ink rounded-[16px] no-underline text-[16px] font-semibold" href={contactFor(Astro.url.pathname)}>{site.cta.label}
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
       </a>
     </nav>

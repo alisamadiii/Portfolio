@@ -23,8 +23,13 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 | `src/data/seo.ts` | JSON-LD builders (business, website, page, FAQ, breadcrumb, service, article). |
 | `src/data/posts.ts` | Blog cards used by "Keep reading". |
 | `src/data/projects.ts` | Client websites (name, labels, link, screenshot, colors). One list for Home "Real work" (`featured`), `/work` (filters come from `group`) and the industry case studies (`project("slug")`). |
+| `src/components/locations/ClientMap.astro` | Real street map (MapLibre GL + CARTO Positron, tinted with `@theme` tokens, controls styled at the end of `global.css`) with a pin per client that has a `location` in `projects.ts`. Lazy-loaded; used on `/locations/jacksonville`. Built with the `client-map` skill. |
+| `src/content/docs/<group>/*.md` | **Docs guides** (`/docs/<group>/<slug>`), plain Markdown + `<img src="/docs-media/...">` (screenshots in `public/docs-media/`). Frontmatter: `title`, `description`, `order`, `updatedDate`, `icon` (key of `docIcons`), optional `section` (sub-heading like "For restaurants"). Add a guide = drop a `.md` file; the index, sidebar, prev/next, search and sitemap pick it up. Group labels/blurbs in `src/data/docs.ts`; page template `src/pages/docs/[...slug].astro` styles the Markdown with descendant utilities; search dialog `src/components/docs/DocsSearch.astro`. |
+| `src/components/ZoomImage.astro` | `<Image>` that opens full screen on click (native `<dialog>`, Esc/backdrop/✕ close, page scroll locked). Props: `src`, `alt`, `class` (frame), `imgClass`, `widths`, `sizes`. Used on the Bunny’s journal "After launch" screenshots. |
+| `src/data/journal.ts` | Journal entries (number, photo, tag, date, link), sorted newest first. Feeds `/journal` and the Home "From the journal" section. Each story page is `src/pages/journal/<slug>.astro`. |
 | `src/data/reviews.ts` | Google reviews (verbatim, newest first) shown on Home; keep `rating.count` in `_site.json` in sync. |
 | `src/data/services.ts` | Copy for the seven `/services/*` pages (rendered by `src/components/service/ServiceBody.astro`). |
+| `src/data/contact.ts` | Contact-wizard business types + services, and `contactHref()` / `contactFor(pathname)`. **Every link to `/contact` goes through these** so the wizard opens pre-filled (`?type=&need=&note=`). |
 | `src/lib/showcase.ts` | `/showcase` data from the private `client-websites` R2 bucket (server only, needs `SHOWCASE_R2_*` env vars in `.env` / Netlify). Public URL = folder name without the Place ID (`/showcase/jose-artigas-handyman-services`); old `--<PlaceID>` links 301. |
 | `src/pages/showcase/site/[slug]/[...path].ts` | Trial: serves a showcase site's own files for the live laptop/phone iframes (`frame-ancestors 'self'`, noindex, scrollbar hidden, every html/css/js stamped with the © notice + `ASA-…` fingerprint from `fingerprint()`). `_meta.json`/`presentation.html` never served. `src/middleware.ts` sends root-absolute asset requests back into the site's folder. |
 | `public/_redirects` | Netlify 301s from old URLs (e.g. `/services/seo-analytics` → `/services/seo-aeo`). |
@@ -32,8 +37,8 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 | `src/layouts/Layout.astro` | `<html>`/`<head>` (SEO, Open Graph, JSON-LD, fonts, ClientRouter), Header, Footer. |
 | `src/components/` | Shared: `Header`, `Footer`, `CtaBand`, `Faq` (+ FAQPage schema), `PostHero`, `PostEnd`, `StepForm.tsx` (Preact 3-step form). Page-specific parts live in `src/components/<page>/`. |
 | `src/pages/` | One file per page (see the route list in `.claude/skills/alisamadii-site/SKILL.md`). |
-| `src/pages/sitemap.xml.ts`, `robots.txt.ts`, `llms.txt.ts` | Generated from `_site.json` (the sitemap also lists every showcase preview, on demand). |
-| `src/assets/` | Photos, rendered with `<Image />` from `astro:assets`. |
+| `src/pages/sitemap.xml.ts`, `robots.txt.ts`, `llms.txt.ts` | Generated from `_site.json` (the sitemap also lists every docs guide and every showcase preview, on demand). |
+| `src/assets/` | Photos, rendered with `<Image />` from `astro:assets`. Journal entries keep one folder per client: `src/assets/journal/<slug>/` (`cover.jpg`, `before.jpg`, `after.jpg`, …). |
 | `public/` | Brand "A" mark icons (`favicon.ico`, `icon-192.png`, `icon-512.png` (also the schema logo), `apple-touch-icon.png`, `site.webmanifest`), `og.jpg` (default share image). |
 
 ## Conventions (keep these)
@@ -67,11 +72,13 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
   business); don't add `AggregateRating`/`Review` markup unless real reviews are on the page.
 
 ## Before launch (open items)
+- Verify the map pins (Bunny’s, Jax Auto Lab in `projects.ts` `location.geo`) against Google Maps.
+- `/locations` lists Jacksonville only; add a city there only once it has its own page.
 - The contact wizard, StepForm, the Journal signup and the blog subscribe box only simulate sending: wire them
   to the real endpoints (search for `TODO`).
-- Index pages (blog, journal, docs, locations, showcase, work cards) link every card to the single example
+- Index pages (blog, journal, locations, showcase, work cards) link every card to the single example
   page that exists; update the links as pages are added.
-- Journal entry #01: dates, before/after screenshots, Client Hub screenshots and Khai's quote are placeholders.
+- Journal: #01 Jax Auto Lab (/journal/jax-auto-lab), #02 Bunny's (its review block appears once a "Bunny’s Donut Shop" review is added to reviews.ts). The index lists entries newest first.
 - Legal pages contain "[Confirm wording: …]" placeholders.
 - `seo.pages.*.description` texts were written from each page's intro copy; review them.
 

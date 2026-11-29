@@ -2,30 +2,11 @@
 import Layout from "../layouts/Layout.astro";
 import Faq from "../components/Faq.astro";
 import { breadcrumbSchema } from "../data/seo";
+import { contactFor } from "../data/contact";
 
+// One location page for now: Jacksonville, where our clients are. Add a city here once it has its own page.
 const cities = [
-  { city: "Jacksonville", county: "Duval County", region: "North Florida", note: "Home base — where we meet clients in person." },
-  { city: "Miami", county: "Miami-Dade County", region: "South Florida", note: "A crowded market where a template site gets lost." },
-  { city: "Fort Lauderdale", county: "Broward County", region: "South Florida", note: "High-ticket services need a site that doesn’t look cheap." },
-  { city: "Hialeah", county: "Miami-Dade County", region: "South Florida", note: "Family businesses with reputations built over decades." },
-  { city: "Pembroke Pines", county: "Broward County", region: "South Florida", note: "Families search online before every decision." },
-  { city: "Hollywood", county: "Broward County", region: "South Florida", note: "Competing across two metros: Miami and Fort Lauderdale." },
-  { city: "West Palm Beach", county: "Palm Beach County", region: "South Florida", note: "The “Wall Street South” wave raised the bar." },
-  { city: "Tampa", county: "Hillsborough County", region: "Tampa Bay", note: "One of the fastest-growing metros in the U.S." },
-  { city: "St. Petersburg", county: "Pinellas County", region: "Tampa Bay", note: "Local businesses competing with a growing bay area." },
-  { city: "Orlando", county: "Orange County", region: "Central Florida", note: "Millions of visitors search from hotel rooms and rental cars." },
-  { city: "Tallahassee", county: "Leon County", region: "North Florida", note: "In the capital, credibility is everything." },
-  { city: "Gainesville", county: "Alachua County", region: "North Central", note: "A university town that expects modern, fast, clean sites." },
-  { city: "Cape Coral", county: "Lee County", region: "Southwest", note: "One of the fastest-growing cities in the U.S." },
-  { city: "Sarasota", county: "Sarasota County", region: "Southwest", note: "High design standards, shaped by its arts scene." },
-  { city: "Port St. Lucie", county: "St. Lucie County", region: "Treasure Coast", note: "A boomtown where new residents outnumber local businesses." },
-];
-const ALL = "All regions";
-const regions = [ALL, "North Florida", "South Florida", "Tampa Bay", "Central Florida", "North Central", "Southwest", "Treasure Coast"];
-const stats = [
-  { big: "15", small: "cities" },
-  { big: "7", small: "regions" },
-  { big: "100%", small: "handled online" },
+  { city: "Jacksonville", county: "Duval County", region: "North Florida", note: "Home base, where we meet clients in person.", href: "/locations/jacksonville" },
 ];
 
 // AI-search FAQ (ai-search-faq.md)
@@ -39,25 +20,12 @@ const faqs = [
   <nav class="text-[14px] text-muted" aria-label="Breadcrumb"><a class="text-muted" href="/">Home</a> / Locations</nav>
   <h1 class="m-0 text-[clamp(44px,6vw,92px)] leading-[.98] font-semibold tracking-[-0.055em] max-w-[1080px]">Based in Jacksonville. <span class="text-coral-deep">Building across Florida.</span></h1>
   <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[640px]">We meet Jacksonville clients in person, and work with the rest of Florida over video calls and Client Hub.</p>
-  <div class="flex flex-wrap gap-3 pt-2">
-    {stats.map((s) => (
-      <span class="flex flex-col gap-0.5 py-4 px-5.5 rounded-[20px] bg-white border border-ink/8 min-w-40">
-        <span class="text-[30px] font-[650] tracking-[-0.04em]">{s.big}</span>
-        <span class="text-[14px] text-muted">{s.small}</span>
-      </span>
-    ))}
-  </div>
 </section>
 
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26 flex flex-col gap-7">
-  <div class="flex flex-wrap gap-2 sticky top-0" role="group" aria-label="Filter by region" data-region-filter>
-    {regions.map((r) => (
-      <button class="[transition:background-color_.3s,color_.3s] min-h-11 py-0 px-4 rounded-full cursor-pointer text-[14px] font-medium bg-white text-ink border border-ink/12 aria-pressed:bg-ink aria-pressed:text-white aria-pressed:border-ink" type="button" data-region={r} aria-pressed={r === ALL ? "true" : "false"}>{r}</button>
-    ))}
-  </div>
-  <div class="grid grid-cols-[repeat(auto-fit,minmax(270px,1fr))] gap-4" data-region-cards>
+  <div class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
     {cities.map((c) => (
-      <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] flex flex-col gap-3.5 p-6.5 rounded-[26px] bg-white border border-ink/8 no-underline text-ink min-h-55 hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]" href="/locations/jacksonville" data-card-region={c.region}>
+      <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] flex flex-col gap-3.5 p-6.5 rounded-[26px] bg-white border border-ink/8 no-underline text-ink min-h-55 hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]" href={c.href}>
         <div class="flex justify-between items-start gap-2.5">
           <span class="flex flex-col gap-1">
             <span class="text-[26px] font-semibold tracking-[-0.035em]">{c.city}</span>
@@ -75,11 +43,11 @@ const faqs = [
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26">
   <div class="p-[clamp(32px,6vw,80px)] rounded-[36px] bg-ink text-paper flex flex-wrap gap-8 items-end justify-between">
     <div class="flex-[1_1_520px] flex flex-col gap-4">
-      <span class="text-[clamp(36px,4.6vw,68px)] font-semibold tracking-[-0.05em] leading-none">We work anywhere in Florida — <span class="text-coral">and beyond.</span></span>
+      <span class="text-[clamp(36px,4.6vw,68px)] font-semibold tracking-[-0.05em] leading-none">We work anywhere in Florida, <span class="text-coral">and beyond.</span></span>
       <span class="text-[17px] text-smoke">Same process wherever you are. Your quote is based on your business, not your zip code.</span>
     </div>
     <div class="flex gap-3 flex-wrap">
-      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s] bg-coral text-ink" href="/contact">Get in touch</a>
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s] bg-coral text-ink" href={contactFor(Astro.url.pathname)}>Get in touch</a>
       <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium cursor-pointer [transition:transform_.2s] text-paper border border-paper/25" href="/pricing">How pricing works</a>
     </div>
   </div>
@@ -87,22 +55,4 @@ const faqs = [
 <Faq items={faqs} eyebrow="FAQ" title="Outside Jacksonville?" />
 </div>
 
-<script>
-  document.addEventListener("astro:page-load", () => {
-    const filter = document.querySelector<HTMLElement>("[data-region-filter]");
-    const grid = document.querySelector<HTMLElement>("[data-region-cards]");
-    if (!filter || !grid) return;
-    const buttons = filter.querySelectorAll<HTMLButtonElement>("button[data-region]");
-    const cards = grid.querySelectorAll<HTMLElement>("[data-card-region]");
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const region = btn.dataset.region;
-        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-        cards.forEach((card) => {
-          card.hidden = region !== "All regions" && card.dataset.cardRegion !== region;
-        });
-      });
-    });
-  });
-</script>
 </Layout>

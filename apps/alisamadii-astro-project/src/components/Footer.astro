@@ -1,5 +1,6 @@
 ---
 import { site } from "../data/site";
+import { socialIcons } from "../data/social-icons";
 const { footer, socials } = site;
 ---
 <footer class="w-full bg-ink text-paper font-sans">
@@ -9,9 +10,11 @@ const { footer, socials } = site;
         <a class="text-[26px] font-bold tracking-[-0.04em] text-paper no-underline" href="/">{site.short}<span class="text-coral">.</span></a>
         <p class="m-0 text-[15px] leading-[1.6] text-stone">{site.tagline}</p>
         <span class="inline-flex items-center gap-2 py-2 px-3.5 rounded-full bg-coral/14 text-blush text-[13px]"><span class="w-[7px] h-[7px] rounded-[50%] bg-coral"></span>{footer.status}</span>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           {socials.map((s) => (
-            <a class="w-11 h-11 rounded-[50%] border border-paper/16 flex items-center justify-center text-paper no-underline font-mono text-[12px]" href={s.href} aria-label={s.label}>{s.short}</a>
+            <a class="[transition:background-color_.2s,color_.2s] w-11 h-11 rounded-[50%] border border-paper/16 flex items-center justify-center text-paper no-underline hover:bg-paper hover:text-ink" href={s.href} aria-label={s.label} target="_blank" rel="noopener me">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d={socialIcons[s.icon]}></path></svg>
+            </a>
           ))}
         </div>
       </div>

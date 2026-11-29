@@ -1,0 +1,205 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import AuthorAvatar from "../../components/AuthorAvatar.astro";
+import ZoomImage from "../../components/ZoomImage.astro";
+import { Image } from "astro:assets";
+import { seo } from "../../data/site";
+import { articleSchema, breadcrumbSchema } from "../../data/seo";
+import { contactFor } from "../../data/contact";
+import { project } from "../../data/projects";
+import { reviews } from "../../data/reviews";
+import photo from "../../assets/journal/jax-auto-lab/cover.jpg";
+
+const path = "/journal/jax-auto-lab";
+const title = "Jax Auto Lab";
+const published = "2026-11-16";
+const jax = project("jax-auto-lab");
+const review = reviews.find((r) => r.name === "Jax Auto Lab")!;
+
+const facts = [
+  { k: "Pitched", v: "A free preview", bg: "bg-ink", ink: "text-paper", muted: "text-stone" },
+  { k: "Built", v: "New landing page", bg: "bg-white", ink: "text-ink", muted: "text-faint" },
+  { k: "Kept", v: "Shopify store", bg: "bg-jax", ink: "text-jax-ink", muted: "text-stone" },
+  { k: "Live", v: jax.host, href: jax.url, bg: "bg-white", ink: "text-ink", muted: "text-faint" },
+];
+
+// Accordion: one step open at a time, the first one open on load.
+const steps = [
+  { title: "A first no", date: "", text: "Josh said no at first. He didn’t think he needed a website, and he didn’t want me wasting my time building one. I kept asking until he said yes." },
+  { title: "Preview by email", date: "Nov 1", text: "I built them a brand-new site and emailed the preview. They really liked it." },
+  { title: "Showing up", date: "3× a week", text: "The shop was busy, so it took weeks to hear back. I stopped by about three times a week to see if they wanted to go ahead." },
+  { title: "Meeting + launch", date: "Nov 16", text: "We sat down on November 16 and decided to publish. The new landing page went live, with their Shopify store kept as it was." },
+].map((s, i) => ({ ...s, n: String(i + 1).padStart(2, "0"), on: i === 0 }));
+
+const schema = [
+  articleSchema({ title, description: seo.pages["journal-jax"].description, path, date: published, image: photo.src }),
+  breadcrumbSchema([
+    { name: "Journal", path: "/journal" },
+    { name: title, path },
+  ]),
+];
+---
+<Layout page="journal-jax" bodyClass="bg-paper" image={photo.src} schema={schema}>
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- Header -->
+<header class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pt-12 pb-10 flex flex-col gap-5">
+  <a class="inline-flex items-center gap-2 text-muted no-underline text-[15px] min-h-11" href="/journal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Journal</a>
+  <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">#01 · Automotive · Jacksonville</span>
+  <h1 class="m-0 text-[clamp(44px,6vw,84px)] leading-[.95] font-semibold tracking-[-0.055em]">Jax Auto Lab</h1>
+  <p class="m-0 leading-[1.65] text-body text-[20px]">Our first client site to go live. The owner said no at first, then said yes to a free preview.</p>
+  <div class="flex items-center gap-3 text-[14px] text-muted">
+    <AuthorAvatar class="w-9 h-9" />
+    <span>Ali Samadi · <time datetime={published}>Nov 16, 2026</time></span>
+  </div>
+</header>
+
+<!-- Photo -->
+<figure class="max-w-[1440px] px-[clamp(20px,4vw,40px)] my-0 mx-auto pb-12">
+  <div class="rounded-[32px] overflow-hidden aspect-[16/9] bg-shade">
+    <Image
+      class="w-full h-full object-cover block"
+      src={photo}
+      alt="Ali and Derek at Jax Auto Lab, standing by the shop’s tool chest with the new website open on the monitor"
+      widths={[640, 960, 1280, 1800, 2400]}
+      sizes="(min-width: 1280px) 1200px, 100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <figcaption class="pt-3.5 text-[14px] text-muted text-center">Ali and Derek at the shop, with the new site on the monitor.</figcaption>
+</figure>
+
+<!-- Quick facts -->
+<section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pb-16">
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-2.5">
+    {facts.map((f) =>
+      f.href ? (
+        <a class:list={["group min-w-0 [transition:box-shadow_.25s,transform_.25s] py-4 px-4.5 rounded-[20px] flex flex-col gap-1.5 no-underline hover:[transform:translateY(-2px)] hover:shadow-[0_18px_36px_-24px_color-mix(in_srgb,var(--color-ink)_45%,transparent)]", f.bg]} href={f.href} target="_blank" rel="noopener">
+          <span class:list={["font-mono text-[12px] tracking-[.05em] uppercase flex items-center gap-2", f.muted]}><span class="relative flex w-2 h-2"><span class="absolute inset-0 rounded-[50%] bg-art-green-700 opacity-60 animate-ping motion-reduce:animate-none"></span><span class="relative w-2 h-2 rounded-[50%] bg-art-green-700"></span></span>{f.k}<svg class="ml-auto text-ink flex-none [transition:transform_.25s] group-hover:[transform:translate(2px,-2px)]" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg></span>
+          <span class:list={["text-[16px] font-semibold leading-[1.3] min-w-0 block truncate underline decoration-ink/25 underline-offset-[4px] group-hover:decoration-ink", f.ink]}>{f.v}</span>
+        </a>
+      ) : (
+        <div class:list={["py-4 px-4.5 rounded-[20px] flex flex-col gap-1.5", f.bg]}>
+          <span class:list={["font-mono text-[12px] tracking-[.05em] uppercase", f.muted]}>{f.k}</span>
+          <span class:list={["text-[16px] font-semibold leading-[1.3]", f.ink]}>{f.v}</span>
+        </div>
+      )
+    )}
+  </div>
+</section>
+
+<!-- Starting point -->
+<section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pb-14 flex flex-col gap-4.5">
+  <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">01 · The starting point</span>
+  <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-none font-semibold tracking-[-0.045em]">Day one, close to home.</h2>
+  <p class="m-0 text-[18px] leading-[1.65] text-body">The day after I quit my job, I went to pitch the first business near my house: Jax Auto Lab. I met Josh, the owner, and offered him a free preview of a new website. If he liked it, he could keep it. If not, no problem.</p>
+</section>
+
+<!-- How it happened -->
+<section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pb-20 flex flex-col gap-6">
+  <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">02 · How it happened</span>
+  <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-none font-semibold tracking-[-0.045em]">From a first no to a live site.</h2>
+  <div class="flex flex-col gap-2.5" data-steps>
+    {steps.map((s) => (
+      <button
+        class="group [transition:background-color_.3s,border-color_.3s] text-left cursor-pointer rounded-[22px] py-5 px-5.5 flex gap-4.5 items-start bg-transparent border border-ink/8 data-[state=open]:bg-white data-[state=open]:border-ink/14"
+        type="button"
+        data-step
+        data-state={s.on ? "open" : "closed"}
+        aria-expanded={s.on ? "true" : "false"}
+      >
+        <span class="w-10 h-10 rounded-[50%] flex-none flex items-center justify-center font-mono text-[14px] bg-chip text-muted group-data-[state=open]:bg-coral group-data-[state=open]:text-ink">{s.n}</span>
+        <span class="flex flex-col gap-1.5 flex-1">
+          <span class="flex justify-between gap-3 flex-wrap"><span class="text-[18px] font-semibold">{s.title}</span>{s.date && <span class="font-mono text-[13px] text-faint">{s.date}</span>}</span>
+          <span class="animate-[journal-pop_.5s_cubic-bezier(.2,.9,.3,1.3)] text-[16px] leading-[1.55] text-body" data-step-text hidden={!s.on}>{s.text}</span>
+        </span>
+      </button>
+    ))}
+  </div>
+</section>
+
+<!-- The site -->
+<section class="bg-jax text-jax-ink">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-22 flex flex-col gap-9">
+    <div class="flex flex-col gap-3.5 max-w-[680px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-stone">03 · The site</span>
+      <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-none font-semibold tracking-[-0.045em]">A landing page, plus the store they had.</h2>
+      <p class="m-0 text-[18px] leading-[1.65] text-stone">A new landing page for the shop’s repairs and custom builds, with their Shopify store kept for products and checkout.</p>
+    </div>
+    <ZoomImage class="rounded-[28px] overflow-hidden border border-jax-ink/12 bg-white" imgClass="block w-full h-auto" src={jax.shot} alt="The new jaxautorepairlab.com homepage" widths={[640, 960, 1280, 1800]} sizes="(min-width: 1440px) 1360px, 100vw" />
+  </div>
+</section>
+
+<!-- Their Google review (verbatim, from src/data/reviews.ts) -->
+<section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pt-24 pb-16 flex flex-col gap-5.5">
+  <span class="flex gap-1 text-coral-deep" aria-label="5 out of 5 stars">
+    {[0, 1, 2, 3, 4].map(() => <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.7-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.7z"></path></svg>)}
+  </span>
+  <blockquote class="m-0 text-[clamp(26px,3vw,38px)] leading-[1.2] font-medium tracking-[-0.03em]">“{review.text}”</blockquote>
+  <span class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-muted">
+    <span>{review.name} · {review.org}</span>
+    <a class="text-ink no-underline inline-flex items-center gap-1 min-h-11" href={review.href} target="_blank" rel="noopener">Google review <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg></a>
+  </span>
+</section>
+
+<!-- Visit + nav -->
+<section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pb-24 flex flex-col gap-8">
+  <div class="flex gap-2.5 flex-wrap">
+    <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href={jax.url} target="_blank" rel="noopener">Visit {jax.host}
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+    </a>
+    <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium cursor-pointer [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href={contactFor(Astro.url.pathname)}>Want a site like this?</a>
+  </div>
+  <div class="flex justify-between gap-4 flex-wrap pt-7 border-t border-t-ink/10 text-[15px]">
+    <a class="text-ink no-underline min-h-11 inline-flex items-center" href="/journal">← All entries</a>
+    <a class="text-ink no-underline min-h-11 inline-flex items-center" href="/journal/bunnys-donut-shop">#02 · Bunny’s Donut Shop →</a>
+  </div>
+</section>
+
+<!-- Newsletter band -->
+<section class="bg-ink text-paper">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-20 flex flex-wrap gap-8 items-center justify-between">
+    <div class="flex-[1_1_440px] flex flex-col gap-3">
+      <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-none font-semibold tracking-[-0.045em] text-paper">Follow the <span class="text-coral">journey</span>.</h2>
+      <p class="m-0 text-[17px] leading-[1.55] text-stone">Get the next build story by email.</p>
+    </div>
+    <div class="flex-[1_1_420px] flex flex-col gap-3">
+      <form class="contents [&[hidden]]:hidden" data-journey-form novalidate>
+        <div class="flex flex-wrap gap-2">
+          <input class="flex-[1_1_220px] min-h-13.5 py-0 px-5.5 rounded-full border border-paper/18 bg-paper/6 text-paper text-[16px] outline-none focus:border-coral focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-coral)_25%,transparent)]" type="email" name="email" required autocomplete="email" placeholder="you@business.com" aria-label="Email address" />
+          <button class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s] bg-coral text-ink hover:[transform:translateY(-1px)]" type="submit">Follow the journey</button>
+        </div>
+        <span class="text-[14px] text-error-soft" data-journey-err hidden>Add a valid email to follow along.</span>
+      </form>
+      <div class="[&[hidden]]:hidden animate-[journal-pop_.5s_cubic-bezier(.2,.9,.3,1.3)] flex items-center gap-3 py-4 px-5 rounded-[20px] bg-coral/14" role="status" data-journey-done hidden>
+        <span class="w-8 h-8 rounded-[50%] bg-coral text-ink flex items-center justify-center flex-none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></span>
+        <span class="text-[15px]">You’re in. The next entry lands in your inbox.</span>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+  import { initJourneySignup } from "../../scripts/journey-signup";
+
+  document.addEventListener("astro:page-load", () => {
+    initJourneySignup();
+
+    // Timeline accordion: one step open at a time; clicking the open step closes it.
+    const list = document.querySelector<HTMLElement>("[data-steps]:not([data-ready])");
+    if (list) {
+      list.dataset.ready = "";
+      const buttons = [...list.querySelectorAll<HTMLButtonElement>("[data-step]")];
+      const setOpen = (open: HTMLButtonElement | null) =>
+        buttons.forEach((b) => {
+          const on = b === open;
+          b.dataset.state = on ? "open" : "closed";
+          b.setAttribute("aria-expanded", String(on));
+          b.querySelector<HTMLElement>("[data-step-text]")!.hidden = !on;
+        });
+      buttons.forEach((b) => b.addEventListener("click", () => setOpen(b.dataset.state === "open" ? null : b)));
+    }
+  });
+</script>
+</Layout>

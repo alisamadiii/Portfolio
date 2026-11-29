@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import Faq from "../components/Faq.astro";
 import CtaBand from "../components/CtaBand.astro";
+import { contactFor, contactHref } from "../data/contact";
 
 type Item = { title: string; text: string; href: string; addon?: boolean };
 type Group = {
@@ -26,19 +27,19 @@ const groups: Group[] = [
     id: "hub", n: "02", title: "Client Hub", sub: "Your dashboard to edit and check your site.", icon: "M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4",
     card: "bg-white border border-ink/8", iconStyle: "bg-tint text-ink", badge: "bg-tint text-ink", line: "border-ink/8", tag: "bg-tint text-art-orange-700",
     items: [
-      { title: "Edit it yourself", text: "Change text, photos and hours by describing what you want.", href: "/contact" },
-      { title: "Hosting & SSL", text: "Fast hosting and the padlock in the browser, included.", href: "/contact" },
-      { title: "Speed & uptime reports", text: "See how fast your site is and that it’s always up.", href: "/contact" },
-      { title: "Every message in one place", text: "All contact-form messages, saved and searchable.", href: "/contact" },
+      { title: "Edit it yourself", text: "Change text, photos and hours by describing what you want.", href: contactHref({ need: ["care"], note: "Interested in: Edit it yourself" }) },
+      { title: "Hosting & SSL", text: "Fast hosting and the padlock in the browser, included.", href: contactHref({ need: ["care"], note: "Interested in: Hosting & SSL" }) },
+      { title: "Speed & uptime reports", text: "See how fast your site is and that it’s always up.", href: contactHref({ need: ["care"], note: "Interested in: Speed & uptime reports" }) },
+      { title: "Every message in one place", text: "All contact-form messages, saved and searchable.", href: contactHref({ need: ["care"], note: "Interested in: Every message in one place" }) },
     ],
   },
   {
     id: "local", n: "03", title: "Local growth", sub: "Help nearby customers find and trust you.", icon: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
     card: "bg-coral text-ink", iconStyle: "bg-ink text-coral", badge: "bg-coral text-ink", line: "border-ink/12", tag: "bg-white/50 text-ink",
     items: [
-      { title: "Google Business Profile", text: "Set up and matched to your website.", href: "/contact" },
-      { title: "NFC review cards", text: "Customers tap their phone to leave a review.", href: "/contact" },
-      { title: "Review links & QR codes", text: "One link or code that opens your review page.", href: "/contact" },
+      { title: "Google Business Profile", text: "Set up and matched to your website.", href: contactHref({ need: ["seo"], note: "Interested in: Google Business Profile" }) },
+      { title: "NFC review cards", text: "Customers tap their phone to leave a review.", href: contactHref({ need: ["seo"], note: "Interested in: NFC review cards" }) },
+      { title: "Review links & QR codes", text: "One link or code that opens your review page.", href: contactHref({ need: ["seo"], note: "Interested in: Review links & QR codes" }) },
       { title: "Built so Google can find you", text: "Clean pages Google can read and understand.", href: "/services/seo-aeo" },
     ],
   },
@@ -48,8 +49,8 @@ const groups: Group[] = [
     items: [
       { title: "Care plan", text: "Send us changes — we make them for you.", href: "/services/website-management" },
       { title: "Managed newsletter", text: "Email your customers from your own domain.", href: "/newsletter" },
-      { title: "24/7 uptime monitoring", text: "We get an alert if your site ever goes down.", href: "/contact" },
-      { title: "Booking & payments", text: "Connect the booking or payment tools you use.", href: "/contact" },
+      { title: "24/7 uptime monitoring", text: "We get an alert if your site ever goes down.", href: contactHref({ need: ["care"], note: "Interested in: 24/7 uptime monitoring" }) },
+      { title: "Booking & payments", text: "Connect the booking or payment tools you use.", href: contactHref({ need: ["new"], note: "Interested in: Booking & payments" }) },
     ],
   },
 ];
@@ -72,7 +73,7 @@ const faqs = [
   </div>
   <div class="flex-[0_1_380px] flex flex-col gap-4">
     <p class="m-0 text-[18px] leading-[1.55] text-body">We build it, you own it, and you can edit it yourself. Stores and apps are add-ons when you need them.</p>
-    <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] self-start bg-ink text-white hover:[transform:translateY(-1px)]" href="/contact">Get a free 20-min call</a>
+    <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] self-start bg-ink text-white hover:[transform:translateY(-1px)]" href={contactFor(Astro.url.pathname)}>Get a free 20-min call</a>
   </div>
 </section>
 

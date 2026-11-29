@@ -4,6 +4,7 @@
 import Faq from "../Faq.astro";
 import CtaBand from "../CtaBand.astro";
 import { services, serviceByKey, pairCards, type ServiceKey } from "../../data/services";
+import { contactFor } from "../../data/contact";
 
 interface Props {
   service: ServiceKey;
@@ -37,7 +38,7 @@ const pairs = s.pairs.map((name) => pairCards[name]);
       {s.chips.map((c) => <span class="py-[9px] px-3.5 rounded-full bg-sand text-[14px]">{c}</span>)}
     </div>
     <div class="flex gap-3 flex-wrap">
-      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href="/contact">Get a free call</a>
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href={contactFor(Astro.url.pathname)}>Get a free call</a>
       <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href="/pricing">How pricing works</a>
     </div>
   </div>
