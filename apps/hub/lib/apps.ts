@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
+  Bot,
   Activity,
   BarChart3,
   BookOpen,
@@ -319,6 +320,14 @@ export const accountNav = ({ isAdmin }: { isAdmin: boolean }): NavItem[] => [
     label: "Integrations",
     icon: Plug,
     path: "/integrations",
+  },
+  // How to connect Claude / ChatGPT to the Content Pilot MCP server.
+  {
+    id: "mcp-servers",
+    label: "MCP Servers",
+    icon: Bot,
+    path: "/mcp-servers",
+    addedAt: "2026-11-29",
   },
   {
     id: "billing",
