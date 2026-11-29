@@ -6,7 +6,7 @@ interface Props {
   /** id of the post being read, so it's left out of "Keep reading" */
   current?: string;
 }
-const { current = "speed" } = Astro.props;
+const { current = "" } = Astro.props;
 const labels = ["Perf.", "Access.", "Best pr.", "SEO"];
 const sites = [
   { name: "Hazara Community of Oregon", kind: "Nonprofit", scores: [93, 100, 100, 92] },

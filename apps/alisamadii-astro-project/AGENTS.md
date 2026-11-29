@@ -21,12 +21,14 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 | `_site.json` | **All business facts and SEO.** `variables` (name, phone, email, socials, nav, footer links, rating, links) and `seo` (site URL, share image, and per-page `title` / `description` / `path`). |
 | `src/data/site.ts` | Typed re-export of `_site.json` + `navLinks()` (no literals). |
 | `src/data/seo.ts` | JSON-LD builders (business, website, page, FAQ, breadcrumb, service, article). |
-| `src/data/posts.ts` | Blog cards used by "Keep reading". |
+| `src/data/posts.ts` | Every blog post as a card (slug, date, blurb, cover word/colors), newest first: `/blog` (first = featured), "Keep reading". |
+| `src/content/blog/<slug>.md` | **Blog posts** (`/blog/<slug>`, template `src/pages/blog/[...slug].astro`), images in `public/blog/`. Frontmatter: title, description, keyword, publishDate, updatedDate, heroImage(+Alt, Pexels credit). FAQ answers carry inline FAQPage JSON-LD. Add a post = the `.md` + one `posts.ts` card. No prices in posts. The Hazara case study is its own hand-built page (`hazara-oregon-speed-case-study.astro`). |
 | `src/data/projects.ts` | Client websites (name, labels, link, screenshot, colors). One list for Home "Real work" (`featured`), `/work` (filters come from `group`) and the industry case studies (`project("slug")`). |
 | `src/components/locations/ClientMap.astro` | Real street map (MapLibre GL + CARTO Positron, tinted with `@theme` tokens, controls styled at the end of `global.css`) with a pin per client that has a `location` in `projects.ts`. Lazy-loaded; used on `/locations/jacksonville`. Built with the `client-map` skill. |
 | `src/content/docs/<group>/*.md` | **Docs guides** (`/docs/<group>/<slug>`), plain Markdown + `<img src="/docs-media/...">` (screenshots in `public/docs-media/`). Frontmatter: `title`, `description`, `order`, `updatedDate`, `icon` (key of `docIcons`), optional `section` (sub-heading like "For restaurants"). Add a guide = drop a `.md` file; the index, sidebar, prev/next, search and sitemap pick it up. Group labels/blurbs in `src/data/docs.ts`; page template `src/pages/docs/[...slug].astro` styles the Markdown with descendant utilities; search dialog `src/components/docs/DocsSearch.astro`. |
 | `src/components/ZoomImage.astro` | `<Image>` that opens full screen on click (native `<dialog>`, Esc/backdrop/✕ close, page scroll locked). Props: `src`, `alt`, `class` (frame), `imgClass`, `widths`, `sizes`. Used on the Bunny’s journal "After launch" screenshots. |
 | `src/data/journal.ts` | Journal entries (number, photo, tag, date, link), sorted newest first. Feeds `/journal` and the Home "From the journal" section. Each story page is `src/pages/journal/<slug>.astro`. |
+| `src/lib/send-form.ts` | **Every form sends through `sendForm(formName, fields, hp)`** to `api.alisamadii.com/api/agency/send`, which emails a@alisamadii.com via useSend (visitor = reply-to; honeypot `_hp`; 5 sends/10 min per IP). Keys `name`/`email`/`phone`/`business`/`message` are read by the api; others become labels. Also `initPartnerRef()` (run in Layout): verified `?ref=CODE` is kept 30 days and sent as `referralCode`. Dev posts to `localhost:3000` (run the api, which sends real email) or set `PUBLIC_FORMS_API`. Production only accepts the `alisamadii.com` origins listed in `packages/trpc/src/lib/allow-origin.ts`. |
 | `src/data/reviews.ts` | Google reviews (verbatim, newest first) shown on Home; keep `rating.count` in `_site.json` in sync. |
 | `src/data/services.ts` | Copy for the seven `/services/*` pages (rendered by `src/components/service/ServiceBody.astro`). |
 | `src/data/contact.ts` | Contact-wizard business types + services, and `contactHref()` / `contactFor(pathname)`. **Every link to `/contact` goes through these** so the wizard opens pre-filled (`?type=&need=&note=`). |
@@ -74,9 +76,7 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 ## Before launch (open items)
 - Verify the map pins (Bunny’s, Jax Auto Lab in `projects.ts` `location.geo`) against Google Maps.
 - `/locations` lists Jacksonville only; add a city there only once it has its own page.
-- The contact wizard, StepForm, the Journal signup and the blog subscribe box only simulate sending: wire them
-  to the real endpoints (search for `TODO`).
-- Index pages (blog, journal, locations, showcase, work cards) link every card to the single example
+- Index pages (locations, showcase, work cards) link every card to the single example
   page that exists; update the links as pages are added.
 - Journal: #01 Jax Auto Lab (/journal/jax-auto-lab), #02 Bunny's (its review block appears once a "Bunny’s Donut Shop" review is added to reviews.ts). The index lists entries newest first.
 - Legal pages contain "[Confirm wording: …]" placeholders.

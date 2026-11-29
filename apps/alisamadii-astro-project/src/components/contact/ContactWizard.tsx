@@ -3,13 +3,14 @@
 // All colors are @theme token classes; only per-piece confetti geometry is passed as CSS variables.
 import { Component } from "preact";
 import { CONTACT_SERVICES, CONTACT_TYPES, readContactContext } from "../../data/contact";
+import { sendForm } from "../../lib/send-form";
 
 type Dir = "inR" | "inL";
 type State = {
   step: number; dir: Dir;
   name: string; email: string; phone: string; type: number;
   picked: Record<string, boolean>; msg: string;
-  err1: string; err2: string; sending: boolean; done: boolean;
+  err1: string; err2: string; err3: string; sending: boolean; done: boolean;
 };
 
 // Business types and services are shared with every link into /contact (src/data/contact.ts), so a link
@@ -23,7 +24,7 @@ const TIMELINE = [
   { mark: "3", title: "You get a written quote", sub: "Usually the same day.", delay: "[animation-delay:1.8s]", line: false },
 ];
 
-const INITIAL: State = { step: 1, dir: "inR", name: "", email: "", phone: "", type: 0, picked: {}, msg: "", err1: "", err2: "", sending: false, done: false };
+const INITIAL: State = { step: 1, dir: "inR", name: "", email: "", phone: "", type: 0, picked: {}, msg: "", err1: "", err2: "", err3: "", sending: false, done: false };
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
 const SLIDE: Record<Dir, string> = {
@@ -57,7 +58,6 @@ const CONFETTI = Array.from({ length: 34 }, (_, i) => {
 
 export default class ContactWizard extends Component<{}, State> {
   state: State = { ...INITIAL };
-  private timer?: ReturnType<typeof setTimeout>;
 
   // Pre-fill from the link the visitor came through (pricing picks, a service page, a feature card).
   componentDidMount() {
@@ -67,10 +67,6 @@ export default class ContactWizard extends Component<{}, State> {
       ...(need.length ? { picked: Object.fromEntries(need.map((k) => [k, true])) } : {}),
       ...(note ? { msg: note } : {}),
     });
-  }
-
-  componentWillUnmount() {
-    clearTimeout(this.timer);
   }
 
   private go = (step: number) => this.setState({ step, dir: step > this.state.step ? "inR" : "inL" });
@@ -89,15 +85,31 @@ export default class ContactWizard extends Component<{}, State> {
     this.setState({ err2: "", step: 3, dir: "inR" });
   };
 
-  private submit = (e?: Event) => {
+  private submit = async (e?: Event) => {
     e?.preventDefault();
     if (this.state.sending) return;
-    this.setState({ sending: true });
-    clearTimeout(this.timer);
-    // TODO: send the request for real here (e.g. POST { name, email, phone, type: TYPES[type],
-    // services, msg, smsOk } to the leads endpoint) and only show "done" once it succeeds.
-    // For now it simulates sending, exactly like the design.
-    this.timer = setTimeout(() => this.setState({ sending: false, done: true }), 1100);
+    const form = e?.currentTarget as HTMLFormElement | undefined;
+    const data = form ? new FormData(form) : null;
+    const st = this.state;
+    this.setState({ sending: true, err3: "" });
+    try {
+      await sendForm(
+        "Contact",
+        {
+          name: st.name,
+          email: st.email,
+          phone: st.phone,
+          business: TYPES[st.type],
+          services: SERVICES.filter((s) => st.picked[s.k]).map((s) => s.label).join(", "),
+          message: st.msg,
+          textUpdates: data?.get("smsOk") ? "Yes, OK to text" : "",
+        },
+        String(data?.get("_hp") ?? ""),
+      );
+      this.setState({ sending: false, done: true });
+    } catch (err) {
+      this.setState({ sending: false, err3: (err as Error).message });
+    }
   };
 
   render(_: {}, st: State) {
@@ -234,6 +246,8 @@ export default class ContactWizard extends Component<{}, State> {
             </div>
 
             <label class={`${RISE} [animation-delay:.22s] flex gap-2.5 items-start text-[12px] leading-[1.5] text-muted`}><input class="w-4.5 h-4.5 flex-none mt-[1px] mx-0 mb-0 accent-ink" type="checkbox" name="smsOk" />OK to text me about my request. Msg &amp; data rates may apply. Reply STOP to opt out. <a class="text-ink hover:text-black" href="/privacy">Privacy</a> · <a class="text-ink hover:text-black" href="/terms">Terms</a></label>
+            <input class="absolute w-[1px] h-[1px] overflow-hidden opacity-0 pointer-events-none [clip:rect(0_0_0_0)]" type="text" name="_hp" tabIndex={-1} autocomplete="off" aria-hidden="true" />
+            {st.err3 && <span class={ERROR} role="alert">{st.err3}</span>}
             <div class="flex-1"></div>
             <div class={`${RISE} [animation-delay:.3s] flex justify-between gap-2.5`}>
               <button class={BTN_GHOST} type="button" onClick={() => this.go(st.step - 1)}>← Back</button>

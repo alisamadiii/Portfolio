@@ -5,8 +5,8 @@ import PostEnd from "../../components/PostEnd.astro";
 import { articleSchema, breadcrumbSchema } from "../../data/seo";
 import { seo } from "../../data/site";
 
-const meta = seo.pages["post-why-slow"];
-const path = "/blog/why-is-my-website-slow";
+const meta = seo.pages["post-hazara"];
+const path = "/blog/hazara-oregon-speed-case-study";
 const schema = [
   articleSchema({ title: "How to fix a slow website (one image did most of it)", description: meta.description, path, date: "2026-08-22" }),
   breadcrumbSchema([{ name: "Blog", path: "/blog" }, { name: "How to fix a slow website", path }]),
@@ -24,7 +24,7 @@ const bars = [
   { label: "Hero image file size", before: "2,779 KB", after: "231 KB", width: "w-full group-data-[state=after]/lh:w-[8.3%]" },
 ];
 ---
-<Layout page="post-why-slow" bodyClass="bg-paper" schema={schema}>
+<Layout page="post-hazara" bodyClass="bg-paper" schema={schema}>
 <div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
 <PostHero title="How to fix a slow website (one image did most of it)" dek="A real case study: a nonprofit site took 19.9 seconds to show its main image. Five fixes later, it was about 2 seconds." date="AUG 22, 2026" read="9 min" mark="19.9s" bg="bg-coral" ink="text-ink" ring="border-white/30" />
 
@@ -134,12 +134,12 @@ const bars = [
     <details class="group/faq border-b border-b-ink/12" open=""><summary class="cursor-pointer list-none py-4.5 px-0 font-semibold text-[18px] text-ink flex justify-between gap-4 [&::-webkit-details-marker]:hidden after:content-['+'] after:font-mono after:text-coral-deep group-open/faq:after:content-['–']">How do I fix a slow website?</summary><p class="mt-0 mx-0 mb-4.5">Run Lighthouse, fix the heaviest asset (usually an image), compress the rest, lazy-load, and add loading hints.</p></details>
     <details class="group/faq border-b border-b-ink/12"><summary class="cursor-pointer list-none py-4.5 px-0 font-semibold text-[18px] text-ink flex justify-between gap-4 [&::-webkit-details-marker]:hidden after:content-['+'] after:font-mono after:text-coral-deep group-open/faq:after:content-['–']">What usually makes a site slow?</summary><p class="mt-0 mx-0 mb-4.5">Oversized images most often, then cheap hosting, no caching or CDN, and script bloat. Here, one 2.7 MB image was about 90% of it.</p></details>
     <details class="group/faq border-b border-b-ink/12"><summary class="cursor-pointer list-none py-4.5 px-0 font-semibold text-[18px] text-ink flex justify-between gap-4 [&::-webkit-details-marker]:hidden after:content-['+'] after:font-mono after:text-coral-deep group-open/faq:after:content-['–']">How do I reduce LCP?</summary><p class="mt-0 mx-0 mb-4.5">Shrink and modernize the main image, then preload it and set <code class="font-mono text-[.82em] bg-code py-0.5 px-1.5 rounded-[6px] text-ink">fetchpriority="high"</code>. That took LCP from 19.9s to about 2s.</p></details>
-    <details class="group/faq border-b border-b-ink/12"><summary class="cursor-pointer list-none py-4.5 px-0 font-semibold text-[18px] text-ink flex justify-between gap-4 [&::-webkit-details-marker]:hidden after:content-['+'] after:font-mono after:text-coral-deep group-open/faq:after:content-['–']">How do I check my speed?</summary><p class="mt-0 mx-0 mb-4.5">Chrome’s Lighthouse tab — Mobile, Analyze page load. More in <a class="text-ink" href="/blog">why your website is slow</a>.</p></details>
+    <details class="group/faq border-b border-b-ink/12"><summary class="cursor-pointer list-none py-4.5 px-0 font-semibold text-[18px] text-ink flex justify-between gap-4 [&::-webkit-details-marker]:hidden after:content-['+'] after:font-mono after:text-coral-deep group-open/faq:after:content-['–']">How do I check my speed?</summary><p class="mt-0 mx-0 mb-4.5">Chrome’s Lighthouse tab — Mobile, Analyze page load. More in <a class="text-ink" href="/blog/why-is-my-website-slow">why your website is slow</a>.</p></details>
     <details class="group/faq border-b border-b-ink/12"><summary class="cursor-pointer list-none py-4.5 px-0 font-semibold text-[18px] text-ink flex justify-between gap-4 [&::-webkit-details-marker]:hidden after:content-['+'] after:font-mono after:text-coral-deep group-open/faq:after:content-['–']">Does image size really matter?</summary><p class="mt-0 mx-0 mb-4.5">Yes. Images are often the heaviest part of a page, and one unoptimized photo can add many seconds on mobile.</p></details>
   </article>
 </section>
 
-<PostEnd current="speed" />
+<PostEnd current="hazara-oregon-speed-case-study" />
 </div>
 
 <script>

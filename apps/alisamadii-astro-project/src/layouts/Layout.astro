@@ -76,5 +76,10 @@ const preloadFonts = [geistLatin, geistMonoLatin];
     <Header active={nav} page={page} overlay={headerOverlay} />
     <slot />
     <Footer />
+    <script>
+      // Partner links (?ref=CODE): verified once, then sent with every form (src/lib/send-form.ts).
+      import { initPartnerRef } from "../lib/send-form";
+      document.addEventListener("astro:page-load", initPartnerRef);
+    </script>
   </body>
 </html>

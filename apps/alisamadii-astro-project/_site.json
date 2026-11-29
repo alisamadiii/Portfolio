@@ -99,10 +99,10 @@
         "description": "Local search, fast websites, and running your own site after launch, written from real projects.",
         "path": "/blog"
       },
-      "post-why-slow": {
-        "title": "How to fix a slow website — Ali Samadi Agency blog",
+      "post-hazara": {
+        "title": "How to fix a slow website · Blog | Ali Samadi Agency",
         "description": "A real case study: a nonprofit site took 19.9 seconds to show its main image. Five fixes later, it was about 2 seconds.",
-        "path": "/blog/why-is-my-website-slow"
+        "path": "/blog/hazara-oregon-speed-case-study"
       },
       "docs": {
         "title": "Docs: How Everything Works | Ali Samadi Agency",
@@ -161,7 +161,7 @@
       },
       "service-website-management": {
         "title": "Website Management & Care Plans | Ali Samadi Agency",
-        "description": "Hosting, updates and daily checks for your website, and a real person to call when something looks off.",
+        "description": "Hosting, updates and 24/7 uptime monitoring for your website, and a real person to call when something looks off.",
         "path": "/services/website-management"
       },
       "service-custom-web-apps": {
@@ -200,7 +200,7 @@
       "street": "",
       "city": "Jacksonville",
       "region": "FL",
-      "zip": "",
+      "zip": "32216",
       "country": "US",
       "mapsUrl": ""
     },
@@ -302,11 +302,11 @@
           "links": [
             {
               "label": "Websites",
-              "href": "/services"
+              "href": "/services/web-development"
             },
             {
               "label": "Client Hub",
-              "href": "/services"
+              "href": "/docs/client-hub/getting-started"
             },
             {
               "label": "Online stores",
@@ -318,7 +318,7 @@
             },
             {
               "label": "iOS apps (add-on)",
-              "href": "/services"
+              "href": "/services/ios-apps"
             }
           ]
         },

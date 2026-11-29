@@ -3,6 +3,7 @@
 // Colors come in as @theme token names (e.g. "handy-yellow", or "coral/25" for 25% alpha)
 // and are applied through CSS variables, so each page can theme the form.
 import { Component } from "preact";
+import { sendForm } from "../lib/send-form";
 
 type Field = { key: string; label: string; type?: string; required?: boolean; optional?: boolean; auto?: string; placeholder?: string; help?: string; area?: boolean; recap?: boolean };
 type Step = {
@@ -12,6 +13,8 @@ type Step = {
   cards?: { label: string; min?: number; minMsg?: string; options: { label: string; sub: string; icon: string }[] };
 };
 export type StepFormConfig = {
+  /** Name of the form in Ali's inbox, e.g. "Handyman quote" (src/lib/send-form.ts) */
+  name?: string;
   colors?: Partial<{ ink: string; accent: string; accentInk: string; paper: string; tint: string; ring: string; confetti: string[] }>;
   steps: Step[];
   done?: { title?: string; text?: string; steps?: [string, string][] };
@@ -25,6 +28,8 @@ const cssColor = (t: string) => {
   return a ? `color-mix(in srgb, var(--color-${name}) ${a}%, transparent)` : `var(--color-${name})`;
 };
 const DEFAULT_COLORS = { ink: "ink", accent: "coral", accentInk: "ink", paper: "paper", tint: "tint", ring: "coral/25", confetti: ["coral", "blush", "barber-paper", "barber-gold", "white"] };
+// Field keys the send relay reads by name (src/lib/send-form.ts → api /api/agency/send).
+const API_KEYS: Record<string, string> = { name: "name", email: "email", phone: "phone", biz: "business", business: "business", company: "business", msg: "message", message: "message" };
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v || "").trim());
 const SLIDE = { in: "animate-[stepform-sfR_.5s_cubic-bezier(.2,.75,.2,1)_both]", back: "animate-[stepform-sfL_.5s_cubic-bezier(.2,.75,.2,1)_both]" };
 const RISE = "animate-[stepform-sfRise_.5s_cubic-bezier(.2,.75,.2,1)_both] motion-reduce:animate-none";
@@ -42,11 +47,7 @@ const CONFETTI = Array.from({ length: 30 }, (_, i) => {
 
 export default class StepForm extends Component<Props, State> {
   state: State = { step: 0, dir: "in", vals: {}, chip: {}, cards: {}, err: "", sending: false, done: false };
-  private timer?: ReturnType<typeof setTimeout>;
 
-  componentWillUnmount() {
-    clearTimeout(this.timer);
-  }
 
   private picked(i: number) {
     const c = this.state.cards[i] || {};
@@ -78,10 +79,23 @@ export default class StepForm extends Component<Props, State> {
       const msg = this.validate(S);
       if (msg) return this.setState({ err: msg });
       if (!isLast) return this.setState({ step: st.step + 1, dir: "in", err: "" });
-      // TODO: send { vals, chips, cards } to the real lead endpoint here; the design only simulates sending.
+      // Every field under its on-screen label (the api turns keys into the email's labels), except the keys the
+      // api reads itself (name/email/phone for reply-to and the subject, business, message), plus each chip /
+      // card step's picks under its own label.
+      const fields: Record<string, string> = {};
+      cfg.steps.forEach((s) => (s.fields || []).forEach((f) => {
+        const key = API_KEYS[f.key] ?? f.label.replace(/\?$/, "");
+        if (vals[f.key]) fields[key] = vals[f.key];
+      }));
+      cfg.steps.forEach((s, i) => {
+        if (s.chips && st.chip[i] != null) fields[s.chips.label] = s.chips.options[st.chip[i] as number];
+        if (s.cards) fields[s.cards.label] = this.picked(i).join(", ");
+      });
+      const hp = (e?.target as Element | undefined)?.closest("form")?.querySelector<HTMLInputElement>('input[name="_hp"]')?.value ?? "";
       this.setState({ sending: true, err: "" });
-      clearTimeout(this.timer);
-      this.timer = setTimeout(() => this.setState({ sending: false, done: true }), 1100);
+      sendForm(cfg.name || "Request", fields, hp)
+        .then(() => this.setState({ sending: false, done: true }))
+        .catch((err: Error) => this.setState({ sending: false, err: err.message }));
     };
 
     const recapTags: string[] = [];
@@ -187,6 +201,7 @@ export default class StepForm extends Component<Props, State> {
                 </label>
               ))}
 
+              {isLast && <input class="absolute w-[1px] h-[1px] overflow-hidden opacity-0 pointer-events-none [clip:rect(0_0_0_0)]" type="text" name="_hp" tabIndex={-1} autocomplete="off" aria-hidden="true" />}
               {isLast && (
                 <div class={`${RISE} [animation-delay:.22s] p-4 rounded-[18px] flex flex-col gap-2.5 bg-(--sf-paper)`}>
                   <div class="flex justify-between items-center gap-2.5">

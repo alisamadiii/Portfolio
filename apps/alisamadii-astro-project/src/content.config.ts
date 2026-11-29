@@ -17,4 +17,21 @@ const docs = defineCollection({
   }),
 });
 
-export const collections = { docs };
+// Blog posts: src/content/blog/<slug>.md → /blog/<slug>. The card (cover word, colors, blurb) lives in
+// src/data/posts.ts, keyed by the same slug. FAQ answers carry inline FAQPage JSON-LD in the .md.
+const blog = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    keyword: z.string(),
+    publishDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    heroImage: z.string(),
+    heroImageAlt: z.string(),
+    heroCredit: z.object({ name: z.string(), url: z.string(), pexelsUrl: z.string() }).optional(),
+    tags: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { docs, blog };

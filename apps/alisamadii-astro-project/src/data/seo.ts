@@ -23,7 +23,7 @@ export const businessSchema = () => {
     sameAs: seo.site.sameAs,
     ...(a.street
       ? { address: { "@type": "PostalAddress", streetAddress: a.street, addressLocality: a.city, addressRegion: a.region, postalCode: a.zip, addressCountry: a.country } }
-      : { address: { "@type": "PostalAddress", addressLocality: a.city, addressRegion: a.region, addressCountry: a.country } }),
+      : { address: { "@type": "PostalAddress", addressLocality: a.city, addressRegion: a.region, ...(a.zip ? { postalCode: a.zip } : {}), addressCountry: a.country } }),
     ...(a.mapsUrl ? { hasMap: a.mapsUrl } : {}),
   };
 };

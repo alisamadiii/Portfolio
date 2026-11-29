@@ -1,5 +1,5 @@
 ---
-// Hero picture for /services/website-management: daily checks board.
+// Hero picture for /services/website-management: hourly uptime checks board.
 const bars = Array.from({ length: 30 }, (_, i) => ({ h: 62 + ((i * 37) % 38), d: (i * 0.03).toFixed(2) }));
 const checks = [
   { t: "Site online", d: ".2" },
@@ -16,7 +16,7 @@ const checks = [
   <div class="flex items-end gap-1 h-17.5">
     {bars.map((b) => <span class="[transform-origin:bottom] animate-[service-website-management-mgbar_1s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:var(--d)] h-(--h) flex-1 rounded-[3px] bg-live motion-reduce:animate-[none]" style={`--h: ${b.h}%; --d: ${b.d}s`}></span>)}
   </div>
-  <span class="font-mono text-[11px] text-faint">LAST 30 DAILY CHECKS</span>
+  <span class="font-mono text-[11px] text-faint">LAST 30 HOURLY CHECKS</span>
   <div class="grid grid-cols-[1fr_1fr] gap-2">
     {checks.map((c) => (
       <span class="animate-[service-website-management-mgchk_.5s_cubic-bezier(.2,.75,.2,1)_both] flex items-center gap-2.5 p-3 rounded-[14px] bg-paper/6 text-[14px] [animation-delay:var(--d)] motion-reduce:animate-[none]" style={`--d: ${c.d}s`}>

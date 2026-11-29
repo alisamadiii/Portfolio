@@ -1,0 +1,86 @@
+---
+// One page per Markdown post in src/content/blog/<slug>.md → /blog/<slug>. Same look as the Hazara case study.
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import PostHero from "../../components/PostHero.astro";
+import PostEnd from "../../components/PostEnd.astro";
+import { articleSchema, breadcrumbSchema } from "../../data/seo";
+import { site } from "../../data/site";
+import { postCard } from "../../data/posts";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: CollectionEntry<"blog"> };
+const { Content, headings } = await render(post);
+const { data } = post;
+const path = `/blog/${post.id}`;
+const card = postCard(post.id);
+
+const toc = headings.filter((h) => h.depth === 2);
+const words = (post.body ?? "").replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+const read = `${Math.max(1, Math.round(words / 220))} min`;
+const date = data.publishDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).toUpperCase();
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+const schema = [
+  { ...articleSchema({ title: data.title, description: data.description, path, date: iso(data.publishDate), image: data.heroImage }), ...(data.updatedDate ? { dateModified: iso(data.updatedDate) } : {}), keywords: data.keyword },
+  breadcrumbSchema([{ name: "Blog", path: "/blog" }, { name: data.title, path }]),
+];
+---
+<Layout page={`post-${post.id}`} title={`${data.title} · Blog | ${site.name}`} description={data.description} image={data.heroImage} bodyClass="bg-paper" schema={schema}>
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<PostHero
+  title={data.title}
+  dek={data.description}
+  date={date}
+  read={read}
+  mark={card?.mark ?? ""}
+  bg={card?.bg}
+  ink={card?.ink}
+  ring={card?.ring}
+  image={data.heroImage}
+  imageAlt={data.heroImageAlt}
+  credit={data.heroCredit}
+/>
+
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] flex flex-wrap gap-14 pb-24 items-start">
+  <aside class="flex-[1_1_220px] max-w-[280px] flex flex-col gap-5 self-stretch">
+    <nav class="sticky top-6 flex flex-col gap-0.5" aria-label="On this page">
+      <span class="font-mono text-[12px] tracking-[.06em] text-muted pt-0 px-3 pb-2">ON THIS PAGE</span>
+      {toc.map((h) => (
+        <a class="block py-[9px] px-3 rounded-[10px] no-underline text-muted text-[14px] leading-[1.35] hover:bg-sand hover:text-ink" href={`#${h.slug}`}>{h.text}</a>
+      ))}
+    </nav>
+  </aside>
+
+  <!-- post body (Markdown), styled through descendant selectors so the .md files stay plain -->
+  <article class="
+    text-[18px] leading-[1.7] text-text flex-[999_1_600px] min-w-[0] max-w-[760px]
+    [&>p:first-child]:text-[21px] [&>p:first-child]:leading-[1.6] [&>p:first-child]:text-ink
+    [&_h2]:text-[clamp(28px,2.6vw,36px)] [&_h2]:leading-[1.15] [&_h2]:tracking-[-0.03em] [&_h2]:text-ink [&_h2]:mt-16 [&_h2]:mb-4 [&_h2]:font-semibold [&_h2]:scroll-mt-6
+    [&_h3]:text-[22px] [&_h3]:leading-[1.3] [&_h3]:tracking-[-0.02em] [&_h3]:text-ink [&_h3]:mt-10 [&_h3]:mb-3 [&_h3]:font-semibold [&_h3]:scroll-mt-6
+    [&_p]:mt-0 [&_p]:mb-4.5
+    [&_strong]:text-ink [&_strong]:font-semibold
+    [&_a]:text-rust [&_a]:underline [&_a]:underline-offset-[3px]
+    [&_ul]:mt-0 [&_ul]:mb-5 [&_ul]:pl-5.5 [&_ol]:mt-0 [&_ol]:mb-5 [&_ol]:pl-5.5 [&_li]:my-2 [&_li::marker]:text-faint
+    [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[.82em] [&_:not(pre)>code]:bg-code [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:rounded-[6px] [&_:not(pre)>code]:text-ink
+    [&_pre]:font-mono [&_pre]:text-[14px] [&_pre]:leading-[1.6] [&_pre]:py-4 [&_pre]:px-5 [&_pre]:rounded-[16px] [&_pre]:overflow-x-auto [&_pre]:mt-1 [&_pre]:mb-6 [&_pre]:border [&_pre]:border-ink/10
+    [&_img]:block [&_img]:w-full [&_img]:h-auto [&_img]:rounded-[22px] [&_img]:border [&_img]:border-ink/8 [&_img]:my-7
+    [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:text-[16px] [&_table]:leading-[1.5] [&_table]:mt-2 [&_table]:mb-7 [&_table]:border [&_table]:border-ink/10 [&_table]:rounded-[16px] [&_table]:bg-white
+    [&_th]:text-left [&_th]:py-3 [&_th]:px-4 [&_th]:border-b [&_th]:border-ink/8 [&_th]:font-mono [&_th]:text-[12px] [&_th]:tracking-[.05em] [&_th]:uppercase [&_th]:text-muted [&_th]:bg-paper [&_th]:font-medium
+    [&_td]:text-left [&_td]:py-3 [&_td]:px-4 [&_td]:border-b [&_td]:border-ink/8 [&_td]:align-top [&_tr:last-child_td]:border-b-0
+    [&_blockquote]:mx-0 [&_blockquote]:my-6 [&_blockquote]:py-4 [&_blockquote]:px-5 [&_blockquote]:rounded-[18px] [&_blockquote]:bg-tint [&_blockquote_p]:m-0
+    [&_hr]:border-0 [&_hr]:border-t [&_hr]:border-ink/10 [&_hr]:my-12
+    [&_[data-answer]]:py-6.5 [&_[data-answer]]:px-7 [&_[data-answer]]:rounded-[24px] [&_[data-answer]]:bg-ink [&_[data-answer]]:text-linen [&_[data-answer]]:mt-0 [&_[data-answer]]:mb-7
+    [&_[data-answer]_strong]:text-white [&_[data-answer]_a]:text-coral [&_[data-answer]_p:last-child]:mb-0 [&_[data-answer]_ul]:mb-0 [&_[data-answer]_ol]:mb-0 [&_[data-answer]_li::marker]:text-coral
+  ">
+    <Content />
+  </article>
+</section>
+
+<PostEnd current={post.id} />
+</div>
+</Layout>

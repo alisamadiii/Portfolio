@@ -7,7 +7,10 @@
  *   <form data-journey-form novalidate> with <input type="email" required> and a submit button
  *   <span data-journey-err hidden>  inside the form
  *   <div data-journey-done hidden>  next to the form
+ * Sends as "Journal signup" to Ali's inbox (src/lib/send-form.ts).
  */
+import { sendForm } from "../lib/send-form";
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function initJourneySignup(root: ParentNode = document) {
@@ -18,7 +21,12 @@ export function initJourneySignup(root: ParentNode = document) {
   const errors = [...root.querySelectorAll<HTMLElement>("[data-journey-err]")];
   const done = [...root.querySelectorAll<HTMLElement>("[data-journey-done]")];
 
-  const showError = (on: boolean) => errors.forEach((e) => (e.hidden = !on));
+  const defaults = errors.map((e) => e.textContent || "");
+  const showError = (on: boolean, text?: string) =>
+    errors.forEach((e, i) => {
+      e.textContent = text || defaults[i];
+      e.hidden = !on;
+    });
 
   inputs.forEach((input) =>
     input.addEventListener("input", () => {
@@ -28,14 +36,23 @@ export function initJourneySignup(root: ParentNode = document) {
   );
 
   forms.forEach((form, i) =>
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const email = inputs[i].value.trim();
       if (!EMAIL.test(email)) return showError(true);
-      // TODO: send `email` to the newsletter platform (subscribe to the Journal list) here.
+      const button = form.querySelector<HTMLButtonElement>('[type="submit"]');
+      if (button?.disabled) return;
       showError(false);
-      forms.forEach((f) => (f.hidden = true));
-      done.forEach((d) => (d.hidden = false));
+      if (button) button.disabled = true;
+      try {
+        await sendForm("Journal signup", { email });
+        forms.forEach((f) => (f.hidden = true));
+        done.forEach((d) => (d.hidden = false));
+      } catch (err) {
+        showError(true, (err as Error).message);
+      } finally {
+        if (button) button.disabled = false;
+      }
     }),
   );
 }

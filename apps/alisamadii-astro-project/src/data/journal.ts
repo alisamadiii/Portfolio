@@ -13,7 +13,7 @@ export const entries = [
     tagClass: "bg-jax text-jax-ink",
     date: "Nov 16, 2026",
     photo: jaxPhoto,
-    alt: "Ali and Derek at Jax Auto Lab, standing by the shop’s tool chest with the new website open on the monitor",
+    alt: "Ali and Derek, co-founder of Jax Auto Lab, standing by the shop’s tool chest with the new website open on the monitor",
     href: "/journal/jax-auto-lab",
     cta: "Read the story",
     external: false,

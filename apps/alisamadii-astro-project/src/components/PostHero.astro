@@ -11,8 +11,12 @@ interface Props {
   bg?: string;
   ink?: string;
   ring?: string;
+  /** Hero photo (replaces the colored cover), with its Pexels credit */
+  image?: string;
+  imageAlt?: string;
+  credit?: { name: string; url: string; pexelsUrl: string };
 }
-const { title, dek, date, read, mark, bg = "bg-coral", ink = "text-ink", ring = "border-white/25" } = Astro.props;
+const { title, dek, date, read, mark, bg = "bg-coral", ink = "text-ink", ring = "border-white/25", image, imageAlt = "", credit } = Astro.props;
 ---
 <header class="w-full font-sans text-ink">
   <div class="max-w-[1440px] mx-auto pt-10 px-[clamp(20px,4vw,40px)] pb-14 box-border flex flex-col gap-10">
@@ -28,10 +32,19 @@ const { title, dek, date, read, mark, bg = "bg-coral", ink = "text-ink", ring = 
         <span class="flex flex-col gap-0.5"><span class="text-[15px] font-semibold">Ali Samadi</span><span class="text-[13px] text-muted">Web developer &amp; founder, Ali Samadi Agency</span></span>
       </div>
     </div>
-    <div class:list={["relative h-[clamp(240px,30vw,420px)] rounded-[36px] overflow-hidden flex items-center justify-center", bg]} aria-hidden="true">
-      <span class:list={["text-[clamp(80px,13vw,200px)] font-bold tracking-[-0.07em] leading-none", ink]}>{mark}</span>
-      <span class:list={["absolute -right-22.5 -bottom-27.5 w-95 h-95 rounded-[50%] border-[64px] border-solid", ring]}></span>
-      <span class:list={["absolute -left-15 -top-20 w-55 h-55 rounded-[50%] opacity-60 border-[40px] border-solid", ring]}></span>
-    </div>
+    {image ? (
+      <figure class="m-0 flex flex-col gap-2.5">
+        <div class:list={["relative h-[clamp(240px,34vw,480px)] rounded-[36px] overflow-hidden", bg]}>
+          <img class="absolute inset-0 w-full h-full object-cover block" src={image} alt={imageAlt} loading="eager" fetchpriority="high" />
+        </div>
+        {credit && <figcaption class="text-[13px] text-muted px-1">Photo by <a class="text-muted underline underline-offset-[3px]" href={credit.url} target="_blank" rel="noopener">{credit.name}</a> on <a class="text-muted underline underline-offset-[3px]" href={credit.pexelsUrl} target="_blank" rel="noopener">Pexels</a></figcaption>}
+      </figure>
+    ) : (
+      <div class:list={["relative h-[clamp(240px,30vw,420px)] rounded-[36px] overflow-hidden flex items-center justify-center", bg]} aria-hidden="true">
+        <span class:list={["text-[clamp(80px,13vw,200px)] font-bold tracking-[-0.07em] leading-none", ink]}>{mark}</span>
+        <span class:list={["absolute -right-22.5 -bottom-27.5 w-95 h-95 rounded-[50%] border-[64px] border-solid", ring]}></span>
+        <span class:list={["absolute -left-15 -top-20 w-55 h-55 rounded-[50%] opacity-60 border-[40px] border-solid", ring]}></span>
+      </div>
+    )}
   </div>
 </header>

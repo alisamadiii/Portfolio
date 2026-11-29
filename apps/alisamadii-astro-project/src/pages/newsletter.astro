@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import Faq from "../components/Faq.astro";
 import CtaBand from "../components/CtaBand.astro";
 import { serviceSchema } from "../data/seo";
-import { seo } from "../data/site";
+import { seo, site } from "../data/site";
 import { contactFor } from "../data/contact";
 
 const schema = [
@@ -60,19 +60,19 @@ const btn = "inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 r
   <div class="flex-[1_1_460px] relative flex justify-center pt-5 px-0 pb-10">
     <div class="w-full max-w-[440px] rounded-[26px] bg-white shadow-[0_40px_80px_-40px_color-mix(in_srgb,var(--color-ink)_45%,transparent)] overflow-hidden border border-ink/8">
       <div class="py-4 px-5 border-b border-b-ink/8 flex items-center gap-3">
-        <span class="w-10 h-10 rounded-[50%] bg-glaze-pink text-white flex items-center justify-center font-bold">G</span>
-        <span class="flex flex-col gap-0.5 min-w-[0]"><span class="text-[14px] font-semibold">Glaze &amp; Co.</span><span class="text-[12px] text-muted">hello@glazeandco.com</span></span>
+        <span class="w-10 h-10 rounded-[50%] bg-ink text-coral flex items-center justify-center font-bold">A</span>
+        <span class="flex flex-col gap-0.5 min-w-[0]"><span class="text-[14px] font-semibold">{site.name}</span><span class="text-[12px] text-muted">{site.email}</span></span>
         <span class="ml-auto inline-flex items-center gap-1.5 font-mono text-[10px] py-[5px] px-2 rounded-[6px] bg-handy-ok text-handy-ok-ink">SPF · DKIM · DMARC</span>
       </div>
-      <div class="p-5.5 flex flex-col gap-3.5 bg-glaze-paper">
-        <div class="rounded-[18px] bg-glaze-yellow h-37.5 flex items-center justify-center"><span class="w-23 h-23 rounded-[50%] border-[30px] border-glaze-pink box-border"></span></div>
-        <span class="text-[24px] font-[650] tracking-[-0.035em] text-glaze-ink leading-[1.1]">Pumpkin spice is back this Saturday.</span>
-        <span class="text-[14px] leading-[1.5] text-glaze-muted">First 50 boxes get a free coffee. Show this email at the counter.</span>
-        <span class="self-start text-[13px] font-semibold py-2.5 px-4.5 rounded-full bg-glaze-pink text-white">Pre-order a box</span>
+      <div class="p-5.5 flex flex-col gap-3.5 bg-tint-2">
+        <div class="rounded-[18px] bg-coral h-37.5 flex items-center justify-center"><span class="w-23 h-23 rounded-[50%] bg-ink text-coral flex items-center justify-center text-[44px] font-bold tracking-[-0.04em]">A</span></div>
+        <span class="text-[24px] font-[650] tracking-[-0.035em] text-ink leading-[1.1]">Three fixes that make a local website load faster.</span>
+        <span class="text-[14px] leading-[1.5] text-body">A two-minute read from this month’s journal, with the before-and-after numbers.</span>
+        <span class="self-start text-[13px] font-semibold py-2.5 px-4.5 rounded-full bg-ink text-white">Read the note</span>
       </div>
     </div>
     <div class="animate-[newsletter-float_6s_ease-in-out_infinite] absolute left-0 bottom-0 py-4 px-4.5 rounded-[20px] bg-ink text-paper flex flex-col gap-2.5 w-55 shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-black)_50%,transparent)]">
-      <span class="font-mono text-[11px] text-stone">THIS SEND</span>
+      <span class="font-mono text-[11px] text-stone">SAMPLE SEND</span>
       {bars.map((b) => (
         <span class="flex flex-col gap-[5px]"><span class="text-[12px]">{b.label}</span><span class="h-1.5 rounded-[6px] bg-paper/12"><span class="block h-full w-(--w) rounded-[6px] bg-coral" style={`--w: ${b.w}`}></span></span></span>
       ))}

@@ -12,6 +12,7 @@ const schema = [
 
 const bug = "M12 8a4 4 0 0 1 4 4v3a4 4 0 0 1-8 0v-3a4 4 0 0 1 4-4zM12 8V5M8 12H4M20 12h-4M8 16l-3 2M16 16l3 2M9 6L7 4M15 6l2-2";
 const formCfg: StepFormConfig = {
+  name: "Pest control quote",
   colors: { ink: "pest", accent: "pest-lime", accentInk: "pest", paper: "pest-paper", tint: "pest-tint", ring: "pest-lime/45", confetti: ["pest-lime", "pest", "white", "pest-confetti", "pest-confetti-2"] },
   steps: [
     { label: "You", title: "Nice to meet you.", titleNamed: "Hi {first}!", sub: "How can we reach you?", next: "Next", fields: [
@@ -81,7 +82,7 @@ const faqs = [
   { q: "Who writes the content?", a: "We write every page from what you tell us." },
   { q: "Can customers book online?", a: "A quote form is included, and we can connect your scheduling tool." },
   { q: "What about my Google Business Profile?", a: "We link it to the site and match your name and address everywhere." },
-  { q: "How long does it take?", a: "Design in the first week; most sites are live in two to three weeks." },
+  { q: "How long does it take?", a: "Most sites are live within a few days; fully custom builds take one to two weeks." },
 ];
 ---
 <Layout page="pest-control" bodyClass="bg-pest-paper" schema={schema}>
@@ -97,7 +98,7 @@ const faqs = [
         <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-semibold border-0 cursor-pointer [transition:transform_.2s] bg-pest-lime text-pest hover:[transform:translateY(-1px)]" href="#quote">Get a free quote</a>
         <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-semibold cursor-pointer [transition:transform_.2s] border border-pest-paper/30 text-pest-paper hover:[transform:translateY(-1px)]" href="#checklist">See what it takes</a>
       </div>
-      <span class="text-[14px] text-pest-mist">New build or redesign · Live in weeks · Quoted for your business</span>
+      <span class="text-[14px] text-pest-mist">New build or redesign · Live in days · Quoted for your business</span>
     </div>
     <div class="flex-[1_1_320px] flex justify-center">
       <div class="w-72.5 aspect-[9/19] rounded-[42px] bg-pest-ink p-[9px] shadow-[0_40px_80px_-30px_color-mix(in_srgb,var(--color-black)_70%,transparent)]">
@@ -183,7 +184,7 @@ const faqs = [
 <!-- process -->
 <section class="[background:radial-gradient(circle_at_80%_10%,color-mix(in_srgb,var(--color-pest-lime)_12%,transparent),transparent_40%),var(--color-pest)] text-pest-paper">
   <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-11">
-    <h2 class="m-0 text-[clamp(34px,4vw,56px)] leading-[1.02] font-[650] tracking-[-0.045em]">Live in weeks, managed for good.</h2>
+    <h2 class="m-0 text-[clamp(34px,4vw,56px)] leading-[1.02] font-[650] tracking-[-0.045em]">Live in days, managed for good.</h2>
     <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
       {steps.map((s) => (
         <div class="p-7 rounded-[26px] bg-pest-paper/6 border border-pest-paper/12 flex flex-col gap-3">

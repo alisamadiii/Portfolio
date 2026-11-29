@@ -18,5 +18,10 @@ export default defineConfig({
   compressHTML: true,
   prefetch: { prefetchAll: true, defaultStrategy: "viewport" },
   integrations: [preact()],
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    // maplibre-gl and the Preact hooks are imported lazily (map, islands). Pre-bundle them at dev start so Vite
+    // doesn't discover them mid-session, re-optimize and break the import ("504 Outdated Optimize Dep").
+    optimizeDeps: { include: ["maplibre-gl", "preact", "preact/hooks", "@astrojs/preact/client-dev.js"] },
+  },
 });

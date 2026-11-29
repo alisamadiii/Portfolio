@@ -13,6 +13,7 @@ const schema = [
 ];
 
 const formCfg: StepFormConfig = {
+  name: "Handyman quote",
   colors: { ink: "handy", accent: "handy-yellow", accentInk: "handy", paper: "handy-field", tint: "handy-tint", ring: "handy-yellow/40", confetti: ["handy-yellow", "handy", "white", "barber-line", "handy-yellow-soft"] },
   steps: [
     { label: "You", title: "Let’s get started.", titleNamed: "Hey {first}!", sub: "How do we reach you?", next: "Next", fields: [
@@ -68,8 +69,8 @@ const faqs = [
   { q: "Is this overkill for a one-person shop?", a: "No. It’s made for solo operators — one written quote, and we handle the website work." },
   { q: "Can I add job photos myself?", a: "Yes, from your phone in Client Hub — or just text them to us." },
   { q: "Who writes the content?", a: "We do. Every service and area page, in plain language, based on what you tell us." },
-  { q: "How long until it’s live?", a: "You see the design within a week. Simple sites launch a day after approval; bigger ones take one to three weeks." },
-  { q: "Who owns the site?", a: "You do — domain, code and content. The code lives in your own GitHub account." },
+  { q: "How long until it’s live?", a: "You see the design within a week. Simple sites launch a day after approval; most take a few days, and fully custom builds one to two weeks." },
+  { q: "Who owns the site?", a: "You do: domain, code and content are in your name and transfer to you in full once the project is paid." },
 ];
 
 // Phone spots: outline + glow when their tool is selected.
@@ -186,15 +187,15 @@ const SPOT = "[transition:outline-color_.3s,box-shadow_.3s,transform_.3s] outlin
 
 <!-- case study -->
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26">
-  <a class="flex flex-wrap gap-0 rounded-[28px] overflow-hidden border-2 border-handy bg-white no-underline text-handy" href="/work">
+  <a class="flex flex-wrap gap-0 rounded-[28px] overflow-hidden border-2 border-handy bg-white no-underline text-handy" href={project("mohammad-samadi").url} target="_blank" rel="noopener">
     <div class="flex-[1_1_420px] min-h-75 relative bg-msamadi">
       <Image class="absolute top-0 left-0 w-full h-auto" src={project("mohammad-samadi").shot} widths={[640, 960, 1440]} sizes="(max-width: 900px) 92vw, 600px" alt={`${project("mohammad-samadi").host} homepage`} />
     </div>
     <div class="flex-[1_1_420px] p-[clamp(28px,4vw,48px)] flex flex-col gap-3.5 justify-center">
       <span class="font-mono text-[13px] tracking-[.06em] uppercase text-handy-muted">Case study</span>
-      <span class="text-[clamp(28px,3vw,40px)] font-bold tracking-[-0.04em] leading-[1.05]">Mohammad Samadi — remodeling &amp; handyman</span>
+      <span class="text-[clamp(28px,3vw,40px)] font-bold tracking-[-0.04em] leading-[1.05]">Mohammad Samadi: remodeling &amp; handyman</span>
       <span class="text-[16px] leading-[1.55] text-handy-muted">A Florida contractor’s site that lays out every service and sells the work with a before-and-after gallery.</span>
-      <span class="font-semibold">See all our work →</span>
+      <span class="font-semibold">Visit {project("mohammad-samadi").host} ↗</span>
     </div>
   </a>
 </section>

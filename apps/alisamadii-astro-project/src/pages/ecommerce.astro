@@ -1,5 +1,7 @@
 ---
+import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
+import { project } from "../data/projects";
 import Faq from "../components/Faq.astro";
 import CtaBand from "../components/CtaBand.astro";
 import { serviceSchema } from "../data/seo";
@@ -16,6 +18,12 @@ const products = [
   { custom: "Linen tote", theme: "Product 1", bg: "bg-art-orange-100-4" },
   { custom: "Shell candle", theme: "Product 2", bg: "bg-art-amber-400" },
   { custom: "Sea mug", theme: "Product 3", bg: "bg-art-teal-300" },
+];
+
+// Real stores we built (src/data/projects.ts), each linked to its build story.
+const stores = [
+  { p: project("jax-auto-lab"), platform: "Shopify", text: "A custom landing page for a Jacksonville auto repair shop, with their Shopify store for products and checkout." },
+  { p: project("bunnys-donut-shop"), platform: "Wix ordering", text: "A custom site for a family-owned donut shop, with a box builder that sends orders into their Wix checkout." },
 ];
 
 const themeCons = [
@@ -51,7 +59,7 @@ const faqs = [
   { q: "Do I have to leave Shopify?", a: "No. We only replace the storefront your customers see." },
   { q: "Does checkout change?", a: "No. Customers still pay through Shopify checkout with your current settings." },
   { q: "What does it cost?", a: "It depends on catalog size, integrations and custom features. You get a fixed written quote before work starts, plus the Client Hub monthly fee." },
-  { q: "How long does it take?", a: "Usually three to four weeks: about a week of design, one to two weeks of build and integration, and a week of content, testing and launch." },
+  { q: "How long does it take?", a: "Usually a few days. A fully custom store takes one to two weeks, including design, build, integration and testing." },
 ];
 
 const morph = "[transition:background-color_.5s,color_.5s,border-radius_.5s,font-weight_.5s]";
@@ -68,7 +76,7 @@ const btn = "inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 r
     <p class="m-0 text-[19px] leading-[1.55] text-body">Shopify keeps handling products, inventory and secure checkout. We replace the theme your customers see with a storefront designed just for you.</p>
     <div class="flex flex-wrap gap-2">
       <span class="py-[9px] px-3.5 rounded-full bg-sand text-[14px]">Fixed quote in writing</span>
-      <span class="py-[9px] px-3.5 rounded-full bg-sand text-[14px]">Live in 3–4 weeks</span>
+      <span class="py-[9px] px-3.5 rounded-full bg-sand text-[14px]">Live in days</span>
       <span class="py-[9px] px-3.5 rounded-full bg-sand text-[14px]">Built on your existing Shopify</span>
     </div>
     <div class="flex gap-3 flex-wrap">
@@ -86,7 +94,7 @@ const btn = "inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 r
     <div class="w-full max-w-[620px] rounded-[22px] bg-white shadow-[0_40px_80px_-40px_color-mix(in_srgb,var(--color-ink)_45%,transparent)] overflow-hidden border border-ink/8">
       <div class="flex items-center gap-2 py-3 px-4 border-b border-b-ink/8">
         <span class="w-2.5 h-2.5 rounded-[50%] bg-mist"></span><span class="w-2.5 h-2.5 rounded-[50%] bg-mist"></span><span class="w-2.5 h-2.5 rounded-[50%] bg-mist"></span>
-        <span class="flex-1 ml-2.5 h-6.5 rounded-[8px] bg-sand font-mono text-[11px] text-muted flex items-center px-2.5">yourstore.com</span>
+        <span class="flex-1 ml-2.5 h-6.5 rounded-[8px] bg-sand font-mono text-[11px] text-muted flex items-center px-2.5">yourstore.com · sample design</span>
       </div>
       <div class:list={[morph, "p-5.5 flex flex-col gap-4.5 bg-art-orange-50 text-ink group-data-[state=theme]/sf:bg-white group-data-[state=theme]/sf:text-art-gray-800"]}>
         <div class="flex justify-between items-center">
@@ -113,6 +121,37 @@ const btn = "inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 r
       </div>
     </div>
     <span class="text-[14px] text-muted"><span class="group-data-[state=theme]/sf:hidden">Same Shopify products, checkout and orders — a storefront that’s only yours.</span><span class="hidden group-data-[state=theme]/sf:inline">Looks like thousands of other stores.</span></span>
+  </div>
+</section>
+
+<!-- real stores -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26 flex flex-col gap-8">
+  <div class="flex flex-col gap-3.5 max-w-[680px]">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Real stores we built</span>
+    <h2 class="m-0 text-[clamp(32px,3.8vw,52px)] leading-[1.04] font-semibold tracking-[-0.04em]">Same platforms you know. A site that’s only yours.</h2>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-5">
+    {stores.map(({ p, platform, text }) => (
+      <div class="flex flex-col rounded-[28px] overflow-hidden bg-white border border-ink/8">
+        <a class:list={["group block relative aspect-[16/10] overflow-hidden pt-[6%] px-[6%]", p.bg]} href={p.story}>
+          <span class:list={["block relative h-full rounded-t-[12px] overflow-hidden shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--color-black)_35%,transparent)]", p.panel]}>
+            <Image class="absolute top-0 left-0 w-full h-auto [transition:transform_.6s_cubic-bezier(.2,.7,.2,1)] group-hover:[transform:translateY(-2%)]" src={p.shot} widths={[480, 800, 1100]} sizes="(min-width: 1000px) 640px, 92vw" alt={`${p.name} homepage`} />
+          </span>
+        </a>
+        <div class="p-[clamp(22px,3vw,32px)] flex flex-col gap-3">
+          <div class="flex flex-wrap gap-2">
+            <span class="py-1.5 px-3 rounded-full bg-ink text-white text-[13px] font-medium">{platform}</span>
+            <span class="py-1.5 px-3 rounded-full bg-sand text-body text-[13px]">Jacksonville</span>
+          </div>
+          <span class="text-[clamp(24px,2.4vw,32px)] font-semibold tracking-[-0.035em] leading-[1.1]">{p.name}</span>
+          <span class="text-[16px] leading-[1.55] text-body">{text}</span>
+          <span class="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-[15px] font-medium">
+            <a class="text-ink no-underline min-h-11 inline-flex items-center" href={p.story}>Read how we built it →</a>
+            <a class="text-muted no-underline min-h-11 inline-flex items-center hover:text-ink" href={p.url} target="_blank" rel="noopener">Visit {p.host} ↗</a>
+          </span>
+        </div>
+      </div>
+    ))}
   </div>
 </section>
 

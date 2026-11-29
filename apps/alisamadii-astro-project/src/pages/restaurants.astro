@@ -33,6 +33,7 @@ const theme = {
 const MORPH = "[transition:background-color_.45s,color_.45s,border-color_.45s,border-radius_.45s]";
 
 const formCfg: StepFormConfig = {
+  name: "Restaurant quote",
   colors: { ink: "food", accent: "food-red", accentInk: "white", paper: "food-paper", tint: "food-tint", ring: "food-red/22", confetti: ["food-red", "food-mustard", "food-paper", "coral-pale", "white"] },
   steps: [
     { label: "You", title: "Welcome in.", titleNamed: "Welcome in, {first}!", sub: "Who’s running the kitchen?", next: "Next", fields: [
@@ -75,7 +76,7 @@ const faqs = [
   { q: "Can I edit the menu myself?", a: "Yes — from your phone. Changes go live in about a minute." },
   { q: "Do you handle online ordering?", a: "We connect the ordering and reservation tools you already use." },
   { q: "English and Spanish?", a: "Yes. Bilingual pages, both indexed by search engines." },
-  { q: "How long does it take?", a: "You see a design within a week. Simple sites can go live a day after approval." },
+  { q: "How long does it take?", a: "Simple sites can go live a day after approval. Most take a few days, and fully custom builds one to two weeks." },
   { q: "Who owns the site?", a: "You do — the domain, the code and your customer list." },
 ];
 
@@ -232,15 +233,15 @@ const schema = [serviceSchema({ name: "Restaurant website design", description: 
 
 <!-- example -->
 <section class="max-w-[1440px] my-0 mx-auto px-[clamp(20px,4vw,40px)] pb-26">
-  <a class="flex flex-wrap rounded-[32px] overflow-hidden bg-white border border-food/10 no-underline text-food" href="/work">
+  <a class="flex flex-wrap rounded-[32px] overflow-hidden bg-white border border-food/10 no-underline text-food" href="/journal/bunnys-donut-shop">
     <div class="flex-[1_1_420px] min-h-75 relative bg-bunny">
       <Image class="absolute top-0 left-0 w-full h-auto" src={project("bunnys-donut-shop").shot} widths={[640, 960, 1440]} sizes="(max-width: 900px) 92vw, 600px" alt={`${project("bunnys-donut-shop").host} homepage`} />
     </div>
     <div class="flex-[1_1_420px] p-[clamp(28px,4vw,48px)] flex flex-col gap-3.5 justify-center">
       <span class="font-mono text-[13px] tracking-[.06em] uppercase text-food-muted">Real example</span>
       <span class="text-[clamp(28px,3vw,40px)] font-bold tracking-[-0.04em] leading-[1.05]">Bunny’s Donut Shop</span>
-      <span class="text-[16px] leading-[1.55] text-food-muted-2">A family-owned Jacksonville donut shop: daily menu, catering and online ordering — Wix still handles checkout.</span>
-      <span class="font-semibold">See all our work →</span>
+      <span class="text-[16px] leading-[1.55] text-food-muted-2">A family-owned Jacksonville donut shop: daily menu, catering and online ordering. Wix still handles checkout.</span>
+      <span class="font-semibold">Read how we built it →</span>
     </div>
   </a>
 </section>

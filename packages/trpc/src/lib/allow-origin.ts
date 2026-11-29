@@ -9,6 +9,9 @@ const DEV_ORIGINS = [
   "http://localhost:3008",
   "http://localhost:3009",
   "http://localhost:5173",
+  // alisamadii-astro-project (v2 agency site) dev servers
+  "http://localhost:4321",
+  "http://localhost:4393",
   "http://127.0.0.1:3000",
   "http://127.0.0.1:3001",
   "http://127.0.0.1:3002",
@@ -17,6 +20,8 @@ const DEV_ORIGINS = [
   "http://127.0.0.1:3008",
   "http://127.0.0.1:3009",
   "http://127.0.0.1:5173",
+  "http://127.0.0.1:4321",
+  "http://127.0.0.1:4393",
 ];
 
 export const ALLOWED_ORIGINS = [
