@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTRPC } from "@workspace/trpc/client";
 import type { McpProject } from "@workspace/trpc/lib/cms/mcp-shared";
 import { Button, buttonVariants } from "@workspace/ui/components/button";
+import { Checkbox } from "@workspace/ui/components/checkbox";
 import { logos } from "@workspace/ui/lib/company";
 
 import { Loader } from "@/components/icon";
@@ -57,6 +59,19 @@ export function McpConsent({ clientName: name, returnTo, state, cancelUrl, proje
   const approve = useMutation(trpc.mcp.approve.mutationOptions());
   const busy = approve.isPending || approve.isSuccess;
   const kind = clientKind(name);
+  // Everything ticked by default; untick a site to keep it away from the AI.
+  const [selected, setSelected] = useState<Set<string>>(
+    () => new Set((projects ?? []).map((project) => project.id))
+  );
+  const total = projects?.length ?? 0;
+  const noneSelected = total > 0 && selected.size === 0;
+  const toggle = (id: string, checked: boolean) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
 
   return (
     <div className="flex flex-col gap-8">
@@ -78,7 +93,20 @@ export function McpConsent({ clientName: name, returnTo, state, cancelUrl, proje
       </div>
 
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium">Websites it can edit</p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-medium">Websites it can edit</p>
+          {total > 1 && (
+            <button
+              type="button"
+              className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline"
+              onClick={() =>
+                setSelected(selected.size === total ? new Set() : new Set(projects!.map((p) => p.id)))
+              }
+            >
+              {selected.size === total ? "Deselect all" : "Select all"}
+            </button>
+          )}
+        </div>
         {projects === null ? (
           <p className="text-muted-foreground text-sm">
             Could not load your websites right now. You can still connect; they will appear in the AI app.
@@ -89,17 +117,34 @@ export function McpConsent({ clientName: name, returnTo, state, cancelUrl, proje
           </p>
         ) : (
           <ul className="divide-border divide-y rounded-md border text-sm">
-            {projects.map((project) => (
-              <li key={project.id} className="flex items-center justify-between gap-3 px-3 py-2">
-                <span className="truncate">{project.name}</span>
-                <span className="text-muted-foreground shrink-0 text-xs">
-                  {project.canPublish ? "Edit + publish" : "Edit only"}
-                </span>
-              </li>
-            ))}
+            {projects.map((project) => {
+              const checked = selected.has(project.id);
+              return (
+                <li key={project.id}>
+                  <label className="flex cursor-pointer items-center gap-3 px-3 py-2">
+                    <Checkbox
+                      checked={checked}
+                      onCheckedChange={(value) => toggle(project.id, value === true)}
+                      aria-label={`Allow ${name} to edit ${project.name}`}
+                    />
+                    <span className={`truncate ${checked ? "" : "text-muted-foreground line-through"}`}>
+                      {project.name}
+                    </span>
+                    <span className="text-muted-foreground ml-auto shrink-0 text-xs">
+                      {project.canPublish ? "Edit + publish" : "Edit only"}
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
           </ul>
         )}
-        <p className="text-muted-foreground text-xs">Signed in as {userEmail}.</p>
+        <p className="text-muted-foreground text-xs">
+          {total > 0
+            ? `Unticked websites stay invisible to ${name}, even if you add more later. `
+            : ""}
+          Signed in as {userEmail}.
+        </p>
       </div>
 
       {approve.isError && (
@@ -112,11 +157,17 @@ export function McpConsent({ clientName: name, returnTo, state, cancelUrl, proje
         <Button
           onClick={() =>
             approve.mutate(
-              { returnTo, state },
+              {
+                returnTo,
+                state,
+                // Only send an allowlist when the user narrowed the list; the
+                // "could not load" case grants whatever the hub lists.
+                ...(projects && selected.size < total ? { projectIds: [...selected] } : {}),
+              },
               { onSuccess: ({ redirectTo }) => window.location.assign(redirectTo) }
             )
           }
-          disabled={busy}
+          disabled={busy || noneSelected}
         >
           Allow
           {busy && <Loader className="size-4 animate-spin" />}

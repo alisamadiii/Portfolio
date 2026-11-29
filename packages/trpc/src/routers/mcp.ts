@@ -23,11 +23,26 @@ export const mcpRouter = createTRPCRouter({
       z.object({
         returnTo: z.string().url().max(2000),
         state: z.string().min(1).max(200),
+        /**
+         * The websites the user ticked. Pilot stores this allowlist with the
+         * grant and never exposes anything else to the AI, even when the
+         * user's project list grows later. Omitted = everything they can edit.
+         */
+        projectIds: z.array(z.string().uuid()).max(200).optional(),
       })
     )
-    .mutation(({ ctx, input }) => {
+    .mutation(async ({ ctx, input }) => {
       if (!isValidMcpReturnTo(input.returnTo, process.env.CONTENT_PILOT_URL)) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid return address." });
+      }
+      let projectIds: string[] | undefined;
+      if (input.projectIds) {
+        // Only projects the user may actually edit can be granted.
+        const editable = new Set((await listMcpProjects(ctx.session.user)).map((p) => p.id));
+        projectIds = [...new Set(input.projectIds)].filter((id) => editable.has(id));
+        if (!projectIds.length) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Select at least one website." });
+        }
       }
       const secret = process.env.EDIT_TOKEN_SECRET;
       if (!secret) {
@@ -38,7 +53,7 @@ export const mcpRouter = createTRPCRouter({
       }
       const { id, email, name } = ctx.session.user;
       const grant = signScopedToken(
-        { scope: "mcp-grant", sub: id, email, name, nonce: input.state },
+        { scope: "mcp-grant", sub: id, email, name, nonce: input.state, ...(projectIds ? { projectIds } : {}) },
         secret,
         MCP_GRANT_TTL_SECONDS
       );
