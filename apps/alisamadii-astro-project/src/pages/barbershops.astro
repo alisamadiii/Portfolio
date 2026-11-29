@@ -1,0 +1,145 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Faq from "../components/Faq.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { serviceSchema } from "../data/seo";
+
+// Sample booking app in the hero phone: one list per tab (first tab open).
+const tabs = [
+  { label: "Cuts", items: [{ n: "Skin fade", d: "45 min" }, { n: "Classic cut", d: "30 min" }, { n: "Kids cut", d: "25 min" }] },
+  { label: "Beard", items: [{ n: "Beard trim", d: "20 min" }, { n: "Line-up", d: "15 min" }, { n: "Hot towel shave", d: "30 min" }] },
+  { label: "Barbers", items: [{ n: "Sam", d: "Fades & designs" }, { n: "Marcus", d: "Classic cuts" }, { n: "Leo", d: "Beards & shaves" }] },
+];
+const problems = [
+  { n: "01", t: "New clients can’t tell what you offer or how to book." },
+  { n: "02", t: "Your best cuts live only on Instagram." },
+  { n: "03", t: "Hours and address are out of date somewhere online." },
+];
+const feats = [
+  { title: "Services, clearly listed", text: "Cuts, beards and extras, easy to read on a phone.", icon: "M4 6h16M4 12h16M4 18h10" },
+  { title: "Keep your booking app", text: "Squire, Booksy, Vagaro — the “Book” button opens the app you already use.", icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
+  { title: "Meet the barbers", text: "A card for each barber with their style and photo.", icon: "M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" },
+  { title: "Photo gallery", text: "Your best work, uploaded from your phone in Client Hub.", icon: "M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4" },
+  { title: "Hours & directions", text: "Hours, address and parking that match your Google profile.", icon: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" },
+  { title: "Reviews up front", text: "Your Google rating shown where new clients see it first.", icon: "M12 2.5l2.9 6.1 6.6.7-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.7z" },
+];
+const faqs = [
+  { q: "Do I have to switch booking apps?", a: "No. Your “Book” button opens the app you already use — Squire, Booksy, Vagaro or another." },
+  { q: "Can I add photos myself?", a: "Yes, from your phone in Client Hub." },
+  { q: "How fast can it go live?", a: "Simple one-page sites go live the day after you approve them." },
+  { q: "How much does it cost?", a: "Every shop is quoted in writing after a free 20-minute call." },
+  { q: "Who owns the website?", a: "You do — the domain, code and content." },
+];
+
+const schema = [serviceSchema({ name: "Barbershop website design", description: "One-page barbershop websites in Jacksonville with services, barbers, photos, hours and a booking button that opens the booking app you already use.", path: "/barbershops" })];
+---
+<Layout page="barbershops" nav="Industries" bodyClass="bg-barber-paper" schema={schema}>
+<div class="w-full font-sans text-barber bg-barber-paper overflow-x-hidden antialiased">
+<!-- hero -->
+<section class="max-w-[1440px] my-0 mx-auto px-[clamp(20px,4vw,40px)] pt-10 pb-24 flex flex-wrap gap-14 items-center">
+  <div class="flex-[1_1_500px] flex flex-col gap-6 items-start">
+    <span class="inline-flex items-center gap-2.5 pr-3.5 pl-2 py-2 rounded-full bg-barber text-barber-paper text-[13px] font-medium"><span class="[background-image:repeating-linear-gradient(-45deg,var(--color-barber-gold)_0_14px,var(--color-barber)_14px_28px,var(--color-barber-paper)_28px_42px)] animate-[barbershops-pole_2.4s_linear_infinite] [background-size:59.4px_59.4px] w-2.5 h-5.5 rounded-[4px]"></span>For barbershops &amp; salons</span>
+    <h1 class="m-0 text-[clamp(48px,6vw,92px)] leading-[.94] font-bold tracking-[-0.06em]">Barbershop websites in <span class="text-barber-gold-dark">Jacksonville.</span></h1>
+    <p class="m-0 text-[19px] leading-[1.55] text-barber-muted-2 max-w-[520px]">Your cuts, your barbers and your booking — on one clean page that looks as sharp as your work.</p>
+    <div class="flex gap-3 flex-wrap">
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-barber text-barber-paper hover:[transform:translateY(-1px)]" href="/contact">Get a free call</a>
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] border border-barber/20 text-barber hover:[transform:translateY(-1px)]" href="#includes">What’s included</a>
+    </div>
+    <span class="text-[14px] text-barber-muted">Keep your booking app · Quoted for your shop · 100% yours</span>
+  </div>
+
+  <!-- phone -->
+  <div class="flex-[1_1_360px] flex justify-center relative">
+    <div class="[background-image:repeating-linear-gradient(-45deg,var(--color-barber-gold)_0_14px,var(--color-barber)_14px_28px,var(--color-barber-paper)_28px_42px)] animate-[barbershops-pole_2.4s_linear_infinite] [background-size:59.4px_59.4px] absolute left-[8%] top-[6%] w-6.5 h-[78%] rounded-[14px] shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--color-black)_40%,transparent)]" aria-hidden="true"></div>
+    <div class="w-75 aspect-[9/19] rounded-[44px] bg-barber p-[9px] shadow-[0_40px_80px_-30px_color-mix(in_srgb,var(--color-barber)_55%,transparent)]">
+      <div class="h-full rounded-[35px] overflow-hidden bg-white flex flex-col">
+        <div class="pt-10 px-4.5 pb-4.5 bg-barber text-barber-paper flex flex-col gap-1.5">
+          <span class="font-mono text-[9px] tracking-[.1em] text-barber-gold">SAMPLE · FADE ROOM</span>
+          <span class="text-[24px] font-bold tracking-[-0.04em] leading-[1.05]">Sharp cuts.<br />No waiting.</span>
+        </div>
+        <div class="flex gap-1.5 pt-3.5 px-3.5 pb-1.5" role="group" aria-label="Service type" data-booking-tabs>
+          {tabs.map((t, k) => (
+            <button class="[transition:background-color_.25s,color_.25s] flex-1 min-h-9 rounded-full border-0 cursor-pointer text-[12px] font-semibold bg-barber-paper text-barber aria-pressed:bg-barber aria-pressed:text-barber-paper" type="button" data-booking-tab={k} aria-pressed={k === 0 ? "true" : "false"}>{t.label}</button>
+          ))}
+        </div>
+        {tabs.map((t, k) => (
+        <div class="py-2 px-3.5 flex flex-col gap-2 flex-1 [&[hidden]]:hidden" data-booking-list={k} hidden={k !== 0}>
+          {t.items.map((s) => (
+            <div class="flex items-center gap-3 p-3 rounded-[14px] bg-barber-cream">
+              <span class="w-9.5 h-9.5 rounded-[10px] bg-barber-gold flex-none"></span>
+              <span class="flex flex-col gap-0.5 flex-1"><span class="text-[13px] font-semibold">{s.n}</span><span class="text-[11px] text-barber-muted">{s.d}</span></span>
+            </div>
+          ))}
+        </div>
+        ))}
+        <div class="pt-3 px-3.5 pb-5">
+          <span class="flex justify-center p-3.5 rounded-full bg-barber text-barber-paper text-[13px] font-bold">Book a chair</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- problems -->
+<section class="bg-barber text-barber-paper">
+  <div class="max-w-[1440px] my-0 mx-auto px-[clamp(20px,4vw,40px)] py-22 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-7">
+    {problems.map((p) => (
+      <div class="flex flex-col gap-3 pt-5 border-t-[3px] border-t-barber-gold">
+        <span class="font-mono text-[12px] text-barber-gold">{p.n}</span>
+        <span class="text-[26px] font-[650] tracking-[-0.03em] leading-[1.15]">{p.t}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- includes -->
+<section class="max-w-[1440px] my-0 mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-11" id="includes">
+  <div class="flex flex-col gap-4 max-w-[760px]">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-barber-muted">What your site includes</span>
+    <h2 class="m-0 text-[clamp(34px,4vw,56px)] leading-[1.02] font-[650] tracking-[-0.045em]">Everything a new client checks before booking.</h2>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
+    {feats.map((f) => (
+      <div class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1)] p-7 rounded-[26px] bg-white flex flex-col gap-3 min-h-50 hover:[transform:translateY(-4px)]">
+        <span class="w-12 h-12 rounded-[14px] bg-barber text-barber-gold flex items-center justify-center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={f.icon}></path></svg></span>
+        <span class="text-[21px] font-[650] tracking-[-0.025em]">{f.title}</span>
+        <span class="text-[15px] leading-[1.5] text-barber-muted-2">{f.text}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- example -->
+<section class="max-w-[1440px] my-0 mx-auto px-[clamp(20px,4vw,40px)] pb-26">
+  <div class="flex flex-wrap rounded-[32px] overflow-hidden bg-white">
+    <div class="flex-[1_1_420px] min-h-80 bg-barber text-barber-paper p-8 flex flex-col justify-between relative overflow-hidden">
+      <span class="self-start font-mono text-[11px] tracking-[.08em] py-1.5 px-2.5 rounded-full bg-barber-gold text-barber">SAMPLE DESIGN</span>
+      <span class="text-[clamp(40px,5vw,64px)] font-bold tracking-[-0.06em] leading-[.95] relative">Fade<br />Room.</span>
+      <span class="[background-image:repeating-linear-gradient(-45deg,var(--color-barber-gold)_0_14px,var(--color-barber)_14px_28px,var(--color-barber-paper)_28px_42px)] animate-[barbershops-pole_2.4s_linear_infinite] [background-size:59.4px_59.4px] absolute right-8 top-8 bottom-8 w-5.5 rounded-[12px]" aria-hidden="true"></span>
+    </div>
+    <div class="flex-[1_1_420px] p-[clamp(28px,4vw,48px)] flex flex-col gap-3.5 justify-center">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-barber-muted">Example</span>
+      <span class="text-[clamp(28px,3vw,40px)] font-bold tracking-[-0.04em] leading-[1.05]">A one-page barbershop site</span>
+      <span class="text-[16px] leading-[1.55] text-barber-muted-2">Services, barbers, photos, hours and a “Book a chair” button that opens your booking app. This is a sample — yours is designed around your shop’s look.</span>
+      <a class="text-barber font-semibold min-h-11 inline-flex items-center hover:text-black" href="/showcase">See more previews in the Showcase →</a>
+    </div>
+  </div>
+</section>
+
+<Faq items={faqs} eyebrow="FAQ" title="Barbershop questions." />
+<CtaBand title="Let’s build your shop’s website." bg="bg-barber-gold" />
+</div>
+<script>
+  // Hero phone: tabs switch which service list is shown.
+  document.addEventListener("astro:page-load", () => {
+    const tabs = document.querySelectorAll<HTMLButtonElement>("[data-booking-tab]");
+    const lists = document.querySelectorAll<HTMLElement>("[data-booking-list]");
+    tabs.forEach((tab) =>
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
+        lists.forEach((l) => (l.hidden = l.dataset.bookingList !== tab.dataset.bookingTab));
+      }),
+    );
+  });
+</script>
+</Layout>

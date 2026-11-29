@@ -1,0 +1,172 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Faq from "../../components/Faq.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { seo } from "../../data/site";
+import { serviceSchema, breadcrumbSchema } from "../../data/seo";
+
+const services = ["Web development", "UI/UX design", "Brand identity", "SEO & AEO", "Website management", "Custom web apps", "iOS apps"];
+const svc = services.map((label, i) => ({ label, current: i === 0 ? ("page" as const) : undefined }));
+
+const scores = [
+  { v: 99, l: "Performance" },
+  { v: 98, l: "Accessibility" },
+  { v: 100, l: "Best pr." },
+  { v: 100, l: "SEO" },
+];
+
+const why = [
+  { title: "Fast on every phone", text: "Pre-built pages on a global network. Speed is a launch requirement.", icon: "M13 3L5 14h6l-1 7 8-11h-6l1-7z" },
+  { title: "Found by Google & AI", text: "Clean code, a sitemap and business details search engines and AI assistants can read.", icon: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" },
+  { title: "Edit it yourself", text: "Change text and photos in Client Hub — it publishes on save.", icon: "M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" },
+  { title: "100% yours", text: "Code in your own repository. Your domain, your content.", icon: "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" },
+];
+
+const steps = [
+  { n: "01", title: "Scope", text: "Pages, features and a written quote — before any work starts." },
+  { n: "02", title: "Design & build", text: "Design and code happen together. You review real pages." },
+  { n: "03", title: "Launch", text: "Live with forms and analytics connected. Simple sites in about a day." },
+  { n: "04", title: "Maintain", text: "Optional hosting, care plan and Client Hub editing." },
+];
+
+const tech = ["Astro", "Next.js", "React", "Postgres", "Global CDN"];
+
+const faqs = [
+  { q: "How much does a website cost?", a: "Every project is quoted for your business. After a free 20-minute call you get a written price." },
+  { q: "Why not WordPress or Wix?", a: "Hand-coded sites are faster and more secure — no plugins or database slowing them down." },
+  { q: "Can I edit the site myself?", a: "Yes. Changes you make in Client Hub publish automatically." },
+  { q: "How fast can you launch?", a: "Simple sites go live about a day after you confirm. Bigger builds get a timeline up front." },
+  { q: "What if I need more than a website?", a: "We build custom web apps and native iOS apps too." },
+];
+
+const pairs = [
+  { title: "SEO & AEO", text: "Help Google and AI assistants find and understand you.", href: "/services" },
+  { title: "Website management", text: "Hosting, care plan and uptime monitoring.", href: "/services" },
+  { title: "Online stores", text: "A custom storefront on Shopify, Wix or Square.", href: "/ecommerce" },
+  { title: "iOS apps", text: "Your business on your customers’ home screens.", href: "/services" },
+];
+
+const schema = [
+  serviceSchema({ name: "Web development", description: seo.pages["service-web-development"].description, path: "/services/web-development" }),
+  breadcrumbSchema([
+    { name: "Services", path: "/services" },
+    { name: "Web development", path: "/services/web-development" },
+  ]),
+];
+---
+<Layout page="service-web-development" nav="Services" bodyClass="bg-paper" schema={schema}>
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- service switcher -->
+<div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-5">
+  <nav class="flex gap-1.5 flex-wrap items-center" aria-label="Services">
+    <a class="font-mono text-[12px] text-muted no-underline mr-1.5" href="/services">SERVICES /</a>
+    {svc.map((s) => (
+      <a
+        class:list={["inline-flex items-center min-h-9 px-3.5 rounded-full no-underline text-[13px]", s.current ? "bg-ink text-white" : "bg-white border border-ink/10 text-ink"]}
+        href="/services/web-development"
+        aria-current={s.current}
+      >{s.label}</a>
+    ))}
+  </nav>
+</div>
+
+<!-- hero -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-12 pb-24 flex flex-wrap gap-14 items-center">
+  <div class="flex-[1_1_480px] flex flex-col gap-6 items-start">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Web development</span>
+    <h1 class="m-0 text-[clamp(44px,5.4vw,80px)] leading-none font-semibold tracking-[-0.05em]">Custom websites, built fast and <span class="text-coral-deep">built to last.</span></h1>
+    <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[520px]">Hand-coded sites for Jacksonville businesses — quick to load, easy for Google and AI to understand, and 100% yours.</p>
+    <div class="flex flex-wrap gap-2">
+      <span class="py-[9px] px-3.5 rounded-full bg-sand text-[14px]">Simple sites live in about a day</span>
+      <span class="py-[9px] px-3.5 rounded-full bg-sand text-[14px]">Edit it yourself</span>
+      <span class="py-[9px] px-3.5 rounded-full bg-sand text-[14px]">Your code, your domain</span>
+    </div>
+    <div class="flex gap-3 flex-wrap">
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href="/contact">Get a free call</a>
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href="/pricing">How pricing works</a>
+    </div>
+  </div>
+  <!-- code card -->
+  <div class="flex-[1_1_420px] max-w-[520px] rounded-[26px] bg-ink text-linen shadow-[0_40px_80px_-40px_color-mix(in_srgb,var(--color-ink)_60%,transparent)] overflow-hidden">
+    <div class="flex gap-[7px] py-3.5 px-4.5 border-b border-b-paper/8"><span class="w-2.5 h-2.5 rounded-[50%] bg-coral"></span><span class="w-2.5 h-2.5 rounded-[50%] bg-food-mustard"></span><span class="w-2.5 h-2.5 rounded-[50%] bg-muted"></span><span class="font-mono ml-2.5 text-[12px] text-faint">yoursite.com</span></div>
+    <div class="font-mono p-5.5 text-[13px] leading-[1.9]">
+      <div class="text-faint">$ deploy --production</div>
+      <div class="overflow-hidden whitespace-nowrap border-r-2 border-r-coral w-[0] animate-[service-web-development-type_2.2s_steps(30)_.4s_forwards,service-web-development-blink_.8s_step-end_infinite] text-pest-lime inline-block motion-reduce:animate-[none] motion-reduce:w-full motion-reduce:border-0">✓ Live on a global CDN</div>
+      <div class="text-blush">✓ Sitemap · schema · llms.txt</div>
+      <div class="text-blush">✓ Forms → your inbox</div>
+    </div>
+    <div class="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-2 pt-0 px-5.5 pb-6">
+      {scores.map((sc) => (
+        <span class="flex flex-col items-center gap-1.5">
+          <span class="w-14 h-14 rounded-[50%] relative flex items-center justify-center bg-[conic-gradient(var(--color-live)_var(--deg),var(--color-ink-2)_0)]" style={`--deg: ${sc.v * 3.6}deg`}>
+            <span class="absolute inset-1.5 rounded-[50%] bg-ink"></span>
+            <span class="relative text-[16px] font-[650] text-white">{sc.v}</span>
+          </span>
+          <span class="text-[10px] text-stone text-center">{sc.l}</span>
+        </span>
+      ))}
+    </div>
+    <div class="font-mono py-2.5 px-5.5 border-t border-t-paper/8 text-[11px] text-faint">Lighthouse, mobile · mohammadsamadi.com · Aug 22, 2026</div>
+  </div>
+</section>
+
+<!-- why -->
+<section class="bg-sand">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-24 flex flex-col gap-10">
+    <div class="flex flex-col gap-4 max-w-[720px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Why it matters</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Your website is the first thing customers check.</h2>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
+      {why.map((w) => (
+        <div class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] p-7 rounded-[26px] bg-white flex flex-col gap-3 min-h-57.5 hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]">
+          <span class="w-12.5 h-12.5 rounded-[15px] bg-ink text-coral flex items-center justify-center"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={w.icon}></path></svg></span>
+          <span class="text-[21px] font-semibold tracking-[-0.02em]">{w.title}</span>
+          <span class="text-[15px] leading-[1.55] text-body">{w.text}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- how -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-24 flex flex-col gap-11">
+  <div class="flex flex-col gap-4">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">How we deliver</span>
+    <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Four steps, no hand-offs.</h2>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-0 border-t-2 border-t-ink">
+    {steps.map((s) => (
+      <div class="pt-6.5 pr-6 pl-0 pb-0 flex flex-col gap-3 relative">
+        <span class="absolute top-[-9px] left-0 w-4 h-4 rounded-[50%] bg-coral border-[3px] border-paper"></span>
+        <span class="font-mono text-[13px] text-muted">{s.n}</span>
+        <span class="text-[26px] font-semibold tracking-[-0.03em]">{s.title}</span>
+        <span class="text-[15px] leading-[1.55] text-body">{s.text}</span>
+      </div>
+    ))}
+  </div>
+  <div class="flex flex-wrap gap-2.5 items-center py-4.5 px-5.5 rounded-[20px] bg-white border border-ink/8">
+    <span class="font-mono text-[12px] text-muted mr-1.5">BUILT WITH</span>
+    {tech.map((t) => (<span class="py-2 px-3.5 rounded-full bg-sand text-[14px] font-medium">{t}</span>))}
+  </div>
+</section>
+
+<Faq items={faqs} eyebrow="Web development" title="Questions, answered." />
+
+<!-- pairs -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26 flex flex-col gap-6">
+  <h2 class="m-0 text-[clamp(28px,3vw,40px)] font-semibold tracking-[-0.04em]">Pairs well with</h2>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3.5">
+    {pairs.map((p) => (
+      <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] p-5.5 rounded-[22px] bg-white border border-ink/8 no-underline text-ink flex flex-col gap-2 min-h-37.5 hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]" href={p.href}>
+        <span class="text-[18px] font-semibold">{p.title}</span>
+        <span class="text-[14px] leading-[1.5] text-body flex-1">{p.text}</span>
+        <span class="text-[14px] font-medium">Learn more →</span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<CtaBand title="Make the next step obvious." />
+</div>
+</Layout>

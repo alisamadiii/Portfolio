@@ -1,0 +1,345 @@
+{
+  "seo": {
+    "site": {
+      "url": "https://www.alisamadii.com",
+      "lang": "en",
+      "locale": "en_US",
+      "themeColor": "#FC8464",
+      "ogImage": "/og.jpg",
+      "favicon": "/favicon.ico",
+      "logo": "/icon-512.png",
+      "sameAs": [
+        "https://x.com/alisamadii_",
+        "https://github.com/alisamadiii",
+        "https://www.linkedin.com/in/alireza17/",
+        "https://www.instagram.com/alisamadiillc/"
+      ]
+    },
+    "pages": {
+      "home": {
+        "title": "Custom Websites in Jacksonville | Ali Samadi Agency",
+        "description": "Custom websites for Jacksonville businesses. Live fast, easy to edit, and 100% yours. Built for pest control, handyman, restaurant and barbershop owners.",
+        "path": "/"
+      },
+      "services": {
+        "title": "Website Services in Jacksonville | Ali Samadi Agency",
+        "description": "We build it, you own it, and you can edit it yourself. Stores and apps are add-ons when you need them.",
+        "path": "/services"
+      },
+      "pricing": {
+        "title": "How Website Pricing Works | Ali Samadi Agency",
+        "description": "No price list to decode. Tell us your industry and what you need, and get a written quote built for your business, usually the same day.",
+        "path": "/pricing"
+      },
+      "work": {
+        "title": "Our Work — Real Client Websites | Ali Samadi Agency",
+        "description": "Live websites we built for real clients in Jacksonville and beyond.",
+        "path": "/work"
+      },
+      "about": {
+        "title": "About Ali Samadi — Jacksonville Web Designer | Ali Samadi Agency",
+        "description": "One person, start to finish. You talk to the developer who builds your site, not a sales rep.",
+        "path": "/about"
+      },
+      "contact": {
+        "title": "Contact — Free 20-Minute Call | Ali Samadi Agency, Jacksonville",
+        "description": "Three quick steps. You get a plan and a written quote, usually the same day.",
+        "path": "/contact"
+      },
+      "pest-control": {
+        "title": "Pest Control Websites in Jacksonville | Ali Samadi Agency",
+        "description": "Websites for Jacksonville pest control companies that look trustworthy on a phone. We design, build and run the site.",
+        "path": "/pest-control"
+      },
+      "handyman": {
+        "title": "Handyman & Remodeling Websites in Jacksonville | Ali Samadi Agency",
+        "description": "A website that answers customers’ questions, shows your work and sends ready-to-quote estimate requests to your inbox.",
+        "path": "/handyman"
+      },
+      "restaurants": {
+        "title": "Restaurant Websites in Jacksonville | Ali Samadi Agency",
+        "description": "Fast restaurant websites with the menu first and ordering one tap away, plus printed menus and receipts that match.",
+        "path": "/restaurants"
+      },
+      "barbershops": {
+        "title": "Barbershop Websites in Jacksonville | Ali Samadi Agency",
+        "description": "Your cuts, your barbers and your booking on one clean page that looks as sharp as your work.",
+        "path": "/barbershops"
+      },
+      "showcase": {
+        "title": "Free Website Previews for Jacksonville Businesses | Ali Samadi Agency",
+        "description": "We design websites for local businesses before they ask. Find yours, watch the preview, and if you like it, it’s yours to keep.",
+        "path": "/showcase"
+      },
+      "showcase-item": {
+        "title": "A New Website for Jose Artigas, Handyman Services INC | Showcase | Ali Samadi Agency",
+        "description": "A free website preview designed for Jose Artigas, Handyman Services INC in Jacksonville.",
+        "path": "/showcase/jose-artigas-handyman-services--ChIJaVer_JnN5YgR0XOdaqClZD8",
+        "sitemap": false
+      },
+      "ecommerce": {
+        "title": "Custom Shopify, Wix & Square Stores | Ali Samadi Agency",
+        "description": "Your platform keeps handling products, inventory and checkout. We replace the theme your customers see with a storefront designed for you.",
+        "path": "/ecommerce"
+      },
+      "newsletter": {
+        "title": "Managed Newsletter for Local Businesses | Ali Samadi Agency",
+        "description": "Branded emails sent from your own domain. Write an issue in minutes, or send us the news and we write, design and send it.",
+        "path": "/newsletter"
+      },
+      "locations": {
+        "title": "Websites for Jacksonville & Florida Businesses | Ali Samadi Agency",
+        "description": "Based in Jacksonville. We meet local clients in person and work with the rest of Florida over video calls and Client Hub.",
+        "path": "/locations"
+      },
+      "city-jacksonville": {
+        "title": "Web Design in Jacksonville, FL | Ali Samadi Agency",
+        "description": "We’re local. Meet in person, call a 904 number, and get a site that’s fast, easy to edit and 100% yours.",
+        "path": "/locations/jacksonville"
+      },
+      "blog": {
+        "title": "Blog — Ali Samadi Agency",
+        "description": "Local search, fast websites, and running your own site after launch, written from real projects.",
+        "path": "/blog"
+      },
+      "post-why-slow": {
+        "title": "How to fix a slow website — Ali Samadi Agency blog",
+        "description": "A real case study: a nonprofit site took 19.9 seconds to show its main image. Five fixes later, it was about 2 seconds.",
+        "path": "/blog/why-is-my-website-slow"
+      },
+      "docs": {
+        "title": "Docs — How Everything Works | Ali Samadi Agency",
+        "description": "Plain-language guides to your Client Hub, how we build and hand over your site, and what you own at every step.",
+        "path": "/docs"
+      },
+      "doc-getting-started": {
+        "title": "Getting Started with Your Client Hub — Docs | Ali Samadi Agency",
+        "description": "One place to change your website with AI, see your messages, reviews and traffic, and get alerts if something’s wrong with your site.",
+        "path": "/docs/client-hub/getting-started"
+      },
+      "service-web-development": {
+        "title": "Web Development in Jacksonville | Ali Samadi Agency",
+        "description": "Hand-coded sites for Jacksonville businesses: quick to load, easy for Google and AI to understand, and 100% yours.",
+        "path": "/services/web-development"
+      },
+      "privacy": {
+        "title": "Privacy Policy | Ali Samadi Agency",
+        "description": "How Ali Samadi Agency collects, uses and protects your information.",
+        "path": "/privacy"
+      },
+      "not-found": {
+        "title": "Page not found | Ali Samadi Agency",
+        "description": "This page took a wrong turn. The link may be old, or the page moved.",
+        "path": ""
+      },
+      "journal": {
+        "title": "Journal — Client Builds, Start to Launch | Ali Samadi Agency",
+        "description": "Photos with the owners, screenshots, and how each client website was made. One email when a new entry is up.",
+        "path": "/journal"
+      },
+      "journal-bunnys": {
+        "title": "#01 Bunny’s Donut Shop — Journal | Ali Samadi Agency",
+        "description": "A custom website for a family-owned Jacksonville donut shop, built around the Wix ordering they already used.",
+        "path": "/journal/bunnys-donut-shop"
+      },
+      "terms": {
+        "title": "Terms of Service | Ali Samadi Agency",
+        "description": "The terms for working with Ali Samadi Agency and using this website.",
+        "path": "/terms"
+      }
+    }
+  },
+  "variables": {
+    "name": "Ali Samadi Agency",
+    "legalName": "Ali Samadii LLC d/b/a Ali Samadi Agency",
+    "short": "Ali Samadi",
+    "tagline": "Custom websites for local businesses in Jacksonville — live fast, easy to edit, and 100% yours.",
+    "phone": "(904) 274-2126",
+    "tel": "tel:+19042742126",
+    "email": "a@alisamadii.com",
+    "address": {
+      "street": "",
+      "city": "Jacksonville",
+      "region": "FL",
+      "zip": "",
+      "country": "US",
+      "mapsUrl": ""
+    },
+    "hours": "",
+    "areaServed": [
+      "Jacksonville",
+      "Florida"
+    ],
+    "rating": {
+      "value": "5.0",
+      "count": 3,
+      "source": "Google"
+    },
+    "links": {
+      "clientHub": "https://app.alisamadii.com",
+      "booking": "https://cal.com/alisamadii",
+      "reviews": "https://www.google.com/maps/place/?q=place_id:ChIJT5scynmXKyIRlwFotSc8Yqc",
+      "writeReview": "https://search.google.com/local/writereview?placeid=ChIJT5scynmXKyIRlwFotSc8Yqc"
+    },
+    "socials": [
+      {
+        "label": "X (Twitter)",
+        "short": "X",
+        "href": "https://x.com/alisamadii_"
+      },
+      {
+        "label": "GitHub",
+        "short": "GH",
+        "href": "https://github.com/alisamadiii"
+      },
+      {
+        "label": "LinkedIn",
+        "short": "in",
+        "href": "https://www.linkedin.com/in/alireza17/"
+      },
+      {
+        "label": "Instagram",
+        "short": "IG",
+        "href": "https://www.instagram.com/alisamadiillc/"
+      }
+    ],
+    "nav": [
+      {
+        "key": "Services",
+        "href": "/services",
+        "label": "Services"
+      },
+      {
+        "key": "Industries",
+        "href": "/#industries",
+        "label": "Industries"
+      },
+      {
+        "key": "Work",
+        "href": "/work",
+        "label": "Work"
+      },
+      {
+        "key": "Showcase",
+        "href": "/showcase",
+        "label": "Showcase"
+      },
+      {
+        "key": "Pricing",
+        "href": "/pricing",
+        "label": "Pricing"
+      },
+      {
+        "key": "About",
+        "href": "/about",
+        "label": "About"
+      }
+    ],
+    "cta": {
+      "label": "Get a free call",
+      "href": "/contact"
+    },
+    "footer": {
+      "status": "Currently taking new clients",
+      "groups": [
+        {
+          "title": "Services",
+          "links": [
+            {
+              "label": "Websites",
+              "href": "/services"
+            },
+            {
+              "label": "Client Hub",
+              "href": "/services"
+            },
+            {
+              "label": "Online stores",
+              "href": "/ecommerce"
+            },
+            {
+              "label": "Newsletter",
+              "href": "/newsletter"
+            },
+            {
+              "label": "iOS apps (add-on)",
+              "href": "/services"
+            }
+          ]
+        },
+        {
+          "title": "Industries",
+          "links": [
+            {
+              "label": "Pest control",
+              "href": "/pest-control"
+            },
+            {
+              "label": "Handyman & remodeling",
+              "href": "/handyman"
+            },
+            {
+              "label": "Restaurants & food",
+              "href": "/restaurants"
+            },
+            {
+              "label": "Barbershops",
+              "href": "/barbershops"
+            }
+          ]
+        },
+        {
+          "title": "Company",
+          "links": [
+            {
+              "label": "About",
+              "href": "/about"
+            },
+            {
+              "label": "Work",
+              "href": "/work"
+            },
+            {
+              "label": "Showcase",
+              "href": "/showcase"
+            },
+            {
+              "label": "Pricing",
+              "href": "/pricing"
+            },
+            {
+              "label": "Blog",
+              "href": "/blog"
+            },
+            {
+              "label": "Journal",
+              "href": "/journal"
+            },
+            {
+              "label": "Docs",
+              "href": "/docs"
+            },
+            {
+              "label": "Locations",
+              "href": "/locations"
+            },
+            {
+              "label": "Contact",
+              "href": "/contact"
+            }
+          ]
+        }
+      ],
+      "legal": [
+        {
+          "label": "Privacy",
+          "href": "/privacy"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,234 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import { seo } from "../../data/site";
+import { articleSchema, breadcrumbSchema } from "../../data/seo";
+import photo from "../../assets/journal/bunnys-donut-shop.jpg";
+
+const path = "/journal/bunnys-donut-shop";
+const title = "Bunny’s Donut Shop";
+
+const facts = [
+  { k: "Built", v: "Custom hand-coded site", bg: "bg-ink", ink: "text-paper", muted: "text-stone" },
+  { k: "Kept", v: "Wix online ordering", bg: "bg-white", ink: "text-ink", muted: "text-faint" },
+  { k: "Added", v: "Donut box builder", bg: "bg-bunny", ink: "text-bunny-ink", muted: "text-bunny-muted" },
+  { k: "Live", v: "bunnysdonutshop.com", bg: "bg-white", ink: "text-ink", muted: "text-faint" },
+];
+
+// Accordion: one step open at a time, the first one open on load.
+const steps = [
+  { title: "Visit & photos", text: "Met Khai at the shop, took photos of the donuts and the space, and listed what the site needed." },
+  { title: "Design preview", text: "A full preview of the new site to review before anything was paid." },
+  { title: "Box builder + Wix ordering", text: "Built a box builder for half dozens and dozens that sends the order into their existing Wix checkout." },
+  { title: "Launch", text: "Went live at bunnysdonutshop.com, hosted and looked after by us." },
+].map((s, i) => ({ ...s, n: String(i + 1).padStart(2, "0"), on: i === 0 }));
+
+const edits = [
+  { n: "01", t: "Log in to the Client Hub" },
+  { n: "02", t: "Change hours, photos or menu items" },
+  { n: "03", t: "Save. The site updates." },
+];
+
+const schema = [
+  articleSchema({ title, description: seo.pages["journal-bunnys"].description, path, image: photo.src }),
+  breadcrumbSchema([
+    { name: "Journal", path: "/journal" },
+    { name: title, path },
+  ]),
+];
+---
+<Layout page="journal-bunnys" bodyClass="bg-paper" image={photo.src} schema={schema}>
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- Header -->
+<header class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pt-12 pb-10 flex flex-col gap-5">
+  <a class="inline-flex items-center gap-2 text-muted no-underline text-[15px] min-h-11" href="/journal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Journal</a>
+  <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">#01 · Food · Bakery · Jacksonville</span>
+  <h1 class="m-0 text-[clamp(44px,6vw,84px)] leading-[.95] font-semibold tracking-[-0.055em]">Bunny’s Donut Shop</h1>
+  <p class="m-0 leading-[1.65] text-body text-[20px]">A custom website for a family-owned donut shop, built around the Wix ordering they already used.</p>
+  <div class="flex items-center gap-3 text-[14px] text-muted">
+    <span class="w-9 h-9 rounded-[50%] bg-ink text-paper flex items-center justify-center font-semibold text-[14px]">A</span>
+    <span>Ali Samadi · [Date]</span>
+  </div>
+</header>
+
+<!-- Photo -->
+<figure class="max-w-[1440px] px-[clamp(20px,4vw,40px)] my-0 mx-auto pb-12">
+  <div class="rounded-[32px] overflow-hidden aspect-[16/9] bg-shade">
+    <Image
+      class="w-full h-full object-cover block"
+      src={photo}
+      alt="Khai, the owner of Bunny’s Donut Shop, and Ali at a table in the shop with the new website open on a laptop"
+      widths={[640, 960, 1280, 1800]}
+      sizes="(min-width: 1280px) 1200px, 100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <figcaption class="pt-3.5 text-[14px] text-muted text-center">Khai, the owner, and Ali at the shop with the new site.</figcaption>
+</figure>
+
+<!-- Quick facts -->
+<section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pb-16">
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-2.5">
+    {facts.map((f) => (
+      <div class:list={["py-4 px-4.5 rounded-[20px] flex flex-col gap-1.5", f.bg]}>
+        <span class:list={["font-mono text-[12px] tracking-[.05em] uppercase", f.muted]}>{f.k}</span>
+        <span class:list={["text-[16px] font-semibold leading-[1.3]", f.ink]}>{f.v}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- Starting point -->
+<section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pb-14 flex flex-col gap-4.5">
+  <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">01 · The starting point</span>
+  <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-none font-semibold tracking-[-0.045em]">Keep the ordering. Change everything else.</h2>
+  <p class="m-0 text-[18px] leading-[1.65] text-body">Bunny’s already took online orders through Wix. The plan was simple: leave ordering where it worked, and build a custom site around it that feels like the shop.</p>
+</section>
+
+<!-- Before / after (the range input sets --pos) -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-20">
+  <div class="relative rounded-[28px] overflow-hidden aspect-[16/9] bg-shade select-none [--pos:50%]" data-compare>
+    <div class="absolute inset-0 bg-shade-2 flex items-center justify-center flex-col gap-2 text-muted-2">
+      <span class="font-mono text-[13px]">[ Drop old site / Google listing screenshot ]</span>
+    </div>
+    <div class="absolute inset-0 bg-bunny-green flex items-center justify-center [clip-path:inset(0_0_0_var(--pos))]">
+      <span class="font-mono text-[13px] text-bunny">[ Drop new bunnysdonutshop.com screenshot ]</span>
+    </div>
+    <div class="absolute top-0 bottom-0 left-[var(--pos)] w-0.5 bg-white [transform:translateX(-1px)] pointer-events-none" aria-hidden="true">
+      <span class="absolute top-[50%] left-[50%] w-12 h-12 -mt-6 -ml-6 rounded-[50%] bg-white shadow-[0_8px_24px_color-mix(in_srgb,var(--color-black)_25%,transparent)] flex items-center justify-center text-ink">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"></path></svg>
+      </span>
+    </div>
+    <span class="absolute top-4 left-4 py-[7px] px-3 rounded-full bg-ink/80 text-white text-[13px] pointer-events-none">Before</span>
+    <span class="absolute top-4 right-4 py-[7px] px-3 rounded-full bg-bunny text-bunny-ink text-[13px] font-medium pointer-events-none">After</span>
+    <input class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize m-0" type="range" min="0" max="100" value="50" aria-label="Compare before and after" data-compare-range />
+  </div>
+  <p class="mt-3 mx-0 mb-0 text-center text-[14px] text-muted">Drag to compare.</p>
+</section>
+
+<!-- How it was built -->
+<section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pb-20 flex flex-col gap-6">
+  <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">02 · How it was built</span>
+  <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-none font-semibold tracking-[-0.045em]">From visit to live site.</h2>
+  <div class="flex flex-col gap-2.5" data-steps>
+    {steps.map((s) => (
+      <button
+        class="group [transition:background-color_.3s,border-color_.3s] text-left cursor-pointer rounded-[22px] py-5 px-5.5 flex gap-4.5 items-start bg-transparent border border-ink/8 data-[state=open]:bg-white data-[state=open]:border-ink/14"
+        type="button"
+        data-step
+        data-state={s.on ? "open" : "closed"}
+        aria-expanded={s.on ? "true" : "false"}
+      >
+        <span class="w-10 h-10 rounded-[50%] flex-none flex items-center justify-center font-mono text-[14px] bg-chip text-muted group-data-[state=open]:bg-coral group-data-[state=open]:text-ink">{s.n}</span>
+        <span class="flex flex-col gap-1.5 flex-1">
+          <span class="flex justify-between gap-3 flex-wrap"><span class="text-[18px] font-semibold">{s.title}</span><span class="font-mono text-[13px] text-faint">[Date]</span></span>
+          <span class="animate-[journal-bunnys-pop_.5s_cubic-bezier(.2,.9,.3,1.3)] text-[16px] leading-[1.55] text-body" data-step-text hidden={!s.on}>{s.text}</span>
+        </span>
+      </button>
+    ))}
+  </div>
+</section>
+
+<!-- How Khai edits it -->
+<section class="bg-tint">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-22 flex flex-col gap-8">
+    <div class="flex flex-col gap-3.5 max-w-[640px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-coral-ink-3">03 · After launch</span>
+      <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-none font-semibold tracking-[-0.045em]">How Khai edits it.</h2>
+      <p class="m-0 text-[18px] leading-[1.65] text-body">No developer needed for everyday changes. Three steps in the Client Hub.</p>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
+      {edits.map((e) => (
+        <div class="flex flex-col gap-3.5">
+          <div class="aspect-[4/3] rounded-[22px] bg-white border border-ink/6 flex items-center justify-center p-5 text-center">
+            <span class="font-mono text-[12px] text-faint">[ Client Hub screenshot ]</span>
+          </div>
+          <div class="flex gap-3 items-baseline">
+            <span class="font-mono text-[13px] text-coral-dark">{e.n}</span>
+            <span class="text-[17px] font-medium leading-[1.4]">{e.t}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- Quote -->
+<section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pt-24 pb-20 flex flex-col gap-5.5">
+  <svg class="fill-coral" aria-hidden="true" width="44" height="44" viewBox="0 0 24 24"><path d="M4 18v-5c0-4 2-7 6-8l1 2c-2 1-3 2-3 4h3v7zm9 0v-5c0-4 2-7 6-8l1 2c-2 1-3 2-3 4h3v7z"></path></svg>
+  <blockquote class="m-0 text-[clamp(26px,3vw,38px)] leading-[1.2] font-medium tracking-[-0.03em]">[Khai’s own words go here, only with his OK.]</blockquote>
+  <span class="text-[15px] text-muted">Khai · Owner, Bunny’s Donut Shop</span>
+</section>
+
+<!-- Visit + nav -->
+<section class="max-w-[760px] mx-auto px-[clamp(20px,4vw,40px)] pb-24 flex flex-col gap-8">
+  <div class="flex gap-2.5 flex-wrap">
+    <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href="https://bunnysdonutshop.com/" target="_blank" rel="noopener">Visit bunnysdonutshop.com
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+    </a>
+    <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium cursor-pointer [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href="/contact">Want a site like this?</a>
+  </div>
+  <div class="flex justify-between gap-4 flex-wrap pt-7 border-t border-t-ink/10 text-[15px]">
+    <a class="text-ink no-underline min-h-11 inline-flex items-center" href="/journal">← All entries</a>
+    <span class="text-faint min-h-11 inline-flex items-center">#02 · Coming soon</span>
+  </div>
+</section>
+
+<!-- Newsletter band -->
+<section class="bg-ink text-paper">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-20 flex flex-wrap gap-8 items-center justify-between">
+    <div class="flex-[1_1_440px] flex flex-col gap-3">
+      <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-none font-semibold tracking-[-0.045em] text-paper">Follow the <span class="text-coral">journey</span>.</h2>
+      <p class="m-0 text-[17px] leading-[1.55] text-stone">Get the next build story by email.</p>
+    </div>
+    <div class="flex-[1_1_420px] flex flex-col gap-3">
+      <form class="contents [&[hidden]]:hidden" data-journey-form novalidate>
+        <div class="flex flex-wrap gap-2">
+          <input class="flex-[1_1_220px] min-h-13.5 py-0 px-5.5 rounded-full border border-paper/18 bg-paper/6 text-paper text-[16px] outline-none focus:border-coral focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-coral)_25%,transparent)]" type="email" name="email" required autocomplete="email" placeholder="you@business.com" aria-label="Email address" />
+          <button class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s] bg-coral text-ink hover:[transform:translateY(-1px)]" type="submit">Follow the journey</button>
+        </div>
+        <span class="text-[14px] text-error-soft" data-journey-err hidden>Add a valid email to follow along.</span>
+      </form>
+      <div class="[&[hidden]]:hidden animate-[journal-bunnys-pop_.5s_cubic-bezier(.2,.9,.3,1.3)] flex items-center gap-3 py-4 px-5 rounded-[20px] bg-coral/14" role="status" data-journey-done hidden>
+        <span class="w-8 h-8 rounded-[50%] bg-coral text-ink flex items-center justify-center flex-none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></span>
+        <span class="text-[15px]">You’re in. The next entry lands in your inbox.</span>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+  import { initJourneySignup } from "../../scripts/journey-signup";
+
+  document.addEventListener("astro:page-load", () => {
+    initJourneySignup();
+
+    // Before / after slider: the range value drives --pos on the frame.
+    const compare = document.querySelector<HTMLElement>("[data-compare]:not([data-ready])");
+    const range = compare?.querySelector<HTMLInputElement>("[data-compare-range]");
+    if (compare && range) {
+      compare.dataset.ready = "";
+      const sync = () => compare.style.setProperty("--pos", `${Number(range.value)}%`);
+      range.addEventListener("input", sync);
+      sync();
+    }
+
+    // Timeline accordion: one step open at a time; clicking the open step closes it.
+    const list = document.querySelector<HTMLElement>("[data-steps]:not([data-ready])");
+    if (list) {
+      list.dataset.ready = "";
+      const buttons = [...list.querySelectorAll<HTMLButtonElement>("[data-step]")];
+      const setOpen = (open: HTMLButtonElement | null) =>
+        buttons.forEach((b) => {
+          const on = b === open;
+          b.dataset.state = on ? "open" : "closed";
+          b.setAttribute("aria-expanded", String(on));
+          b.querySelector<HTMLElement>("[data-step-text]")!.hidden = !on;
+        });
+      buttons.forEach((b) => b.addEventListener("click", () => setOpen(b.dataset.state === "open" ? null : b)));
+    }
+  });
+</script>
+</Layout>

@@ -1,0 +1,177 @@
+---
+import Layout from "../layouts/Layout.astro";
+import StepForm from "../components/StepForm.tsx";
+import { site } from "../data/site";
+
+// Sample previews: each carries full static class strings for its theme.
+const items = [
+  { name: "Jose Artigas Handyman Services", short: "Artigas", meta: "Handyman · FL 32258", cat: "Home services", bg: "bg-a2z", ink: "text-a2z-ink", bar: "bg-a2z-ink" },
+  { name: "PBA Remodeling", short: "PBA", meta: "Remodeler · FL 32257", cat: "Home services", bg: "bg-msamadi", ink: "text-msamadi-ink", bar: "bg-msamadi-ink" },
+  { name: "No Name Barbershop", short: "No Name", meta: "Barber shop · FL 32210", cat: "Beauty & barber", bg: "bg-ink-3", ink: "text-barber-paper", bar: "bg-barber-paper" },
+  { name: "The Spot Restaurant", short: "The Spot", meta: "Restaurant · Jacksonville, FL", cat: "Restaurants", bg: "bg-art-orange-100-3", ink: "text-art-orange-800", bar: "bg-art-orange-800" },
+  { name: "Island Breeze Restaurant & Lounge", short: "Island Breeze", meta: "Jamaican restaurant · FL 32208", cat: "Restaurants", bg: "bg-art-green-200", ink: "text-art-green-900", bar: "bg-art-green-900" },
+  { name: "Las Niñas Cocina Mexicana", short: "Las Niñas", meta: "Mexican restaurant · FL 32226", cat: "Restaurants", bg: "bg-food-butter", ink: "text-art-orange-800-2", bar: "bg-art-orange-800-2" },
+];
+
+const cats = [
+  { label: "All", count: 98 },
+  { label: "Restaurants", count: 30 },
+  { label: "Automotive", count: 24 },
+  { label: "Beauty & barber", count: 18 },
+  { label: "Home services", count: 7 },
+  { label: "Health", count: 1 },
+  { label: "Other", count: 18 },
+];
+
+const info = [
+  { n: "✓", title: "Like it?", text: "It’s yours to keep. We talk through the details, then put it live under your name.", badge: "bg-coral text-ink" },
+  { n: "…", title: "Not for you?", text: "No problem. It stays in the showcase until you’re ready to claim it.", badge: "bg-sand text-ink" },
+  { n: "+", title: "Not listed?", text: "Tell us about your business and we’ll design a free preview — no cost, no obligation.", badge: "bg-ink text-white" },
+];
+
+const formCfg = {
+  steps: [
+    { label: "You", title: "Nice to meet you.", titleNamed: "Hi {first}!", sub: "How can we reach you?", next: "Next", fields: [
+      { key: "name", label: "Your name", required: true, auto: "name", placeholder: "Jane Smith" },
+      { key: "email", label: "Email", type: "email", required: true, auto: "email", placeholder: "you@business.com" },
+      { key: "phone", label: "Phone", type: "tel", optional: true, auto: "tel", placeholder: "(904) 555-0123" },
+    ] },
+    { label: "Business", title: "Tell us about your business.", sub: "We build the preview from your Google profile.", next: "Next", fields: [
+      { key: "biz", label: "Business name", required: true, recap: true, placeholder: "Smith’s Bakery" },
+      { key: "city", label: "City", required: true, recap: true, placeholder: "Jacksonville, FL" },
+      { key: "maps", label: "Google Maps link", type: "url", required: true, placeholder: "https://maps.app.goo.gl/…", help: "On Google Maps, find your business → tap Share → Copy link." },
+    ] },
+    { label: "Extras", title: "Anything else?", sub: "Both optional.", next: "Request my free preview", fields: [
+      { key: "site", label: "Current website", type: "url", optional: true, placeholder: "https://" },
+      { key: "msg", label: "Anything we should know?", area: true, optional: true, placeholder: "Colors you love, photos to use…" },
+    ] },
+  ],
+  done: { title: "Your preview is on the way!", text: "Thanks, {first} — we’ll email the video within a few days.", steps: [["Received", "Your request is in."], ["We design your preview", "From your Google Business Profile."], ["You get the video", "Usually within a few days."]] as [string, string][] },
+};
+
+const itemHref = "/showcase/jose-artigas-handyman-services--ChIJaVer_JnN5YgR0XOdaqClZD8";
+const btnInk = "inline-flex items-center justify-center gap-2.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]";
+const pageLink = "text-ink w-11 h-11 rounded-[50%] flex items-center justify-center no-underline text-[14px] hover:text-black";
+---
+<Layout page="showcase" nav="Showcase" bodyClass="bg-paper" pageType="CollectionPage">
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- hero + search -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-16 pb-14 flex flex-col items-center text-center gap-5.5">
+  <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Showcase</span>
+  <h1 class="m-0 text-[clamp(46px,6vw,92px)] leading-[.98] font-semibold tracking-[-0.055em] max-w-[980px]">Your new website might <span class="text-coral-deep">already exist.</span></h1>
+  <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[640px]">We design websites for local businesses before they ask. Find yours, watch the preview — and if you like it, it’s yours to keep.</p>
+  <div class="w-full max-w-[620px] flex items-center gap-2.5 pr-2 pl-5.5 py-2 bg-white border border-ink/12 rounded-full shadow-[0_20px_40px_-28px_color-mix(in_srgb,var(--color-ink)_40%,transparent)] mt-1.5">
+    <svg class="text-muted" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4-4"></path></svg>
+    <label class="absolute w-[1px] h-[1px] overflow-hidden [clip:rect(0_0_0_0)]" for="find">Search your business name</label>
+    <input class="focus:outline-[2px] focus:outline-solid focus:outline-ink focus:outline-offset-[1px] flex-1 min-w-[0] min-h-12 border-0 bg-transparent text-[16px] outline-none" id="find" type="search" value="" data-showcase-search placeholder="Search your business name…" />
+    <a class={`${btnInk} min-h-12 py-0 px-5`} href="#free-preview">Not listed?</a>
+  </div>
+</section>
+
+<!-- projects -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26 flex flex-col gap-7" id="projects">
+  <div class="flex flex-wrap justify-between items-center gap-4">
+    <h2 class="m-0 text-[28px] font-semibold tracking-[-0.03em]">Ready-made websites</h2>
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by industry">
+      {cats.map((c) => {
+        const on = c.label === "All";
+        return (
+          <button class="[transition:background-color_.3s,color_.3s] min-h-11 py-0 px-4 rounded-full cursor-pointer text-[14px] font-medium inline-flex gap-2 items-center border bg-white text-ink border-ink/12 data-[state=on]:bg-ink data-[state=on]:text-white data-[state=on]:border-ink" type="button" data-showcase-cat={c.label} data-state={on ? "on" : "off"} aria-pressed={on ? "true" : "false"}>{c.label}<span class="font-mono text-[12px] opacity-60">{c.count}</span></button>
+        );
+      })}
+    </div>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-6" data-showcase-grid>
+    {items.map((s) => (
+      <a class="[&[hidden]]:hidden group/tile [transition:transform_.35s_cubic-bezier(.2,.7,.2,1)] flex flex-col gap-3.5 no-underline text-ink hover:[transform:translateY(-4px)]" href={itemHref} data-showcase-item data-name={s.name.toLowerCase()} data-cat={s.cat}>
+        <div class:list={["relative aspect-[16/11] rounded-[22px] overflow-hidden flex flex-col p-4.5 justify-between", s.bg]}>
+          <div class="flex justify-between items-center">
+            <span class:list={["text-[13px] font-bold tracking-[-0.02em]", s.ink]}>{s.short}</span>
+            <span class="flex gap-2.5"><span class:list={["w-5.5 h-[3px] rounded-[3px] opacity-30", s.bar]}></span><span class:list={["w-5.5 h-[3px] rounded-[3px] opacity-30", s.bar]}></span></span>
+          </div>
+          <span class:list={["text-[26px] font-[650] tracking-[-0.045em] leading-none max-w-[75%]", s.ink]}>{s.name}</span>
+          <span class="absolute left-3.5 top-11.5 font-mono text-[10px] tracking-[.06em] py-[5px] px-[9px] rounded-full bg-white text-ink">SAMPLE PREVIEW</span>
+          <span class="[transition:transform_.3s] absolute right-4.5 bottom-4.5 w-13 h-13 rounded-[50%] bg-white flex items-center justify-center shadow-[0_10px_24px_-10px_color-mix(in_srgb,var(--color-black)_40%,transparent)] group-hover/tile:[transform:scale(1.08)]" aria-hidden="true"><svg class="fill-ink" width="18" height="18" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"></path></svg></span>
+        </div>
+        <div class="flex flex-col gap-1 px-1">
+          <span class="text-[17px] font-semibold tracking-[-0.015em]">{s.name}</span>
+          <span class="text-[14px] text-muted">{s.meta}</span>
+        </div>
+      </a>
+    ))}
+  </div>
+  <div class="p-10 rounded-[24px] bg-white border border-dashed border-ink/20 text-center flex flex-col gap-3 items-center [&[hidden]]:hidden" data-showcase-empty hidden>
+    <span class="text-[20px] font-semibold">No match on this page.</span>
+    <span class="text-[15px] text-body">Try another page — or request a free preview and we’ll design one for you.</span>
+    <a class={`${btnInk} min-h-13.5 py-0 px-6.5`} href="#free-preview">Request a free preview</a>
+  </div>
+  <nav class="flex gap-1.5 justify-center flex-wrap pt-2" aria-label="Pages">
+    <a class="w-11 h-11 rounded-[50%] flex items-center justify-center bg-ink text-white no-underline text-[14px]" href="#projects" aria-current="page">1</a>
+    <a class={pageLink} href="#projects">2</a>
+    <a class={pageLink} href="#projects">3</a>
+    <span class="w-11 h-11 flex items-center justify-center text-faint">…</span>
+    <a class={pageLink} href="#projects">17</a>
+    <a class="text-ink h-11 py-0 px-4.5 rounded-full flex items-center border border-ink/14 no-underline text-[14px] hover:text-black" href="#projects">Next →</a>
+  </nav>
+</section>
+
+<!-- how it works -->
+<section class="bg-sand">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-22 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
+    {info.map((i) => (
+      <div class="p-7.5 rounded-[28px] bg-white flex flex-col gap-3">
+        <span class:list={["w-12 h-12 rounded-[50%] flex items-center justify-center font-mono text-[14px]", i.badge]}>{i.n}</span>
+        <span class="text-[24px] font-semibold tracking-[-0.025em]">{i.title}</span>
+        <span class="text-[16px] leading-[1.55] text-body">{i.text}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- free preview -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-wrap gap-12" id="free-preview">
+  <div class="flex-[1_1_360px] flex flex-col gap-5">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Free preview</span>
+    <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Can’t find your business?</h2>
+    <p class="m-0 text-[18px] leading-[1.55] text-body">Request a free preview. We design a website for your business and send you the video — usually within a few days. No cost, no obligation.</p>
+    <div class="p-5.5 rounded-[22px] bg-tint flex flex-col gap-2">
+      <span class="text-[15px] font-semibold">How to copy your Google Maps link</span>
+      <span class="text-[15px] leading-[1.5]">Find your business on Google Maps → tap <strong>Share</strong> → <strong>Copy link</strong>. We build the preview from your Business Profile.</span>
+    </div>
+    <a class="text-ink text-[15px] font-medium min-h-11 inline-flex items-center hover:text-black" href={site.links.booking}>Rather talk first? Book a meeting →</a>
+  </div>
+  <div class="flex-[1_1_520px] min-w-[0]"><StepForm config={formCfg} client:visible /></div>
+</section>
+</div>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const search = document.querySelector<HTMLInputElement>("[data-showcase-search]");
+    if (!search) return;
+    const catBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-showcase-cat]")];
+    const items = [...document.querySelectorAll<HTMLElement>("[data-showcase-item]")];
+    const empty = document.querySelector<HTMLElement>("[data-showcase-empty]");
+    let cat = "All";
+
+    const render = () => {
+      const q = search.value.trim().toLowerCase();
+      let count = 0;
+      for (const el of items) {
+        const show = (cat === "All" || el.dataset.cat === cat) && (!q || (el.dataset.name ?? "").includes(q));
+        el.hidden = !show;
+        if (show) count++;
+      }
+      if (empty) empty.hidden = count > 0;
+      for (const b of catBtns) {
+        const on = b.dataset.showcaseCat === cat;
+        b.dataset.state = on ? "on" : "off";
+        b.setAttribute("aria-pressed", String(on));
+      }
+    };
+
+    search.addEventListener("input", render);
+    for (const b of catBtns) b.addEventListener("click", () => { cat = b.dataset.showcaseCat ?? "All"; render(); });
+    render();
+  });
+</script>
+</Layout>

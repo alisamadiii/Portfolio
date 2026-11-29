@@ -1,0 +1,33 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ContactWizard from "../components/contact/ContactWizard";
+import { site } from "../data/site";
+---
+<Layout page="contact" pageType="ContactPage" bodyClass="bg-paper">
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-14 pb-26 flex flex-wrap gap-12 items-start">
+  <!-- left -->
+  <div class="flex-[1_1_360px] flex flex-col gap-6.5">
+    <span class="self-start inline-flex items-center gap-2 py-2 px-3.5 rounded-full bg-tint text-[14px] font-medium"><span class="w-2 h-2 rounded-[50%] bg-coral"></span>Free 20-minute call</span>
+    <h1 class="m-0 text-[clamp(44px,5.4vw,80px)] leading-[.98] font-semibold tracking-[-0.05em]">Let’s build your <span class="text-coral-deep">website.</span></h1>
+    <p class="m-0 text-[18px] leading-[1.55] text-body max-w-[420px]">Three quick steps. You’ll get a plan and a written quote — usually the same day.</p>
+    <div class="flex flex-col gap-2.5">
+      <a class="flex items-center gap-4 py-4 px-4.5 rounded-[20px] bg-ink text-paper no-underline" href={site.tel}>
+        <span class="w-12 h-12 rounded-[14px] bg-coral text-ink flex items-center justify-center flex-none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg></span>
+        <span class="flex flex-col gap-0.5"><span class="text-[20px] font-semibold">{site.phone}</span><span class="text-[13px] text-smoke">Rather talk now? Call or text · Jacksonville, FL</span></span>
+      </a>
+      <a class="text-ink flex items-center gap-4 py-4 px-4.5 rounded-[20px] bg-white border border-ink/8 no-underline hover:text-black" href={`mailto:${site.email}`}>
+        <span class="w-12 h-12 rounded-[14px] bg-sand flex items-center justify-center flex-none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3.5 6.5l8.5 6 8.5-6"></path></svg></span>
+        <span class="flex flex-col gap-0.5"><span class="text-[17px] font-semibold">{site.email}</span><span class="text-[13px] text-muted">We reply within a day</span></span>
+      </a>
+    </div>
+  </div>
+
+  <!-- wizard -->
+  <div class="flex-[1_1_560px] min-w-[0] relative">
+    <div class="animate-[contact-float_6s_ease-in-out_infinite] absolute -right-7.5 -top-7.5 w-35 h-35 rounded-[50%] border-[26px] border-tint z-0 motion-reduce:animate-[none]" aria-hidden="true"></div>
+    <ContactWizard client:load />
+  </div>
+</section>
+</div>
+</Layout>

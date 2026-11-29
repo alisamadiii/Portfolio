@@ -1,0 +1,187 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Faq from "../../components/Faq.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { site } from "../../data/site";
+import { breadcrumbSchema } from "../../data/seo";
+
+// Map neighborhoods: label + static position classes (initially none selected).
+const hoods = [
+  { name: "Riverside", pos: "left-[18%] top-[52%]" },
+  { name: "San Marco", pos: "left-[40%] top-[60%]" },
+  { name: "Southside", pos: "left-[58%] top-[72%]" },
+  { name: "Mandarin", pos: "left-[30%] top-[84%]" },
+  { name: "Arlington", pos: "left-[62%] top-[38%]" },
+  { name: "Beaches", pos: "left-[78%] top-[20%]" },
+  { name: "Downtown", pos: "left-[22%] top-[22%]" },
+];
+const hoodTitle = "Serving all of Jacksonville";
+
+const inds = [
+  { name: "Pest control", href: "/pest-control", theme: "bg-pest text-pest-lime", icon: "M12 8a4 4 0 0 1 4 4v3a4 4 0 0 1-8 0v-3a4 4 0 0 1 4-4zM12 8V5M8 12H4M20 12h-4" },
+  { name: "Handyman", href: "/handyman", theme: "bg-handy-yellow text-handy", icon: "M14 6l4 4-9 9H5v-4zM16 4l4 4" },
+  { name: "Restaurant", href: "/restaurants", theme: "bg-food-red text-white", icon: "M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9" },
+  { name: "Barbershop", href: "/barbershops", theme: "bg-barber text-barber-gold", icon: "M6 6a3 3 0 1 0 0-.01M6 18a3 3 0 1 0 0-.01M8.5 7.5L20 18M8.5 16.5L20 6" },
+];
+
+const work = [
+  { name: "Bunny’s Donut Shop", cat: "Bakery · Jacksonville", bg: "bg-bunny", ink: "text-bunny-ink" },
+  { name: "Jax Auto Lab", cat: "Auto repair · Jacksonville", bg: "bg-jax", ink: "text-jax-ink" },
+  { name: "Florida A2Z Construction", cat: "Remodeling · Jacksonville", bg: "bg-a2z", ink: "text-a2z-ink" },
+];
+
+const steps = [
+  { n: "01", t: "Meet", d: "Coffee, your shop, or a video call — 20 minutes, free." },
+  { n: "02", t: "Build", d: "You review real pages. Simple sites go live in about a day." },
+  { n: "03", t: "Own it", d: "Your domain, code and content. Edit it yourself anytime." },
+];
+
+const faqs = [
+  { q: "Can we meet in person?", a: "Yes. We’re based in Jacksonville and happy to meet at your business." },
+  { q: "Do you build English and Spanish sites?", a: "Yes — real translated pages, not a translate button." },
+  { q: "How much does a website cost?", a: "Every project is quoted for your business after a free 20-minute call." },
+  { q: "How fast can it go live?", a: "Simple sites go live the day after you approve them." },
+];
+
+const nearby = ["Orange Park", "St. Augustine", "Fernandina Beach", "Ponte Vedra", "All Florida cities"];
+
+const schema = [
+  breadcrumbSchema([
+    { name: "Locations", path: "/locations" },
+    { name: "Jacksonville", path: "/locations/jacksonville" },
+  ]),
+];
+---
+<Layout page="city-jacksonville" bodyClass="bg-paper" schema={schema}>
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- hero -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-8 pb-24">
+  <nav class="font-mono text-[12px] text-faint flex gap-2 mb-7" aria-label="Breadcrumb"><a class="text-faint no-underline" href="/">Home</a><span>/</span><a class="text-faint no-underline hover:text-black" href="/locations">Locations</a><span>/</span><span class="text-ink">Jacksonville</span></nav>
+  <div class="flex flex-wrap gap-12 items-center">
+    <div class="flex-[1_1_480px] flex flex-col gap-6 items-start">
+      <span class="inline-flex items-center gap-2 py-2 px-3.5 rounded-full bg-tint text-[14px] font-medium"><span class="w-2 h-2 rounded-[50%] bg-coral"></span>Our home base</span>
+      <h1 class="m-0 text-[clamp(44px,5.6vw,84px)] leading-[.98] font-semibold tracking-[-0.05em]">Websites for <span class="text-coral-deep">Jacksonville</span> businesses.</h1>
+      <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[520px]">We’re local. Meet in person, call a 904 number, and get a site that’s fast, easy to edit and 100% yours.</p>
+      <div class="flex gap-3 flex-wrap">
+        <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href="/contact">Get a free call</a>
+        <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href={site.tel}>{site.phone}</a>
+      </div>
+    </div>
+    <!-- stylized map -->
+    <div class="flex-[1_1_440px] max-w-[560px] aspect-[1/.85] rounded-[36px] bg-art-ice relative overflow-hidden">
+      <svg class="absolute inset-0 w-full h-full" aria-hidden="true" viewBox="0 0 400 340" preserveAspectRatio="xMidYMid slice">
+        <rect class="fill-art-green-100" width="400" height="340"></rect>
+        <path d="M340 0 C 330 80, 360 140, 345 220 C 335 280, 360 320, 352 340 L 400 340 L 400 0 Z" class="fill-art-cyan-100"></path>
+        <path d="M0 150 C 80 130, 120 175, 175 160 C 230 145, 250 120, 300 130 C 320 135, 335 140, 345 150" class="stroke-art-cyan-200" stroke-width="22" fill="none" stroke-linecap="round"></path>
+        <path d="M60 0 L 90 340 M 0 250 L 400 230 M 200 0 L 210 340 M 0 70 L 340 90" class="stroke-white" stroke-width="6"></path>
+        <path d="M120 0 L 150 340 M 0 300 L 340 290" class="stroke-white" stroke-width="3"></path>
+      </svg>
+      {hoods.map((h, i) => (
+        <button
+          class:list={["[transition:background-color_.25s,color_.25s,transform_.25s] absolute py-1.5 px-[11px] rounded-full border-0 cursor-pointer text-[12px] font-semibold text-ink bg-white data-[state=on]:bg-coral shadow-[0_8px_18px_-10px_color-mix(in_srgb,var(--color-black)_40%,transparent)] hover:[transform:scale(1.04)]", h.pos]}
+          type="button"
+          data-hood={h.name}
+          data-state="off"
+          aria-pressed="false"
+        >{h.name}</button>
+      ))}
+      <div class="absolute left-[44%] top-[30%] flex flex-col items-center">
+        <span class="animate-[city-jacksonville-pulse_2.2s_ease-out_infinite] absolute top-7.5 w-7.5 h-7.5 rounded-[50%] bg-coral motion-reduce:animate-[none]"></span>
+        <span class="animate-[city-jacksonville-pin_2.4s_ease-in-out_infinite] w-11.5 h-11.5 rounded-tl-[50%] rounded-tr-[50%] rounded-br-[50%] rounded-bl-none [transform:rotate(-45deg)] bg-ink flex items-center justify-center shadow-[0_10px_20px_-8px_color-mix(in_srgb,var(--color-black)_50%,transparent)] motion-reduce:animate-[none]"><span class="[transform:rotate(45deg)] text-coral font-bold text-[13px]">AS</span></span>
+      </div>
+      <div class="absolute left-4 right-4 bottom-4 py-3.5 px-4 rounded-[18px] bg-white flex justify-between items-center gap-3 shadow-[0_16px_30px_-18px_color-mix(in_srgb,var(--color-black)_35%,transparent)]">
+        <span class="flex flex-col gap-0.5"><span class="text-[15px] font-semibold" data-hood-title>{hoodTitle}</span><span class="text-[13px] text-muted">In-person meetings · {site.phone}</span></span>
+        <a class="text-ink text-[13px] font-semibold whitespace-nowrap hover:text-black" href="/contact">Book a call →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- industries -->
+<section class="bg-sand">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-24 flex flex-col gap-9">
+    <div class="flex flex-col gap-4 max-w-[720px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Built for Jacksonville trades</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">The businesses we know best.</h2>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3.5">
+      {inds.map((i) => (
+        <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] p-6 rounded-[24px] bg-white no-underline text-ink flex flex-col gap-3.5 min-h-47.5 hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]" href={i.href}>
+          <span class:list={["w-11.5 h-11.5 rounded-[14px] flex items-center justify-center", i.theme]}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={i.icon}></path></svg></span>
+          <span class="text-[20px] font-semibold">{i.name} websites in Jacksonville</span>
+          <span class="text-[14px] font-medium mt-auto">See more →</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- local work -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-24 flex flex-col gap-9">
+  <div class="flex flex-wrap justify-between items-end gap-5">
+    <div class="flex flex-col gap-4">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Local work</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Built right here in Jacksonville.</h2>
+    </div>
+    <a class="text-ink font-medium min-h-11 inline-flex items-center hover:text-black" href="/work">See all work →</a>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
+    {work.map((w) => (
+      <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] flex flex-col gap-3 no-underline text-ink rounded-[24px] hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]" href="/work">
+        <span class:list={["aspect-[4/3] rounded-[22px] flex items-end p-5", w.bg]} aria-hidden="true"><span class:list={["text-[24px] font-[650] tracking-[-0.04em]", w.ink]}>{w.name}</span></span>
+        <span class="flex flex-col gap-[3px] px-1"><span class="text-[17px] font-semibold">{w.name}</span><span class="text-[14px] text-muted">{w.cat}</span></span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<!-- steps -->
+<section class="bg-ink text-paper">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-24 flex flex-col gap-10">
+    <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Three steps — <span class="text-coral">in person or online.</span></h2>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
+      {steps.map((s) => (
+        <div class="flex flex-col gap-3.5 pt-6 border-t border-t-paper/18">
+          <span class="font-mono text-[14px] text-coral">{s.n}</span>
+          <span class="text-[26px] font-semibold tracking-[-0.03em]">{s.t}</span>
+          <span class="text-[15px] leading-[1.55] text-smoke">{s.d}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<div class="h-24"></div>
+<Faq items={faqs} eyebrow="Jacksonville FAQ" title="Questions from local owners." />
+
+<!-- nearby -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-24 flex flex-wrap gap-3 items-center">
+  <span class="text-[15px] font-semibold mr-1.5">Also serving:</span>
+  {nearby.map((n) => (
+    <a class="text-ink py-2.5 px-4 rounded-full bg-white border border-ink/10 no-underline text-[14px] hover:text-black" href="/locations">{n}</a>
+  ))}
+</section>
+
+<CtaBand title="Let’s build your Jacksonville website." />
+</div>
+
+<script>
+  // Neighborhood picker: click a pin to select it (click again to clear); updates the card title.
+  document.addEventListener("astro:page-load", () => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>("[data-hood]");
+    const title = document.querySelector<HTMLElement>("[data-hood-title]");
+    if (!buttons.length || !title) return;
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const on = btn.dataset.state !== "on";
+        buttons.forEach((b) => {
+          const sel = on && b === btn;
+          b.dataset.state = sel ? "on" : "off";
+          b.setAttribute("aria-pressed", String(sel));
+        });
+        title.textContent = on ? `Serving ${btn.dataset.hood} & all of Jacksonville` : "Serving all of Jacksonville";
+      });
+    });
+  });
+</script>
+</Layout>

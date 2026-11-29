@@ -1,0 +1,253 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Faq from "../components/Faq.astro";
+import StepForm from "../components/StepForm.tsx";
+import type { StepFormConfig } from "../components/StepForm.tsx";
+import { seo } from "../data/site";
+import { serviceSchema } from "../data/seo";
+
+const schema = [
+  serviceSchema({ name: "Pest control website design", description: seo.pages["pest-control"].description, path: "/pest-control" }),
+];
+
+const bug = "M12 8a4 4 0 0 1 4 4v3a4 4 0 0 1-8 0v-3a4 4 0 0 1 4-4zM12 8V5M8 12H4M20 12h-4M8 16l-3 2M16 16l3 2M9 6L7 4M15 6l2-2";
+const formCfg: StepFormConfig = {
+  colors: { ink: "pest", accent: "pest-lime", accentInk: "pest", paper: "pest-paper", tint: "pest-tint", ring: "pest-lime/45", confetti: ["pest-lime", "pest", "white", "pest-confetti", "pest-confetti-2"] },
+  steps: [
+    { label: "You", title: "Nice to meet you.", titleNamed: "Hi {first}!", sub: "How can we reach you?", next: "Next", fields: [
+      { key: "name", label: "Your name", required: true, auto: "name", placeholder: "Jane Smith" },
+      { key: "email", label: "Email", type: "email", required: true, auto: "email", placeholder: "you@business.com" },
+      { key: "phone", label: "Phone", type: "tel", optional: true, auto: "tel", placeholder: "(904) 555-0123" },
+    ] },
+    { label: "Your company", title: "What do you treat?", sub: "Each pest gets its own page.", next: "Next",
+      cards: { label: "Pests you treat", min: 1, minMsg: "Pick at least one pest.", options: [
+        { label: "Roaches", sub: "German & American", icon: bug },
+        { label: "Termites", sub: "Inspections & treatment", icon: "M3 11l9-7 9 7v9H3zM9 20v-6h6v6" },
+        { label: "Ants", sub: "Fire, ghost & carpenter", icon: bug },
+        { label: "Rodents", sub: "Rats & mice", icon: bug },
+        { label: "Mosquitoes", sub: "Yard treatments", icon: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" },
+        { label: "Bed bugs", sub: "Discreet treatment", icon: "M3 18V7M3 13h18v5M21 13a3 3 0 0 0-3-3H10v3M7 11.5a1.5 1.5 0 1 0 0-.01" },
+      ] },
+      fields: [
+        { key: "company", label: "Company name", optional: true, recap: true, placeholder: "Palmetto Shield" },
+        { key: "cities", label: "Cities you serve", optional: true, recap: true, placeholder: "Jacksonville, Orange Park…" },
+      ] },
+    { label: "Send", title: "Anything else?", sub: "Have a site already? We’ll tell you what to keep.", next: "Get my free quote", fields: [
+      { key: "site", label: "Current website", type: "url", optional: true, placeholder: "https://" },
+      { key: "msg", label: "Message", area: true, optional: true, placeholder: "Anything we should know?" },
+    ] },
+  ],
+  done: { title: "Got it!", text: "Thanks, {first} — we’ll reply within a day with a plan.", steps: [["Received", "Your request is in."], ["We plan your site", "Pest and city pages."], ["You get a written quote", "No contracts, no pressure."]] },
+};
+
+const heroPests = ["Roaches", "Termites", "Ants", "Rodents", "Spiders"];
+
+const checks = [
+  { t: "Click-to-call everywhere", d: "A sticky call bar on phones and your number in every section." },
+  { t: "Service-area pages", d: "One page per city you serve, built to rank without ads." },
+  { t: "Review wall", d: "Your Google reviews, front and center." },
+  { t: "Booking & quote form", d: "Pest type, address and an optional photo — straight to your inbox." },
+  { t: "Before-and-after proof", d: "Photos of real jobs you’ve done." },
+  { t: "License & trust badges", d: "License number, insurance, guarantees and association logos." },
+];
+
+// Pest page preview: the selected pest (initially the first) fills the sample page.
+const pests = [
+  { name: "Roaches", slug: "roaches", blurb: "German and American roaches, kitchens to crawl spaces — what to look for and how we get rid of them for good." },
+  { name: "Termites", slug: "termites", blurb: "Subterranean and drywood termites: inspections, treatment options and protecting your home’s value." },
+  { name: "Ants", slug: "ants", blurb: "Fire ants, ghost ants and carpenter ants — inside and out." },
+  { name: "Spiders", slug: "spiders", blurb: "From harmless house spiders to widows — safe removal and prevention." },
+  { name: "Rodents", slug: "rodents", blurb: "Rats and mice: exclusion, trapping and sealing the gaps they use." },
+  { name: "Mosquitoes", slug: "mosquitoes", blurb: "Yard treatments that make summer evenings outside bearable again." },
+  { name: "Bed bugs", slug: "bed-bugs", blurb: "Discreet inspections and treatment that ends the cycle." },
+  { name: "Wildlife", slug: "wildlife", blurb: "Raccoons, squirrels and more — humane removal and repairs." },
+  { name: "Wasps", slug: "wasps", blurb: "Nest removal around doors, eaves and play areas." },
+];
+const initialPest = 0;
+const cur = pests[initialPest];
+
+const steps = [
+  { n: "01", t: "Design & build", d: "Tell us the pests you treat and your area. You see a homepage design within a week." },
+  { n: "02", t: "Approve & launch", d: "Phone, reviews, quote form and domain connected — old pages redirected to keep your rankings." },
+  { n: "03", t: "Ongoing management", d: "Hosting, security, edits, new pages and seasonal updates, every month." },
+];
+
+const incl = ["Custom design", "Per-pest pages", "Per-city pages", "Click-to-call", "Quote form", "Review wall", "Hosting & security", "You own it all"];
+
+const faqs = [
+  { q: "What does it cost?", a: "It depends on your pests, cities and features. You get a written quote before anything starts." },
+  { q: "Can you redesign my current site?", a: "Yes. Your content and reviews move over, and every old page is redirected." },
+  { q: "Who writes the content?", a: "We write every page from what you tell us." },
+  { q: "Can customers book online?", a: "A quote form is included, and we can connect your scheduling tool." },
+  { q: "What about my Google Business Profile?", a: "We link it to the site and match your name and address everywhere." },
+  { q: "How long does it take?", a: "Design in the first week; most sites are live in two to three weeks." },
+];
+---
+<Layout page="pest-control" bodyClass="bg-pest-paper" schema={schema}>
+<div class="w-full font-sans text-pest bg-pest-paper overflow-x-hidden antialiased">
+<!-- hero -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-6 pb-24">
+  <div class="[background:radial-gradient(circle_at_80%_10%,color-mix(in_srgb,var(--color-pest-lime)_12%,transparent),transparent_40%),var(--color-pest)] rounded-[40px] text-pest-paper p-[clamp(32px,5vw,72px)] flex flex-wrap gap-12 items-center">
+    <div class="flex-[1_1_460px] flex flex-col gap-6 items-start">
+      <span class="font-mono text-[13px] tracking-[.06em] text-pest-lime">11:47 PM · “ROACH EXTERMINATOR NEAR ME”</span>
+      <h1 class="m-0 text-[clamp(44px,5.6vw,84px)] leading-[.96] font-[650] tracking-[-0.055em]">Pest control websites in <span class="text-pest-lime">Jacksonville.</span></h1>
+      <p class="m-0 text-[19px] leading-[1.55] text-pest-mist max-w-[520px]">Late at night, homeowners pick the company whose site looks trustworthy on a phone. We design, build and run that site.</p>
+      <div class="flex gap-3 flex-wrap">
+        <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-semibold border-0 cursor-pointer [transition:transform_.2s] bg-pest-lime text-pest hover:[transform:translateY(-1px)]" href="#quote">Get a free quote</a>
+        <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-semibold cursor-pointer [transition:transform_.2s] border border-pest-paper/30 text-pest-paper hover:[transform:translateY(-1px)]" href="#checklist">See what it takes</a>
+      </div>
+      <span class="text-[14px] text-pest-mist">New build or redesign · Live in weeks · Quoted for your business</span>
+    </div>
+    <div class="flex-[1_1_320px] flex justify-center">
+      <div class="w-72.5 aspect-[9/19] rounded-[42px] bg-pest-ink p-[9px] shadow-[0_40px_80px_-30px_color-mix(in_srgb,var(--color-black)_70%,transparent)]">
+        <div class="h-full rounded-[34px] bg-white text-pest overflow-hidden flex flex-col">
+          <div class="pt-10 px-4 pb-4 bg-pest-ok flex flex-col gap-1.5">
+            <span class="text-[16px] font-bold tracking-[-0.03em]">Palmetto Shield</span>
+            <span class="text-[11px] text-pest-muted">Pest Control · Jacksonville <span class="font-mono text-[9px] opacity-70">(sample)</span></span>
+            <span class="text-pest-warn text-[12px] tracking-[1px]">★★★★★ <span class="text-pest-muted tracking-[0]">Google reviews</span></span>
+          </div>
+          <div class="py-3.5 px-4 flex flex-col gap-2.5 flex-1">
+            <span class="text-[20px] font-bold tracking-[-0.035em] leading-[1.1]">Same-day service. Free re-treatment.</span>
+            <div class="flex flex-wrap gap-[5px]">
+              {heroPests.map((p) => (
+                <span class="text-[10px] py-[5px] px-[9px] rounded-full bg-pest-paper border border-pest-line">{p}</span>
+              ))}
+            </div>
+            <div class="flex-1 rounded-[14px] bg-pest-confetti"></div>
+          </div>
+          <div class="pt-2.5 px-3 pb-4.5">
+            <span class="animate-[pest-control-ring_2.2s_ease-out_infinite] flex justify-center items-center gap-2 p-[13px] rounded-full bg-pest text-pest-lime text-[13px] font-bold">Tap to call now</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- problem -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26 flex flex-wrap gap-6 items-stretch">
+  <div class="flex-[1_1_300px] p-8 rounded-[28px] bg-white flex flex-col gap-2.5">
+    <span class="font-mono text-[12px] text-pest-muted">01 · THE MOMENT</span>
+    <span class="text-[24px] font-semibold tracking-[-0.025em] leading-[1.2]">A homeowner spots a pest, searches, and calls the first company that looks credible.</span>
+  </div>
+  <div class="flex-[1_1_300px] p-8 rounded-[28px] bg-pest text-pest-paper flex flex-col gap-2.5">
+    <span class="font-mono text-[12px] text-pest-lime">02 · THE RISK</span>
+    <span class="text-[24px] font-semibold tracking-[-0.025em] leading-[1.2]">If your site looks outdated or hard to use, they keep scrolling.</span>
+  </div>
+</section>
+
+<!-- checklist -->
+<section class="bg-white" id="checklist">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-11">
+    <div class="flex flex-col gap-4 max-w-[760px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-pest-muted">The checklist</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,56px)] leading-[1.02] font-[650] tracking-[-0.045em]">What every pest control site needs.</h2>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-0 border-t border-t-pest-line">
+      {checks.map((c) => (
+        <div class="flex gap-4.5 pr-6 pl-0 py-7 border-b border-b-pest-line">
+          <span class="w-8.5 h-8.5 rounded-[10px] bg-pest-lime flex items-center justify-center flex-none"><svg class="text-pest" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+          <span class="flex flex-col gap-1.5"><span class="text-[20px] font-semibold tracking-[-0.02em]">{c.t}</span><span class="text-[15px] leading-[1.55] text-pest-muted">{c.d}</span></span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- pest pages interactive -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-wrap gap-12 items-center">
+  <div class="flex-[1_1_440px] flex flex-col gap-5.5">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-pest-muted">A page for every pest</span>
+    <h2 class="m-0 text-[clamp(34px,4vw,56px)] leading-[1.02] font-[650] tracking-[-0.045em]">People search for the bug, not the company.</h2>
+    <p class="m-0 text-[17px] leading-[1.55] text-pest-muted">Each pest you treat gets its own page, written to rank. Tap one to preview.</p>
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Preview a pest page" data-pests>
+      {pests.map((p, i) => (
+        <button class="[transition:background-color_.3s,color_.3s,opacity_.3s] min-h-11 py-0 px-4 rounded-full cursor-pointer text-[14px] font-medium border bg-white text-pest border-pest-line data-[state=on]:bg-pest data-[state=on]:text-pest-lime data-[state=on]:border-pest" type="button" data-pest={i} data-name={p.name} data-slug={p.slug} data-blurb={p.blurb} data-state={i === initialPest ? "on" : "off"} aria-pressed={i === initialPest ? "true" : "false"}>{p.name}</button>
+      ))}
+    </div>
+  </div>
+  <div class="flex-[1_1_420px] p-7.5 rounded-[30px] bg-white border border-pest-line shadow-[0_30px_60px_-40px_color-mix(in_srgb,var(--color-pest)_50%,transparent)] flex flex-col gap-4">
+    <span class="font-mono text-[12px] text-pest-muted">palmettoshield.com/<span data-pest-slug>{cur.slug}</span></span>
+    <span class="text-[34px] font-[650] tracking-[-0.04em] leading-[1.05]"><span data-pest-name>{cur.name}</span> control in Jacksonville</span>
+    <span class="text-[15px] leading-[1.55] text-pest-muted" data-pest-blurb>{cur.blurb}</span>
+    <div class="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2">
+      <span class="p-3 rounded-[14px] bg-pest-paper text-[13px] font-medium">Signs</span>
+      <span class="p-3 rounded-[14px] bg-pest-paper text-[13px] font-medium">Treatment</span>
+      <span class="p-3 rounded-[14px] bg-pest-paper text-[13px] font-medium">Prevention</span>
+    </div>
+    <span class="flex justify-center p-3.5 rounded-full bg-pest text-pest-lime font-semibold text-[15px]" data-pest-call>Call about {cur.name.toLowerCase()}</span>
+  </div>
+</section>
+
+<!-- process -->
+<section class="[background:radial-gradient(circle_at_80%_10%,color-mix(in_srgb,var(--color-pest-lime)_12%,transparent),transparent_40%),var(--color-pest)] text-pest-paper">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-11">
+    <h2 class="m-0 text-[clamp(34px,4vw,56px)] leading-[1.02] font-[650] tracking-[-0.045em]">Live in weeks, managed for good.</h2>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
+      {steps.map((s) => (
+        <div class="p-7 rounded-[26px] bg-pest-paper/6 border border-pest-paper/12 flex flex-col gap-3">
+          <span class="font-mono text-[13px] text-pest-lime">{s.n}</span>
+          <span class="text-[24px] font-semibold tracking-[-0.025em]">{s.t}</span>
+          <span class="text-[15px] leading-[1.55] text-pest-mist">{s.d}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- included -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26">
+  <div class="flex flex-wrap gap-8 p-[clamp(28px,4vw,52px)] rounded-[36px] bg-pest-lime items-center">
+    <div class="flex-[1_1_380px] flex flex-col gap-3.5">
+      <span class="font-mono text-[13px] tracking-[.06em]">PEST CONTROL WEBSITE</span>
+      <span class="text-[clamp(32px,3.6vw,48px)] font-[650] tracking-[-0.045em] leading-[1.02]">New build or redesign — quoted in writing.</span>
+      <span class="text-[16px] leading-[1.55]">You own the domain and the site. Hosting, security and updates are covered every month.</span>
+    </div>
+    <div class="flex-[1_1_380px] grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2.5">
+      {incl.map((i) => (
+        <span class="flex gap-2.5 items-center py-[13px] px-[15px] rounded-[14px] bg-white/60 text-[14px] font-medium">{i}</span>
+      ))}
+    </div>
+  </div>
+</section>
+
+<Faq items={faqs} eyebrow="FAQ" title="Before you call us." />
+
+<!-- quote -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26" id="quote">
+  <div class="[background:radial-gradient(circle_at_80%_10%,color-mix(in_srgb,var(--color-pest-lime)_12%,transparent),transparent_40%),var(--color-pest)] flex flex-wrap gap-10 p-[clamp(28px,5vw,64px)] rounded-[36px] text-pest-paper">
+    <div class="flex-[1_1_380px] flex flex-col gap-4.5">
+      <span class="text-[clamp(42px,5.4vw,80px)] font-[650] tracking-[-0.06em] leading-[.95]">Let’s build your <span class="text-pest-lime">pest control site.</span></span>
+      <span class="text-[18px] leading-[1.55] text-pest-mist">Share your company name, the pests you treat and your cities. You’ll get a plan and a written quote within a day. Have a site already? We’ll tell you what to keep.</span>
+      <span class="text-[14px] text-pest-mist">No contracts to sign today. No pressure.</span>
+    </div>
+    <div class="flex-[1_1_520px] min-w-[0]"><StepForm config={formCfg} client:visible /></div>
+  </div>
+</section>
+</div>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const group = document.querySelector<HTMLElement>("[data-pests]");
+    if (!group) return;
+    const buttons = group.querySelectorAll<HTMLButtonElement>("[data-pest]");
+    const set = (sel: string, text: string) => {
+      const el = document.querySelector<HTMLElement>(sel);
+      if (el) el.textContent = text;
+    };
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        buttons.forEach((o) => {
+          const on = o === b;
+          o.dataset.state = on ? "on" : "off";
+          o.setAttribute("aria-pressed", String(on));
+        });
+        const { name = "", slug = "", blurb = "" } = b.dataset;
+        set("[data-pest-slug]", slug);
+        set("[data-pest-name]", name);
+        set("[data-pest-blurb]", blurb);
+        set("[data-pest-call]", `Call about ${name.toLowerCase()}`);
+      }),
+    );
+  });
+</script>
+</Layout>

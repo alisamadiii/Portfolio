@@ -1,0 +1,90 @@
+---
+import { site } from "../../data/site";
+
+type DocKey = "privacy" | "terms";
+interface Props {
+  /** Which document this page shows. The page passes an `intro` slot plus one slot per section (s1, s2, …). */
+  doc: DocKey;
+}
+const { doc: current } = Astro.props;
+
+const sections = (titles: string[]) =>
+  titles.map((t, i) => ({ t, n: String(i + 1).padStart(2, "0"), id: `s${i + 1}` }));
+
+const docs = [
+  {
+    key: "privacy",
+    href: "/privacy",
+    label: "Privacy",
+    title: "Privacy Policy",
+    short: "Privacy Policy",
+    updated: "November 2026",
+    summary: "We only collect what we need to reply to you and run your website, and we don’t sell your information.",
+    sections: sections(["Information we collect", "How we use your information", "Third-party services", "Partner Program payouts (Mercury)", "Google user data (Google Calendar)", "Google user data (Google Ads)", "Text messaging (SMS)", "How we protect your data", "Data retention", "Your rights", "Contact"]),
+  },
+  {
+    key: "terms",
+    href: "/terms",
+    label: "Terms",
+    title: "Terms of Service",
+    short: "Terms of Service",
+    updated: "November 2026",
+    summary: "Every project is quoted in writing first. Once it’s paid in full, your domain, code and content are yours.",
+    sections: sections(["Services & scope", "Payments", "Intellectual property", "Your responsibilities", "Text messaging (SMS) terms", "Liability", "Contact"]),
+  },
+] as const;
+
+const doc = docs.find((d) => d.key === current) ?? docs[0];
+// slot names can't be dynamic in markup, so each section's slot is rendered here
+const bodies = await Promise.all(doc.sections.map((s) => Astro.slots.render(s.id)));
+---
+<div class="w-full font-sans text-ink bg-white overflow-x-hidden antialiased">
+<!-- header + document tabs -->
+<section class="bg-paper border-t border-t-ink/6 border-b border-b-ink/6">
+  <div class="max-w-[1120px] mx-auto pt-14 px-[clamp(20px,4vw,40px)] pb-10 flex flex-col gap-4.5">
+    <nav class="self-start inline-flex p-1 gap-1 rounded-full bg-white border border-ink/10" aria-label="Legal documents">
+      {docs.map((d) => (
+        <a
+          class:list={[
+            "inline-flex items-center justify-center min-h-10 px-4.5 rounded-full no-underline text-[14px] font-medium",
+            d.key === doc.key ? "bg-ink text-white" : "bg-transparent text-ink",
+          ]}
+          href={d.href}
+          aria-current={d.key === doc.key ? "page" : undefined}
+        >{d.label}</a>
+      ))}
+    </nav>
+    <h1 class="m-0 text-[clamp(40px,4.6vw,64px)] leading-none font-semibold tracking-[-0.045em]">{doc.title}</h1>
+    <span class="font-mono text-[13px] text-muted">Updated {doc.updated} · {site.legalName} · Jacksonville, FL</span>
+  </div>
+</section>
+
+<div class="max-w-[1120px] mx-auto px-[clamp(20px,4vw,40px)] flex flex-wrap gap-12 items-start">
+  <!-- contents -->
+  <nav class="flex-[1_1_220px] max-w-[260px] py-9 flex flex-col gap-0.5" aria-label="Contents">
+    <span class="font-mono text-[11px] tracking-[.08em] text-muted px-2.5 pb-2">CONTENTS</span>
+    {doc.sections.map((s) => (
+      <a class="flex gap-2.5 py-[7px] px-2.5 rounded-[8px] no-underline text-muted text-[14px] leading-[1.35] hover:bg-sand hover:text-ink" href={`#${s.id}`}><span class="font-mono text-ash text-[12px] w-4.5">{s.n}</span>{s.t}</a>
+    ))}
+  </nav>
+
+  <!-- document -->
+  <article class="text-[16px] leading-[1.75] text-text flex-[999_1_560px] min-w-[0] max-w-[720px] pt-9 pb-24 [&_p]:my-3 [&_ul]:my-3 [&_ul]:pl-5.5 [&_li]:my-2 [&_strong]:text-ink [&_strong]:font-semibold [&_a]:text-ink [&_a:hover]:text-black [&_code]:font-mono [&_code]:text-[14px] [&_code]:py-0.5 [&_code]:px-1.5 [&_code]:rounded-[6px] [&_code]:bg-sand">
+    <div class="py-5 px-5.5 rounded-[18px] bg-tint mb-2">
+      <span class="block text-[15px] font-semibold text-ink mb-1.5">The short version</span>
+      <span class="text-[15px] leading-[1.6] text-ink">{doc.summary}</span>
+    </div>
+    <slot name="intro" />
+    {doc.sections.map((s, i) => (
+      <Fragment>
+        <h2 class="text-[22px] tracking-[-0.02em] text-ink mt-11 mx-0 mb-2.5 font-semibold flex gap-3 items-baseline" id={s.id}><span class="font-mono text-[13px] text-ash font-normal">{s.n}</span>{s.t}</h2>
+        <Fragment set:html={bodies[i]} />
+      </Fragment>
+    ))}
+    <div class="mt-12 p-5.5 rounded-[18px] bg-ink text-paper flex flex-wrap justify-between gap-3.5 items-center">
+      <span class="flex flex-col gap-1"><span class="text-[17px] font-semibold">Questions about this page?</span><span class="text-[14px] text-smoke">We’ll answer in plain English.</span></span>
+      <a class="inline-flex items-center min-h-11 px-4.5 rounded-full bg-coral text-ink no-underline font-medium" href={`mailto:${site.email}`}>{site.email}</a>
+    </div>
+  </article>
+</div>
+</div>

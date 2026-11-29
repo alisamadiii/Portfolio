@@ -1,0 +1,267 @@
+---
+import { Image } from "astro:assets";
+import shotMsamadi from "../assets/work/mohammad-samadi.png";
+import Layout from "../layouts/Layout.astro";
+import Faq from "../components/Faq.astro";
+import StepForm from "../components/StepForm.tsx";
+import type { StepFormConfig } from "../components/StepForm.tsx";
+import { seo } from "../data/site";
+import { serviceSchema } from "../data/seo";
+
+const schema = [
+  serviceSchema({ name: "Handyman website design", description: seo.pages.handyman.description, path: "/handyman" }),
+];
+
+const formCfg: StepFormConfig = {
+  colors: { ink: "handy", accent: "handy-yellow", accentInk: "handy", paper: "handy-field", tint: "handy-tint", ring: "handy-yellow/40", confetti: ["handy-yellow", "handy", "white", "barber-line", "handy-yellow-soft"] },
+  steps: [
+    { label: "You", title: "Let’s get started.", titleNamed: "Hey {first}!", sub: "How do we reach you?", next: "Next", fields: [
+      { key: "name", label: "Your name", required: true, auto: "name", placeholder: "Mike Torres" },
+      { key: "phone", label: "Phone", type: "tel", required: true, auto: "tel", placeholder: "(904) 555-0123" },
+      { key: "email", label: "Email", type: "email", optional: true, auto: "email", placeholder: "you@business.com" },
+    ] },
+    { label: "Your work", title: "What do you fix?", sub: "Pick the jobs you take.", next: "Next",
+      cards: { label: "Jobs you take", min: 1, minMsg: "Pick at least one job type.", options: [
+        { label: "Drywall", sub: "Patches & repairs", icon: "M3 5h18v14H3zM3 10h18M3 15h18M9 5v5M15 10v5M9 15v4" },
+        { label: "Doors & windows", sub: "Install & fix", icon: "M6 3h12v18H6zM14 12h.01" },
+        { label: "Fences & decks", sub: "Build & repair", icon: "M5 21V7l2-3 2 3v14M15 21V7l2-3 2 3v14M3 11h18M3 17h18" },
+        { label: "Painting", sub: "Inside & out", icon: "M18 3l3 3-9 9-3-3zM9 12l-4 4a2.5 2.5 0 0 0 0 3.5 2.5 2.5 0 0 0 3.5 0l4-4" },
+        { label: "Remodels", sub: "Kitchens & baths", icon: "M3 11l9-7 9 7v9H3zM9 20v-6h6v6" },
+        { label: "Mounting", sub: "TVs, shelves, art", icon: "M3 5h18v12H3zM8 21h8" },
+      ] },
+      fields: [{ key: "towns", label: "Towns you cover", optional: true, recap: true, placeholder: "Mandarin, Southside, Riverside…" }] },
+    { label: "Send", title: "Anything else?", sub: "Optional.", next: "Request a free estimate", fields: [
+      { key: "msg", label: "Message", area: true, optional: true, placeholder: "Current website, photos you have…" },
+    ] },
+  ],
+  done: { title: "Work order received!", text: "Thanks, {first} — we’ll reply within a day with a plan.", steps: [["Received", "Your request is in."], ["We plan your site", "Services, towns and gallery."], ["You get a written quote", "Usually within a day."]] },
+};
+
+const pains = [
+  { n: "01", t: "Missed calls while your hands are full." },
+  { n: "02", t: "The same questions — drywall, fences, doors — every single day." },
+  { n: "03", t: "Great work that only the neighbors ever see." },
+];
+
+// Toolbox: the selected tool (initially the first) highlights its matching spot on the phone.
+const tools = [
+  { id: "T-01", title: "Call & text, one tap", text: "A sticky call and text bar on phones — customers can text you a photo of the problem." },
+  { id: "T-02", title: "Before & after gallery", text: "Upload job photos from your phone in Client Hub. No developer needed." },
+  { id: "T-03", title: "“We do / we don’t” list", text: "List the jobs you take and the ones you don’t — stop fielding calls for work you won’t do." },
+  { id: "T-04", title: "Estimate form with photos", text: "Address, job type and pictures land in your inbox, so you can quote without a site visit." },
+  { id: "T-05", title: "Service-area pages", text: "One page per town you serve, written to rank for “near me” searches without an ad budget." },
+  { id: "T-06", title: "Reviews, license & insurance", text: "Google reviews shown right next to your license and insurance, so people trust you fast." },
+];
+const initialTool = 0;
+const spot = (i: number) => (i === initialTool ? "on" : "off");
+
+const steps = [
+  { n: "1", t: "Measure", d: "A short call to scope your pages, then a written quote." },
+  { n: "2", t: "Build", d: "We write the copy, connect your phone and reviews — you review real pages within a week." },
+  { n: "3", t: "Keys", d: "You own the domain and code. Add photos yourself, or we handle updates." },
+];
+
+const order = ["Custom design & build", "Service & area pages", "Gallery & estimate form", "Google Business Profile setup", "Hosting, security & updates"];
+
+const faqs = [
+  { q: "Is this overkill for a one-person shop?", a: "No. It’s made for solo operators — one written quote, and we handle the website work." },
+  { q: "Can I add job photos myself?", a: "Yes, from your phone in Client Hub — or just text them to us." },
+  { q: "Who writes the content?", a: "We do. Every service and area page, in plain language, based on what you tell us." },
+  { q: "How long until it’s live?", a: "You see the design within a week. Simple sites launch a day after approval; bigger ones take one to three weeks." },
+  { q: "Who owns the site?", a: "You do — domain, code and content. The code lives in your own GitHub account." },
+];
+
+// Phone spots: outline + glow when their tool is selected.
+const SPOT = "[transition:outline-color_.3s,box-shadow_.3s,transform_.3s] outline-3 outline-solid outline-transparent data-[state=on]:outline-handy-yellow data-[state=on]:-outline-offset-1 data-[state=on]:shadow-[0_0_0_6px_color-mix(in_srgb,var(--color-handy-yellow)_35%,transparent)] data-[state=on]:bg-handy-cream";
+---
+<Layout page="handyman" bodyClass="bg-handy-paper" schema={schema}>
+<div class="w-full font-sans text-handy bg-handy-paper overflow-x-hidden antialiased">
+<!-- hero -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-10 pb-22 flex flex-wrap gap-12 items-center">
+  <div class="flex-[1_1_500px] flex flex-col gap-6 items-start">
+    <span class="inline-flex items-center gap-2 py-2 px-3.5 rounded-[8px] bg-handy-yellow font-mono text-[12px] font-semibold tracking-[.05em]">HANDYMAN &amp; HOME REPAIR</span>
+    <h1 class="m-0 text-[clamp(48px,6vw,92px)] leading-[.94] font-[750] tracking-[-0.06em]">Handyman websites<br />in <span class="bg-handy-yellow py-0 px-[.12em] rounded-[8px]">Jacksonville.</span></h1>
+    <p class="m-0 text-[19px] leading-[1.55] text-handy-muted max-w-[540px]">A website that answers customers’ questions, shows your work, and drops ready-to-quote estimate requests in your inbox. We design it, build it and run it.</p>
+    <div class="flex gap-3 flex-wrap">
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-[12px] no-underline text-[16px] font-semibold border-0 cursor-pointer [transition:transform_.2s] bg-handy text-handy-yellow hover:[transform:translateY(-1px)]" href="#estimate">Get a free estimate</a>
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-[12px] no-underline text-[16px] font-semibold cursor-pointer [transition:transform_.2s] border-2 border-handy text-handy hover:[transform:translateY(-1px)]" href="#toolbox">What’s in the toolbox</a>
+    </div>
+    <span class="text-[14px] text-handy-muted">First design in one week · Quoted for your business · You own it</span>
+  </div>
+  <div class="flex-[1_1_420px] flex justify-center relative py-5 px-0">
+    <div class="w-full max-w-[440px] rounded-[18px] bg-white border-2 border-handy shadow-[10px_10px_0_var(--color-handy)] overflow-hidden">
+      <div class="[background:repeating-linear-gradient(-45deg,var(--color-handy-yellow)_0_18px,var(--color-handy)_18px_36px)] h-3.5"></div>
+      <div class="p-5.5 flex flex-col gap-3.5">
+        <div class="flex justify-between items-center">
+          <span class="font-mono text-[12px] font-semibold">ESTIMATE REQUEST</span>
+          <span class="font-mono text-[11px] py-1 px-2 rounded-[6px] bg-handy-ok text-handy-ok-ink">NEW</span>
+        </div>
+        <span class="text-[26px] font-bold tracking-[-0.035em] leading-[1.05]">Drywall patch — hallway, 2 holes</span>
+        <div class="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2">
+          <span class="aspect-square rounded-[10px] bg-handy-line"></span>
+          <span class="aspect-square rounded-[10px] bg-handy-line-2"></span>
+          <span class="aspect-square rounded-[10px] bg-barber-line flex items-center justify-center font-mono text-[11px]">+1</span>
+        </div>
+        <div class="flex flex-col gap-1.5 text-[14px] text-handy-muted">
+          <span class="flex justify-between"><span>Area</span><strong class="text-handy">Mandarin, 32257</strong></span>
+          <span class="flex justify-between"><span>When</span><strong class="text-handy">This week</strong></span>
+          <span class="flex justify-between"><span>Source</span><strong class="text-handy">Google search</strong></span>
+        </div>
+        <span class="text-center p-3.5 rounded-[10px] bg-handy-yellow font-bold">Reply with a quote</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- pains -->
+<section class="bg-handy text-handy-paper">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-22 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-7">
+    {pains.map((p) => (
+      <div class="flex flex-col gap-3 pt-5 border-t-4 border-t-handy-yellow">
+        <span class="font-mono text-[12px] text-handy-yellow">{p.n}</span>
+        <span class="text-[26px] font-[650] tracking-[-0.03em] leading-[1.15]">{p.t}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- toolbox -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-11" id="toolbox">
+  <div class="flex flex-col gap-4 max-w-[760px]">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-handy-muted">The toolbox</span>
+    <h2 class="m-0 text-[clamp(34px,4vw,56px)] leading-[1.02] font-bold tracking-[-0.045em]">Six tools every handyman site needs.</h2>
+    <p class="m-0 text-[17px] text-handy-muted">Tap a tool to see where it lives on your site.</p>
+  </div>
+  <div class="flex flex-wrap gap-10 items-start">
+    <div class="flex-[1_1_460px] flex flex-col gap-2.5" data-toolbox>
+      {tools.map((t, i) => (
+        <button class="group [transition:background-color_.25s,color_.25s,transform_.25s] text-left py-4.5 px-5 rounded-[14px] cursor-pointer flex gap-4 items-start hover:[transform:translateX(3px)] border-2 bg-white text-handy border-handy/12 data-[state=on]:bg-handy data-[state=on]:text-handy-paper data-[state=on]:border-handy" type="button" data-tool={i} data-state={spot(i)} aria-pressed={i === initialTool ? "true" : "false"}>
+          <span class="font-mono text-[12px] font-semibold py-[5px] px-2 rounded-[6px] flex-none bg-handy-paper text-handy group-data-[state=on]:bg-handy-yellow">{t.id}</span>
+          <span class="flex flex-col gap-1.5">
+            <span class="text-[19px] font-[650] tracking-[-0.02em]">{t.title}</span>
+            <span class="hidden group-data-[state=on]:inline text-[15px] leading-[1.5] opacity-85">{t.text}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+    <!-- phone -->
+    <div class="flex-[0_1_340px] mx-auto sticky top-5">
+      <div class="w-80 max-w-full aspect-[9/18.5] rounded-[44px] bg-handy p-2.5 shadow-[0_40px_70px_-30px_color-mix(in_srgb,var(--color-black)_50%,transparent)]">
+        <div class="h-full rounded-[35px] overflow-hidden bg-white flex flex-col relative">
+          <div class="pt-10 px-4 pb-3 bg-handy text-white flex justify-between items-center">
+            <span class="text-[15px] font-bold tracking-[-0.03em]">Fixit Pros</span>
+            <span class="font-mono text-[9px] text-handy-yellow">MENU</span>
+          </div>
+          <div class="py-2.5 px-3 flex flex-col gap-2 flex-1 overflow-hidden">
+            <div class={`${SPOT} rounded-[12px] p-2`} data-spot="1" data-state={spot(1)}>
+              <span class="font-mono text-[9px] text-handy-muted">BEFORE / AFTER</span>
+              <div class="grid grid-cols-[1fr_1fr] gap-1 mt-1"><span class="h-13.5 rounded-[6px] bg-handy-line-2"></span><span class="h-13.5 rounded-[6px] bg-handy-yellow-soft"></span></div>
+            </div>
+            <div class={`${SPOT} rounded-[12px] p-2 grid grid-cols-[1fr_1fr] gap-1.5 text-[10px]`} data-spot="2" data-state={spot(2)}>
+              <span class="flex flex-col gap-[3px]"><strong>We do</strong><span>✓ Drywall</span><span>✓ Doors</span><span>✓ Fences</span></span>
+              <span class="flex flex-col gap-[3px] text-handy-faint"><strong class="text-handy">We don’t</strong><span>× Roofing</span><span>× Electrical</span></span>
+            </div>
+            <div class={`${SPOT} rounded-[12px] p-2 flex flex-col gap-[5px]`} data-spot="3" data-state={spot(3)}>
+              <span class="text-[11px] font-bold">Get an estimate</span>
+              <span class="h-5.5 rounded-[6px] border-[1.5px] border-handy"></span>
+              <span class="h-5.5 rounded-[6px] border-[1.5px] border-dashed border-handy text-[9px] flex items-center py-0 px-1.5">+ Add photos</span>
+            </div>
+            <div class={`${SPOT} rounded-[12px] p-2 flex flex-wrap gap-1`} data-spot="4" data-state={spot(4)}>
+              <span class="text-[9px] py-1 px-[7px] rounded-full bg-handy-paper">Mandarin</span><span class="text-[9px] py-1 px-[7px] rounded-full bg-handy-paper">Southside</span><span class="text-[9px] py-1 px-[7px] rounded-full bg-handy-paper">Riverside</span><span class="text-[9px] py-1 px-[7px] rounded-full bg-handy-paper">+5</span>
+            </div>
+            <div class={`${SPOT} rounded-[12px] p-2 flex justify-between items-center text-[10px]`} data-spot="5" data-state={spot(5)}>
+              <span class="text-pest-warn tracking-[1px]">★★★★★</span><span class="font-mono text-[9px]">LICENSED · INSURED</span>
+            </div>
+          </div>
+          <div class={`${SPOT} grid grid-cols-[1fr_1fr] gap-1.5 pt-2.5 px-3 pb-4.5 bg-white border-t border-t-barber-line`} data-spot="0" data-state={spot(0)}>
+            <span class="text-center p-2.5 rounded-[10px] bg-handy-yellow text-[11px] font-bold">Call</span>
+            <span class="text-center p-2.5 rounded-[10px] bg-handy text-white text-[11px] font-bold">Text a photo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- case study -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26">
+  <a class="flex flex-wrap gap-0 rounded-[28px] overflow-hidden border-2 border-handy bg-white no-underline text-handy" href="/work">
+    <div class="flex-[1_1_420px] min-h-75 relative bg-msamadi">
+      <Image class="absolute top-0 left-0 w-full h-auto" src={shotMsamadi} widths={[640, 960, 1440]} sizes="(max-width: 900px) 92vw, 600px" alt="mohammadsamadi.com homepage" />
+    </div>
+    <div class="flex-[1_1_420px] p-[clamp(28px,4vw,48px)] flex flex-col gap-3.5 justify-center">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-handy-muted">Case study</span>
+      <span class="text-[clamp(28px,3vw,40px)] font-bold tracking-[-0.04em] leading-[1.05]">Mohammad Samadi — remodeling &amp; handyman</span>
+      <span class="text-[16px] leading-[1.55] text-handy-muted">A Florida contractor’s site that lays out every service and sells the work with a before-and-after gallery.</span>
+      <span class="font-semibold">See all our work →</span>
+    </div>
+  </a>
+</section>
+
+<!-- process -->
+<section class="bg-handy-yellow">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-11">
+    <h2 class="m-0 text-[clamp(34px,4vw,56px)] leading-[1.02] font-bold tracking-[-0.045em]">Measure. Build. Hand over the keys.</h2>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
+      {steps.map((s) => (
+        <div class="p-7 rounded-[20px] bg-white border-2 border-handy flex flex-col gap-3">
+          <span class="text-[56px] font-[750] tracking-[-0.06em] leading-[.9]">{s.n}</span>
+          <span class="text-[24px] font-bold tracking-[-0.03em]">{s.t}</span>
+          <span class="text-[15px] leading-[1.55] text-handy-muted">{s.d}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- work order (no price) -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26">
+  <div class="max-w-[760px] mx-auto rounded-[16px] bg-white border-2 border-handy shadow-[12px_12px_0_var(--color-handy)] overflow-hidden">
+    <div class="[background:repeating-linear-gradient(-45deg,var(--color-handy-yellow)_0_18px,var(--color-handy)_18px_36px)] h-4"></div>
+    <div class="p-[clamp(24px,4vw,44px)] flex flex-col gap-5.5">
+      <div class="flex justify-between items-center gap-3 flex-wrap">
+        <span class="font-mono text-[13px] font-semibold">WORK ORDER</span>
+        <span class="font-mono text-[12px] py-1.5 px-2.5 rounded-[6px] bg-handy-paper">QUOTED FOR YOUR BUSINESS</span>
+      </div>
+      <span class="text-[clamp(30px,3.4vw,44px)] font-bold tracking-[-0.045em] leading-[1.02]">Your website, built and run — quoted in writing.</span>
+      <div class="flex flex-col border-0 border-t-2 border-dashed border-t-handy">
+        {order.map((o) => (
+          <span class="flex justify-between gap-4 py-3.5 px-0 border-b border-b-barber-line text-[16px]"><span>{o}</span><span class="font-mono text-[13px]">INCLUDED</span></span>
+        ))}
+      </div>
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-[12px] no-underline text-[16px] font-semibold border-0 cursor-pointer [transition:transform_.2s] bg-handy text-handy-yellow hover:[transform:translateY(-1px)]" href="#estimate">Get a free estimate</a>
+    </div>
+  </div>
+</section>
+
+<Faq items={faqs} eyebrow="FAQ" title="Straight answers." />
+
+<!-- estimate form -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26" id="estimate">
+  <div class="flex flex-wrap gap-10 p-[clamp(28px,5vw,64px)] rounded-[28px] bg-handy text-handy-paper">
+    <div class="flex-[1_1_380px] flex flex-col gap-4.5">
+      <span class="text-[clamp(42px,5.4vw,80px)] font-[750] tracking-[-0.06em] leading-[.95]">Let’s put your work <span class="text-handy-yellow">on the map.</span></span>
+      <span class="text-[18px] leading-[1.55] text-handy-mid">Tell us what you fix and the towns you cover. Within a day you’ll get a plan and a written quote.</span>
+    </div>
+    <div class="flex-[1_1_520px] min-w-[0]"><StepForm config={formCfg} client:visible /></div>
+  </div>
+</section>
+</div>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const box = document.querySelector<HTMLElement>("[data-toolbox]");
+    if (!box) return;
+    const buttons = box.querySelectorAll<HTMLButtonElement>("[data-tool]");
+    const spots = document.querySelectorAll<HTMLElement>("[data-spot]");
+    const select = (i: string) => {
+      buttons.forEach((b) => {
+        const on = b.dataset.tool === i;
+        b.dataset.state = on ? "on" : "off";
+        b.setAttribute("aria-pressed", String(on));
+      });
+      spots.forEach((s) => (s.dataset.state = s.dataset.spot === i ? "on" : "off"));
+    };
+    buttons.forEach((b) => b.addEventListener("click", () => select(b.dataset.tool!)));
+  });
+</script>
+</Layout>

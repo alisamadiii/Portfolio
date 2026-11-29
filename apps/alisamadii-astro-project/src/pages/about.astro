@@ -1,0 +1,123 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../layouts/Layout.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { site } from "../data/site";
+import photo from "../assets/about/ali-samadi.jpg";
+
+const story = [
+  { big: "5+", text: "years building for the web as a self-taught full-stack developer.", tone: "bg-coral text-ink" },
+  { big: "Open source", text: "Animation work used by thousands of developers — the same care goes into your site.", tone: "bg-ink-2 text-linen" },
+  { big: "1 person", text: "Ali designs, builds and supports every site himself. No hand-offs.", tone: "bg-ink-2 text-linen" },
+];
+
+const promises = [
+  { title: "A written quote first", text: "You know the price before any work starts.", icon: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5" },
+  { title: "Live fast", text: "Simple sites go live the day after you approve them.", icon: "M13 3L5 14h6l-1 7 8-11h-6l1-7z" },
+  { title: "100% yours", text: "Your domain, code and content, in your own accounts.", icon: "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" },
+  { title: "Real support", text: "Call or text Ali directly. Edit yourself in Client Hub anytime.", icon: "M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z" },
+];
+
+const steps = [
+  { n: "01", title: "Call", text: "A free 20-minute call. You get a plan and a written quote." },
+  { n: "02", title: "Design & build", text: "You review real, working pages — not static mockups." },
+  { n: "03", title: "Launch", text: "Live on your own domain, fast on every phone." },
+  { n: "04", title: "Care", text: "Edit it yourself in Client Hub, or send us changes." },
+];
+---
+<Layout page="about" nav="About" bodyClass="bg-paper" pageType="AboutPage">
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- hero -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-14 pb-26 flex flex-wrap gap-14 items-center">
+  <div class="flex-[1_1_520px] flex flex-col gap-6 items-start">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">About</span>
+    <h1 class="m-0 text-[clamp(44px,5.4vw,80px)] leading-none font-semibold tracking-[-0.05em]">A Jacksonville web studio that builds sites <span class="text-coral-deep">you own.</span></h1>
+    <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[520px]">One person, start to finish. You talk to the developer who builds your site — not a sales rep.</p>
+    <div class="flex gap-3 flex-wrap">
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href="/contact">Get a free call</a>
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href="/work">See our work</a>
+    </div>
+  </div>
+  <div class="flex-[1_1_380px] max-w-[460px] relative">
+    <Image class="block w-full h-auto aspect-[4/5] object-cover rounded-[36px] bg-sand" src={photo} widths={[460, 920]} sizes="(max-width: 520px) 90vw, 460px" loading="eager" fetchpriority="high" alt="Ali Samadi, founder, on the beach" />
+    <div class="absolute -left-5 bottom-7 py-3.5 px-4.5 rounded-[20px] bg-white shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--color-ink)_40%,transparent)] flex flex-col gap-0.5">
+      <span class="text-[17px] font-semibold">Ali Samadi</span>
+      <span class="text-[13px] text-muted">Founder · Jacksonville, FL</span>
+    </div>
+  </div>
+</section>
+
+<!-- story -->
+<section class="bg-ink text-paper">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-wrap gap-12">
+    <div class="flex-[1_1_380px] flex flex-col gap-4">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-stone">The story</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">From code to your corner shop.</h2>
+    </div>
+    <div class="flex-[999_1_520px] grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
+      {story.map((s) => (
+        <div class:list={["p-6.5 rounded-[24px] flex flex-col gap-2.5", s.tone]}>
+          <span class="text-[44px] font-[650] tracking-[-0.05em] leading-none">{s.big}</span>
+          <span class="text-[16px] leading-[1.5]">{s.text}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- jacksonville -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26">
+  <div class="flex flex-wrap gap-8 items-center p-[clamp(28px,4vw,52px)] rounded-[36px] bg-tint">
+    <div class="flex-[1_1_420px] flex flex-col gap-3.5">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-coral-ink-2">Local first</span>
+      <span class="text-[clamp(32px,3.8vw,52px)] font-semibold tracking-[-0.045em] leading-[1.02]">Based in Jacksonville.</span>
+      <span class="text-[17px] leading-[1.55] text-body">We can meet in person, and you can always call or text a real local number.</span>
+    </div>
+    <div class="flex-[1_1_300px] flex flex-col gap-2.5">
+      <a class="text-ink flex items-center gap-3.5 py-4 px-4.5 rounded-[18px] bg-white no-underline hover:text-black" href={site.tel}><span class="w-10 h-10 rounded-[50%] bg-ink text-coral flex items-center justify-center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg></span><span class="text-[17px] font-semibold">{site.phone}</span></a>
+      <a class="text-ink flex items-center gap-3.5 py-4 px-4.5 rounded-[18px] bg-white no-underline hover:text-black" href={`mailto:${site.email}`}><span class="w-10 h-10 rounded-[50%] bg-ink text-coral flex items-center justify-center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3.5 6.5l8.5 6 8.5-6"></path></svg></span><span class="text-[17px] font-semibold">{site.email}</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- promises -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26 flex flex-col gap-10">
+  <div class="flex flex-col gap-4">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Our promises</span>
+    <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Four things we always do.</h2>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
+    {promises.map((p) => (
+      <div class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] p-7.5 rounded-[28px] bg-white border border-ink/8 flex flex-col gap-3.5 min-h-57.5 hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]">
+        <span class="w-13 h-13 rounded-[16px] bg-ink text-coral flex items-center justify-center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={p.icon}></path></svg></span>
+        <span class="text-[22px] font-semibold tracking-[-0.025em]">{p.title}</span>
+        <span class="text-[15px] leading-[1.55] text-body">{p.text}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- process -->
+<section class="bg-sand">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-12">
+    <div class="flex flex-col gap-4">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">How we work</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Four steps, start to finish.</h2>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-0 border-t-2 border-t-ink">
+      {steps.map((s) => (
+        <div class="pt-7 pr-6 flex flex-col gap-3.5 relative">
+          <span class="absolute top-[-9px] left-0 w-4 h-4 rounded-[50%] bg-coral border-[3px] border-sand"></span>
+          <span class="font-mono text-[13px] text-muted">{s.n}</span>
+          <span class="text-[28px] font-semibold tracking-[-0.03em]">{s.title}</span>
+          <span class="text-[15px] leading-[1.55] text-body">{s.text}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<div class="h-26"></div>
+<CtaBand />
+</div>
+</Layout>

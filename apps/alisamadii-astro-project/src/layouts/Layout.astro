@@ -1,0 +1,79 @@
+---
+import { ClientRouter } from "astro:transitions";
+import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/geist-mono/wght.css";
+import geistLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import geistMonoLatin from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { seo, site, type NavKey } from "../data/site";
+import { businessSchema, ldJson, webPageSchema, websiteSchema } from "../data/seo";
+
+interface Props {
+  /** Key in _site.json seo.pages */
+  page: string;
+  /** Highlighted header link */
+  nav?: NavKey;
+  /** Header floats over the first section (Home's hero canvas runs behind it) */
+  headerOverlay?: boolean;
+  /** Home was designed without the border-box reset */
+  boxSizing?: "border" | "content";
+  /** Page background (body) as utilities, e.g. "bg-paper" */
+  bodyClass?: string;
+  title?: string;
+  description?: string;
+  image?: string;
+  pageType?: string;
+  schema?: object[];
+  noindex?: boolean;
+}
+const { page, nav = "", headerOverlay = false, boxSizing = "border", bodyClass = "bg-paper", schema = [], pageType, noindex = false } = Astro.props;
+const meta = (seo.pages as Record<string, { title: string; description: string; ogImage?: string } | undefined>)[page];
+const title = Astro.props.title ?? meta?.title ?? site.name;
+const description = Astro.props.description ?? meta?.description ?? "";
+const image = new URL((Astro.props.image ?? meta?.ogImage) || seo.site.ogImage, seo.site.url).href;
+const canonical = new URL(page === "home" ? "/" : Astro.url.pathname.replace(/\.html$/, ""), seo.site.url).href;
+const graph = ldJson({
+  "@graph": [businessSchema(), websiteSchema(), webPageSchema({ url: canonical, title, description, image, type: pageType }), ...schema],
+});
+const preloadFonts = [geistLatin, geistMonoLatin];
+---
+<!doctype html>
+<html lang={seo.site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={seo.site.locale} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="theme-color" content={seo.site.themeColor} />
+    <link rel="icon" href={seo.site.favicon} sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    {preloadFonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <script type="application/ld+json" is:inline set:html={graph} />
+    <slot name="head" />
+    <ClientRouter />
+  </head>
+  <body class={bodyClass} data-box={boxSizing === "content" ? "content" : undefined}>
+    <Header active={nav} page={page} overlay={headerOverlay} />
+    <slot />
+    <Footer />
+  </body>
+</html>

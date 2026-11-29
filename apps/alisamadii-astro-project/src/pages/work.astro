@@ -1,0 +1,115 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Layout from "../layouts/Layout.astro";
+import CtaBand from "../components/CtaBand.astro";
+import shotBunny from "../assets/work/bunnys-donut-shop.png";
+import shotJax from "../assets/work/jax-auto-lab.png";
+import shotHazara from "../assets/work/hazara-oregon.png";
+import shotEmpower from "../assets/work/empowerher.png";
+import shotA2z from "../assets/work/fl-a2z-construction.png";
+import shotMsamadi from "../assets/work/mohammad-samadi.png";
+
+type Project = {
+  name: string; group: string; cat: string; text: string; url: string; host: string; story?: string;
+  /** Homepage screenshot, above the fold at 1440×900 */
+  shot: ImageMetadata;
+  /** Full utility class strings for the card's colors */
+  bg: string; panel: string;
+};
+
+const projects: Project[] = [
+  { name: "Bunny’s Donut Shop", group: "Food", cat: "Food · Bakery", text: "Daily menu, catering and online ordering for a family-owned Jacksonville donut shop. Wix handles checkout.", url: "https://bunnysdonutshop.com/", host: "bunnysdonutshop.com", shot: shotBunny, story: "/journal/bunnys-donut-shop", bg: "bg-bunny", panel: "bg-bunny-paper text-bunny-ink" },
+  { name: "Jax Auto Lab", group: "Automotive", cat: "Automotive · Repair & builds", text: "Services, online booking and a store for a Jacksonville auto repair shop. Shopify handles products and checkout.", url: "https://jaxautorepairlab.com/", host: "jaxautorepairlab.com", shot: shotJax, bg: "bg-jax", panel: "bg-jax-panel text-jax-ink" },
+  { name: "Hazara Community of Oregon", group: "Nonprofit", cat: "Nonprofit · Community", text: "Donations, programs and membership for an Afghan-immigrant community nonprofit.", url: "https://www.hazaraoregon.org/", host: "hazaraoregon.org", shot: shotHazara, bg: "bg-hazara", panel: "bg-hazara-paper text-hazara-ink" },
+  { name: "EmpowerHer Initiative", group: "Nonprofit", cat: "Nonprofit · Women’s empowerment", text: "An advocacy site with programs, resources and ways to get involved.", url: "https://www.empowerher-initiative.org/", host: "empowerher-initiative.org", shot: shotEmpower, bg: "bg-empower", panel: "bg-empower-paper text-empower-ink" },
+  { name: "Florida A2Z Construction", group: "Home services", cat: "Construction · Remodeling", text: "Services, process and free-estimate requests for a residential remodeling contractor.", url: "https://fla2zconstruction.com/", host: "fla2zconstruction.com", shot: shotA2z, bg: "bg-a2z", panel: "bg-a2z-paper text-a2z-ink" },
+  { name: "Mohammad Samadi", group: "Home services", cat: "Home services · Remodeling", text: "A portfolio site for a Florida remodeling and handyman contractor, with a before/after gallery.", url: "https://mohammadsamadi.com/", host: "mohammadsamadi.com", shot: shotMsamadi, bg: "bg-msamadi", panel: "bg-msamadi-paper text-msamadi-ink" },
+];
+
+const filters = ["All", "Food", "Automotive", "Nonprofit", "Home services"].map((label) => ({
+  label,
+  count: label === "All" ? projects.length : projects.filter((p) => p.group === label).length,
+  on: label === "All",
+}));
+---
+<Layout page="work" nav="Work" bodyClass="bg-paper">
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-16 pb-14 flex flex-wrap gap-8 items-end justify-between">
+  <div class="flex-[1_1_560px] flex flex-col gap-5.5">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Our work</span>
+    <h1 class="m-0 text-[clamp(48px,6.4vw,96px)] leading-[.95] font-semibold tracking-[-0.055em] [text-wrap:balance]">Websites we’ve built for <span class="text-coral-deep">real</span> businesses.</h1>
+  </div>
+  <div class="flex-[0_1_380px] flex flex-col gap-4.5">
+    <p class="m-0 text-[17px] leading-[1.55] text-body">Live sites shipped for real clients — each one designed to turn visitors into calls and customers.</p>
+    <div class="flex gap-2.5 flex-wrap">
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href="/contact">Get a free call</a>
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium cursor-pointer [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href="/showcase">Find your website</a>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-10">
+  <div class="flex flex-wrap gap-2" role="group" aria-label="Filter projects">
+    {filters.map((f) => (<Fragment>
+      <button class="[transition:background-color_.3s,color_.3s] min-h-11 py-0 px-4.5 rounded-full cursor-pointer text-[14px] font-medium inline-flex gap-2 items-center border bg-white text-ink border-ink/12 aria-pressed:bg-ink aria-pressed:text-white aria-pressed:border-ink" type="button" data-work-filter={f.label} aria-pressed={f.on ? "true" : "false"}>{f.label}<span class="font-mono text-[12px] opacity-60">{f.count}</span></button>
+    </Fragment>))}
+  </div>
+</section>
+
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26">
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] gap-y-10 gap-x-7">
+    {projects.map((w) => (<Fragment>
+      <div class="flex flex-col gap-2.5 [&[hidden]]:hidden" data-work-card={w.group}>
+      <a class="group/lift [transition:transform_.35s_cubic-bezier(.2,.7,.2,1)] flex flex-col gap-4.5 no-underline text-ink hover:[transform:translateY(-6px)]" href={w.url}>
+        <div class:list={["aspect-[4/3] rounded-[28px] pt-[8%] px-[8%] pb-0 flex overflow-hidden", w.bg]}>
+          <div class="[transition:transform_.5s_cubic-bezier(.2,.7,.2,1)] flex-1 bg-white rounded-t-[14px] rounded-b-none shadow-[0_30px_60px_-24px_color-mix(in_srgb,var(--color-black)_35%,transparent)] flex flex-col overflow-hidden group-hover/lift:[transform:translateY(-10px)_scale(1.01)]">
+            <div class="flex items-center gap-1.5 py-[11px] px-3.5 border-b border-b-black/6">
+              <span class="w-[9px] h-[9px] rounded-[50%] bg-mist"></span><span class="w-[9px] h-[9px] rounded-[50%] bg-mist"></span><span class="w-[9px] h-[9px] rounded-[50%] bg-mist"></span>
+              <span class="ml-2.5 font-mono text-[11px] text-faint whitespace-nowrap overflow-hidden text-ellipsis">{w.host}</span>
+            </div>
+            <div class:list={["flex-1 relative", w.panel]}>
+              <Image class="absolute top-0 left-0 w-full h-auto" src={w.shot} widths={[560, 900, 1200]} sizes="(max-width: 760px) 92vw, 560px" alt={`${w.name} homepage at ${w.host}`} />
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-between gap-4 py-0 px-1">
+          <div class="flex flex-col gap-1.5">
+            <span class="font-mono text-[12px] tracking-[.04em] uppercase text-muted">{w.cat}</span>
+            <span class="text-[22px] font-semibold tracking-[-0.025em]">{w.name}</span>
+            <span class="text-[15px] leading-[1.5] text-body">{w.text}</span>
+          </div>
+          <span class="w-12 h-12 rounded-[50%] bg-ink text-white flex items-center justify-center flex-none" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+          </span>
+        </div>
+      </a>
+      {w.story && (<Fragment>
+        <a class="self-start inline-flex items-center gap-2 ml-1 py-0 px-4 min-h-10 rounded-full bg-tint text-coral-ink text-[14px] font-medium no-underline" href={w.story}>Read the build story in the Journal →</a>
+      </Fragment>)}
+      </div>
+    </Fragment>))}
+  </div>
+</section>
+
+
+<CtaBand />
+</div>
+
+<script>
+  // Filter chips: show only the projects in the picked group.
+  document.addEventListener("astro:page-load", () => {
+    const chips = [...document.querySelectorAll<HTMLButtonElement>("[data-work-filter]")];
+    const cards = [...document.querySelectorAll<HTMLElement>("[data-work-card]")];
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const pick = chip.dataset.workFilter;
+        chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+        cards.forEach((card) => {
+          card.hidden = pick !== "All" && card.dataset.workCard !== pick;
+        });
+      });
+    });
+  });
+</script>
+</Layout>

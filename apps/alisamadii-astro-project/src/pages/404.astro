@@ -1,0 +1,35 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { site } from "../data/site";
+
+const links = [
+  { title: "Home", text: "Start from the top.", href: "/", icon: "M3 11l9-7 9 7v9H3zM9 20v-6h6v6" },
+  { title: "Services", text: "Everything we build.", href: "/services", icon: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" },
+  { title: "Showcase", text: "Find your free preview.", href: "/showcase", icon: "M8 5.5v13l11-6.5z" },
+  { title: "Contact", text: "Get a free 20-min call.", href: "/contact", icon: "M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z" },
+];
+---
+<Layout page="not-found" bodyClass="bg-paper" noindex={true}>
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<section class="max-w-[1000px] mx-auto pt-18 px-[clamp(20px,4vw,40px)] pb-30 flex flex-col items-center text-center gap-6 relative">
+  <!-- floating shapes -->
+  <div class="animate-[not-found-float_5s_ease-in-out_infinite] absolute left-[4%] top-15 w-30 h-30 rounded-[50%] border-[24px] border-tint motion-reduce:animate-[none]" aria-hidden="true"></div>
+  <div class="animate-[not-found-float_5s_ease-in-out_infinite] absolute right-[6%] top-50 w-17.5 h-17.5 rounded-[50%] bg-coral [animation-delay:1.2s] motion-reduce:animate-[none]" aria-hidden="true"></div>
+  <span class="font-mono text-[13px] tracking-[.08em] text-muted">ERROR 404</span>
+  <span class="text-[clamp(140px,24vw,280px)] font-bold tracking-[-0.08em] leading-[.85]" aria-hidden="true">4<span class="inline-block animate-[not-found-roll_4s_cubic-bezier(.6,0,.4,1)_infinite] text-coral motion-reduce:animate-[none]">0</span>4</span>
+  <h1 class="m-0 text-[clamp(32px,4vw,52px)] font-semibold tracking-[-0.04em] leading-[1.05]">This page took a wrong turn.</h1>
+  <p class="m-0 text-[18px] leading-[1.55] text-body max-w-[480px]">The link may be old, or the page moved. Here are a few good places to start:</p>
+  <!-- quick links -->
+  <div class="w-full grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3 mt-3 text-left">
+    {links.map((l) => (
+      <a class="text-ink [transition:transform_.3s,box-shadow_.3s] p-5 rounded-[20px] bg-white border border-ink/8 no-underline flex flex-col gap-2.5 hover:[transform:translateY(-4px)] hover:shadow-[0_20px_40px_-24px_color-mix(in_srgb,var(--color-ink)_35%,transparent)]" href={l.href}>
+        <span class="w-10 h-10 rounded-[12px] bg-ink text-coral flex items-center justify-center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={l.icon}></path></svg></span>
+        <span class="text-[17px] font-semibold">{l.title}</span>
+        <span class="text-[14px] text-muted">{l.text}</span>
+      </a>
+    ))}
+  </div>
+  <span class="text-[15px] text-body mt-2">Still lost? Call or text <a class="text-ink font-semibold" href={site.tel}>{site.phone}</a></span>
+</section>
+</div>
+</Layout>

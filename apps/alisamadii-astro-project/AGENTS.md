@@ -1,0 +1,74 @@
+# alisamadii.com — agency website
+
+Marketing site for **Ali Samadi Agency** (Ali Samadii LLC, Jacksonville, FL): custom websites for local
+businesses (pest control, handyman, restaurants, barbershops), with online stores, newsletters and iOS apps
+as add-ons. Every project is quoted; the site shows **no prices**.
+
+Stack: **Astro 5** (static output), **Tailwind CSS v4** (CSS-first, no config file), **Preact** for a few
+interactive islands, self-hosted **Geist / Geist Mono** via `@fontsource-variable`. Deployed on **Netlify**.
+
+## Commands
+```bash
+npm install
+npm run dev       # local dev server
+npm run build     # static build into dist/
+npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swaps)
+```
+
+## File map
+| Path | What it holds |
+|---|---|
+| `_site.json` | **All business facts and SEO.** `variables` (name, phone, email, socials, nav, footer links, rating, links) and `seo` (site URL, share image, and per-page `title` / `description` / `path`). |
+| `src/data/site.ts` | Typed re-export of `_site.json` + `navLinks()` (no literals). |
+| `src/data/seo.ts` | JSON-LD builders (business, website, page, FAQ, breadcrumb, service, article). |
+| `src/data/posts.ts` | Blog cards used by "Keep reading". |
+| `src/data/reviews.ts` | Google reviews (verbatim, newest first) shown on Home; keep `rating.count` in `_site.json` in sync. |
+| `src/styles/global.css` | Tailwind import, **`@theme` design tokens** (every color, fonts), base resets, page keyframes. |
+| `src/layouts/Layout.astro` | `<html>`/`<head>` (SEO, Open Graph, JSON-LD, fonts, ClientRouter), Header, Footer. |
+| `src/components/` | Shared: `Header`, `Footer`, `CtaBand`, `Faq` (+ FAQPage schema), `PostHero`, `PostEnd`, `StepForm.tsx` (Preact 3-step form). Page-specific parts live in `src/components/<page>/`. |
+| `src/pages/` | One file per page (see the route list in `.claude/skills/alisamadii-site/SKILL.md`). |
+| `src/pages/sitemap.xml.ts`, `robots.txt.ts`, `llms.txt.ts` | Generated from `_site.json`. |
+| `src/assets/` | Photos, rendered with `<Image />` from `astro:assets`. |
+| `public/` | Brand "A" mark icons (`favicon.ico`, `icon-192.png`, `icon-512.png` (also the schema logo), `apple-touch-icon.png`, `site.webmanifest`), `og.jpg` (default share image). |
+
+## Conventions (keep these)
+- **Facts live in `_site.json` only.** Components read `site.phone`, `site.tel`, `site.email`,
+  `site.links.booking`… Never type the phone number or email into a page.
+- **Styling = Tailwind utilities on the markup.** Colors only as `@theme` tokens (`bg-ink`, `text-coral`,
+  `border-ink/12`, `var(--color-x)` inside arbitrary values). No hex/rgb literals, no `<style>` blocks,
+  no `@apply`, no class names built from string pieces (write full class strings; data that varies per item
+  carries full class strings like `bg: "bg-hazara"`).
+- **Preflight is off on purpose.** The design relies on browser defaults (heading margins, inline SVGs,
+  native buttons). Don't add `@import "tailwindcss"` (which brings Preflight back) without re-checking every page.
+  `@layer base` only sets border-box sizing, font inheritance on form controls, and `[hidden] { display: none }`.
+  Home was designed without border-box sizing, so it passes `boxSizing="content"` to the Layout.
+- A one-sided dashed border needs the side style too (`border-t-2 [--tw-border-style:dashed]`), because
+  without Preflight `border-dashed` turns on all four sides.
+- **Behavior is colocated.** Each component/page owns a `<script>` for its own markup, wrapped in
+  `document.addEventListener("astro:page-load", …)` because the site uses Astro's ClientRouter.
+  Global listeners are removed on `astro:before-swap` (AbortController). Complex widgets are Preact islands:
+  the Home hero (`src/components/home/Hero.tsx`), the contact wizard (`src/components/contact/ContactWizard.tsx`)
+  and the 3-step request form (`src/components/StepForm.tsx`). Islands take colors as token names and apply
+  them through CSS variables.
+- **Links are clean and extensionless** (`/contact`, `/#industries`): `build.format: "file"` +
+  `trailingSlash: "never"`, which Netlify serves without redirects.
+- **Fonts** come from `@fontsource-variable/*` imports in the Layout (with preloads). Never add Google Fonts
+  links and never use Astro's `<Font />` (it flashes on every page swap with the ClientRouter).
+- Forms that will post to a real endpoint need `data-astro-reload` on the `<form>` (or submit via `fetch`).
+- **Copy rules from the brief:** no prices, no Google Ads, promise only what we control (no "more calls",
+  "rank #1", guarantees), lead with Jacksonville, real Google rating only (5.0 · 3 reviews), showcase items
+  labelled "Sample preview", apps/stores are add-ons, one H1 per page, no made-up stats.
+- Schema/JSON-LD states facts only. The street address and hours stay empty in `_site.json` (home-based
+  business); don't add `AggregateRating`/`Review` markup unless real reviews are on the page.
+
+## Before launch (open items)
+- The contact wizard, StepForm, the Journal signup and the blog subscribe box only simulate sending: wire them
+  to the real endpoints (search for `TODO`).
+- Index pages (blog, journal, docs, locations, showcase, work cards) link every card to the single example
+  page that exists; update the links as pages are added.
+- Journal entry #01: dates, before/after screenshots, Client Hub screenshots and Khai's quote are placeholders.
+- Legal pages contain "[Confirm wording: …]" placeholders.
+- `seo.pages.*.description` texts were written from each page's intro copy; review them.
+
+## Finish every change with
+`npm run build` (0 errors), then look at the changed page with `npm run preview`.

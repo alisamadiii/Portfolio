@@ -1,0 +1,11 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"],
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": { "_site.json": ["./_site.json"] },
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
+  }
+}

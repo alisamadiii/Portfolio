@@ -1,0 +1,88 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+/** Grid posts. Cover colors are full utility classes. Overlaps src/data/posts.ts, but these carry a `text` blurb and all link to the one live post. */
+const posts = [
+  { date: "AUG 22, 2026", title: "Why is my website slow? The real reasons and fixes", text: "How slow sites lose customers and rankings — and the usual causes: images, hosting and bloat.", mark: "Slow?", bg: "bg-ink", ink: "text-coral", ring: "border-coral/25" },
+  { date: "AUG 9, 2026", title: "Amazon SES vs Resend: real pricing from an agency", text: "A per-email cost comparison, and who should pick which.", mark: "SES", bg: "bg-empower", ink: "text-empower-ink", ring: "border-empower-ink/15" },
+  { date: "AUG 8, 2026", title: "How to match website colors to your logo (no guessing)", text: "Pull your logo’s exact hex codes, use the 60-30-10 rule, and put the accent where it converts.", mark: "#", bg: "bg-glaze-yellow", ink: "text-glaze-ink", ring: "border-glaze-pink/50" },
+  { date: "AUG 8, 2026", title: "Who should own your domain name? You. Always you.", text: "Why your domain, hosting and code belong in your own accounts.", mark: ".com", bg: "bg-hazara", ink: "text-hazara-ink", ring: "border-hazara-ink/15" },
+  { date: "AUG 5, 2026", title: "The web design process: four steps from idea to live", text: "Discovery, strategy, execution and launch — how long it takes, and where AI fits in.", mark: "1→4", bg: "bg-tint", ink: "text-ink", ring: "border-coral/45" },
+];
+---
+<Layout page="blog" bodyClass="bg-paper" pageType="CollectionPage">
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-16 pb-14 flex flex-wrap gap-8 items-end justify-between">
+  <div class="flex-[1_1_600px] flex flex-col gap-5">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Blog</span>
+    <h1 class="m-0 text-[clamp(44px,5.8vw,88px)] leading-[.98] font-semibold tracking-[-0.055em]">Notes on websites for local businesses.</h1>
+  </div>
+  <p class="flex-[0_1_380px] m-0 text-[17px] leading-[1.55] text-body">Local search, fast websites, and running your own site after launch — written from real projects.</p>
+</section>
+
+<!-- featured -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-16">
+  <a class="group/post [transition:transform_.35s_cubic-bezier(.2,.7,.2,1)] flex flex-wrap gap-0 rounded-[36px] overflow-hidden bg-ink text-paper no-underline hover:[transform:translateY(-4px)]" href="/blog/why-is-my-website-slow">
+    <div class="flex-[1_1_480px] min-h-95 bg-coral relative overflow-hidden flex items-center justify-center">
+      <div class="w-[70%] max-w-[420px] aspect-[16/10] bg-white rounded-[16px] shadow-[0_30px_60px_-30px_color-mix(in_srgb,var(--color-black)_50%,transparent)] p-4.5 flex flex-col gap-2.5" aria-hidden="true">
+        <span class="h-2.5 w-[40%] rounded-[6px] bg-chip-2"></span>
+        <span class="flex-1 rounded-[10px] [background:repeating-linear-gradient(45deg,var(--color-sand)_0_10px,var(--color-sand-2)_10px_20px)] flex items-center justify-center font-mono text-[12px] text-muted">hero.jpg · loading…</span>
+        <span class="h-2 w-[70%] rounded-[6px] bg-chip-2"></span>
+      </div>
+    </div>
+    <div class="flex-[1_1_420px] p-[clamp(28px,4vw,56px)] flex flex-col gap-4.5 justify-center">
+      <span class="font-mono text-[12px] tracking-[.05em] text-coral-soft">LATEST · AUG 22, 2026</span>
+      <span class="group-hover/post:underline group-hover/post:decoration-[2px] group-hover/post:underline-offset-[4px] text-[clamp(30px,3.4vw,48px)] font-semibold tracking-[-0.04em] leading-[1.04]">How to fix a slow website (one image did most of it)</span>
+      <span class="text-[17px] leading-[1.55] text-smoke">A client case study: one oversized image, the fixes that followed, and a quick way to test your own site’s speed.</span>
+      <span class="text-[15px] font-medium text-coral">Read the post →</span>
+    </div>
+  </a>
+</section>
+
+<!-- grid -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26">
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-y-10 gap-x-6">
+    {posts.map((p) => (
+      <a class="group/post [transition:transform_.35s_cubic-bezier(.2,.7,.2,1)] flex flex-col gap-4.5 no-underline text-ink hover:[transform:translateY(-4px)]" href="/blog/why-is-my-website-slow">
+        <div class:list={["aspect-[16/10] rounded-[24px] relative overflow-hidden flex items-center justify-center", p.bg]} aria-hidden="true">
+          <span class:list={["text-[64px] font-bold tracking-[-0.06em]", p.ink]}>{p.mark}</span>
+          <span class:list={["absolute -right-10 -bottom-10 w-40 h-40 rounded-[50%] border-[28px] border-solid", p.ring]}></span>
+        </div>
+        <div class="flex flex-col gap-2.5 py-0 px-1">
+          <span class="font-mono text-[12px] tracking-[.04em] text-muted">{p.date}</span>
+          <span class="group-hover/post:underline group-hover/post:decoration-[2px] group-hover/post:underline-offset-[4px] text-[22px] font-semibold tracking-[-0.025em] leading-[1.2]">{p.title}</span>
+          <span class="text-[15px] leading-[1.55] text-body">{p.text}</span>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26">
+  <div class="flex flex-wrap gap-7 items-center justify-between p-[clamp(28px,4vw,44px)] bg-tint rounded-[32px]">
+    <div class="flex-[1_1_380px] flex flex-col gap-2.5">
+      <span class="text-[clamp(26px,2.6vw,34px)] font-semibold tracking-[-0.03em]">Get new notes by email</span>
+      <span class="text-[16px] text-body">One practical note at a time. No spam — unsubscribe anytime.</span>
+    </div>
+    <form class="flex-[1_1_380px] flex gap-2 p-1.5 bg-white rounded-full" data-subscribe>
+      <label class="absolute w-[1px] h-[1px] overflow-hidden [clip:rect(0_0_0_0)]" for="blog-email">Email address</label>
+      <input class="focus:outline-[2px] focus:outline-solid focus:outline-ink focus:outline-offset-[1px] flex-1 min-w-[0] min-h-12.5 py-0 px-5 border-0 rounded-full bg-transparent text-[15px]" id="blog-email" type="email" required="" placeholder="you@business.com" />
+      <button class="inline-flex items-center justify-center gap-2.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s] min-h-12.5 bg-ink text-white" type="submit" data-subscribe-label>Subscribe</button>
+    </form>
+  </div>
+</section>
+</div>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLFormElement>("form[data-subscribe]").forEach((form) => {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        // TODO: send the email to the newsletter platform here; the design only confirms on screen.
+        const label = form.querySelector("[data-subscribe-label]");
+        if (label) label.textContent = "Subscribed ✓";
+      });
+    });
+  });
+</script>
+</Layout>

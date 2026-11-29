@@ -1,0 +1,221 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Faq from "../components/Faq.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { serviceSchema } from "../data/seo";
+import { seo } from "../data/site";
+
+const schema = [
+  serviceSchema({ name: "Custom Shopify, Wix and Square storefronts", description: seo.pages.ecommerce.description, path: "/ecommerce" }),
+];
+
+// Storefront demo: each product swatch carries its two looks as full class strings.
+// Server render = the design's initial state ("Custom by us").
+const products = [
+  { custom: "Linen tote", theme: "Product 1", bg: "bg-art-orange-100-4" },
+  { custom: "Shell candle", theme: "Product 2", bg: "bg-art-amber-400" },
+  { custom: "Sea mug", theme: "Product 3", bg: "bg-art-teal-300" },
+];
+
+const themeCons = [
+  "Looks like many other Shopify stores",
+  "Reloads the whole page on every click",
+  "Built around someone else’s design choices",
+  "Stacked apps that slow the site down",
+];
+const customPros = [
+  "Designed from scratch around your brand",
+  "Instant navigation between pages",
+  "Shopify still runs checkout, inventory and orders",
+  "Popups, reviews and sections built in — no extra scripts",
+];
+const engine = [
+  { n: "01", title: "You keep Shopify", text: "Products, prices, inventory, orders and apps stay in your admin. No migration, no re-entering data.", tone: "bg-white border border-ink/8", arrow: true },
+  { n: "02", title: "We build the storefront", text: "A custom site connected to your catalog: product pages, collections, search, cart and accounts.", tone: "bg-coral", arrow: true },
+  { n: "03", title: "Checkout stays Shopify", text: "The cart hands off to Shopify checkout with your payment methods, shipping rules and taxes.", tone: "bg-ink text-paper", arrow: false },
+];
+const speed = [
+  { title: "Preloaded pages", text: "Product pages are pre-rendered and loaded while shoppers browse." },
+  { title: "Next-gen images", text: "Photos served as AVIF or WebP, sized for each screen." },
+  { title: "Responsive cart", text: "Changes appear instantly while syncing to Shopify in the background." },
+  { title: "Core Web Vitals", text: "Passing Google’s speed metrics is a launch requirement — check the scores yourself." },
+];
+const incl = [
+  "Custom design matched to your brand",
+  "Product pages, collections, search and accounts",
+  "Shopify keeps checkout, inventory and orders",
+  "Editing in Client Hub — content and section edits included",
+];
+const faqs = [
+  { q: "Do I have to leave Shopify?", a: "No. We only replace the storefront your customers see." },
+  { q: "Does checkout change?", a: "No. Customers still pay through Shopify checkout with your current settings." },
+  { q: "What does it cost?", a: "It depends on catalog size, integrations and custom features. You get a fixed written quote before work starts, plus the Client Hub monthly fee." },
+  { q: "How long does it take?", a: "Usually three to four weeks: about a week of design, one to two weeks of build and integration, and a week of content, testing and launch." },
+];
+
+const morph = "[transition:background-color_.5s,color_.5s,border-radius_.5s,font-weight_.5s]";
+const btn = "inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium cursor-pointer [transition:transform_.2s] hover:[transform:translateY(-1px)]";
+// Theme look applies when the demo is switched: group-data-[state=theme]/sf:…
+---
+<Layout page="ecommerce" bodyClass="bg-paper" schema={schema}>
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- hero -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-14 pb-26 flex flex-wrap gap-14 items-center">
+  <div class="flex-[1_1_440px] flex flex-col gap-6 items-start">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Shopify storefronts</span>
+    <h1 class="m-0 text-[clamp(44px,5.2vw,76px)] leading-none font-semibold tracking-[-0.045em]">A unique website for your Shopify store.</h1>
+    <p class="m-0 text-[19px] leading-[1.55] text-body">Shopify keeps handling products, inventory and secure checkout. We replace the theme your customers see with a storefront designed just for you.</p>
+    <div class="flex flex-wrap gap-2">
+      <span class="py-[9px] px-3.5 rounded-full bg-sand text-[14px]">Fixed quote in writing</span>
+      <span class="py-[9px] px-3.5 rounded-full bg-sand text-[14px]">Live in 3–4 weeks</span>
+      <span class="py-[9px] px-3.5 rounded-full bg-sand text-[14px]">Built on your existing Shopify</span>
+    </div>
+    <div class="flex gap-3 flex-wrap">
+      <a class:list={[btn, "border-0 bg-ink text-white"]} href="/contact">Get a quote</a>
+      <a class:list={[btn, "border border-ink/16 text-ink"]} href="#pricing">See pricing</a>
+    </div>
+  </div>
+
+  <!-- storefront demo -->
+  <div class="group/sf flex-[1_1_520px] flex flex-col gap-4 items-center" data-sf data-state="custom">
+    <div class="inline-flex p-[5px] gap-1 rounded-full bg-white border border-ink/10" role="group" aria-label="Compare storefronts">
+      <button class:list={[morph, "min-h-11 px-5 border-0 rounded-full cursor-pointer text-[14px] font-medium bg-transparent text-ink group-data-[state=theme]/sf:bg-ink group-data-[state=theme]/sf:text-white"]} type="button" data-sf-set="theme" aria-pressed="false">Typical theme</button>
+      <button class:list={[morph, "min-h-11 px-5 border-0 rounded-full cursor-pointer text-[14px] font-medium bg-ink text-white group-data-[state=theme]/sf:bg-transparent group-data-[state=theme]/sf:text-ink"]} type="button" data-sf-set="custom" aria-pressed="true">Custom by us</button>
+    </div>
+    <div class="w-full max-w-[620px] rounded-[22px] bg-white shadow-[0_40px_80px_-40px_color-mix(in_srgb,var(--color-ink)_45%,transparent)] overflow-hidden border border-ink/8">
+      <div class="flex items-center gap-2 py-3 px-4 border-b border-b-ink/8">
+        <span class="w-2.5 h-2.5 rounded-[50%] bg-mist"></span><span class="w-2.5 h-2.5 rounded-[50%] bg-mist"></span><span class="w-2.5 h-2.5 rounded-[50%] bg-mist"></span>
+        <span class="flex-1 ml-2.5 h-6.5 rounded-[8px] bg-sand font-mono text-[11px] text-muted flex items-center px-2.5">yourstore.com</span>
+      </div>
+      <div class:list={[morph, "p-5.5 flex flex-col gap-4.5 bg-art-orange-50 text-ink group-data-[state=theme]/sf:bg-white group-data-[state=theme]/sf:text-art-gray-800"]}>
+        <div class="flex justify-between items-center">
+          <span class:list={[morph, "text-[18px] font-bold tracking-[-0.04em] group-data-[state=theme]/sf:font-medium group-data-[state=theme]/sf:tracking-[0.08em]"]}>
+            <span class="group-data-[state=theme]/sf:hidden">Saltwater &amp; Co.</span><span class="hidden group-data-[state=theme]/sf:inline">MY STORE</span>
+          </span>
+          <span class="flex gap-4 text-[12px] opacity-70"><span>Shop</span><span>About</span><span>Cart (2)</span></span>
+        </div>
+        <div class:list={[morph, "p-6.5 min-h-42.5 flex flex-col justify-end gap-2.5 relative overflow-hidden rounded-[18px] bg-ink group-data-[state=theme]/sf:rounded-[2px] group-data-[state=theme]/sf:bg-art-gray-100"]}>
+          <span class="absolute -right-7.5 -top-7.5 w-45 h-45 rounded-[50%] border-[34px] border-coral group-data-[state=theme]/sf:hidden" aria-hidden="true"></span>
+          <span class:list={[morph, "font-[650] tracking-[-0.04em] leading-none relative max-w-[70%] text-[30px] text-art-orange-50 group-data-[state=theme]/sf:text-[22px] group-data-[state=theme]/sf:text-art-gray-800"]}>
+            <span class="group-data-[state=theme]/sf:hidden">Made by the sea. Built to last.</span><span class="hidden group-data-[state=theme]/sf:inline">Welcome to our store</span>
+          </span>
+          <span class:list={[morph, "self-start text-[12px] font-semibold py-[9px] px-4 relative rounded-[999px] bg-coral text-ink group-data-[state=theme]/sf:rounded-[2px] group-data-[state=theme]/sf:bg-art-gray-700 group-data-[state=theme]/sf:text-white"]}>Shop now</span>
+        </div>
+        <div class="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-3">
+          {products.map((p) => (
+            <div class="flex flex-col gap-2">
+              <span class:list={[morph, "aspect-square rounded-[18px] group-data-[state=theme]/sf:rounded-[2px] group-data-[state=theme]/sf:bg-art-gray-100-2", p.bg]}></span>
+              <span class="text-[12px] font-semibold"><span class="group-data-[state=theme]/sf:hidden">{p.custom}</span><span class="hidden group-data-[state=theme]/sf:inline">{p.theme}</span></span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+    <span class="text-[14px] text-muted"><span class="group-data-[state=theme]/sf:hidden">Same Shopify products, checkout and orders — a storefront that’s only yours.</span><span class="hidden group-data-[state=theme]/sf:inline">Looks like thousands of other stores.</span></span>
+  </div>
+</section>
+
+<!-- difference -->
+<section class="bg-sand">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-11">
+    <div class="flex flex-col gap-4 max-w-[760px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">The difference</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Your store, not someone else’s template.</h2>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-5">
+      <div class="p-8.5 rounded-[30px] bg-white flex flex-col gap-4.5">
+        <span class="text-[22px] font-semibold text-muted">Theme storefront</span>
+        {themeCons.map((c) => (
+          <span class="flex gap-3 items-start text-[16px] leading-[1.45] text-body"><svg class="flex-none mt-[1px] stroke-ash" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"></path></svg>{c}</span>
+        ))}
+      </div>
+      <div class="p-8.5 rounded-[30px] bg-ink text-paper flex flex-col gap-4.5">
+        <span class="text-[22px] font-semibold">Custom storefront <span class="text-coral">by us</span></span>
+        {customPros.map((c) => (
+          <span class="flex gap-3 items-start text-[16px] leading-[1.45]"><svg class="flex-none mt-[1px] stroke-coral" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{c}</span>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- engine -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-12">
+  <div class="flex flex-col gap-4 max-w-[760px]">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">How it works</span>
+    <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Shopify stays the engine.</h2>
+  </div>
+  <div class="flex flex-wrap items-stretch gap-3">
+    {engine.map((e) => (
+      <div class="flex-[1_1_260px] flex items-center gap-3">
+        <div class:list={["flex-1 p-7.5 rounded-[28px] flex flex-col gap-3.5 min-h-65", e.tone]}>
+          <span class="font-mono text-[13px] opacity-70">{e.n}</span>
+          <span class="text-[24px] font-semibold tracking-[-0.025em]">{e.title}</span>
+          <span class="text-[15px] leading-[1.55] opacity-85">{e.text}</span>
+        </div>
+        {e.arrow && (
+          <svg class="flex-none stroke-coral-deep" aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        )}
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- speed -->
+<section class="bg-ink text-paper">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-11">
+    <div class="flex flex-col gap-4 max-w-[760px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-stone">Speed</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Built to feel instant.</h2>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
+      {speed.map((s) => (
+        <div class="p-7 rounded-[26px] bg-ink-2 flex flex-col gap-3">
+          <span class="w-11 h-11 rounded-[14px] bg-coral text-ink flex items-center justify-center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"></path></svg></span>
+          <span class="text-[20px] font-semibold tracking-[-0.02em]">{s.title}</span>
+          <span class="text-[15px] leading-[1.5] text-smoke">{s.text}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- pricing -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-wrap gap-12 items-center" id="pricing">
+  <div class="flex-[1_1_400px] flex flex-col gap-4.5">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Pricing</span>
+    <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Priced to your store.</h2>
+    <p class="m-0 text-[19px] leading-[1.55] text-body">After a short discovery call you get a fixed quote in writing for the design and full build, set up in your own accounts. A small monthly fee covers Client Hub, where you edit the storefront with AI. Your Shopify subscription stays with Shopify.</p>
+  </div>
+  <div class="flex-[1_1_380px] p-9 rounded-[30px] bg-white border border-ink/8 shadow-[0_30px_60px_-40px_color-mix(in_srgb,var(--color-ink)_35%,transparent)] flex flex-col gap-5">
+    <span class="text-[22px] font-semibold">E-commerce Storefront</span>
+    <span class="text-[44px] font-[650] tracking-[-0.05em] leading-none">Custom quote</span>
+    <span class="text-[15px] text-body">Fixed in writing before work starts.</span>
+    <ul class="m-0 pt-5 px-0 pb-0 list-none flex flex-col gap-3 border-t border-t-ink/10 text-[15px]">
+      {incl.map((f) => (
+        <li class="flex gap-2.5 items-start"><svg class="flex-none stroke-coral-deep" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{f}</li>
+      ))}
+    </ul>
+    <a class:list={[btn, "border-0 bg-ink text-white"]} href="/contact">Request a custom quote</a>
+  </div>
+</section>
+
+<Faq items={faqs} eyebrow="FAQ" title="Shopify questions." />
+<CtaBand title="Your store deserves better than a theme." text="Send us your store’s link. We’ll reply with a storefront concept and a written price." />
+</div>
+
+<script>
+  // Storefront demo: "Typical theme" / "Custom by us" switch.
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-sf]").forEach((sf) => {
+      const buttons = sf.querySelectorAll<HTMLButtonElement>("[data-sf-set]");
+      buttons.forEach((b) => {
+        b.addEventListener("click", () => {
+          sf.dataset.state = b.dataset.sfSet;
+          buttons.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+        });
+      });
+    });
+  });
+</script>
+</Layout>

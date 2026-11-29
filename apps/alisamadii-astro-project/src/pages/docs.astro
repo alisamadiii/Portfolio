@@ -1,0 +1,220 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { site } from "../data/site";
+
+const guide = "/docs/client-hub/getting-started";
+
+const icon = {
+  start: "M5 12h14M13 6l6 6-6 6",
+  ai: "M12 3l1.8 4.7L18.5 9.5 13.8 11.3 12 16l-1.8-4.7L5.5 9.5l4.7-1.8z",
+  apps: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  leads: "M3 5h18v14H3zM3.5 6.5l8.5 6 8.5-6",
+  star: "M12 2.5l2.9 6.1 6.6.7-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.7z",
+  gear: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
+  bag: "M5 8h14l-1.2 12H6.2L5 8zM9 8V6.5a3 3 0 0 1 6 0V8",
+  pulse: "M3 12h4l3-8 4 16 3-8h4",
+  steps: "M4 6h16M4 12h10M4 18h6",
+  key: "M15 7a4 4 0 1 1-3.9 5H3v3h3v-3h2",
+  list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
+};
+
+const hub = [
+  { title: "Getting Started with Your Client Hub", icon: icon.start, group: "Client Hub" },
+  { title: "Editing Your Site with AI", icon: icon.ai, group: "Client Hub" },
+  { title: "Apps", icon: icon.apps, group: "Client Hub" },
+  { title: "Leads", icon: icon.leads, group: "Client Hub" },
+  { title: "Google Reviews on your website", icon: icon.star, group: "Client Hub" },
+  { title: "Settings & Account", icon: icon.gear, group: "Client Hub" },
+  { title: "Site Monitor: uptime and website problems", icon: icon.pulse, group: "Client Hub" },
+];
+const food = [
+  { title: "Orders from every delivery app", icon: icon.list, group: "Client Hub · Restaurants" },
+  { title: "Uber Eats orders in Client Hub", icon: icon.bag, group: "Client Hub · Restaurants" },
+  { title: "Connecting your DoorDash store", icon: icon.bag, group: "Client Hub · Restaurants" },
+  { title: "Grubhub orders in Client Hub", icon: icon.bag, group: "Client Hub · Restaurants" },
+];
+const how = [{ title: "How We Work, Step by Step", icon: icon.steps, group: "How we work" }];
+const own = [{ title: "Your Handoff Document", icon: icon.key, group: "Ownership" }];
+
+/** Search index: every guide; with an empty query the first 6 are shown. */
+const allDocs = [...hub, ...food, ...how, ...own];
+
+const popular = ["Editing with AI", "Google Reviews", "Invite your team"];
+
+const groups = [
+  { id: "client-hub", title: "Client Hub", sub: "Your dashboard to edit your site, see messages, reviews and orders.", count: "11 guides", icon: icon.apps, sections: [{ label: "", docs: hub }, { label: "FOR RESTAURANTS", docs: food }] },
+  { id: "how-we-work", title: "How we work", sub: "What happens from the first call to launch day.", count: "1 guide", icon: icon.steps, sections: [{ label: "", docs: how }] },
+  { id: "ownership", title: "Ownership", sub: "What you own, where it lives, and how to take it with you.", count: "1 guide", icon: icon.key, sections: [{ label: "", docs: own }] },
+];
+
+const kbd = "font-mono text-[11px] py-0.5 px-1.5 rounded-[6px] border border-ink/18 border-b-2 bg-white text-body";
+const wrap = "max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)]";
+---
+<Layout page="docs" bodyClass="bg-paper relative" pageType="CollectionPage">
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased relative">
+<!-- docs bar -->
+<div class="border-y border-ink/8 bg-white">
+  <div class:list={[wrap, "flex items-center justify-between gap-4 min-h-14 flex-wrap"]}>
+    <span class="flex items-center gap-2.5 text-[15px] font-semibold"><span class="w-6.5 h-6.5 rounded-[8px] bg-ink text-coral flex items-center justify-center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 8h6M8 12h6"></path></svg></span>Docs</span>
+    <span class="flex gap-4.5 text-[14px] text-muted"><a class="text-inherit no-underline" href="#client-hub">Client Hub</a><a class="text-inherit no-underline" href="#how-we-work">How we work</a><a class="text-inherit no-underline" href="#ownership">Ownership</a><a class="text-ink font-medium no-underline" href={site.links.clientHub}>Open Client Hub ↗</a></span>
+  </div>
+</div>
+
+<!-- hero -->
+<section class:list={[wrap, "pt-18 pb-14 flex flex-col items-center text-center gap-4.5"]}>
+  <span class="font-mono text-[12px] tracking-[.08em] text-muted">DOCS</span>
+  <h1 class="m-0 text-[clamp(44px,5.4vw,76px)] leading-none font-semibold tracking-[-0.05em]">How everything works.</h1>
+  <p class="m-0 text-[18px] leading-[1.55] text-body max-w-[560px]">Plain-language guides to your Client Hub, how we build and hand over your site, and what you own at every step.</p>
+  <button class="[transition:border-color_.2s,box-shadow_.2s] mt-2 w-full max-w-[620px] min-h-15 flex items-center gap-3 pr-3 pl-5 py-0 rounded-[18px] bg-white border-[1.5px] border-ink/14 cursor-pointer text-left hover:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-coral)_20%,transparent)]" type="button" data-search-open>
+    <svg class="text-muted" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4-4"></path></svg>
+    <span class="flex-1 text-[16px] text-faint">Search the docs — “reviews”, “DoorDash”, “invite”…</span>
+    <kbd class={kbd}>⌘ K</kbd>
+  </button>
+  <div class="flex flex-wrap gap-2 justify-center text-[13px] text-muted">
+    <span>Popular:</span>
+    {popular.map((p) => (
+      <a class="py-1 px-2.5 rounded-full bg-sand no-underline text-ink" href={guide}>{p}</a>
+    ))}
+  </div>
+</section>
+
+<!-- start here -->
+<section class:list={[wrap, "pb-10"]}>
+  <a class="[transition:box-shadow_.3s,transform_.3s] flex flex-wrap items-center gap-5 py-6 px-7 rounded-[24px] bg-ink text-paper no-underline hover:shadow-[0_24px_48px_-30px_color-mix(in_srgb,var(--color-ink)_35%,transparent)]" href={guide}>
+    <span class="w-13 h-13 rounded-[16px] bg-coral text-ink flex items-center justify-center flex-none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={icon.start}></path></svg></span>
+    <span class="flex-[1_1_300px] flex flex-col gap-1"><span class="font-mono text-[11px] tracking-[.08em] text-coral-soft">NEW HERE? START HERE</span><span class="text-[22px] font-semibold tracking-[-0.02em]">Getting Started with Your Client Hub</span><span class="text-[14px] text-smoke">Sign in, find your way around, and invite your team — in about 4 minutes.</span></span>
+    <span class="text-[15px] font-medium text-coral">Read guide →</span>
+  </a>
+</section>
+
+<!-- groups -->
+<section class:list={[wrap, "pb-24 flex flex-col gap-5"]}>
+  {groups.map((g) => (
+    <div class="[transition:box-shadow_.3s,transform_.3s] p-6.5 rounded-[26px] bg-sand flex flex-wrap gap-6 hover:shadow-[0_24px_48px_-30px_color-mix(in_srgb,var(--color-ink)_35%,transparent)]" id={g.id}>
+      <div class="flex-[1_1_240px] max-w-[320px] flex flex-col gap-2.5">
+        <span class="w-12 h-12 rounded-[14px] bg-white flex items-center justify-center"><svg class="text-ink" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={g.icon}></path></svg></span>
+        <h2 class="m-0 text-[26px] font-semibold tracking-[-0.03em]">{g.title}</h2>
+        <span class="text-[15px] leading-[1.5] text-body">{g.sub}</span>
+        <span class="font-mono text-[12px] text-muted">{g.count}</span>
+      </div>
+      <div class="flex-[999_1_460px] flex flex-col gap-4.5">
+        {g.sections.map((sec) => (
+          <div class="flex flex-col gap-2">
+            {sec.label && <span class="font-mono text-[11px] tracking-[.08em] text-muted pl-1">{sec.label}</span>}
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-2">
+              {sec.docs.map((d) => (
+                <a class="[transition:background-color_.2s,border-color_.2s,transform_.2s] flex items-center gap-3 py-3.5 px-4 rounded-[14px] bg-white/55 border border-transparent no-underline text-ink hover:[transform:translateX(3px)]" href={guide}>
+                  <span class="w-8 h-8 rounded-[9px] bg-white flex items-center justify-center flex-none"><svg class="text-coral-deep" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={d.icon}></path></svg></span>
+                  <span class="flex-1 text-[15px] font-medium leading-[1.3]">{d.title}</span>
+                  <span class="text-faint" aria-hidden="true">→</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  ))}
+</section>
+
+<!-- help -->
+<section class:list={[wrap, "pb-26"]}>
+  <div class="flex flex-wrap gap-5 items-center justify-between py-6.5 px-7.5 rounded-[24px] bg-white border border-ink/8">
+    <span class="flex flex-col gap-1"><span class="text-[20px] font-semibold">Can’t find what you need?</span><span class="text-[15px] text-body">Use <strong>Contact support</strong> in your Client Hub sidebar, or email us.</span></span>
+    <span class="flex gap-2.5 flex-wrap">
+      <a class="inline-flex items-center min-h-12 px-5 rounded-full bg-ink text-white no-underline text-[15px] font-medium" href={`mailto:${site.email}`}>{site.email}</a>
+      <a class="text-ink inline-flex items-center min-h-12 px-5 rounded-full border border-ink/16 no-underline text-[15px] font-medium hover:text-black" href={site.tel}>{site.phone}</a>
+    </span>
+  </div>
+</section>
+</div>
+
+<!-- search overlay (covers the whole page, like the design: body is the positioning box) -->
+<div class="[&[hidden]]:hidden font-sans text-ink antialiased animate-[docs-fade_.2s_ease-out_both] absolute inset-0 bg-ink/45 z-20 flex justify-center pt-30 px-5" data-search hidden>
+  <button class="absolute inset-0 bg-transparent border-0 cursor-default" type="button" aria-label="Close search" data-search-close></button>
+  <div class="animate-[docs-drop_.28s_cubic-bezier(.2,.75,.2,1)_both] relative w-full max-w-[640px] h-fit rounded-[22px] bg-white shadow-[0_40px_80px_-30px_color-mix(in_srgb,var(--color-black)_50%,transparent)] overflow-hidden" role="dialog" aria-label="Search docs">
+    <div class="flex items-center gap-3 px-4.5 border-b border-ink/8">
+      <svg class="text-muted" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4-4"></path></svg>
+      <label class="absolute w-[1px] h-[1px] overflow-hidden [clip:rect(0_0_0_0)]" for="dq">Search docs</label>
+      <input class="focus:outline-none flex-1 min-h-15.5 border-0 bg-transparent text-[17px]" id="dq" type="search" autocomplete="off" placeholder="Search the docs…" data-search-input />
+      <kbd class={kbd}>esc</kbd>
+    </div>
+    <div class="max-h-[380px] overflow-y-auto p-2">
+      {allDocs.map((r, i) => (
+        <a class="group [&[hidden]]:hidden [transition:background-color_.15s] flex items-center gap-3 py-3 px-3.5 rounded-[12px] no-underline text-ink data-[active]:bg-tint" href={guide} data-result={`${r.title} ${r.group}`.toLowerCase()} data-active={i === 0 ? "" : undefined} hidden={i >= 6}>
+          <span class="w-7.5 h-7.5 rounded-[8px] bg-sand flex items-center justify-center flex-none"><svg class="text-coral-deep" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon}></path></svg></span>
+          <span class="flex-1 flex flex-col gap-[1px]"><span class="text-[15px] font-medium">{r.title}</span><span class="font-mono text-[11px] text-faint">{r.group}</span></span>
+          <kbd class:list={[kbd, "hidden group-data-[active]:inline"]}>↵</kbd>
+        </a>
+      ))}
+      <div class="p-7 text-center text-[15px] text-muted" data-search-none hidden>No guides match “<span data-search-q></span>”. Try “reviews” or “orders”.</div>
+    </div>
+    <div class="flex gap-4 py-3 px-4.5 border-t border-ink/8 bg-paper text-[12px] text-muted flex-wrap">
+      <span><kbd class={kbd}>↑</kbd> <kbd class={kbd}>↓</kbd> navigate</span><span><kbd class={kbd}>↵</kbd> open</span><span><kbd class={kbd}>esc</kbd> close</span><span class="font-mono ml-auto">Index rebuilt on every deploy</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const overlay = document.querySelector<HTMLElement>("[data-search]");
+    const input = document.querySelector<HTMLInputElement>("[data-search-input]");
+    if (!overlay || !input) return;
+    const results = [...overlay.querySelectorAll<HTMLAnchorElement>("[data-result]")];
+    const none = overlay.querySelector<HTMLElement>("[data-search-none]")!;
+    const qOut = overlay.querySelector<HTMLElement>("[data-search-q]")!;
+    const ac = new AbortController();
+    const { signal } = ac;
+    let shown: HTMLAnchorElement[] = [];
+    let sel = 0;
+
+    const highlight = () => {
+      results.forEach((r) => r.toggleAttribute("data-active", r === shown[sel]));
+      shown[sel]?.scrollIntoView({ block: "nearest" });
+    };
+    const filter = () => {
+      const q = input.value.trim().toLowerCase();
+      let n = 0;
+      shown = results.filter((r) => {
+        const hit = q ? r.dataset.result!.includes(q) : n++ < 6;
+        r.hidden = !hit;
+        return hit;
+      });
+      sel = 0;
+      qOut.textContent = input.value;
+      none.hidden = shown.length > 0;
+      highlight();
+    };
+    const open = () => {
+      input.value = "";
+      filter();
+      overlay.hidden = false;
+      input.focus();
+    };
+    const close = () => { overlay.hidden = true; };
+
+    document.querySelector("[data-search-open]")?.addEventListener("click", open, { signal });
+    overlay.querySelector("[data-search-close]")?.addEventListener("click", close, { signal });
+    input.addEventListener("input", filter, { signal });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); highlight(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(sel - 1, 0); highlight(); }
+      else if (e.key === "Enter") { e.preventDefault(); shown[sel]?.click(); }
+    }, { signal });
+
+    // ⌘K / Ctrl+K and "/" open the search from anywhere on the page.
+    document.addEventListener("keydown", (e) => {
+      const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
+      const shortcut = ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing);
+      if (!shortcut) return;
+      e.preventDefault();
+      if (!overlay.hidden) { input.focus(); return; }
+      scrollTo({ top: 0 });
+      open();
+    }, { signal });
+
+    document.addEventListener("astro:before-swap", () => ac.abort(), { once: true });
+  });
+</script>
+</Layout>

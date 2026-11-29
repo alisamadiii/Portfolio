@@ -1,0 +1,161 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Faq from "../components/Faq.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { serviceSchema } from "../data/seo";
+import { seo } from "../data/site";
+
+const schema = [
+  serviceSchema({ name: "Managed email newsletter", description: seo.pages.newsletter.description, path: "/newsletter" }),
+];
+
+const perks = ["Your own domain", "Your own brand", "Flat monthly quote", "You own the list"];
+const bars = [{ label: "Delivered", w: "96%" }, { label: "Opened", w: "58%" }, { label: "Clicked", w: "24%" }];
+const steps = [
+  { n: "1", title: "Set up on your domain", text: "Add your logo, colors and address. We verify email authentication, import your contacts and build branded templates." },
+  { n: "2", title: "Write — or hand it off", text: "The editor is simple enough that a monthly update takes minutes. Or send us the news and we write, design and send it." },
+  { n: "3", title: "Customers come back", text: "Offers, events and reminders land in inboxes you control. Opens and clicks show what brings people back." }
+];
+const feats = [
+  { title: "See what’s working", text: "Delivered, opened and clicked for every send — with early warnings on bounces and complaints.", icon: "M4 19V9M10 19V5M16 19v-7M22 19H2" },
+  { title: "Write like a doc", text: "A clean editor that feels like writing in a document.", icon: "M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h5" },
+  { title: "Send in minutes", text: "Pick a template, write, preview, send.", icon: "M3 11l18-8-8 18-2-8-8-2z" },
+  { title: "Your customers, organized", text: "One clean list you can sort, tag and export.", icon: "M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1a3 3 0 0 0-2-2.8M4 19v-1a3 3 0 0 1 2-2.8" },
+  { title: "From your own domain", text: "No shared address, no platform logo in your footer.", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z" },
+  { title: "Every email, tracked", text: "See every send and every result in Client Hub.", icon: "M3 12l4 4L17 6M13 16l2 2 6-6" }
+];
+const diy = ["Cost rises with every contact you add", "You design templates and fight the editor", "Shared sending address and their logo in your footer", "You handle deliverability, list cleanup and setup"];
+const managed = ["One flat quote as your list grows", "Your domain and branded templates, set up for you", "We handle deliverability, suppressions and upkeep", "Writing and sending done for you — if you want", "Export your list any time"];
+const faqs = [
+  { q: "What does it cost?", a: "A flat monthly amount quoted for your business — never per contact. You get the price in writing before you commit." },
+  { q: "Do I have to write it myself?", a: "No. The editor is simple, or we can write, design and send it from your news." },
+  { q: "Can I bring my existing contacts?", a: "Yes. Spreadsheets, exports from other tools and loyalty-card emails can be imported and cleaned during setup." },
+  { q: "Is this just Mailchimp under the hood?", a: "No. It’s a private platform we run, branded for your business and sending from your domain — no third-party logo or shared address." },
+  { q: "Who owns the subscriber list?", a: "You do. Export it with one click, and it stays yours even if you cancel." }
+];
+
+const btn = "inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium cursor-pointer [transition:transform_.2s] hover:[transform:translateY(-1px)]";
+---
+<Layout page="newsletter" bodyClass="bg-paper" schema={schema}>
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- hero -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-14 pb-26 flex flex-wrap gap-14 items-center">
+  <div class="flex-[1_1_460px] flex flex-col gap-6 items-start">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Managed newsletter</span>
+    <h1 class="m-0 text-[clamp(44px,5.2vw,76px)] leading-none font-semibold tracking-[-0.045em]">Stay in touch with your customers.</h1>
+    <p class="m-0 text-[19px] leading-[1.55] text-body">Branded emails sent from your own domain. Write an issue in minutes — or send us the news and we write, design and send it for you.</p>
+    <div class="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2.5 w-full max-w-[460px]">
+      {perks.map((p) => (
+        <span class="flex items-center gap-2.5 py-3 px-3.5 rounded-[14px] bg-white border border-ink/8 text-[14px] font-medium"><svg class="stroke-coral-deep" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{p}</span>
+      ))}
+    </div>
+    <div class="flex gap-3 flex-wrap">
+      <a class:list={[btn, "border-0 bg-ink text-white"]} href="/contact">Get a quote</a>
+      <a class:list={[btn, "border border-ink/16 text-ink"]} href="#how">See how it works</a>
+    </div>
+  </div>
+
+  <!-- email mock -->
+  <div class="flex-[1_1_460px] relative flex justify-center pt-5 px-0 pb-10">
+    <div class="w-full max-w-[440px] rounded-[26px] bg-white shadow-[0_40px_80px_-40px_color-mix(in_srgb,var(--color-ink)_45%,transparent)] overflow-hidden border border-ink/8">
+      <div class="py-4 px-5 border-b border-b-ink/8 flex items-center gap-3">
+        <span class="w-10 h-10 rounded-[50%] bg-glaze-pink text-white flex items-center justify-center font-bold">G</span>
+        <span class="flex flex-col gap-0.5 min-w-[0]"><span class="text-[14px] font-semibold">Glaze &amp; Co.</span><span class="text-[12px] text-muted">hello@glazeandco.com</span></span>
+        <span class="ml-auto inline-flex items-center gap-1.5 font-mono text-[10px] py-[5px] px-2 rounded-[6px] bg-handy-ok text-handy-ok-ink">SPF · DKIM · DMARC</span>
+      </div>
+      <div class="p-5.5 flex flex-col gap-3.5 bg-glaze-paper">
+        <div class="rounded-[18px] bg-glaze-yellow h-37.5 flex items-center justify-center"><span class="w-23 h-23 rounded-[50%] border-[30px] border-glaze-pink box-border"></span></div>
+        <span class="text-[24px] font-[650] tracking-[-0.035em] text-glaze-ink leading-[1.1]">Pumpkin spice is back this Saturday.</span>
+        <span class="text-[14px] leading-[1.5] text-glaze-muted">First 50 boxes get a free coffee. Show this email at the counter.</span>
+        <span class="self-start text-[13px] font-semibold py-2.5 px-4.5 rounded-full bg-glaze-pink text-white">Pre-order a box</span>
+      </div>
+    </div>
+    <div class="animate-[newsletter-float_6s_ease-in-out_infinite] absolute left-0 bottom-0 py-4 px-4.5 rounded-[20px] bg-ink text-paper flex flex-col gap-2.5 w-55 shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-black)_50%,transparent)]">
+      <span class="font-mono text-[11px] text-stone">THIS SEND</span>
+      {bars.map((b) => (
+        <span class="flex flex-col gap-[5px]"><span class="text-[12px]">{b.label}</span><span class="h-1.5 rounded-[6px] bg-paper/12"><span class="block h-full w-(--w) rounded-[6px] bg-coral" style={`--w: ${b.w}`}></span></span></span>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- how -->
+<section class="bg-sand" id="how">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-12">
+    <div class="flex flex-col gap-4 max-w-[760px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">How it works</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Three steps — most of them ours.</h2>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
+      {steps.map((s) => (
+        <div class="flex flex-col gap-4 p-7.5 bg-white rounded-[28px]">
+          <span class="text-[64px] font-[650] tracking-[-0.06em] leading-[.9] text-coral">{s.n}</span>
+          <span class="text-[24px] font-semibold tracking-[-0.025em]">{s.title}</span>
+          <span class="text-[16px] leading-[1.55] text-body">{s.text}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- features -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-11">
+  <div class="flex flex-col gap-4 max-w-[760px]">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Feature tour</span>
+    <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Simple enough to actually use.</h2>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
+    {feats.map((f) => (
+      <div class="p-7 rounded-[26px] bg-white border border-ink/8 flex flex-col gap-3.5 min-h-45">
+        <span class="w-12 h-12 rounded-[14px] bg-tint flex items-center justify-center"><svg class="stroke-ink" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={f.icon}></path></svg></span>
+        <span class="text-[20px] font-semibold tracking-[-0.02em]">{f.title}</span>
+        <span class="text-[15px] leading-[1.5] text-body">{f.text}</span>
+      </div>
+      ))}
+  </div>
+</section>
+
+<!-- compare -->
+<section class="bg-ink text-paper">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-col gap-11">
+    <div class="flex flex-col gap-4 max-w-[820px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-stone">Why managed</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">The simplest way for a business to own its audience.</h2>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-5">
+      <div class="p-8.5 rounded-[30px] bg-ink-2 flex flex-col gap-4.5">
+        <span class="text-[22px] font-semibold text-stone">DIY email platforms</span>
+        {diy.map((c) => (
+          <span class="flex gap-3 text-[16px] leading-[1.45] text-smoke"><svg class="flex-none mt-[1px] stroke-faint" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"></path></svg>{c}</span>
+      ))}
+      </div>
+      <div class="p-8.5 rounded-[30px] bg-coral text-ink flex flex-col gap-4.5">
+        <span class="text-[22px] font-semibold">Managed newsletter</span>
+        {managed.map((c) => (
+          <span class="flex gap-3 text-[16px] leading-[1.45]"><svg class="flex-none mt-[1px] stroke-ink" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{c}</span>
+      ))}
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-4 py-5.5 px-6.5 rounded-[24px] border border-paper/14">
+      <span class="text-[16px] text-linen">Building a website with us? Sign-ups on your site flow straight into your list.</span>
+      <a class="text-coral font-medium min-h-11 inline-flex items-center" href="/">See websites →</a>
+    </div>
+  </div>
+</section>
+
+<!-- quote -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26">
+  <div class="flex flex-wrap gap-10 items-center p-[clamp(28px,4vw,48px)] rounded-[32px] bg-white border border-ink/8">
+    <div class="flex-[1_1_420px] flex flex-col gap-3.5">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Pricing</span>
+      <span class="text-[clamp(30px,3.4vw,44px)] font-semibold tracking-[-0.04em] leading-[1.05]">One flat monthly quote. Never per contact.</span>
+      <span class="text-[16px] leading-[1.55] text-body">Send us your business name and roughly how many customer emails you have. You’ll get the price in writing before you commit.</span>
+    </div>
+    <a class:list={[btn, "border-0 bg-ink text-white"]} href="/contact">Get a newsletter quote</a>
+  </div>
+</section>
+
+<Faq items={faqs} eyebrow="FAQ" title="Newsletter questions." />
+<CtaBand title="Your customers’ inboxes are waiting." text="Tell us about your business and your list. We’ll set it up on your domain and send the first issue with you." />
+</div>
+</Layout>

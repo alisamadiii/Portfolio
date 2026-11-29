@@ -1,0 +1,36 @@
+---
+interface Props {
+  title: string;
+  dek: string;
+  date: string;
+  read: string;
+  /** Big word on the cover */
+  mark: string;
+  /** Cover colors as full utility classes */
+  bg?: string;
+  ink?: string;
+  ring?: string;
+}
+const { title, dek, date, read, mark, bg = "bg-coral", ink = "text-ink", ring = "border-white/25" } = Astro.props;
+---
+<header class="w-full font-sans text-ink">
+  <div class="max-w-[1440px] mx-auto pt-10 px-[clamp(20px,4vw,40px)] pb-14 box-border flex flex-col gap-10">
+    <div class="max-w-[920px] flex flex-col gap-5.5">
+      <a class="self-start inline-flex items-center gap-2 min-h-10 pr-3.5 pl-2.5 rounded-full bg-sand text-ink no-underline text-[14px]" href="/blog">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>All posts
+      </a>
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">{date} · {read} read</span>
+      <h1 class="m-0 text-[clamp(40px,5.4vw,80px)] leading-none font-semibold tracking-[-0.05em]">{title}</h1>
+      <p class="m-0 text-[20px] leading-[1.55] text-body max-w-[720px]">{dek}</p>
+      <div class="flex items-center gap-3 pt-1">
+        <span class="w-11 h-11 rounded-[50%] bg-ink text-coral flex items-center justify-center font-bold text-[15px]">AS</span>
+        <span class="flex flex-col gap-0.5"><span class="text-[15px] font-semibold">Ali Samadi</span><span class="text-[13px] text-muted">Web developer &amp; founder, Ali Samadi Agency</span></span>
+      </div>
+    </div>
+    <div class:list={["relative h-[clamp(240px,30vw,420px)] rounded-[36px] overflow-hidden flex items-center justify-center", bg]} aria-hidden="true">
+      <span class:list={["text-[clamp(80px,13vw,200px)] font-bold tracking-[-0.07em] leading-none", ink]}>{mark}</span>
+      <span class:list={["absolute -right-22.5 -bottom-27.5 w-95 h-95 rounded-[50%] border-[64px] border-solid", ring]}></span>
+      <span class:list={["absolute -left-15 -top-20 w-55 h-55 rounded-[50%] opacity-60 border-[40px] border-solid", ring]}></span>
+    </div>
+  </div>
+</header>

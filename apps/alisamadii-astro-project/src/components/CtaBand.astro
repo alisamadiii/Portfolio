@@ -1,0 +1,42 @@
+---
+import { site } from "../data/site";
+
+interface Props {
+  title?: string;
+  text?: string;
+  /** Background as a full utility class, e.g. "bg-coral" or "bg-barber-gold" */
+  bg?: string;
+}
+const {
+  title = "Let’s build your website.",
+  text = "Free 20-minute call. You get a plan and a written quote — usually the same day.",
+  bg = "bg-coral",
+} = Astro.props;
+---
+<section class="w-full font-sans text-ink">
+  <div class="max-w-[1440px] mx-auto pt-0 px-[clamp(20px,4vw,40px)] pb-26 box-border">
+    <div class:list={["flex flex-wrap gap-10 items-end justify-between p-[clamp(28px,5vw,64px)] rounded-[36px] relative overflow-hidden", bg]}>
+      <div class="absolute -right-20 -top-20 w-80 h-80 rounded-[50%] border-[56px] border-white/18" aria-hidden="true"></div>
+      <div class="flex-[1_1_460px] flex flex-col gap-5 relative">
+        <h2 class="m-0 text-[clamp(40px,5.4vw,80px)] leading-[.96] font-[650] tracking-[-0.05em]">{title}</h2>
+        <p class="m-0 text-[18px] leading-[1.55] max-w-[480px]">{text}</p>
+        <div class="flex gap-3 flex-wrap pt-1.5">
+          <a class="inline-flex items-center gap-2.5 min-h-14 px-7 bg-ink text-white rounded-full no-underline text-[16px] font-medium" href={site.cta.href}>{site.cta.label}
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+          </a>
+          <a class="inline-flex items-center min-h-14 px-6.5 bg-white/55 text-ink rounded-full no-underline text-[16px] font-medium" href={site.tel}>Call {site.phone}</a>
+        </div>
+      </div>
+      <div class="flex-[0_1_340px] flex flex-col gap-2.5 relative">
+        <a class="flex items-center gap-3.5 py-3.5 px-4.5 bg-white/60 rounded-[18px] no-underline text-ink" href={site.tel}>
+          <span class="w-10 h-10 rounded-[50%] bg-ink text-white flex items-center justify-center flex-none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg></span>
+          <span class="flex flex-col gap-0.5"><span class="text-[13px] opacity-75">Call or text</span><span class="text-[17px] font-semibold">{site.phone}</span></span>
+        </a>
+        <a class="flex items-center gap-3.5 py-3.5 px-4.5 bg-white/60 rounded-[18px] no-underline text-ink" href={`mailto:${site.email}`}>
+          <span class="w-10 h-10 rounded-[50%] bg-ink text-white flex items-center justify-center flex-none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3.5 6.5l8.5 6 8.5-6"></path></svg></span>
+          <span class="flex flex-col gap-0.5"><span class="text-[13px] opacity-75">Email · reply within a day</span><span class="text-[17px] font-semibold">{site.email}</span></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

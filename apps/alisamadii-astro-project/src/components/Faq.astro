@@ -1,0 +1,59 @@
+---
+import { site } from "../data/site";
+import { faqSchema, ldJson } from "../data/seo";
+
+export type FaqItem = { q: string; a: string };
+interface Props {
+  items: FaqItem[];
+  title?: string;
+  eyebrow?: string;
+}
+const { items, title = "Questions, answered.", eyebrow = "FAQ" } = Astro.props;
+const schema = ldJson(faqSchema(items));
+---
+<section class="w-full font-sans text-ink" data-faq>
+  <div class="max-w-[1440px] mx-auto pt-0 px-[clamp(20px,4vw,40px)] pb-26 box-border flex flex-wrap gap-12">
+    <div class="flex-[1_1_320px] flex flex-col gap-4.5 items-start">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">{eyebrow}</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">{title}</h2>
+      <p class="m-0 text-[17px] leading-[1.55] text-body max-w-[360px]">Still unsure? A 20-minute call usually clears it up.</p>
+      <a class="inline-flex items-center min-h-12 px-5.5 rounded-full border border-ink/16 no-underline text-ink text-[15px] font-medium" href={site.tel}>Call {site.phone}</a>
+    </div>
+    <div class="flex-[999_1_560px] flex flex-col">
+      {items.map((f, i) => (
+        <div class="group/faq border-b border-ink/12" data-faq-item data-open={i === 0 ? "" : undefined}>
+          <button class="w-full min-h-18 flex items-center justify-between gap-6 bg-transparent border-0 py-5 px-0 cursor-pointer text-left text-inherit text-[19px] font-medium tracking-[-0.015em]" type="button" aria-expanded={i === 0 ? "true" : "false"}>
+            <span>{f.q}</span>
+            <span class="flex-none w-9 h-9 rounded-[50%] flex items-center justify-center bg-chip-2 text-ink group-data-open/faq:bg-ink group-data-open/faq:text-white">
+              <svg class="[transition:transform_.3s] group-data-open/faq:[transform:rotate(180deg)]" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+            </span>
+          </button>
+          <p class="hidden group-data-open/faq:block m-0 pr-15 pb-6 text-[16px] leading-[1.6] text-body">{f.a}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+  <script type="application/ld+json" is:inline set:html={schema} />
+</section>
+
+<script>
+  // One answer open at a time; clicking the open one closes it.
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-faq]").forEach((faq) => {
+      const items = [...faq.querySelectorAll<HTMLElement>("[data-faq-item]")];
+      items.forEach((item) => {
+        item.querySelector("button")?.addEventListener("click", () => {
+          const wasOpen = item.hasAttribute("data-open");
+          items.forEach((other) => {
+            other.removeAttribute("data-open");
+            other.querySelector("button")?.setAttribute("aria-expanded", "false");
+          });
+          if (!wasOpen) {
+            item.setAttribute("data-open", "");
+            item.querySelector("button")?.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+    });
+  });
+</script>

@@ -1,0 +1,289 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import StepForm from "../../components/StepForm.tsx";
+import { site } from "../../data/site";
+import { breadcrumbSchema } from "../../data/seo";
+
+const path = "/showcase/jose-artigas-handyman-services--ChIJaVer_JnN5YgR0XOdaqClZD8";
+
+// Opening hours, index 0 = Sunday: [day, opens, closes (24h decimal), label]
+const hoursData: [string, number, number, string][] = [
+  ["Sunday", 10, 14.5, "10:00 AM – 2:30 PM"],
+  ["Monday", 9, 19, "9:00 AM – 7:00 PM"],
+  ["Tuesday", 9, 19, "9:00 AM – 7:00 PM"],
+  ["Wednesday", 9, 19, "9:00 AM – 7:00 PM"],
+  ["Thursday", 9, 19, "9:00 AM – 7:00 PM"],
+  ["Friday", 9, 19, "9:00 AM – 7:00 PM"],
+  ["Saturday", 9, 19, "9:00 AM – 7:00 PM"],
+];
+const order = [1, 2, 3, 4, 5, 6, 0];
+// Build-time fallback; the script below recomputes "today" in the visitor's browser.
+const now = new Date();
+const today = now.getDay();
+const hourNow = now.getHours() + now.getMinutes() / 60;
+const isOpen = hourNow >= hoursData[today][1] && hourNow < hoursData[today][2];
+const openText = `${isOpen ? "Open now" : "Closed now"} · ${hoursData[today][0]} ${hoursData[today][3]}`;
+
+const views = [
+  { label: "Desktop", key: "desktop", icon: "M3 4h18v12H3zM8 20h8M12 16v4" },
+  { label: "Mobile", key: "mobile", icon: "M7 2.5h10v19H7zM11 18.5h2" },
+];
+const playIcon = "M8 5.5v13l11-6.5z";
+const pauseIcon = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
+
+const formCfg = {
+  steps: [
+    { label: "You", title: "Nice to meet you.", titleNamed: "Hi {first}!", sub: "How can we reach you?", next: "Next", fields: [
+      { key: "name", label: "Your name", required: true, auto: "name", placeholder: "Jane Smith" },
+      { key: "email", label: "Email", type: "email", required: true, auto: "email", placeholder: "you@business.com" },
+      { key: "phone", label: "Phone", type: "tel", optional: true, auto: "tel", placeholder: "(904) 555-0123" },
+    ] },
+    { label: "Your site", title: "A couple of quick picks.", titleNamed: "Thanks, {first}! A couple of quick picks.", sub: "Both are optional.", next: "Next",
+      chips: { label: "Best time to call", options: ["Morning", "Afternoon", "Evening"] },
+      cards: { label: "Anything you’d change?", options: [
+        { label: "Photos", sub: "Use my own photos", icon: "M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4" },
+        { label: "Colors", sub: "Match my brand", icon: "M12 21a9 9 0 1 1 9-9c0 2-2 3-4 3h-2a2 2 0 0 0-1 3.7A2 2 0 0 1 12 21zM7.5 11h.01M12 7.5h.01M16.5 11h.01" },
+        { label: "Services", sub: "Add or remove some", icon: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" },
+        { label: "Wording", sub: "Reword a few things", icon: "M4 6h16M4 12h10M4 18h7" },
+        { label: "Looks perfect", sub: "Ship it as is", icon: "M5 12.5l4.5 4.5L19 7.5" },
+      ] } },
+    { label: "Send", title: "Anything else?", sub: "Totally optional.", next: "Request this website", fields: [
+      { key: "msg", label: "Message", area: true, optional: true, placeholder: "Anything you’d like changed?" },
+    ] },
+  ],
+  done: { title: "Request received!", text: "Thanks, {first} — we’ll reach out about your new website.", steps: [["Received", "Your request is in."], ["We reach out", "To talk next steps — usually within a day."], ["You get a written quote", "Before your site goes live."]] as [string, string][] },
+};
+
+// More previews: full static theme classes per item.
+const more = [
+  { name: "PBA Remodeling", meta: "Remodeler · FL 32257", bg: "bg-msamadi", ink: "text-msamadi-ink" },
+  { name: "Island Breeze Restaurant & Lounge", meta: "Jamaican restaurant · FL 32208", bg: "bg-art-green-200", ink: "text-art-green-900" },
+  { name: "No Name Barbershop", meta: "Barber shop · FL 32210", bg: "bg-ink-3", ink: "text-barber-paper" },
+];
+
+const schema = [breadcrumbSchema([{ name: "Showcase", path: "/showcase" }, { name: "Jose Artigas, Handyman Services INC", path }])];
+const btn = "inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium cursor-pointer [transition:transform_.2s] hover:[transform:translateY(-1px)]";
+const playBtn = "[transition:transform_.25s] animate-[showcase-item-ring_2.2s_ease-out_infinite] absolute left-[50%] top-[50%] rounded-[50%] border-0 bg-white cursor-pointer flex items-center justify-center motion-reduce:animate-[none] hover:[transform:scale(1.08)]";
+const stripes = "[background:repeating-linear-gradient(45deg,var(--color-device-handy)_0_10px,var(--color-device-handy-2)_10px_20px)] flex items-center justify-center text-handy-faint font-mono text-[11px]";
+---
+<Layout page="showcase-item" nav="Showcase" bodyClass="bg-paper" schema={schema}>
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- title -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-8 pb-10 flex flex-col gap-5">
+  <a class="text-ink self-start inline-flex items-center gap-2 min-h-10 pr-3.5 pl-2.5 py-0 rounded-full bg-sand no-underline text-[14px] hover:text-black" href="/showcase">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>All showcase websites
+  </a>
+  <div class="flex flex-wrap gap-7 items-end justify-between">
+    <div class="flex-[1_1_640px] flex flex-col gap-4">
+      <span class="flex flex-wrap gap-2 items-center">
+        <span class="font-mono text-[12px] tracking-[.04em] py-1.5 px-2.5 rounded-full bg-white border border-ink/12">Handyman · FL 32258, USA</span>
+        <span class="font-mono text-[11px] tracking-[.08em] py-1.5 px-2.5 rounded-full bg-ink text-coral">SAMPLE PREVIEW</span>
+      </span>
+      <h1 class="m-0 text-[clamp(40px,5vw,72px)] leading-none font-semibold tracking-[-0.05em]">A new website for <span class="text-coral-deep">Jose Artigas, Handyman Services INC.</span></h1>
+    </div>
+    <div class="flex gap-2.5 flex-wrap">
+      <a class={`${btn} border-0 bg-ink text-white`} href="#request">Request this website</a>
+      <a class={`${btn} border border-ink/16 text-ink`} href={site.links.booking}>Book a meeting</a>
+    </div>
+  </div>
+</section>
+
+<!-- player -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-18" data-player>
+  <div class="rounded-[36px] bg-handy-paper p-[clamp(20px,4vw,48px)] flex flex-col items-center gap-6 relative overflow-hidden">
+    <div class="absolute -right-20 -top-20 w-75 h-75 rounded-[50%] border-[54px] border-handy-yellow/35" aria-hidden="true"></div>
+    <div class="relative inline-flex p-[5px] gap-1 rounded-full bg-white shadow-[0_10px_30px_-18px_color-mix(in_srgb,var(--color-ink)_40%,transparent)]" role="group" aria-label="Preview size">
+      {views.map((v) => {
+        const on = v.key === "desktop";
+        return (
+          <button class="[transition:background-color_.25s,color_.25s,border-color_.25s] min-h-11 py-0 px-4.5 border-0 rounded-full cursor-pointer text-[14px] font-medium inline-flex items-center gap-2 bg-transparent text-ink data-[state=on]:bg-ink data-[state=on]:text-white" type="button" data-view={v.key} data-state={on ? "on" : "off"} aria-pressed={on ? "true" : "false"}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={v.icon}></path></svg>{v.label}</button>
+        );
+      })}
+    </div>
+
+    <!-- desktop frame -->
+    <div class="animate-[showcase-item-swap_.45s_cubic-bezier(.2,.75,.2,1)_both] relative w-full max-w-[900px] motion-reduce:animate-[none] [&[hidden]]:hidden" data-frame="desktop">
+      <div class="bg-device-dark rounded-t-[22px] rounded-b-[8px] pt-3.5 px-3.5 pb-4.5 shadow-[0_50px_80px_-40px_color-mix(in_srgb,var(--color-black)_55%,transparent)]">
+        <div class="aspect-[16/10] rounded-[8px] overflow-hidden relative bg-handy">
+          <div class="absolute inset-0 flex flex-col" aria-hidden="true">
+            <div class="flex justify-between items-center py-[3%] px-[5%] text-white text-[clamp(9px,1.3vw,14px)] font-bold">Jose Artigas Handyman<span class="py-[.6em] px-[1.2em] rounded-full bg-handy-yellow text-handy">Get an estimate</span></div>
+            <div class="flex-1 grid grid-cols-[1.1fr_.9fr] gap-[4%] pt-0 px-[5%] pb-[5%] items-center">
+              <div class="flex flex-col gap-[.8em] text-white text-[clamp(9px,1.3vw,14px)]">
+                <span class="text-[2.6em] font-bold tracking-[-0.04em] leading-none">Repairs done right, around Jacksonville.</span>
+                <span class="opacity-70">Drywall · doors · fences · remodels</span>
+              </div>
+              <div class={`h-[80%] rounded-[12px] ${stripes}`}>[ preview.mp4 ]</div>
+            </div>
+          </div>
+          <button class={`${playBtn} -mt-10 -ml-10 w-20 h-20`} type="button" data-play aria-label="Play preview video">
+            <svg class="fill-ink" aria-hidden="true" width="28" height="28" viewBox="0 0 24 24"><path d={playIcon}></path></svg>
+          </button>
+        </div>
+      </div>
+      <div class="h-4 mx-[-4%] [background:linear-gradient(180deg,var(--color-device-light-2),var(--color-device-mid-3))] rounded-t-none rounded-b-[22px]"></div>
+    </div>
+
+    <!-- mobile frame -->
+    <div class="animate-[showcase-item-swap_.45s_cubic-bezier(.2,.75,.2,1)_both] relative w-75 aspect-[9/19] rounded-[46px] bg-device-dark p-2.5 shadow-[0_50px_80px_-40px_color-mix(in_srgb,var(--color-black)_55%,transparent)] motion-reduce:animate-[none] [&[hidden]]:hidden" data-frame="mobile" hidden>
+      <div class="h-full rounded-[37px] overflow-hidden relative bg-handy flex flex-col text-white">
+        <div class="pt-12 px-4.5 pb-3.5 flex flex-col gap-2.5" aria-hidden="true">
+          <span class="text-[13px] font-bold">Jose Artigas Handyman</span>
+          <span class="text-[26px] font-bold tracking-[-0.04em] leading-[1.02]">Repairs done right, around Jacksonville.</span>
+        </div>
+        <div class={`flex-1 mx-3.5 rounded-[16px] ${stripes}`} aria-hidden="true">[ preview.mp4 ]</div>
+        <div class="grid grid-cols-[1fr_1fr] gap-1.5 pt-3.5 px-3.5 pb-5.5" aria-hidden="true"><span class="text-center p-3 rounded-[12px] bg-handy-yellow text-handy text-[12px] font-bold">Call</span><span class="text-center p-3 rounded-[12px] bg-white text-handy text-[12px] font-bold">Estimate</span></div>
+        <button class={`${playBtn} -mt-8.5 -ml-8.5 w-17 h-17`} type="button" data-play aria-label="Play preview video">
+          <svg class="fill-ink" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d={playIcon}></path></svg>
+        </button>
+      </div>
+    </div>
+    <span class="font-mono relative text-[12px] text-muted">Preview video · designed from the public Google Business Profile</span>
+  </div>
+</section>
+
+<!-- business + notice -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-24 flex flex-wrap gap-5 items-stretch">
+  <!-- business card -->
+  <div class="flex-[1_1_420px] p-7 rounded-[28px] bg-white border border-ink/8 flex flex-col gap-5">
+    <span class="font-mono text-[11px] tracking-[.08em] text-muted">THE BUSINESS</span>
+    <div class="flex gap-4 items-center">
+      <span class="w-15 h-15 rounded-[18px] bg-handy-yellow flex items-center justify-center text-[22px] font-bold flex-none">JA</span>
+      <span class="flex flex-col gap-1">
+        <span class="text-[21px] font-semibold tracking-[-0.02em] leading-[1.2]">Jose Artigas, Handyman Services INC</span>
+        <span class="text-[14px] text-muted">Handyman</span>
+      </span>
+    </div>
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <span class="text-[28px] font-[650] tracking-[-0.03em]">4.9</span>
+      <span class="text-art-orange text-[18px] tracking-[2px]" role="img" aria-label="4.9 out of 5 stars">★★★★★</span>
+      <span class="text-[14px] text-muted">197 Google reviews</span>
+    </div>
+    <a class="text-ink flex gap-3 items-start p-3.5 rounded-[16px] bg-cream no-underline hover:text-black" href="https://maps.google.com/?q=6184+Eddystone+Trail+Jacksonville+FL+32258">
+      <svg class="flex-none mt-0.5 text-coral-deep" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+      <span class="flex flex-col gap-0.5 text-[15px]"><span>6184 Eddystone Trail, Jacksonville, FL 32258</span><span class="text-[13px] text-rust font-medium">Open in Google Maps ↗</span></span>
+    </a>
+    <div class="flex flex-col gap-1" data-hours>
+      <span class="flex items-center gap-2 text-[14px] font-semibold mb-1.5"><span class="animate-[showcase-item-live_2s_ease-out_infinite] w-[9px] h-[9px] rounded-[50%] motion-reduce:animate-[none] bg-rust data-[state=open]:bg-live" data-open-dot data-state={isOpen ? "open" : "closed"}></span><span data-open-text>{openText}</span></span>
+      {order.map((i) => (
+        <span class="flex justify-between py-[7px] px-2.5 rounded-[10px] text-[14px] text-body data-[state=on]:bg-tint data-[state=on]:font-semibold data-[state=on]:text-ink" data-day={i} data-state={i === today ? "on" : "off"}><span>{hoursData[i][0]}</span><span>{hoursData[i][3]}</span></span>
+      ))}
+    </div>
+  </div>
+
+  <!-- notice + options -->
+  <div class="flex-[1_1_420px] flex flex-col gap-3.5">
+    <div class="p-7 rounded-[28px] bg-ink text-paper flex flex-col gap-3.5 flex-1">
+      <span class="flex items-center gap-2.5"><span class="w-10 h-10 rounded-[12px] bg-coral text-ink flex items-center justify-center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path></svg></span><span class="text-[22px] font-semibold tracking-[-0.02em]">Your business, your call.</span></span>
+      <span class="text-[15px] leading-[1.6] text-linen">We designed this site on our own, using public details from your Google Business Profile — name, hours, reviews and photos. It isn’t your live website, and it isn’t affiliated with or endorsed by your business.</span>
+      <span class="text-[15px] leading-[1.6] text-linen">Leaving it up costs you nothing and changes nothing about your business or your Google listing.</span>
+      <a class="self-start inline-flex items-center min-h-11 py-0 px-4.5 rounded-full border border-paper/25 text-paper no-underline text-[14px]" href={`mailto:${site.email}?subject=Please%20remove%20my%20showcase%20preview`}>Ask us to remove it</a>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
+      <div class="p-5.5 rounded-[22px] bg-coral flex flex-col gap-1.5">
+        <span class="text-[19px] font-semibold">Like it? It’s yours to keep.</span>
+        <span class="text-[14px] leading-[1.5]">We talk through the details and a written quote before it goes live.</span>
+      </div>
+      <div class="p-5.5 rounded-[22px] bg-white border border-ink/8 flex flex-col gap-1.5">
+        <span class="text-[19px] font-semibold">Not for you? No problem.</span>
+        <span class="text-[14px] leading-[1.5] text-body">It stays in the showcase until you’re ready.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- request -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-24" id="request">
+  <div class="flex flex-wrap gap-10 p-[clamp(24px,4vw,52px)] rounded-[36px] bg-sand">
+    <div class="flex-[1_1_340px] flex flex-col gap-4">
+      <span class="text-[clamp(32px,3.8vw,52px)] font-semibold tracking-[-0.045em] leading-none">Want this website?</span>
+      <span class="text-[17px] leading-[1.55] text-body">We’ll reach out within a day to talk next steps and a written quote. No obligation.</span>
+      <div class="flex flex-col gap-2 pt-2">
+        <a class="text-ink inline-flex items-center gap-2 min-h-11 font-medium hover:text-black" href={site.links.booking}>Rather talk first? Book a meeting →</a>
+        <a class="text-ink inline-flex items-center gap-2 min-h-11 font-medium hover:text-black" href="/showcase#free-preview">Not your business? Request a free preview →</a>
+      </div>
+    </div>
+    <div class="flex-[1_1_520px] min-w-[0]"><StepForm config={formCfg} client:visible /></div>
+  </div>
+</section>
+
+<!-- more previews -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26 flex flex-col gap-6">
+  <div class="flex justify-between items-center gap-4 flex-wrap">
+    <h2 class="m-0 text-[clamp(28px,3vw,40px)] font-semibold tracking-[-0.04em]">More previews</h2>
+    <a class="text-ink font-medium min-h-11 inline-flex items-center hover:text-black" href="/showcase">All showcase websites →</a>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
+    {more.map((m) => (
+      <a class="[transition:transform_.3s_cubic-bezier(.2,.75,.2,1)] flex flex-col gap-3 no-underline text-ink hover:[transform:translateY(-4px)]" href={path}>
+        <span class:list={["relative aspect-[16/11] rounded-[22px] p-4.5 flex flex-col justify-between overflow-hidden", m.bg]} aria-hidden="true">
+          <span class="font-mono self-start text-[10px] tracking-[.06em] py-[5px] px-[9px] rounded-full bg-white text-ink">SAMPLE PREVIEW</span>
+          <span class:list={["text-[24px] font-[650] tracking-[-0.045em] leading-none max-w-[75%]", m.ink]}>{m.name}</span>
+          <span class="absolute right-4 bottom-4 w-11.5 h-11.5 rounded-[50%] bg-white flex items-center justify-center"><svg class="fill-ink" width="16" height="16" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"></path></svg></span>
+        </span>
+        <span class="flex flex-col gap-[3px] px-1"><span class="text-[17px] font-semibold">{m.name}</span><span class="text-[14px] text-muted">{m.meta}</span></span>
+      </a>
+    ))}
+  </div>
+</section>
+</div>
+
+<script>
+  const HOURS: [string, number, number, string][] = [
+    ["Sunday", 10, 14.5, "10:00 AM – 2:30 PM"],
+    ["Monday", 9, 19, "9:00 AM – 7:00 PM"],
+    ["Tuesday", 9, 19, "9:00 AM – 7:00 PM"],
+    ["Wednesday", 9, 19, "9:00 AM – 7:00 PM"],
+    ["Thursday", 9, 19, "9:00 AM – 7:00 PM"],
+    ["Friday", 9, 19, "9:00 AM – 7:00 PM"],
+    ["Saturday", 9, 19, "9:00 AM – 7:00 PM"],
+  ];
+  const PLAY = "M8 5.5v13l11-6.5z";
+  const PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
+
+  document.addEventListener("astro:page-load", () => {
+    const player = document.querySelector<HTMLElement>("[data-player]");
+    if (!player) return;
+
+    // Device toggle
+    const viewBtns = [...player.querySelectorAll<HTMLButtonElement>("[data-view]")];
+    const frames = [...player.querySelectorAll<HTMLElement>("[data-frame]")];
+    for (const b of viewBtns) {
+      b.addEventListener("click", () => {
+        const view = b.dataset.view;
+        for (const x of viewBtns) {
+          const on = x.dataset.view === view;
+          x.dataset.state = on ? "on" : "off";
+          x.setAttribute("aria-pressed", String(on));
+        }
+        for (const f of frames) f.hidden = f.dataset.frame !== view;
+      });
+    }
+
+    // Play / pause (shared state across both frames)
+    let playing = false;
+    const playBtns = [...player.querySelectorAll<HTMLButtonElement>("[data-play]")];
+    for (const b of playBtns) {
+      b.addEventListener("click", () => {
+        playing = !playing;
+        for (const p of playBtns) {
+          p.setAttribute("aria-label", playing ? "Pause preview video" : "Play preview video");
+          p.querySelector("path")?.setAttribute("d", playing ? PAUSE : PLAY);
+        }
+      });
+    }
+
+    // Open now / today's hours, in the visitor's local time
+    const now = new Date();
+    const d = now.getDay();
+    const h = now.getHours() + now.getMinutes() / 60;
+    const isOpen = h >= HOURS[d][1] && h < HOURS[d][2];
+    const dot = document.querySelector<HTMLElement>("[data-open-dot]");
+    const text = document.querySelector<HTMLElement>("[data-open-text]");
+    if (dot) dot.dataset.state = isOpen ? "open" : "closed";
+    if (text) text.textContent = `${isOpen ? "Open now" : "Closed now"} · ${HOURS[d][0]} ${HOURS[d][3]}`;
+    for (const row of document.querySelectorAll<HTMLElement>("[data-day]")) {
+      row.dataset.state = Number(row.dataset.day) === d ? "on" : "off";
+    }
+  });
+</script>
+</Layout>

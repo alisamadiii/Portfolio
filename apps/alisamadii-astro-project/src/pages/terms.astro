@@ -1,0 +1,83 @@
+---
+import Layout from "../layouts/Layout.astro";
+import LegalDoc from "../components/legal/LegalDoc.astro";
+import { site } from "../data/site";
+---
+<Layout page="terms" bodyClass="bg-white">
+  <LegalDoc doc="terms">
+    <Fragment slot="intro">
+      <p>
+        These terms govern your use of <strong>alisamadii.com</strong> and the design and development services
+        provided by {site.legalName} ("we", "us", "our"). By using our site or engaging our services, you agree to
+        these terms.
+      </p>
+    </Fragment>
+
+    <Fragment slot="s1">
+      <p>
+        We provide website design, development, and related services. The specific deliverables, timeline, and price
+        for your project are confirmed in writing before any work begins. One-time builds are scoped and quoted per
+        project, and terms and privacy pages are always included at no charge.
+      </p>
+    </Fragment>
+
+    <Fragment slot="s2">
+      <p>
+        Payments are processed securely through Stripe. Monthly plans renew until cancelled; custom projects are billed
+        as agreed in your quote. Applicable taxes may be added. Unless required by law or stated otherwise in your
+        agreement, payments for completed work are non-refundable.
+      </p>
+    </Fragment>
+
+    <Fragment slot="s3">
+      <p>
+        Once a project is paid in full, you own the final deliverables for your website. We may retain the right to
+        display the completed work in our portfolio unless you ask us not to. Third-party assets (fonts, libraries,
+        stock media) remain subject to their own licenses.
+      </p>
+    </Fragment>
+
+    <Fragment slot="s4">
+      <p>
+        You agree to provide content and feedback in a timely manner and to hold the rights to any materials you supply
+        to us. Delays in providing what we need may affect agreed timelines.
+      </p>
+    </Fragment>
+
+    <Fragment slot="s5">
+      <p>
+        <strong>Program:</strong> Ali Samadii LLC sends text messages to people who opt in through the SMS consent
+        boxes on our <a href="/contact">contact form</a>. If you check the first box, messages answer your questions,
+        follow up on quotes and projects, and confirm or remind you about scheduled calls. If you also check the
+        separate marketing box, we may send occasional promotional messages such as offers, tips, and news. Each box is
+        optional and you can opt in to one without the other.
+      </p>
+      <ul>
+        <li>Message frequency varies.</li>
+        <li>Message and data rates may apply.</li>
+        <li>Reply <strong>STOP</strong> to any message to opt out. We will confirm your opt-out and send no further texts.</li>
+        <li>Reply <strong>HELP</strong> for help, or contact <a href={`mailto:${site.email}`}>{site.email}</a> or <a href={site.tel}>{site.phone}</a>.</li>
+        <li>Consent to receive texts is not a condition of purchase.</li>
+        <li>Carriers are not liable for delayed or undelivered messages.</li>
+      </ul>
+      <p>
+        See our <a href="/privacy">Privacy Policy</a> for how we handle your information. Mobile information will not
+        be sold or shared with third parties for promotional or marketing purposes.
+      </p>
+    </Fragment>
+
+    <Fragment slot="s6">
+      <p>
+        Our services are provided with reasonable skill and care. To the extent permitted by law, our total liability
+        for any claim relating to a project is limited to the amount you paid us for that project.
+      </p>
+    </Fragment>
+
+    <Fragment slot="s7">
+      <p>
+        Questions about these terms? Reach us at <a href={`mailto:${site.email}`}>{site.email}</a>, Ali Samadii LLC,
+        USA.
+      </p>
+    </Fragment>
+  </LegalDoc>
+</Layout>

@@ -1,0 +1,215 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../layouts/Layout.astro";
+import Faq from "../components/Faq.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Hero from "../components/home/Hero";
+import { site } from "../data/site";
+import { reviews } from "../data/reviews";
+import shotBunny from "../assets/work/bunnys-donut-shop.png";
+import shotJax from "../assets/work/jax-auto-lab.png";
+import shotEmpower from "../assets/work/empowerher.png";
+import shotHazara from "../assets/work/hazara-oregon.png";
+
+// Industry cards: per-industry colors as full utility classes
+const inds = [
+  { name: "Pest control", short: "pest control", chip: "Call now", text: "Click-to-call, a page for every pest, and your reviews up front.", href: "/pest-control", bg: "bg-pest-ok", ring: "border-pest", chipClass: "bg-pest text-pest-lime" },
+  { name: "Handyman & remodeling", short: "handyman", chip: "Get an estimate", text: "Before & after gallery and an estimate form that takes photos.", href: "/handyman", bg: "bg-handy-paper", ring: "border-handy-yellow", chipClass: "bg-handy-yellow text-handy" },
+  { name: "Restaurants & food", short: "restaurant", chip: "Order online", text: "Menu first, ordering one tap away, hours always right.", href: "/restaurants", bg: "bg-glaze-paper", ring: "border-food-red", chipClass: "bg-food-red text-white" },
+  { name: "Barbershops", short: "barbershop", chip: "Book a chair", text: "Services, barbers and your booking app — all on one page.", href: "/barbershops", bg: "bg-barber-paper", ring: "border-barber", chipClass: "bg-barber text-barber-paper" },
+];
+
+const benefits = [
+  { title: "Live in about a day", text: "Simple sites go live the day after you approve them.", icon: "M13 3L5 14h6l-1 7 8-11h-6l1-7z", card: "bg-coral text-ink", iconBox: "bg-ink text-coral" },
+  { title: "Edit it yourself", text: "Change text, photos and hours from your phone in Client Hub.", icon: "M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4", card: "bg-white text-ink border border-ink/8", iconBox: "bg-tint text-ink" },
+  { title: "100% yours", text: "Your domain, your code, your content — in your own accounts.", icon: "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z", card: "bg-ink text-paper", iconBox: "bg-coral text-ink" },
+];
+
+const works = [
+  { name: "Bunny’s Donut Shop", cat: "Bakery · Jacksonville", shot: shotBunny, bg: "bg-bunny", panel: "bg-bunny-paper text-bunny-ink" },
+  { name: "Jax Auto Lab", cat: "Auto repair · Jacksonville", shot: shotJax, bg: "bg-jax", panel: "bg-jax-panel text-jax-ink" },
+  { name: "EmpowerHer Initiative", cat: "Nonprofit · Custom system", shot: shotEmpower, bg: "bg-empower", panel: "bg-empower-paper text-empower-ink" },
+  { name: "Hazara Community of Oregon", cat: "Community organization", shot: shotHazara, bg: "bg-hazara", panel: "bg-hazara-paper text-hazara-ink" },
+];
+
+const steps = [
+  { n: "01", when: "20 min · free", title: "Quick call", text: "Tell us about your business. You get a plan and a written quote." },
+  { n: "02", when: "Days, not months", title: "Design & build", text: "You review real, working pages — not static mockups." },
+  { n: "03", when: "Yours from day one", title: "Launch", text: "Live on your domain. Edit it yourself, or ask us for changes." },
+];
+
+const faq5 = [
+  { q: "How much does a website cost?", a: "Every project is quoted for your business. After a free 20-minute call, you get a written price before any work starts." },
+  { q: "How fast can it go live?", a: "Simple sites go live the day after you approve them. Bigger sites take one to two weeks." },
+  { q: "Can I edit the site myself?", a: "Yes — in Client Hub, from your phone or computer. Or ask us to make changes for you." },
+  { q: "I already use Shopify, Wix or Square. Do I have to switch?", a: "No. We build a custom site that connects to what you already use." },
+  { q: "Who owns the website?", a: "You do — your domain, code and content, once the project is paid in full." },
+];
+---
+<Layout page="home" headerOverlay boxSizing="content" bodyClass="bg-paper">
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+
+<!-- ============ HERO ============ -->
+<Hero client:load />
+
+<!-- ============ INDUSTRIES ============ -->
+<section class="max-w-[1440px] mx-auto pt-10 px-[clamp(20px,4vw,40px)] pb-26 box-border flex flex-col gap-10" id="industries">
+  <div class="flex flex-wrap justify-between items-end gap-5">
+    <div class="flex flex-col gap-4 max-w-[680px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Who we build for</span>
+      <h2 class="m-0 text-[clamp(36px,4.2vw,56px)] leading-[1.04] font-semibold tracking-[-0.04em]">Websites made for your trade.</h2>
+    </div>
+    <p class="m-0 max-w-[340px] text-[16px] leading-[1.55] text-body">Each industry gets a site that looks and works the way your customers expect.</p>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-4">
+    {inds.map((i) => (
+      <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] flex flex-col gap-4.5 pt-3.5 px-3.5 pb-6 bg-white border border-ink/8 rounded-[28px] no-underline text-ink hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]" href={i.href}>
+        <span class={`aspect-[4/3] rounded-[18px] relative overflow-hidden flex items-end p-4 ${i.bg}`} aria-hidden="true">
+          <span class={`absolute -right-7.5 -top-7.5 w-32.5 h-32.5 rounded-[50%] border-[26px] ${i.ring}`}></span>
+          <span class={`relative text-[13px] font-semibold py-[7px] px-3 rounded-full ${i.chipClass}`}>{i.chip}</span>
+        </span>
+        <span class="flex flex-col gap-1.5 px-2">
+          <span class="text-[22px] font-semibold tracking-[-0.025em]">{i.name}</span>
+          <span class="text-[15px] leading-[1.5] text-body">{i.text}</span>
+        </span>
+        <span class="px-2 text-[15px] font-medium">See {i.short} websites →</span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<!-- ============ BENEFITS ============ -->
+<section class="max-w-[1440px] mx-auto pt-0 px-[clamp(20px,4vw,40px)] pb-26 box-border">
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
+    {benefits.map((b) => (
+      <div class={`p-8.5 rounded-[30px] flex flex-col gap-4.5 min-h-75 ${b.card}`}>
+        <span class={`w-14 h-14 rounded-[18px] flex items-center justify-center ${b.iconBox}`}><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={b.icon}></path></svg></span>
+        <span class="text-[30px] font-semibold tracking-[-0.035em] leading-[1.05] flex-1">{b.title}</span>
+        <span class="text-[16px] leading-[1.5] opacity-85">{b.text}</span>
+      </div>
+    ))}
+  </div>
+  <p class="mt-4.5 mb-0 text-[15px] text-body text-center">Already on Shopify, Wix or Square? Keep it — we build on top. <a class="text-ink hover:text-black" href="/services">See all services →</a></p>
+</section>
+
+<!-- ============ WORK ============ -->
+<section class="bg-sand" id="work">
+  <div class="max-w-[1440px] mx-auto py-26 px-[clamp(20px,4vw,40px)] flex flex-col gap-11 box-border">
+    <div class="flex flex-wrap justify-between items-end gap-6">
+      <div class="flex flex-col gap-4">
+        <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Real work</span>
+        <h2 class="m-0 text-[clamp(36px,4.2vw,56px)] leading-[1.04] font-semibold tracking-[-0.04em]">Sites we’ve built for real clients.</h2>
+      </div>
+      <a class="text-ink text-[16px] font-medium min-h-11 inline-flex items-center hover:text-black" href="/work">See all work →</a>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
+      {works.map((w) => (
+        <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] flex flex-col gap-3.5 no-underline text-ink rounded-[24px] hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]" href="/work">
+          <span class={`aspect-[4/3] rounded-[22px] pt-[8%] px-[8%] flex overflow-hidden ${w.bg}`}>
+            <span class={`flex-1 relative rounded-t-[12px] overflow-hidden shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--color-black)_35%,transparent)] ${w.panel}`}>
+              <Image class="absolute top-0 left-0 w-full h-auto" src={w.shot} widths={[400, 800, 1100]} sizes="(max-width: 700px) 85vw, 300px" alt={`${w.name} homepage`} />
+            </span>
+          </span>
+          <span class="flex flex-col gap-1 px-1">
+            <span class="text-[18px] font-semibold tracking-[-0.02em]">{w.name}</span>
+            <span class="text-[14px] text-muted">{w.cat}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- ============ REVIEWS ============ -->
+<section class="max-w-[1440px] mx-auto py-26 px-[clamp(20px,4vw,40px)] box-border flex flex-col gap-10" id="reviews">
+  <div class="flex flex-col gap-4">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Reviews</span>
+    <h2 class="m-0 text-[clamp(36px,4.2vw,56px)] leading-[1.04] font-semibold tracking-[-0.04em]">What clients say.</h2>
+  </div>
+  <div class="flex flex-wrap items-center justify-between gap-8 p-[clamp(28px,4vw,48px)] rounded-[32px] bg-white border border-ink/8">
+    <div class="flex items-center gap-7 flex-wrap">
+      <span class="text-[clamp(72px,9vw,120px)] font-[650] tracking-[-0.06em] leading-[.85]">{site.rating.value}</span>
+      <span class="flex flex-col gap-2.5">
+        <span class="flex gap-[3px] text-coral-hot" role="img" aria-label="5 out of 5 stars">
+          {[0, 1, 2, 3, 4].map(() => (
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2.5 14.9 8.6 21.5 9.3 16.6 13.8 17.9 20.3 12 17 6.1 20.3 7.4 13.8 2.5 9.3 9.1 8.6"></polygon></svg>
+          ))}
+        </span>
+        <span class="text-[18px] font-medium">{site.rating.source} rating · {site.rating.count} reviews</span>
+      </span>
+    </div>
+    <div class="flex gap-2.5 flex-wrap">
+      <a class="text-ink inline-flex items-center gap-2.5 min-h-13 px-6 rounded-full border border-ink/16 no-underline text-[15px] font-medium hover:text-black" href={site.links.reviews} target="_blank" rel="noopener">Read our reviews on {site.rating.source} ↗</a>
+      <a class="inline-flex items-center gap-2.5 min-h-13 px-6 rounded-full bg-ink text-white no-underline text-[15px] font-medium" href={site.links.writeReview} target="_blank" rel="noopener">Review us on {site.rating.source} ↗</a>
+    </div>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5 items-start">
+    {reviews.map((r) => (
+      <figure class="m-0 p-7 rounded-[28px] bg-white border border-ink/8 flex flex-col gap-5" data-review>
+        <span class="flex gap-0.5 text-coral-hot" role="img" aria-label="5 out of 5 stars">
+          {[0, 1, 2, 3, 4].map(() => (
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2.5 14.9 8.6 21.5 9.3 16.6 13.8 17.9 20.3 12 17 6.1 20.3 7.4 13.8 2.5 9.3 9.1 8.6"></polygon></svg>
+          ))}
+        </span>
+        <blockquote class="m-0 flex flex-col items-start gap-2.5">
+          <p class="m-0 text-[16px] leading-[1.65] text-body line-clamp-7 data-open:line-clamp-none" data-review-text>{r.text}</p>
+          <button class="p-0 border-0 bg-transparent cursor-pointer text-[14px] font-semibold text-coral-deep" type="button" aria-expanded="false" hidden data-review-more>Read more</button>
+        </blockquote>
+        <figcaption class="mt-auto flex items-center gap-3.5">
+          <span class="flex-none w-11 h-11 rounded-[50%] bg-tint text-coral-deep flex items-center justify-center text-[15px] font-bold" aria-hidden="true">{r.name.split(" ").map((w) => w[0]).join("")}</span>
+          <span class="flex flex-col gap-0.5 min-w-0">
+            <span class="text-[16px] font-semibold text-ink">{r.name}</span>
+            <span class="text-[13px] text-muted">{r.org}</span>
+          </span>
+          <a class="ml-auto flex-none text-[13px] text-muted no-underline hover:text-ink" href={r.href} target="_blank" rel="noopener" aria-label={`Read ${r.name}’s review on Google`}>Google ↗</a>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<script>
+  // Long reviews are clamped to 7 lines; "Read more" shows only where text is cut off.
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-review]").forEach((card) => {
+      const text = card.querySelector<HTMLElement>("[data-review-text]");
+      const more = card.querySelector<HTMLButtonElement>("[data-review-more]");
+      if (!text || !more) return;
+      more.hidden = text.scrollHeight <= text.clientHeight + 1;
+      more.addEventListener("click", () => {
+        const open = !text.hasAttribute("data-open");
+        text.toggleAttribute("data-open", open);
+        more.setAttribute("aria-expanded", String(open));
+        more.textContent = open ? "Show less" : "Read more";
+      });
+    });
+  });
+</script>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="bg-ink text-paper" id="process">
+  <div class="max-w-[1440px] mx-auto py-26 px-[clamp(20px,4vw,40px)] flex flex-col gap-12 box-border">
+    <div class="flex flex-col gap-4 max-w-[720px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-stone">How it works</span>
+      <h2 class="m-0 text-[clamp(36px,4.2vw,56px)] leading-[1.04] font-semibold tracking-[-0.04em]">Three steps. <span class="text-coral">No surprises.</span></h2>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
+      {steps.map((s) => (
+        <div class="flex flex-col gap-4 pt-6.5 border-t border-t-paper/18">
+          <div class="flex justify-between items-center">
+            <span class="font-mono text-[15px] text-coral">{s.n}</span>
+            <span class="font-mono text-[12px] py-1.5 px-2.5 rounded-full border border-paper/20 text-smoke-2">{s.when}</span>
+          </div>
+          <span class="text-[28px] font-semibold tracking-[-0.03em]">{s.title}</span>
+          <span class="text-[16px] leading-[1.55] text-smoke">{s.text}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<div class="h-26"></div>
+<Faq items={faq5} eyebrow="FAQ" title="Questions, answered." />
+<CtaBand />
+</div>
+</Layout>

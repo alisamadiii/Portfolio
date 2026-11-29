@@ -1,0 +1,266 @@
+@layer theme, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Preflight is intentionally not imported: the design was built on browser defaults
+   (heading/paragraph margins, inline images, native buttons). Only the resets every
+   page shared live in @layer base below. */
+
+@theme static {
+  --color-*: initial;
+  /* Brand / UI */
+  --color-ink: #221F1C;
+  --color-coral: #FC8464;
+  --color-white: #FFFFFF;
+  --color-paper: #FBFAF8;
+  --color-stone: #B8AEA5;
+  --color-blush: #FFC2AE;
+  --color-taupe: #9A9089;
+  --color-ink-2: #2F2B27;
+  --color-muted: #5C554F;
+  --color-body: #4F4842;
+  --color-sand: #F3EFEA;
+  --color-cream: #F7F4F0;
+  --color-up: #126B38;
+  --color-black: #000000;
+  --color-rust: #B4432A;
+  --color-tint-2: #FFF1EC;
+  --color-gray-mid: #7F7F7F;
+  --color-tint: #FFE4DA;
+  --color-coral-hot: #F26B3A;
+  --color-shadow-warm: #781E0A;
+  --color-device: #0E0E10;
+  --color-device-2: #2C2C31;
+  --color-device-3: #2B2B31;
+  --color-device-light: #E6E6EA;
+  --color-device-mid: #ADADB4;
+  --color-device-mid-2: #9E9EA6;
+  --color-device-4: #34343A;
+  --color-smoke-2: #D8D0C8;
+  --color-smoke: #CFC7BF;
+  --color-coral-deep: #E0603A;
+  --color-mist: #E7E2DC;
+  --color-faint: #8A817A;
+  --color-coral-ink: #8A3A22;
+  --color-coral-ink-2: #7A3A24;
+  --color-device-dark: #161616;
+  --color-device-handy: #2A2C28;
+  --color-device-handy-2: #24261F;
+  --color-device-light-2: #E4E4E8;
+  --color-device-mid-3: #ABABB2;
+  --color-linen: #E5DED7;
+  --color-glaze-pink: #E2557A;
+  --color-glaze-paper: #FFF3EA;
+  --color-glaze-yellow: #FFC857;
+  --color-glaze-ink: #3A1E14;
+  --color-glaze-muted: #7A5446;
+  --color-chip-2: #EFEBE6;
+  --color-sand-2: #E9E2DB;
+  --color-coral-soft: #FFB59C;
+  --color-text: #3A3430;
+  --color-code: #F1ECE6;
+  --color-ash: #A39A92;
+  --color-hash: #C9C0B8;
+  --color-line: #EFEAE4;
+  --color-stripe: #F5F1EC;
+  --color-error: #B4401F;
+  --color-coral-dark: #C4502E;
+  --color-shade: #EDE7E1;
+  --color-chip: #F2EEE9;
+  --color-error-soft: #FFB49E;
+  --color-shade-2: #E9E4DE;
+  --color-muted-2: #6B625B;
+  --color-coral-ink-3: #8A4530;
+  --color-mint: #B7E4C7;
+  --color-live: #1F9D55;
+  --color-track: #E2DDD6;
+  --color-coral-pale: #FFB3A3;
+  --color-ink-3: #1C1A18;
+  /* Pest control page */
+  --color-pest: #0E3B2E;
+  --color-pest-paper: #F3F7F2;
+  --color-pest-lime: #C5F25C;
+  --color-pest-mist: #C9DBD2;
+  --color-pest-ink: #06231A;
+  --color-pest-ok: #E9F5EC;
+  --color-pest-muted: #3D5C50;
+  --color-pest-warn: #E0A800;
+  --color-pest-line: #D5E5DA;
+  --color-pest-confetti: #D8F3DC;
+  --color-pest-tint: #E2F2E6;
+  --color-pest-confetti-2: #9BD0A8;
+  /* Handyman page */
+  --color-handy: #1D1F1C;
+  --color-handy-paper: #EDEBE6;
+  --color-handy-yellow: #FFC21A;
+  --color-handy-muted: #4D4F4A;
+  --color-handy-ok: #E8F5EC;
+  --color-handy-ok-ink: #1F6B3A;
+  --color-handy-line: #D9D4CA;
+  --color-handy-line-2: #CFC9BE;
+  --color-handy-yellow-soft: #FFE08A;
+  --color-handy-faint: #8A8C86;
+  --color-handy-mid: #C9C7C1;
+  --color-handy-muted-2: #55574F;
+  --color-handy-cream: #FFFBEB;
+  --color-handy-field: #F4F2EE;
+  --color-handy-tint: #FFF1C2;
+  /* Restaurants page */
+  --color-food: #2A1A12;
+  --color-food-paper: #FFF6E9;
+  --color-food-red: #D9452B;
+  --color-food-muted-2: #6B4A3A;
+  --color-food-mustard: #F2B33D;
+  --color-food-muted: #7A4A33;
+  --color-food-line: #E3CFC2;
+  --color-food-red-dark: #C2502C;
+  --color-food-blush: #FFE1D3;
+  --color-food-cream: #FFFBF6;
+  --color-food-night: #1B1B1B;
+  --color-food-linen: #F4EDE1;
+  --color-food-sand: #E9DFCB;
+  --color-food-tint: #FFE3D6;
+  --color-food-peach: #FFD3C2;
+  --color-food-butter: #FFE38A;
+  /* Barbershop page */
+  --color-barber-line: #E3DED5;
+  --color-barber: #161514;
+  --color-barber-paper: #F2EDE3;
+  --color-barber-gold: #C9A24B;
+  --color-barber-gold-dark: #A8822E;
+  --color-barber-muted-2: #4A453D;
+  --color-barber-muted: #6B655B;
+  --color-barber-cream: #F7F4EE;
+  /* Client palettes (work cards, journal) */
+  --color-msamadi: #D6E4F0;
+  --color-msamadi-ink: #16324A;
+  --color-bunny: #FFD6E1;
+  --color-bunny-ink: #5A1630;
+  --color-bunny-green: #1F3D2E;
+  --color-empower: #DCD3FF;
+  --color-empower-ink: #2D1B69;
+  --color-hazara: #CFE6D8;
+  --color-hazara-ink: #123B2A;
+  --color-bunny-paper: #FFF1F4;
+  --color-jax: #1A222B;
+  --color-jax-panel: #0F151B;
+  --color-jax-ink: #EEF2F5;
+  --color-empower-paper: #F3F0FF;
+  --color-hazara-paper: #EEF7F1;
+  --color-a2z: #FFE0B8;
+  --color-a2z-paper: #FFF5E8;
+  --color-a2z-ink: #4A2A05;
+  --color-msamadi-paper: #F0F6FB;
+  --color-bunny-muted: #9A4B66;
+  /* Illustration and mockup colors */
+  --color-art-orange: #F2A33A;
+  --color-art-ice: #E9F0F2;
+  --color-art-sky: #EEF4FF;
+  --color-art-sky-2: #D5E2FB;
+  --color-art-cream: #FFF6E5;
+  --color-art-sand: #F5DFAE;
+  --color-art-mint: #ECF7EF;
+  --color-art-mint-2: #CDE9D5;
+  --color-art-red-400: #F85430;
+  --color-art-red-500: #EC2E1E;
+  --color-art-orange-300: #FF9650;
+  --color-art-orange-400: #FF8C46;
+  --color-art-orange-400-2: #FF6428;
+  --color-art-red-500-2: #FA4418;
+  --color-art-orange-100: #FFF0D7;
+  --color-art-orange-100-2: #FFE8BE;
+  --color-art-amber-100: #FFF6E2;
+  --color-art-orange-700: #9A3412;
+  --color-art-orange-100-3: #FFD6C2;
+  --color-art-orange-800: #5A1E0A;
+  --color-art-green-200: #C9EBC4;
+  --color-art-green-900: #0F3B1A;
+  --color-art-orange-800-2: #5A3A00;
+  --color-art-orange-50: #FFF6EF;
+  --color-art-orange-100-4: #FFD8C7;
+  --color-art-amber-400: #F2C14E;
+  --color-art-teal-300: #9FD3C7;
+  --color-art-gray-800: #333333;
+  --color-art-gray-100: #D9D9D9;
+  --color-art-gray-700: #555555;
+  --color-art-gray-100-2: #E6E6E6;
+  --color-art-green-100: #EEF2EC;
+  --color-art-cyan-100: #CFE3EA;
+  --color-art-cyan-200: #BFD9E2;
+  --color-art-orange-100-5: #ECE7E1;
+  --color-art-orange-500: #F59E0B;
+  --color-art-orange-700-2: #92400E;
+  --color-art-red-500-3: #DC2626;
+  --color-art-red-600: #991B1B;
+  --color-art-blue-500: #1D4ED8;
+  --color-art-orange-700-3: #A16207;
+  --color-art-green-700: #15803D;
+
+  --font-*: initial;
+  --font-sans: "Geist Variable", "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  --font-serif: Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  /* Every page except Home was designed with border-box sizing; Home (data-box="content") was not. */
+  :where(body:not([data-box="content"])) *,
+  :where(body:not([data-box="content"])) ::before,
+  :where(body:not([data-box="content"])) ::after { box-sizing: border-box; }
+  body { margin: 0; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  [hidden]:where(:not([hidden="until-found"])) { display: none !important; }
+}
+
+/* Instant page swaps with the ClientRouter */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Keyframes used by animate-[...] utilities, prefixed by page */
+@keyframes stepform-sfR {from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes stepform-sfL {from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes stepform-sfRise {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes stepform-sfPop {from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes stepform-sfDraw {to{stroke-dashoffset:0}}
+@keyframes stepform-sfSpin {to{transform:rotate(360deg)}}
+@keyframes stepform-sfGrow {from{clip-path:circle(8% at 80% 92%)}to{clip-path:circle(150% at 80% 92%)}}
+@keyframes stepform-sfConf {0%{opacity:1;transform:translate(-50%,0) rotate(0) scale(.4)}30%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}100%{opacity:0;transform:translate(var(--x2),var(--y2)) rotate(var(--r2)) scale(.9)}}
+@keyframes stepform-sfLit {to{opacity:1}}
+@keyframes home-pulse {0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--color-coral) 55%, transparent)}100%{box-shadow:0 0 0 10px color-mix(in srgb, var(--color-coral) 0%, transparent)}}
+@keyframes pricing-pop {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes contact-inR {from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes contact-inL {from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes contact-rise {from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes contact-wave {0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%{transform:rotate(-8deg)}}
+@keyframes contact-draw {to{stroke-dashoffset:0}}
+@keyframes contact-popin {from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes contact-float {0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes contact-spin {to{transform:rotate(360deg)}}
+@keyframes contact-grow {from{clip-path:circle(8% at 80% 92%)}to{clip-path:circle(150% at 80% 92%)}}
+@keyframes contact-conf {0%{opacity:1;transform:translate(-50%,0) rotate(0) scale(.4)}30%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}100%{opacity:0;transform:translate(var(--x2),var(--y2)) rotate(var(--r2)) scale(.9)}}
+@keyframes contact-lit {to{opacity:1}}
+@keyframes contact-dotlit {to{background:var(--color-coral);color:var(--color-ink);border-color:var(--color-coral)}}
+@keyframes pest-control-ring {0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--color-pest-lime) 70%, transparent)}100%{box-shadow:0 0 0 14px color-mix(in srgb, var(--color-pest-lime) 0%, transparent)}}
+@keyframes restaurants-spin {to{transform:rotate(360deg)}}
+@keyframes barbershops-pole {to{background-position:0 59.4px}}
+@keyframes showcase-item-swap {from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes showcase-item-ring {0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--color-white) 55%, transparent)}100%{box-shadow:0 0 0 22px color-mix(in srgb, var(--color-white) 0%, transparent)}}
+@keyframes showcase-item-live {0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--color-live) 50%, transparent)}100%{box-shadow:0 0 0 8px color-mix(in srgb, var(--color-live) 0%, transparent)}}
+@keyframes showcase-item-pop {from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes showcase-item-draw {to{stroke-dashoffset:0}}
+@keyframes showcase-item-rise {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes showcase-item-spin {to{transform:rotate(360deg)}}
+@keyframes newsletter-float {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes city-jacksonville-pin {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes city-jacksonville-pulse {0%{transform:scale(.6);opacity:.7}100%{transform:scale(2.4);opacity:0}}
+@keyframes docs-fade {from{opacity:0}to{opacity:1}}
+@keyframes docs-drop {from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes doc-getting-started-pop {from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes service-web-development-type {to{width:100%}}
+@keyframes service-web-development-blink {50%{border-color:transparent}}
+@keyframes service-web-development-fill {from{background:conic-gradient(var(--color-live) 0deg,var(--color-ink-2) 0)}}
+@keyframes header-menu {from{opacity:0;transform:translateY(-6px) scale(.98);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes not-found-roll {0%,20%{transform:rotate(0)}50%,70%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+@keyframes not-found-float {0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes journal-pop {from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes journal-bunnys-pop {from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}

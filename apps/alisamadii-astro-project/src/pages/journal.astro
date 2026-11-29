@@ -1,0 +1,136 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../layouts/Layout.astro";
+import photo from "../assets/journal/bunnys-donut-shop.jpg";
+
+const shows = [
+  { label: "A photo with the owner", icon: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z" },
+  { label: "Before & after", icon: "M12 3v18M4 5h16v14H4z" },
+  { label: "How the site was built", icon: "M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14" },
+  { label: "How the owner edits it", icon: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4" },
+];
+
+const next = [
+  { num: "#02 · In progress", title: "Next build", text: "Photos and the full story go up after launch." },
+  { num: "#03 · Coming up", title: "Your business?", text: "Want your shop in the journal? Start with a free call." },
+];
+
+const btn =
+  "inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s,opacity_.2s] hover:[transform:translateY(-1px)]";
+const field =
+  // In the design the dark band's field keeps its own border on focus (only the ring changes).
+  "flex-[1_1_220px] min-h-13.5 py-0 px-5.5 rounded-full text-[16px] outline-none focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-coral)_20%,transparent)]";
+---
+<Layout page="journal" pageType="CollectionPage" bodyClass="bg-paper">
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- Hero + signup -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-16 flex flex-wrap gap-10 items-end justify-between">
+  <div class="flex-[1_1_600px] flex flex-col gap-5.5">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Journal · Building in Jacksonville</span>
+    <h1 class="m-0 text-[clamp(46px,6.2vw,92px)] leading-[.95] font-semibold tracking-[-0.055em]">Every client build,<br />from first visit to <span class="text-coral-deep">launch</span>.</h1>
+  </div>
+  <div class="flex-[0_1_440px] flex flex-col gap-4.5">
+    <p class="m-0 text-[17px] leading-[1.55] text-body">Photos with the owners, screenshots, and how each site was made. One email when a new entry is up.</p>
+    <form class="contents [&[hidden]]:hidden" data-journey-form novalidate>
+      <div class="flex flex-wrap gap-2">
+        <input class:list={[field, "border border-ink/16 bg-white focus:border-coral"]} type="email" name="email" required autocomplete="email" placeholder="you@business.com" aria-label="Email address" />
+        <button class:list={[btn, "bg-ink text-white"]} type="submit">Follow the journey</button>
+      </div>
+      <span class="text-[14px] text-error" data-journey-err hidden>Add a valid email to follow along.</span>
+    </form>
+    <div class="[&[hidden]]:hidden animate-[journal-pop_.5s_cubic-bezier(.2,.9,.3,1.3)] flex items-center gap-3 py-3.5 px-4.5 rounded-[20px] bg-tint" role="status" data-journey-done hidden>
+      <span class="w-8 h-8 rounded-[50%] bg-coral text-white flex items-center justify-center flex-none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></span>
+      <span class="text-[15px] leading-[1.4]">You’re in. The next entry lands in your inbox.</span>
+    </div>
+  </div>
+</section>
+
+<!-- What each entry shows -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-14">
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3">
+    {shows.map((s) => (
+      <div class="flex items-center gap-3.5 py-4 px-4.5 rounded-[20px] bg-white border border-ink/8">
+        <span class="w-11 h-11 rounded-[14px] bg-tint text-coral-dark flex items-center justify-center flex-none">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={s.icon}></path></svg>
+        </span>
+        <span class="text-[15px] font-medium leading-[1.3]">{s.label}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- Featured entry -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-10">
+  <a class="group/feat [transition:transform_.4s_cubic-bezier(.2,.7,.2,1)] grid grid-cols-[repeat(auto-fit,minmax(min(100%,460px),1fr))] gap-0 no-underline text-ink bg-white border border-ink/8 rounded-[32px] overflow-hidden hover:[transform:translateY(-6px)]" href="/journal/bunnys-donut-shop">
+    <div class="relative aspect-[16/10] overflow-hidden bg-shade">
+      <Image
+        class="[transition:transform_.8s_cubic-bezier(.2,.7,.2,1)] w-full h-full object-cover block group-hover/feat:[transform:scale(1.03)]"
+        src={photo}
+        alt="Khai and Ali at Bunny’s Donut Shop with the new website on a laptop"
+        widths={[480, 720, 960, 1280]}
+        sizes="(min-width: 1280px) 600px, (min-width: 1000px) 50vw, 100vw"
+        loading="lazy"
+      />
+      <span class="absolute top-4.5 left-4.5 py-2 px-3.5 rounded-full bg-ink/82 text-white font-mono text-[13px]">#01</span>
+    </div>
+    <div class="p-[clamp(28px,4vw,48px)] flex flex-col gap-5 justify-center">
+      <div class="flex gap-2 flex-wrap">
+        <span class="py-1.5 px-3 rounded-full bg-bunny text-bunny-ink text-[13px] font-medium">Food · Bakery</span>
+        <span class="py-1.5 px-3 rounded-full bg-chip text-body text-[13px]">Jacksonville</span>
+        <span class="py-1.5 px-3 rounded-full bg-chip text-body text-[13px]">[Date]</span>
+      </div>
+      <h2 class="m-0 text-[clamp(32px,3.4vw,48px)] leading-none font-semibold tracking-[-0.045em]">Bunny’s Donut Shop</h2>
+      <p class="m-0 text-[17px] leading-[1.55] text-body">A custom site for a family-owned donut shop, built around the Wix ordering they already used. Plus a box builder for half dozens and dozens.</p>
+      <span class="inline-flex items-center gap-2.5 font-medium text-[16px]">Read the story
+        <span class="w-10 h-10 rounded-[50%] bg-ink text-white flex items-center justify-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+      </span>
+    </div>
+  </a>
+</section>
+
+<!-- Next entries -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26">
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5">
+    {next.map((n) => (
+      <div class="border-[1.5px] border-dashed border-ink/20 rounded-[28px] p-7 flex flex-col gap-3.5 min-h-55 justify-between">
+        <span class="font-mono text-[13px] text-faint">{n.num}</span>
+        <div class="flex flex-col gap-2">
+          <span class="text-[22px] font-semibold tracking-[-0.025em]">{n.title}</span>
+          <span class="text-[15px] leading-[1.5] text-muted">{n.text}</span>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- Newsletter band -->
+<section class="bg-ink text-paper">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-22 flex flex-wrap gap-10 items-center justify-between">
+    <div class="flex-[1_1_480px] flex flex-col gap-4">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-stone">Newsletter</span>
+      <h2 class="m-0 text-[clamp(36px,4.4vw,64px)] leading-none font-semibold tracking-[-0.05em]">Follow the <span class="text-coral">journey</span>.</h2>
+      <p class="m-0 text-[17px] leading-[1.55] text-stone max-w-[460px]">Real builds for real Jacksonville shops. No spam. Unsubscribe any time.</p>
+    </div>
+    <div class="flex-[1_1_420px] flex flex-col gap-3">
+      <form class="contents [&[hidden]]:hidden" data-journey-form novalidate>
+        <div class="flex flex-wrap gap-2">
+          <input class:list={[field, "bg-paper/6 border border-solid border-paper/18 text-paper"]} type="email" name="email" required autocomplete="email" placeholder="you@business.com" aria-label="Email address" />
+          <button class:list={[btn, "bg-coral text-ink"]} type="submit">Follow the journey</button>
+        </div>
+        <span class="text-[14px] text-error-soft" data-journey-err hidden>Add a valid email to follow along.</span>
+      </form>
+      <div class="[&[hidden]]:hidden animate-[journal-pop_.5s_cubic-bezier(.2,.9,.3,1.3)] flex items-center gap-3 py-4 px-5 rounded-[20px] bg-coral/14" role="status" data-journey-done hidden>
+        <span class="w-8 h-8 rounded-[50%] bg-coral text-ink flex items-center justify-center flex-none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></span>
+        <span class="text-[15px]">You’re in. The next entry lands in your inbox.</span>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+  import { initJourneySignup } from "../scripts/journey-signup";
+
+  document.addEventListener("astro:page-load", () => initJourneySignup());
+</script>
+</Layout>
