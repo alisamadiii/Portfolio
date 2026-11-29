@@ -29,6 +29,45 @@ export type McpProject = {
   canPublish: boolean;
 };
 
+/**
+ * A visible project the connector will NOT expose, and why. Shown on the
+ * consent page and relayed by pilot to the AI so "0 websites" always comes
+ * with a reason the user can act on.
+ *  - role: the user is view-only on it (needs content-editor or better)
+ *  - plan: the project's plan has no AI chat (admins are exempt)
+ */
+export type McpExclusionReason = "role" | "plan";
+export type McpExcludedProject = {
+  id: string;
+  name: string;
+  reason: McpExclusionReason;
+  /** The plan label the project is on (e.g. "Free"), for the message. */
+  plan: string;
+};
+export type McpProjectList = { projects: McpProject[]; excluded: McpExcludedProject[] };
+
+/** Why a visible project is left out of the connector list, or null when it is listed. */
+export const mcpExclusionReason = (input: {
+  isAdmin: boolean;
+  canEdit: boolean;
+  hasAiChat: boolean;
+}): McpExclusionReason | null => {
+  if (input.isAdmin) return null;
+  if (!input.canEdit) return "role";
+  if (!input.hasAiChat) return "plan";
+  return null;
+};
+
+/** One human sentence per excluded project; the same text on the hub and in the AI. */
+export const mcpExclusionText = (project: McpExcludedProject): string =>
+  project.reason === "plan"
+    ? `${project.name}: AI editing isn't included in its ${project.plan} plan. Upgrade the website's plan in the Client Hub to enable it.`
+    : `${project.name}: you have view-only access. Ask the website's owner for content-editor access.`;
+
+/** When an account is linked to no website at all. */
+export const mcpNoProjectsText = (email: string | null | undefined): string =>
+  `This Client Hub account${email ? ` (${email})` : ""} isn't linked to any website. Sign in with the email that owns the website, or ask its owner to invite you as a collaborator.`;
+
 const trimSlashes = (value: string) => value.replace(/\/+$/, "");
 
 /** Pilot's OAuth callback for a given pilot origin, or null when unconfigured. */

@@ -3,7 +3,12 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTRPC } from "@workspace/trpc/client";
-import type { McpProject } from "@workspace/trpc/lib/cms/mcp-shared";
+import {
+  mcpExclusionText,
+  mcpNoProjectsText,
+  type McpExcludedProject,
+  type McpProject,
+} from "@workspace/trpc/lib/cms/mcp-shared";
 import { Button, buttonVariants } from "@workspace/ui/components/button";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { logos } from "@workspace/ui/lib/company";
@@ -17,10 +22,20 @@ type Props = {
   state: string;
   cancelUrl: string;
   projects: McpProject[] | null;
+  /** Visible websites the connector will not expose, with the reason. */
+  excluded?: McpExcludedProject[];
   userEmail: string;
 };
 
-export function McpConsent({ clientName: name, returnTo, state, cancelUrl, projects, userEmail }: Props) {
+export function McpConsent({
+  clientName: name,
+  returnTo,
+  state,
+  cancelUrl,
+  projects,
+  excluded = [],
+  userEmail,
+}: Props) {
   const trpc = useTRPC();
   const approve = useMutation(trpc.mcp.approve.mutationOptions());
   const busy = approve.isPending || approve.isSuccess;
@@ -78,9 +93,27 @@ export function McpConsent({ clientName: name, returnTo, state, cancelUrl, proje
             Could not load your websites right now. You can still connect; they will appear in the AI app.
           </p>
         ) : projects.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            No websites on this account have AI editing enabled yet. You can still connect; sites appear once their plan includes AI chat.
-          </p>
+          <div className="flex flex-col gap-2 text-sm" data-testid="mcp-consent-empty">
+            {excluded.length ? (
+              <>
+                <p className="text-muted-foreground">
+                  None of your websites can be edited by {name} yet:
+                </p>
+                <ul className="divide-border divide-y rounded-md border">
+                  {excluded.map((project) => (
+                    <li key={project.id} className="px-3 py-2">
+                      {mcpExclusionText(project)}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-muted-foreground text-xs">
+                  You can still connect; a website appears in {name} as soon as this is fixed.
+                </p>
+              </>
+            ) : (
+              <p className="text-muted-foreground">{mcpNoProjectsText(userEmail)}</p>
+            )}
+          </div>
         ) : (
           <ul className="divide-border divide-y rounded-md border text-sm">
             {projects.map((project) => {
@@ -103,6 +136,13 @@ export function McpConsent({ clientName: name, returnTo, state, cancelUrl, proje
                 </li>
               );
             })}
+          </ul>
+        )}
+        {total > 0 && excluded.length > 0 && (
+          <ul className="text-muted-foreground flex flex-col gap-1 text-xs" data-testid="mcp-consent-excluded">
+            {excluded.map((project) => (
+              <li key={project.id}>Not available: {mcpExclusionText(project)}</li>
+            ))}
           </ul>
         )}
         <p className="text-muted-foreground text-xs">

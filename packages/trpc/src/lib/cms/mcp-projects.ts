@@ -12,7 +12,7 @@ import { canUse } from "../payment/plans";
 import { accessibleProjectsWhere } from "./accessible-projects";
 import { collaboratorMatchesUser } from "./collaborator-access";
 import { db } from "./db";
-import type { McpProject } from "./mcp-shared";
+import { mcpExclusionReason, type McpExcludedProject, type McpProject, type McpProjectList } from "./mcp-shared";
 
 export type McpUser = {
   id: string;
@@ -30,6 +30,15 @@ export type McpUser = {
  * like `previewSession.start` does.
  */
 export async function listMcpProjects(user: McpUser): Promise<McpProject[]> {
+  return (await listMcpProjectsDetailed(user)).projects;
+}
+
+/**
+ * Same list plus every visible project that was left out and why (view-only
+ * role, or a plan without AI chat). Pilot relays the reasons to the AI and
+ * the consent page shows them, so an empty list is never a mystery.
+ */
+export async function listMcpProjectsDetailed(user: McpUser): Promise<McpProjectList> {
   const isAdmin = isAdminUser(user);
   // Retry once: the shared Neon WebSocket pool can drop a query on cold start.
   const collaboratorsQuery = () =>
@@ -51,7 +60,7 @@ export async function listMcpProjects(user: McpUser): Promise<McpProject[]> {
     .where(
       accessibleProjectsWhere({ isAdmin, collaborations, session: { user: { id: user.id } } })
     );
-  if (!rows.length) return [];
+  if (!rows.length) return { projects: [], excluded: [] };
 
   const agencyOwned = new Set(
     (
@@ -66,21 +75,30 @@ export async function listMcpProjects(user: McpUser): Promise<McpProject[]> {
       ? "full-access"
       : (collaborations?.find((c) => c.projectId === row.id)?.role ?? "view-only");
 
-  const editable = rows
-    .map((row) => ({ row, role: roleFor(row) }))
-    .filter(({ role }) => roleAtLeast(role, "content-editor"));
-  if (!editable.length) return [];
+  const withRole = rows.map((row) => ({ row, role: roleFor(row) }));
+  const editable = withRole.filter(({ role }) => roleAtLeast(role, "content-editor"));
+  const excluded: McpExcludedProject[] = withRole
+    .filter(({ role }) => !roleAtLeast(role, "content-editor"))
+    .map(({ row }) => ({ id: row.id, name: projectDisplayName(row), reason: "role", plan: "" }));
+  if (!editable.length) return { projects: [], excluded };
 
   const entitlements = await getEntitlements(editable.map(({ row }) => row.id));
-  const entitled = editable.filter((_, index) =>
-    canUse(entitlements[index], "ai-chat", { isAdmin })
-  );
+  const entitled = editable.filter(({ row }, index) => {
+    const entitlement = entitlements[index]!;
+    const reason = mcpExclusionReason({
+      isAdmin,
+      canEdit: true,
+      hasAiChat: canUse(entitlement, "ai-chat"),
+    });
+    if (reason) excluded.push({ id: row.id, name: projectDisplayName(row), reason, plan: entitlement.label });
+    return !reason;
+  });
 
   const uploadAuthor = user.email
     ? { commitAuthorName: user.name || user.email, commitAuthorEmail: user.email }
     : {};
 
-  return Promise.all(
+  const projects = await Promise.all(
     entitled.map(async ({ row, role }): Promise<McpProject> => {
       const author =
         row.source === "upload"
@@ -101,6 +119,7 @@ export async function listMcpProjects(user: McpUser): Promise<McpProject[]> {
       };
     })
   );
+  return { projects, excluded };
 }
 
 const isHttpUrl = (value: string) => {

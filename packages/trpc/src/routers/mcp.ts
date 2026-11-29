@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import z from "zod";
 
 import { signScopedToken } from "@workspace/trpc/lib/cms/edit-token";
-import { listMcpProjects } from "@workspace/trpc/lib/cms/mcp-projects";
+import { listMcpProjects, listMcpProjectsDetailed } from "@workspace/trpc/lib/cms/mcp-projects";
 import { isValidMcpReturnTo, MCP_GRANT_TTL_SECONDS } from "@workspace/trpc/lib/cms/mcp-shared";
 
 import { authenticatedProcedure, createTRPCRouter } from "../init";
@@ -15,8 +15,8 @@ import { authenticatedProcedure, createTRPCRouter } from "../init";
  * EDIT_TOKEN_SECRET. The browser then carries the grant back to pilot.
  */
 export const mcpRouter = createTRPCRouter({
-  /** Exactly the list pilot will receive from POST /api/pilot/mcp/projects. */
-  projects: authenticatedProcedure.query(({ ctx }) => listMcpProjects(ctx.session.user)),
+  /** Exactly what pilot receives from POST /api/pilot/mcp/projects: the list plus the left-out websites and why. */
+  projects: authenticatedProcedure.query(({ ctx }) => listMcpProjectsDetailed(ctx.session.user)),
 
   approve: authenticatedProcedure
     .input(

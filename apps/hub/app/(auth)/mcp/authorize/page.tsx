@@ -61,7 +61,7 @@ export default async function Page({
     );
   }
 
-  const projects = await createHttpCaller(requestHeaders)
+  const list = await createHttpCaller(requestHeaders)
     .mcp.projects.query()
     .catch(() => null);
 
@@ -75,7 +75,8 @@ export default async function Page({
       returnTo={return_to}
       state={trimmedState}
       cancelUrl={cancelUrl.toString()}
-      projects={projects}
+      projects={list?.projects ?? null}
+      excluded={list?.excluded ?? []}
       userEmail={session.user.email}
     />
   );

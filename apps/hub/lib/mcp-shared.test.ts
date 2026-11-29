@@ -4,6 +4,9 @@ import { createHttpError } from "@workspace/trpc/lib/cms/errors";
 import {
   isValidMcpReturnTo,
   mcpCallbackUrl,
+  mcpExclusionReason,
+  mcpExclusionText,
+  mcpNoProjectsText,
   publishErrorToHttp,
 } from "@workspace/trpc/lib/cms/mcp-shared";
 
@@ -67,5 +70,27 @@ describe("publishErrorToHttp", () => {
     expect(status).toBe(500);
     expect(body.code).toBe("error");
     expect(body.error).not.toContain("ECONNRESET");
+  });
+});
+
+describe("mcpExclusionReason", () => {
+  it("lists editable projects whose plan has AI chat", () => {
+    expect(mcpExclusionReason({ isAdmin: false, canEdit: true, hasAiChat: true })).toBeNull();
+  });
+
+  it("names the role before the plan, and exempts admins from both", () => {
+    expect(mcpExclusionReason({ isAdmin: false, canEdit: false, hasAiChat: true })).toBe("role");
+    expect(mcpExclusionReason({ isAdmin: false, canEdit: false, hasAiChat: false })).toBe("role");
+    expect(mcpExclusionReason({ isAdmin: false, canEdit: true, hasAiChat: false })).toBe("plan");
+    expect(mcpExclusionReason({ isAdmin: true, canEdit: false, hasAiChat: false })).toBeNull();
+  });
+
+  it("explains each reason in one actionable sentence", () => {
+    expect(mcpExclusionText({ id: "1", name: "dad-portfolio", reason: "plan", plan: "Free" })).toBe(
+      "dad-portfolio: AI editing isn't included in its Free plan. Upgrade the website's plan in the Client Hub to enable it."
+    );
+    expect(mcpExclusionText({ id: "1", name: "Site", reason: "role", plan: "" })).toMatch(/view-only access.*content-editor/);
+    expect(mcpNoProjectsText("a@b.c")).toMatch(/\(a@b\.c\) isn't linked to any website/);
+    expect(mcpNoProjectsText(null)).toMatch(/^This Client Hub account isn't linked/);
   });
 });
