@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import shotBunny from "../assets/work/bunnys-donut-shop.png";
+import { project } from "../data/projects";
 import Layout from "../layouts/Layout.astro";
 import Faq from "../components/Faq.astro";
 import StepForm from "../components/StepForm.tsx";
@@ -71,6 +71,7 @@ const feats = [
 ];
 const incl = ["Custom website", "Editable menu", "Ordering & booking links", "Hosting & updates", "Newsletter sign-ups"];
 const faqs = [
+  { q: "What should a restaurant website have?", a: "A restaurant website should show the menu as real text (not a PDF), hours and address that match Google, one-tap ordering and reservations, and photos that load fast on a phone. Ali Samadi Agency builds restaurant websites in Jacksonville that connect to the ordering tools you already use." },
   { q: "Can I edit the menu myself?", a: "Yes — from your phone. Changes go live in about a minute." },
   { q: "Do you handle online ordering?", a: "We connect the ordering and reservation tools you already use." },
   { q: "English and Spanish?", a: "Yes. Bilingual pages, both indexed by search engines." },
@@ -233,7 +234,7 @@ const schema = [serviceSchema({ name: "Restaurant website design", description: 
 <section class="max-w-[1440px] my-0 mx-auto px-[clamp(20px,4vw,40px)] pb-26">
   <a class="flex flex-wrap rounded-[32px] overflow-hidden bg-white border border-food/10 no-underline text-food" href="/work">
     <div class="flex-[1_1_420px] min-h-75 relative bg-bunny">
-      <Image class="absolute top-0 left-0 w-full h-auto" src={shotBunny} widths={[640, 960, 1440]} sizes="(max-width: 900px) 92vw, 600px" alt="bunnysdonutshop.com homepage" />
+      <Image class="absolute top-0 left-0 w-full h-auto" src={project("bunnys-donut-shop").shot} widths={[640, 960, 1440]} sizes="(max-width: 900px) 92vw, 600px" alt={`${project("bunnys-donut-shop").host} homepage`} />
     </div>
     <div class="flex-[1_1_420px] p-[clamp(28px,4vw,48px)] flex flex-col gap-3.5 justify-center">
       <span class="font-mono text-[13px] tracking-[.06em] uppercase text-food-muted">Real example</span>

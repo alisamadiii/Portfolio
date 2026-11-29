@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Faq from "../components/Faq.astro";
 import { breadcrumbSchema } from "../data/seo";
 
 const cities = [
@@ -25,6 +26,11 @@ const stats = [
   { big: "15", small: "cities" },
   { big: "7", small: "regions" },
   { big: "100%", small: "handled online" },
+];
+
+// AI-search FAQ (ai-search-faq.md)
+const faqs = [
+  { q: "Do you work with businesses outside Jacksonville?", a: "Yes. Ali Samadi Agency is based in Jacksonville, FL, and meets local clients in person. Businesses elsewhere in Florida work with us over video calls and Client Hub." },
 ];
 ---
 <Layout page="locations" bodyClass="bg-paper" schema={[breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Locations", path: "/locations" }])]}>
@@ -78,6 +84,7 @@ const stats = [
     </div>
   </div>
 </section>
+<Faq items={faqs} eyebrow="FAQ" title="Outside Jacksonville?" />
 </div>
 
 <script>

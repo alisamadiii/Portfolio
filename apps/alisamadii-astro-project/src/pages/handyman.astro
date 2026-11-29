@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import shotMsamadi from "../assets/work/mohammad-samadi.png";
+import { project } from "../data/projects";
 import Layout from "../layouts/Layout.astro";
 import Faq from "../components/Faq.astro";
 import StepForm from "../components/StepForm.tsx";
@@ -64,6 +64,7 @@ const steps = [
 const order = ["Custom design & build", "Service & area pages", "Gallery & estimate form", "Google Business Profile setup", "Hosting, security & updates"];
 
 const faqs = [
+  { q: "What should a handyman website include?", a: "A handyman website should list the jobs you take and the ones you don’t, show before-and-after photos, offer one-tap call and text, and have an estimate form that accepts photos. Ali Samadi Agency builds handyman websites in Jacksonville with all of these." },
   { q: "Is this overkill for a one-person shop?", a: "No. It’s made for solo operators — one written quote, and we handle the website work." },
   { q: "Can I add job photos myself?", a: "Yes, from your phone in Client Hub — or just text them to us." },
   { q: "Who writes the content?", a: "We do. Every service and area page, in plain language, based on what you tell us." },
@@ -187,7 +188,7 @@ const SPOT = "[transition:outline-color_.3s,box-shadow_.3s,transform_.3s] outlin
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26">
   <a class="flex flex-wrap gap-0 rounded-[28px] overflow-hidden border-2 border-handy bg-white no-underline text-handy" href="/work">
     <div class="flex-[1_1_420px] min-h-75 relative bg-msamadi">
-      <Image class="absolute top-0 left-0 w-full h-auto" src={shotMsamadi} widths={[640, 960, 1440]} sizes="(max-width: 900px) 92vw, 600px" alt="mohammadsamadi.com homepage" />
+      <Image class="absolute top-0 left-0 w-full h-auto" src={project("mohammad-samadi").shot} widths={[640, 960, 1440]} sizes="(max-width: 900px) 92vw, 600px" alt={`${project("mohammad-samadi").host} homepage`} />
     </div>
     <div class="flex-[1_1_420px] p-[clamp(28px,4vw,48px)] flex flex-col gap-3.5 justify-center">
       <span class="font-mono text-[13px] tracking-[.06em] uppercase text-handy-muted">Case study</span>

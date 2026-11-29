@@ -4,7 +4,7 @@ Marketing site for **Ali Samadi Agency** (Ali Samadii LLC, Jacksonville, FL): cu
 businesses (pest control, handyman, restaurants, barbershops), with online stores, newsletters and iOS apps
 as add-ons. Every project is quoted; the site shows **no prices**.
 
-Stack: **Astro 5** (static output), **Tailwind CSS v4** (CSS-first, no config file), **Preact** for a few
+Stack: **Astro 5** (static pages; `/showcase/*` and `sitemap.xml` run on demand via `@astrojs/netlify`), **Tailwind CSS v4** (CSS-first, no config file), **Preact** for a few
 interactive islands, self-hosted **Geist / Geist Mono** via `@fontsource-variable`. Deployed on **Netlify**.
 
 ## Commands
@@ -22,14 +22,17 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 | `src/data/site.ts` | Typed re-export of `_site.json` + `navLinks()` (no literals). |
 | `src/data/seo.ts` | JSON-LD builders (business, website, page, FAQ, breadcrumb, service, article). |
 | `src/data/posts.ts` | Blog cards used by "Keep reading". |
+| `src/data/projects.ts` | Client websites (name, labels, link, screenshot, colors). One list for Home "Real work" (`featured`), `/work` (filters come from `group`) and the industry case studies (`project("slug")`). |
 | `src/data/reviews.ts` | Google reviews (verbatim, newest first) shown on Home; keep `rating.count` in `_site.json` in sync. |
 | `src/data/services.ts` | Copy for the seven `/services/*` pages (rendered by `src/components/service/ServiceBody.astro`). |
+| `src/lib/showcase.ts` | `/showcase` data from the private `client-websites` R2 bucket (server only, needs `SHOWCASE_R2_*` env vars in `.env` / Netlify). Public URL = folder name without the Place ID (`/showcase/jose-artigas-handyman-services`); old `--<PlaceID>` links 301. |
+| `src/pages/showcase/site/[slug]/[...path].ts` | Trial: serves a showcase site's own files for the live laptop/phone iframes (`frame-ancestors 'self'`, noindex, scrollbar hidden, every html/css/js stamped with the © notice + `ASA-…` fingerprint from `fingerprint()`). `_meta.json`/`presentation.html` never served. `src/middleware.ts` sends root-absolute asset requests back into the site's folder. |
 | `public/_redirects` | Netlify 301s from old URLs (e.g. `/services/seo-analytics` → `/services/seo-aeo`). |
 | `src/styles/global.css` | Tailwind import, **`@theme` design tokens** (every color, fonts), base resets, page keyframes. |
 | `src/layouts/Layout.astro` | `<html>`/`<head>` (SEO, Open Graph, JSON-LD, fonts, ClientRouter), Header, Footer. |
 | `src/components/` | Shared: `Header`, `Footer`, `CtaBand`, `Faq` (+ FAQPage schema), `PostHero`, `PostEnd`, `StepForm.tsx` (Preact 3-step form). Page-specific parts live in `src/components/<page>/`. |
 | `src/pages/` | One file per page (see the route list in `.claude/skills/alisamadii-site/SKILL.md`). |
-| `src/pages/sitemap.xml.ts`, `robots.txt.ts`, `llms.txt.ts` | Generated from `_site.json`. |
+| `src/pages/sitemap.xml.ts`, `robots.txt.ts`, `llms.txt.ts` | Generated from `_site.json` (the sitemap also lists every showcase preview, on demand). |
 | `src/assets/` | Photos, rendered with `<Image />` from `astro:assets`. |
 | `public/` | Brand "A" mark icons (`favicon.ico`, `icon-192.png`, `icon-512.png` (also the schema logo), `apple-touch-icon.png`, `site.webmanifest`), `og.jpg` (default share image). |
 

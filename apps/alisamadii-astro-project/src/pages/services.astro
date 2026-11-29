@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Faq from "../components/Faq.astro";
 import CtaBand from "../components/CtaBand.astro";
 
 type Item = { title: string; text: string; href: string; addon?: boolean };
@@ -51,6 +52,15 @@ const groups: Group[] = [
       { title: "Booking & payments", text: "Connect the booking or payment tools you use.", href: "/contact" },
     ],
   },
+];
+
+// AI-search FAQ (ai-search-faq.md)
+const faqs = [
+  { q: "Is hosting included?", a: "Yes. Hosting and SSL (the browser padlock) are included with every Ali Samadi Agency website." },
+  { q: "Do you help with Google Business Profile and reviews?", a: "Yes. Ali Samadi Agency sets up or cleans up your Google Business Profile so it matches your website. We also offer NFC review cards, review links and QR codes that make it easy for customers to leave a Google review." },
+  { q: "What happens after my website launches?", a: "You can edit the site yourself in Client Hub, and you can call or text Ali directly for help. The optional Care plan adds monitoring, a monthly check and edits done for you." },
+  { q: "Can you build an online store or an iPhone app?", a: "Yes. Ali Samadi Agency builds custom storefronts on Shopify, Wix or Square, and native iPhone apps in SwiftUI. Both are add-ons, quoted separately." },
+  { q: "What is the difference between a custom website and a Wix or Squarespace template?", a: "A template site is built from a design many other businesses also use. An Ali Samadi Agency site is designed and hand-coded for your business, so it looks unique and loads fast, and you own the code." },
 ];
 ---
 <Layout page="services" nav="Services" bodyClass="bg-paper">
@@ -119,6 +129,7 @@ const groups: Group[] = [
   </div>
 </section>
 
+<Faq items={faqs} eyebrow="FAQ" title="Questions, answered." />
 <CtaBand />
 </div>
 </Layout>

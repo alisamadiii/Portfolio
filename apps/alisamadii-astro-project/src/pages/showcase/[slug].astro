@@ -1,0 +1,325 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import StepForm from "../../components/StepForm.tsx";
+import { site } from "../../data/site";
+import { breadcrumbSchema } from "../../data/seo";
+import { getShowcase, listShowcase, mediaUrl, siteUrl } from "../../lib/showcase";
+
+// One showcase preview, read from the client-websites R2 bucket on request.
+export const prerender = false;
+
+const p = await getShowcase(Astro.params.slug ?? "");
+if (!p) return new Response(null, { status: 404 });
+// old links carry the Place ID: send them to the clean URL
+if (Astro.params.slug !== p.path) return Astro.redirect(`/showcase/${p.path}`, 301);
+Astro.response.headers.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+
+const path = `/showcase/${p.path}`;
+const meta = [p.category, p.city].filter(Boolean).join(" · ");
+const initials = p.name.split(/\s+/).filter((w) => /^[A-Za-z0-9]/.test(w)).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
+// Google's lines ("Monday: 8:00 AM - 6:00 PM") split into day and hours; the script marks today and "open now".
+const hours = p.hours.map((line) => {
+  const i = line.indexOf(":");
+  return i > 0 ? { day: line.slice(0, i).trim(), text: line.slice(i + 1).trim() } : { day: line, text: "" };
+});
+
+const views = [
+  { label: "Desktop", key: "desktop", icon: "M3 4h18v12H3zM8 20h8M12 16v4" },
+  { label: "Mobile", key: "mobile", icon: "M7 2.5h10v19H7zM11 18.5h2" },
+  ...(p.hasVideo ? [{ label: "Video", key: "video", icon: "M8 5.5v13l11-6.5z" }] : []),
+];
+
+const formCfg = {
+  steps: [
+    { label: "You", title: "Nice to meet you.", titleNamed: "Hi {first}!", sub: "How can we reach you?", next: "Next", fields: [
+      { key: "name", label: "Your name", required: true, auto: "name", placeholder: "Jane Smith" },
+      { key: "email", label: "Email", type: "email", required: true, auto: "email", placeholder: "you@business.com" },
+      { key: "phone", label: "Phone", type: "tel", optional: true, auto: "tel", placeholder: "(904) 555-0123" },
+    ] },
+    { label: "Your site", title: "A couple of quick picks.", titleNamed: "Thanks, {first}! A couple of quick picks.", sub: "Both are optional.", next: "Next",
+      chips: { label: "Best time to call", options: ["Morning", "Afternoon", "Evening"] },
+      cards: { label: "Anything you’d change?", options: [
+        { label: "Photos", sub: "Use my own photos", icon: "M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4" },
+        { label: "Colors", sub: "Match my brand", icon: "M12 21a9 9 0 1 1 9-9c0 2-2 3-4 3h-2a2 2 0 0 0-1 3.7A2 2 0 0 1 12 21zM7.5 11h.01M12 7.5h.01M16.5 11h.01" },
+        { label: "Services", sub: "Add or remove some", icon: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" },
+        { label: "Wording", sub: "Reword a few things", icon: "M4 6h16M4 12h10M4 18h7" },
+        { label: "Looks perfect", sub: "Ship it as is", icon: "M5 12.5l4.5 4.5L19 7.5" },
+      ] } },
+    { label: "Send", title: "Anything else?", sub: "Totally optional.", next: "Request this website", fields: [
+      { key: "msg", label: "Message", area: true, optional: true, placeholder: "Anything you’d like changed?" },
+    ] },
+  ],
+  done: { title: "Request received!", text: "Thanks, {first}! We’ll reach out about your new website.", steps: [["Received", "Your request is in."], ["We reach out", "To talk next steps, usually within a day."], ["You get a written quote", "Before your site goes live."]] as [string, string][] },
+};
+
+// Three other previews, nearest in the list first
+const others = (await listShowcase()).filter((x) => x.slug !== p.slug);
+const more = [...others.filter((x) => x.industry === p.industry), ...others.filter((x) => x.industry !== p.industry)].slice(0, 3);
+
+const schema = [breadcrumbSchema([{ name: "Showcase", path: "/showcase" }, { name: p.name, path }])];
+const btn = "inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium cursor-pointer [transition:transform_.2s] hover:[transform:translateY(-1px)]";
+// The live design is drawn at its real width (1440 desktop, 390 phone) and scaled down to fit the screen.
+const screenFrame = "absolute top-0 left-0 border-0 origin-top-left bg-white";
+---
+<Layout
+  page="showcase-item"
+  nav="Showcase"
+  bodyClass="bg-paper"
+  schema={schema}
+  title={`A New Website for ${p.name} | Showcase | ${site.name}`}
+  description={`A free website preview designed for ${p.name}${p.city ? ` in ${p.city}` : ""}.`}
+>
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- title -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-8 pb-10 flex flex-col gap-5">
+  <a class="text-ink self-start inline-flex items-center gap-2 min-h-10 pr-3.5 pl-2.5 py-0 rounded-full bg-sand no-underline text-[14px] hover:text-black" href="/showcase">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>All showcase websites
+  </a>
+  <div class="flex flex-wrap gap-7 items-end justify-between">
+    <div class="flex-[1_1_640px] flex flex-col gap-4">
+      <span class="flex flex-wrap gap-2 items-center">
+        {meta && <span class="font-mono text-[12px] tracking-[.04em] py-1.5 px-2.5 rounded-full bg-white border border-ink/12">{meta}</span>}
+        <span class="font-mono text-[11px] tracking-[.08em] py-1.5 px-2.5 rounded-full bg-ink text-coral">SAMPLE PREVIEW</span>
+      </span>
+      <h1 class="m-0 text-[clamp(40px,5vw,72px)] leading-none font-semibold tracking-[-0.05em]">A new website for <span class="text-coral-deep">{p.name}.</span></h1>
+    </div>
+    <div class="flex gap-2.5 flex-wrap">
+      <a class={`${btn} border-0 bg-ink text-white`} href="#request">Request this website</a>
+      <a class={`${btn} border border-ink/16 text-ink`} href={site.links.booking}>Book a meeting</a>
+    </div>
+  </div>
+</section>
+
+<!-- player -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-18" data-player>
+  <div class="rounded-[36px] bg-sand p-[clamp(20px,4vw,48px)] flex flex-col items-center gap-6 relative overflow-hidden">
+    <div class="absolute -right-20 -top-20 w-75 h-75 rounded-[50%] border-[54px] border-coral/25" aria-hidden="true"></div>
+    <div class="relative inline-flex p-[5px] gap-1 rounded-full bg-white shadow-[0_10px_30px_-18px_color-mix(in_srgb,var(--color-ink)_40%,transparent)]" role="group" aria-label="Preview size">
+      {views.map((v, i) => (
+        <button class="[transition:background-color_.25s,color_.25s,border-color_.25s] min-h-11 py-0 px-4.5 border-0 rounded-full cursor-pointer text-[14px] font-medium inline-flex items-center gap-2 bg-transparent text-ink data-[state=on]:bg-ink data-[state=on]:text-white" type="button" data-view={v.key} data-state={i === 0 ? "on" : "off"} aria-pressed={i === 0 ? "true" : "false"}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={v.icon}></path></svg>{v.label}</button>
+      ))}
+    </div>
+
+    <!-- desktop frame: live site (or the video) -->
+    <div class="animate-[showcase-item-swap_.45s_cubic-bezier(.2,.75,.2,1)_both] relative w-full max-w-[1100px] motion-reduce:animate-[none]" data-frame="desktop">
+      <div class="bg-device-dark rounded-t-[22px] rounded-b-[8px] pt-3.5 px-3.5 pb-4.5 shadow-[0_50px_80px_-40px_color-mix(in_srgb,var(--color-black)_55%,transparent)]">
+        <div class="aspect-[16/10] rounded-[8px] overflow-hidden relative bg-white" data-screen>
+          {p.hasSite ? (
+            <iframe class={screenFrame} data-src={siteUrl(p)} data-vw="1440" title={`${p.name} website preview, desktop`} loading="lazy"></iframe>
+          ) : p.hasPoster && (
+            <img class="absolute inset-0 w-full h-full object-cover object-top" src={mediaUrl(p, "preview.jpg")} alt="" />
+          )}
+          {p.hasVideo && (
+            <video class="absolute inset-0 w-full h-full object-cover bg-device-dark" data-video hidden src={mediaUrl(p, "preview.mp4")} poster={p.hasPoster ? mediaUrl(p, "preview.jpg") : undefined} muted playsinline loop preload="none" controls></video>
+          )}
+        </div>
+      </div>
+      <div class="h-4 mx-[-4%] [background:linear-gradient(180deg,var(--color-device-light-2),var(--color-device-mid-3))] rounded-t-none rounded-b-[22px]"></div>
+    </div>
+
+    <!-- mobile frame: the same site at phone width -->
+    <div class="animate-[showcase-item-swap_.45s_cubic-bezier(.2,.75,.2,1)_both] relative w-75 aspect-[9/19] rounded-[46px] bg-device-dark p-2.5 shadow-[0_50px_80px_-40px_color-mix(in_srgb,var(--color-black)_55%,transparent)] motion-reduce:animate-[none]" data-frame="mobile" hidden>
+      <div class="h-full rounded-[37px] overflow-hidden relative bg-white" data-screen>
+        {p.hasSite ? (
+          <iframe class={screenFrame} data-src={siteUrl(p)} data-vw="390" title={`${p.name} website preview, mobile`} loading="lazy"></iframe>
+        ) : p.hasPoster && (
+          <img class="absolute inset-0 w-full h-full object-cover object-top" src={mediaUrl(p, "preview.jpg")} alt="" />
+        )}
+      </div>
+    </div>
+    <span class="font-mono relative text-[12px] text-muted text-center">Live preview · scroll and click around · designed from the public Google Business Profile</span>
+    <span class="relative text-[12px] text-muted text-center max-w-[640px]">© {new Date().getFullYear()} {site.company}. Sample design, shown for preview only and not licensed for use. Copying or reusing this design without written permission is prohibited. See our <a class="text-ink" href="/terms#s3">Terms</a>.</span>
+  </div>
+</section>
+
+<!-- business + notice -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-24 flex flex-wrap gap-5 items-stretch">
+  <!-- business card -->
+  <div class="flex-[1_1_420px] p-7 rounded-[28px] bg-white border border-ink/8 flex flex-col gap-5">
+    <span class="font-mono text-[11px] tracking-[.08em] text-muted">THE BUSINESS</span>
+    <div class="flex gap-4 items-center">
+      <span class="w-15 h-15 rounded-[18px] bg-coral flex items-center justify-center text-[22px] font-bold flex-none">{initials}</span>
+      <span class="flex flex-col gap-1">
+        <span class="text-[21px] font-semibold tracking-[-0.02em] leading-[1.2]">{p.name}</span>
+        {p.category && <span class="text-[14px] text-muted">{p.category}</span>}
+      </span>
+    </div>
+    {p.rating !== null && (
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span class="text-[28px] font-[650] tracking-[-0.03em]">{p.rating.toFixed(1)}</span>
+        <span class="text-art-orange text-[18px] tracking-[2px]" role="img" aria-label={`${p.rating.toFixed(1)} out of 5 stars`}>★★★★★</span>
+        {p.reviewCount !== null && <span class="text-[14px] text-muted">{p.reviewCount} Google reviews</span>}
+      </div>
+    )}
+    {p.address && (
+      <a class="text-ink flex gap-3 items-start p-3.5 rounded-[16px] bg-cream no-underline hover:text-black" href={p.mapsUrl ?? undefined} target="_blank" rel="noopener">
+        <svg class="flex-none mt-0.5 text-coral-deep" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+        <span class="flex flex-col gap-0.5 text-[15px]"><span>{p.address.replace(/, USA$/, "")}</span>{p.mapsUrl && <span class="text-[13px] text-rust font-medium">Open in Google Maps ↗</span>}</span>
+      </a>
+    )}
+    {hours.length > 0 && (
+      <div class="flex flex-col gap-1" data-hours>
+        <span class="items-center gap-2 text-[14px] font-semibold mb-1.5 flex" data-open hidden><span class="animate-[showcase-item-live_2s_ease-out_infinite] w-[9px] h-[9px] rounded-[50%] motion-reduce:animate-[none] bg-rust data-[state=open]:bg-live" data-open-dot></span><span data-open-text></span></span>
+        {hours.map((h) => (
+          <span class="flex justify-between gap-4 py-[7px] px-2.5 rounded-[10px] text-[14px] text-body data-[state=on]:bg-tint data-[state=on]:font-semibold data-[state=on]:text-ink" data-day={h.day} data-hours-text={h.text}><span>{h.day}</span><span class="text-right">{h.text}</span></span>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <!-- notice + options -->
+  <div class="flex-[1_1_420px] flex flex-col gap-3.5">
+    <div class="p-7 rounded-[28px] bg-ink text-paper flex flex-col gap-3.5 flex-1">
+      <span class="flex items-center gap-2.5"><span class="w-10 h-10 rounded-[12px] bg-coral text-ink flex items-center justify-center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path></svg></span><span class="text-[22px] font-semibold tracking-[-0.02em]">Your business, your call.</span></span>
+      <span class="text-[15px] leading-[1.6] text-linen">We designed this site on our own, using public details from your Google Business Profile: name, hours, reviews and photos. It isn’t your live website, and it isn’t affiliated with or endorsed by your business.</span>
+      <span class="text-[15px] leading-[1.6] text-linen">Leaving it up costs you nothing and changes nothing about your business or your Google listing.</span>
+      <a class="self-start inline-flex items-center min-h-11 py-0 px-4.5 rounded-full border border-paper/25 text-paper no-underline text-[14px]" href={`mailto:${site.email}?subject=${encodeURIComponent(`Please remove my showcase preview (${p.name})`)}`}>Ask us to remove it</a>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
+      <div class="p-5.5 rounded-[22px] bg-coral flex flex-col gap-1.5">
+        <span class="text-[19px] font-semibold">Like it? It’s yours to keep.</span>
+        <span class="text-[14px] leading-[1.5]">We talk through the details and a written quote before it goes live.</span>
+      </div>
+      <div class="p-5.5 rounded-[22px] bg-white border border-ink/8 flex flex-col gap-1.5">
+        <span class="text-[19px] font-semibold">Not for you? No problem.</span>
+        <span class="text-[14px] leading-[1.5] text-body">It stays in the showcase until you’re ready.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- request -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-24" id="request">
+  <div class="flex flex-wrap gap-10 p-[clamp(24px,4vw,52px)] rounded-[36px] bg-sand">
+    <div class="flex-[1_1_340px] flex flex-col gap-4">
+      <span class="text-[clamp(32px,3.8vw,52px)] font-semibold tracking-[-0.045em] leading-none">Want this website?</span>
+      <span class="text-[17px] leading-[1.55] text-body">We’ll reach out within a day to talk next steps and a written quote. No obligation.</span>
+      <div class="flex flex-col gap-2 pt-2">
+        <a class="text-ink inline-flex items-center gap-2 min-h-11 font-medium hover:text-black" href={site.links.booking}>Rather talk first? Book a meeting →</a>
+        <a class="text-ink inline-flex items-center gap-2 min-h-11 font-medium hover:text-black" href="/showcase#free-preview">Not your business? Request a free preview →</a>
+      </div>
+    </div>
+    <div class="flex-[1_1_520px] min-w-[0]"><StepForm config={formCfg} client:visible /></div>
+  </div>
+</section>
+
+<!-- more previews -->
+{more.length > 0 && (
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26 flex flex-col gap-6">
+  <div class="flex justify-between items-center gap-4 flex-wrap">
+    <h2 class="m-0 text-[clamp(28px,3vw,40px)] font-semibold tracking-[-0.04em]">More previews</h2>
+    <a class="text-ink font-medium min-h-11 inline-flex items-center hover:text-black" href="/showcase">All showcase websites →</a>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
+    {more.map((m) => (
+      <a class="[transition:transform_.3s_cubic-bezier(.2,.75,.2,1)] flex flex-col gap-3 no-underline text-ink hover:[transform:translateY(-4px)]" href={`/showcase/${m.path}`}>
+        <span class="relative aspect-[16/11] rounded-[22px] overflow-hidden bg-sand" aria-hidden="true">
+          {m.hasPoster ? (
+            <img class="absolute inset-0 w-full h-full object-cover object-top" src={mediaUrl(m, "preview.jpg")} alt="" loading="lazy" decoding="async" />
+          ) : (
+            <span class="absolute inset-0 p-4.5 flex items-end text-[24px] font-[650] tracking-[-0.045em] leading-none">{m.name}</span>
+          )}
+          <span class="absolute left-3.5 top-3.5 font-mono text-[10px] tracking-[.06em] py-[5px] px-[9px] rounded-full bg-white text-ink">SAMPLE PREVIEW</span>
+        </span>
+        <span class="flex flex-col gap-[3px] px-1"><span class="text-[17px] font-semibold">{m.name}</span><span class="text-[14px] text-muted">{[m.category, m.city].filter(Boolean).join(" · ")}</span></span>
+      </a>
+    ))}
+  </div>
+</section>
+)}
+</div>
+
+<script>
+  // "8:00 AM - 6:00 PM", "11 AM–2 PM, 5–9 PM", "Open 24 hours", "Closed" -> [[open, close]] in hours
+  const toHour = (t: string, fallback?: string) => {
+    const m = t.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*([AP]M)?$/i);
+    if (!m) return null;
+    const ap = (m[3] ?? fallback ?? "").toUpperCase();
+    let h = Number(m[1]) % 12 + (m[2] ? Number(m[2]) / 60 : 0);
+    if (ap === "PM") h += 12;
+    return h;
+  };
+  const ranges = (text: string): [number, number][] | null => {
+    if (/24 hours/i.test(text)) return [[0, 24]];
+    if (/closed/i.test(text)) return [];
+    const out: [number, number][] = [];
+    for (const part of text.split(",")) {
+      const [a = "", b = ""] = part.split(/\s*[-–—]\s*/);
+      const closeAp = b.match(/[AP]M/i)?.[0];
+      const open = toHour(a, closeAp);
+      let close = toHour(b);
+      if (open === null || close === null) return null;
+      if (close <= open) close += 24;
+      out.push([open, close]);
+    }
+    return out;
+  };
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+  let abort: AbortController | undefined;
+  document.addEventListener("astro:page-load", () => {
+    abort?.abort();
+    const player = document.querySelector<HTMLElement>("[data-player]");
+    if (!player) return;
+    abort = new AbortController();
+    const { signal } = abort;
+
+    // Live site frames: drawn at the design's real width, scaled to the screen. Loaded on first show.
+    const fit = (screen: HTMLElement) => {
+      const frame = screen.querySelector<HTMLIFrameElement>("iframe[data-vw]");
+      if (!frame || !screen.clientWidth) return;
+      const scale = screen.clientWidth / Number(frame.dataset.vw);
+      frame.style.width = `${frame.dataset.vw}px`;
+      frame.style.height = `${screen.clientHeight / scale}px`;
+      frame.style.transform = `scale(${scale})`;
+    };
+    const load = (frame: HTMLElement) => {
+      const iframe = frame.querySelector<HTMLIFrameElement>("iframe[data-src]");
+      if (iframe && !iframe.src) iframe.src = iframe.dataset.src!;
+    };
+    const screens = [...player.querySelectorAll<HTMLElement>("[data-screen]")];
+    const ro = new ResizeObserver((entries) => { for (const e of entries) fit(e.target as HTMLElement); });
+    for (const s of screens) ro.observe(s);
+    signal.addEventListener("abort", () => ro.disconnect());
+
+    // Desktop / Mobile / Video toggle. Video plays in the laptop frame, over the live site.
+    const viewBtns = [...player.querySelectorAll<HTMLButtonElement>("[data-view]")];
+    const desktop = player.querySelector<HTMLElement>('[data-frame="desktop"]')!;
+    const mobile = player.querySelector<HTMLElement>('[data-frame="mobile"]')!;
+    const video = player.querySelector<HTMLVideoElement>("[data-video]");
+    const show = (view: string) => {
+      for (const b of viewBtns) {
+        const on = b.dataset.view === view;
+        b.dataset.state = on ? "on" : "off";
+        b.setAttribute("aria-pressed", String(on));
+      }
+      desktop.hidden = view === "mobile";
+      mobile.hidden = view !== "mobile";
+      load(view === "mobile" ? mobile : desktop);
+      if (video) {
+        video.hidden = view !== "video";
+        if (view === "video") void video.play().catch(() => {});
+        else video.pause();
+      }
+    };
+    for (const b of viewBtns) b.addEventListener("click", () => show(b.dataset.view ?? "desktop"), { signal });
+    load(desktop);
+
+    // Open now / today's hours, in the visitor's local time
+    const now = new Date();
+    const today = DAYS[now.getDay()];
+    const h = now.getHours() + now.getMinutes() / 60;
+    const row = document.querySelector<HTMLElement>(`[data-day="${today}"]`);
+    for (const r of document.querySelectorAll<HTMLElement>("[data-day]")) r.dataset.state = r === row ? "on" : "off";
+    const open = document.querySelector<HTMLElement>("[data-open]");
+    const slots = row ? ranges(row.dataset.hoursText ?? "") : null;
+    if (open && row && slots) {
+      const isOpen = slots.some(([a, b]) => h >= a && h < b);
+      open.querySelector<HTMLElement>("[data-open-dot]")!.dataset.state = isOpen ? "open" : "closed";
+      open.querySelector<HTMLElement>("[data-open-text]")!.textContent = `${isOpen ? "Open now" : "Closed now"} · ${today} ${row.dataset.hoursText}`;
+      open.hidden = false;
+    }
+  });
+  document.addEventListener("astro:before-swap", () => abort?.abort());
+</script>
+</Layout>

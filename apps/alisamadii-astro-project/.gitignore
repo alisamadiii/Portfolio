@@ -4,3 +4,6 @@ dist/
 .shots/
 .DS_Store
 .env
+
+# Local Netlify folder
+.netlify

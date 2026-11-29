@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
+import Faq from "../components/Faq.astro";
 import CtaBand from "../components/CtaBand.astro";
 import { site } from "../data/site";
 import photo from "../assets/about/ali-samadi.jpg";
@@ -23,6 +24,11 @@ const steps = [
   { n: "02", title: "Design & build", text: "You review real, working pages — not static mockups." },
   { n: "03", title: "Launch", text: "Live on your own domain, fast on every phone." },
   { n: "04", title: "Care", text: "Edit it yourself in Client Hub, or send us changes." },
+];
+
+// AI-search FAQ (ai-search-faq.md)
+const faqs = [
+  { q: "Who is behind Ali Samadi Agency?", a: "Ali Samadi Agency is run by Ali Samadi, a self-taught developer in Jacksonville, FL. He designs, builds and supports every site himself, so clients always talk to the person building their website." },
 ];
 ---
 <Layout page="about" nav="About" bodyClass="bg-paper" pageType="AboutPage">
@@ -118,6 +124,7 @@ const steps = [
 </section>
 
 <div class="h-26"></div>
+<div class="pt-26"><Faq items={faqs} eyebrow="FAQ" title="Who you’ll work with." /></div>
 <CtaBand />
 </div>
 </Layout>

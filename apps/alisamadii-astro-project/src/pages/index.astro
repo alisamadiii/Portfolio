@@ -7,10 +7,7 @@ import Hero from "../components/home/Hero";
 import PromoBar from "../components/home/PromoBar.astro";
 import { site } from "../data/site";
 import { reviews } from "../data/reviews";
-import shotBunny from "../assets/work/bunnys-donut-shop.png";
-import shotJax from "../assets/work/jax-auto-lab.png";
-import shotEmpower from "../assets/work/empowerher.png";
-import shotHazara from "../assets/work/hazara-oregon.png";
+import { projects } from "../data/projects";
 
 // Industry cards: per-industry colors as full utility classes
 const inds = [
@@ -22,16 +19,11 @@ const inds = [
 
 const benefits = [
   { title: "Live in about a day", text: "Simple sites go live the day after you approve them.", icon: "M13 3L5 14h6l-1 7 8-11h-6l1-7z", card: "bg-coral text-ink", iconBox: "bg-ink text-coral" },
-  { title: "Edit it yourself", text: "Change text, photos and hours from your phone in Client Hub.", icon: "M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4", card: "bg-white text-ink border border-ink/8", iconBox: "bg-tint text-ink" },
+  { title: "Edit it yourself", text: "Change text, photos and hours in Client Hub.", icon: "M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4", card: "bg-white text-ink border border-ink/8", iconBox: "bg-tint text-ink" },
   { title: "100% yours", text: "Your domain, your code, your content — in your own accounts.", icon: "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z", card: "bg-ink text-paper", iconBox: "bg-coral text-ink" },
 ];
 
-const works = [
-  { name: "Bunny’s Donut Shop", cat: "Bakery · Jacksonville", shot: shotBunny, bg: "bg-bunny", panel: "bg-bunny-paper text-bunny-ink" },
-  { name: "Jax Auto Lab", cat: "Auto repair · Jacksonville", shot: shotJax, bg: "bg-jax", panel: "bg-jax-panel text-jax-ink" },
-  { name: "EmpowerHer Initiative", cat: "Nonprofit · Custom system", shot: shotEmpower, bg: "bg-empower", panel: "bg-empower-paper text-empower-ink" },
-  { name: "Hazara Community of Oregon", cat: "Community organization", shot: shotHazara, bg: "bg-hazara", panel: "bg-hazara-paper text-hazara-ink" },
-];
+const works = projects.filter((p) => p.featured);
 
 const steps = [
   { n: "01", when: "20 min · free", title: "Quick call", text: "Tell us about your business. You get a plan and a written quote." },
@@ -39,12 +31,16 @@ const steps = [
   { n: "03", when: "Yours from day one", title: "Launch", text: "Live on your domain. Edit it yourself, or ask us for changes." },
 ];
 
+// AI-search FAQ (ai-search-faq.md): first sentence answers, says who and where.
 const faq5 = [
-  { q: "How much does a website cost?", a: "Every project is quoted for your business. After a free 20-minute call, you get a written price before any work starts." },
-  { q: "How fast can it go live?", a: "Simple sites go live the day after you approve them. Bigger sites take one to two weeks." },
-  { q: "Can I edit the site myself?", a: "Yes — in Client Hub, from your phone or computer. Or ask us to make changes for you." },
-  { q: "I already use Shopify, Wix or Square. Do I have to switch?", a: "No. We build a custom site that connects to what you already use." },
-  { q: "Who owns the website?", a: "You do — your domain, code and content, once the project is paid in full." },
+  { q: "Who builds websites for small businesses in Jacksonville, FL?", a: "Ali Samadi Agency is a Jacksonville web design agency that builds custom, hand-coded websites for local businesses, especially pest control, handyman, restaurant and barbershop owners. Each site is mobile-first, easy to edit, and owned by the client." },
+  { q: "What does Ali Samadi Agency do?", a: "Ali Samadi Agency designs and builds custom websites for local businesses in Jacksonville, FL. Every site comes with Client Hub for editing, hosting and SEO setup. Online stores (Shopify, Wix or Square), newsletters and iOS apps are available as add-ons." },
+  { q: "How much does a small business website cost in Jacksonville?", a: "At Ali Samadi Agency, every website is quoted for the business. After a free 20-minute call, you get a written price before any work starts. The price depends on your industry, the number of pages and features, the areas you serve, and the tools to connect, like booking or ordering." },
+  { q: "How long does it take to build a small business website?", a: "Simple sites from Ali Samadi Agency go live the day after you approve the design. Larger sites take one to two weeks, and online stores take three to four weeks. You get the timeline in writing before work starts." },
+  { q: "Do I own my website and domain?", a: "Yes. With Ali Samadi Agency, your domain, code and content are in your name and transfer fully once the project is paid in full. There’s no lock-in." },
+  { q: "Can I update my website myself?", a: "Yes. Every Ali Samadi Agency site comes with Client Hub, where you can change text, photos and hours by describing what you want, preview it, then publish. If you’d rather not, the Care plan covers edits for you." },
+  { q: "I already use Shopify, Wix or Square. Do I have to switch?", a: "No. Ali Samadi Agency builds a custom website on top of the platform you already use. Your products, orders, bookings and payments stay where they are." },
+  { q: "Do you guarantee first-page rankings or more customers?", a: "No. Ali Samadi Agency doesn’t promise rankings, leads or sales, because no one can honestly control those. What we do promise: a fast, mobile-friendly site that Google can crawl and understand, a written quote, and a clear launch date." },
 ];
 ---
 <Layout page="home" headerOverlay boxSizing="content" bodyClass="bg-paper">
@@ -106,7 +102,7 @@ const faq5 = [
     </div>
     <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
       {works.map((w) => (
-        <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] flex flex-col gap-3.5 no-underline text-ink rounded-[24px] hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]" href="/work">
+        <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1)] flex flex-col gap-3.5 no-underline text-ink rounded-[24px] hover:[transform:translateY(-4px)]" href="/work">
           <span class={`aspect-[4/3] rounded-[22px] pt-[8%] px-[8%] flex overflow-hidden ${w.bg}`}>
             <span class={`flex-1 relative rounded-t-[12px] overflow-hidden shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--color-black)_35%,transparent)] ${w.panel}`}>
               <Image class="absolute top-0 left-0 w-full h-auto" src={w.shot} widths={[400, 800, 1100]} sizes="(max-width: 700px) 85vw, 300px" alt={`${w.name} homepage`} />

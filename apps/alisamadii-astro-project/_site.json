@@ -71,12 +71,6 @@
         "description": "We design websites for local businesses before they ask. Find yours, watch the preview, and if you like it, it’s yours to keep.",
         "path": "/showcase"
       },
-      "showcase-item": {
-        "title": "A New Website for Jose Artigas, Handyman Services INC | Showcase | Ali Samadi Agency",
-        "description": "A free website preview designed for Jose Artigas, Handyman Services INC in Jacksonville.",
-        "path": "/showcase/jose-artigas-handyman-services--ChIJaVer_JnN5YgR0XOdaqClZD8",
-        "sitemap": false
-      },
       "ecommerce": {
         "title": "Custom Shopify, Wix & Square Stores | Ali Samadi Agency",
         "description": "Your platform keeps handling products, inventory and checkout. We replace the theme your customers see with a storefront designed for you.",
@@ -193,6 +187,7 @@
   "variables": {
     "name": "Ali Samadi Agency",
     "legalName": "Ali Samadii LLC d/b/a Ali Samadi Agency",
+    "company": "Ali Samadii LLC",
     "short": "Ali Samadi",
     "tagline": "Custom websites for local businesses in Jacksonville — live fast, easy to edit, and 100% yours.",
     "phone": "(904) 274-2126",
