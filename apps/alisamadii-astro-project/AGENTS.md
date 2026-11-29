@@ -4,8 +4,8 @@ Marketing site for **Ali Samadi Agency** (Ali Samadii LLC, Jacksonville, FL): cu
 businesses (pest control, handyman, restaurants, barbershops), with online stores, newsletters and iOS apps
 as add-ons. Every project is quoted; the site shows **no prices**.
 
-Stack: **Astro 5** (static pages; `/showcase/*` and `sitemap.xml` run on demand via `@astrojs/netlify`), **Tailwind CSS v4** (CSS-first, no config file), **Preact** for a few
-interactive islands, self-hosted **Geist / Geist Mono** via `@fontsource-variable`. Deployed on **Netlify**.
+Stack: **Astro 5** (static pages; `/showcase/*` and `sitemap.xml` run on demand via `@astrojs/node` standalone), **Tailwind CSS v4** (CSS-first, no config file), **Preact** for a few
+interactive islands, self-hosted **Geist / Geist Mono** via `@fontsource-variable`. Self-hosted on **Coolify**: `Dockerfile` (build context = monorepo root, turbo prune `alisamadii-site`) runs `server.mjs` (adds security headers) on port 4321.
 
 ## Commands
 ```bash
@@ -32,9 +32,9 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 | `src/data/reviews.ts` | Google reviews (verbatim, newest first) shown on Home; keep `rating.count` in `_site.json` in sync. |
 | `src/data/services.ts` | Copy for the seven `/services/*` pages (rendered by `src/components/service/ServiceBody.astro`). |
 | `src/data/contact.ts` | Contact-wizard business types + services, and `contactHref()` / `contactFor(pathname)`. **Every link to `/contact` goes through these** so the wizard opens pre-filled (`?type=&need=&note=`). |
-| `src/lib/showcase.ts` | `/showcase` data from the private `client-websites` R2 bucket (server only, needs `SHOWCASE_R2_*` env vars in `.env` / Netlify). Public URL = folder name without the Place ID (`/showcase/jose-artigas-handyman-services`); old `--<PlaceID>` links 301. |
+| `src/lib/showcase.ts` | `/showcase` data from the private `client-websites` R2 bucket (server only, needs `SHOWCASE_R2_*` env vars in `.env` / the Coolify service). Public URL = folder name without the Place ID (`/showcase/jose-artigas-handyman-services`); old `--<PlaceID>` links 301. |
 | `src/pages/showcase/site/[slug]/[...path].ts` | Trial: serves a showcase site's own files for the live laptop/phone iframes (`frame-ancestors 'self'`, noindex, scrollbar hidden, every html/css/js stamped with the © notice + `ASA-…` fingerprint from `fingerprint()`). `_meta.json`/`presentation.html` never served. `src/middleware.ts` sends root-absolute asset requests back into the site's folder. |
-| `public/_redirects` | Netlify 301s from old URLs (e.g. `/services/seo-analytics` → `/services/seo-aeo`). |
+| `astro.config.mjs` `redirects` | 301s from old URLs (e.g. `/services/seo-analytics` → `/services/seo-aeo`). |
 | `src/styles/global.css` | Tailwind import, **`@theme` design tokens** (every color, fonts), base resets, page keyframes. |
 | `src/layouts/Layout.astro` | `<html>`/`<head>` (SEO, Open Graph, JSON-LD, fonts, ClientRouter), Header, Footer. |
 | `src/components/` | Shared: `Header`, `Footer`, `CtaBand`, `Faq` (+ FAQPage schema), `PostHero`, `PostEnd`, `StepForm.tsx` (Preact 3-step form). Page-specific parts live in `src/components/<page>/`. |
@@ -62,8 +62,8 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
   the Home hero (`src/components/home/Hero.tsx`), the contact wizard (`src/components/contact/ContactWizard.tsx`)
   and the 3-step request form (`src/components/StepForm.tsx`). Islands take colors as token names and apply
   them through CSS variables.
-- **Links are clean and extensionless** (`/contact`, `/#industries`): `build.format: "file"` +
-  `trailingSlash: "never"`, which Netlify serves without redirects.
+- **Links are clean and extensionless** (`/contact`, `/#industries`):
+  `trailingSlash: "never"` with `build.format: "directory"` (the node server resolves `about/index.html` this way).
 - **Fonts** come from `@fontsource-variable/*` imports in the Layout (with preloads). Never add Google Fonts
   links and never use Astro's `<Font />` (it flashes on every page swap with the ClientRouter).
 - Forms that will post to a real endpoint need `data-astro-reload` on the `<form>` (or submit via `fetch`).

@@ -2,19 +2,28 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import preact from "@astrojs/preact";
-import netlify from "@astrojs/netlify";
+import node from "@astrojs/node";
 import site from "./_site.json";
 
 export default defineConfig({
   site: site.seo.site.url,
   // Code blocks in the docs guides (src/content/docs) use a light theme to sit on the white article.
   markdown: { shikiConfig: { theme: "github-light" } },
-  // Static pages; only the /showcase routes (prerender = false) run on demand as a Netlify function.
-  // Build only: in `astro dev` the adapter's Netlify emulation starts an Edge Functions server that needs
-  // Deno and throws; the dev server renders the on-demand routes on its own.
-  adapter: process.argv.includes("dev") ? undefined : netlify(),
+  // Self-hosted on Coolify (Dockerfile + server.mjs). Pages are prerendered; only the /showcase routes and
+  // sitemap.xml (prerender = false) run on demand in the @astrojs/node standalone server.
+  output: "static",
+  adapter: node({ mode: "standalone" }),
   trailingSlash: "never",
-  build: { format: "file", inlineStylesheets: "auto" },
+  // Directory format (about/index.html): the node standalone server resolves prerendered routes this way
+  // (flat about.html files are missed). Links stay clean and extensionless.
+  build: { format: "directory", inlineStylesheets: "auto" },
+  // Old alisamadii.com URLs → their new homes (301 keeps search rankings and old links working).
+  redirects: {
+    "/services/seo-analytics": { status: 301, destination: "/services/seo-aeo" },
+    "/services/google-ads": { status: 301, destination: "/services" },
+    "/lead-generation": { status: 301, destination: "/services" },
+    "/quote": { status: 301, destination: "/contact" },
+  },
   compressHTML: true,
   prefetch: { prefetchAll: true, defaultStrategy: "viewport" },
   integrations: [preact()],
