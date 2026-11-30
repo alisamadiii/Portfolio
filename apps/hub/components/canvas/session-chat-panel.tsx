@@ -40,6 +40,7 @@ import {
 import { AiInfoDialog } from "@/components/canvas/ai-info-dialog";
 import { FileDiffButton } from "@/components/canvas/file-diff-dialog";
 import { sessionChangesQueryKey } from "@/components/canvas/session-changes-dialog";
+import { McpBadge } from "@/components/canvas/mcp-badge";
 import { SkillChips } from "@/components/canvas/skill-chips";
 import {
   filterSkills,
@@ -862,6 +863,7 @@ export function SessionChatPanel() {
 
           {/* Composer */}
           <div className="mb-8 shrink-0 border-t p-2.5">
+            <McpBadge />
             <SkillChips
               skills={skills}
               disabled={busy || !canSend || sendMutation.isPending}
