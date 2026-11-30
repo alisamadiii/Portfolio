@@ -4,6 +4,7 @@ import z from "zod";
 import { signScopedToken } from "@workspace/trpc/lib/cms/edit-token";
 import { listMcpProjects, listMcpProjectsDetailed } from "@workspace/trpc/lib/cms/mcp-projects";
 import { isValidMcpReturnTo, MCP_GRANT_TTL_SECONDS } from "@workspace/trpc/lib/cms/mcp-shared";
+import { listMcpGrants, revokeMcpGrant, setMcpGrantProjects } from "@workspace/trpc/lib/content-pilot";
 
 import { authenticatedProcedure, createTRPCRouter } from "../init";
 
@@ -61,5 +62,54 @@ export const mcpRouter = createTRPCRouter({
       url.searchParams.set("state", input.state);
       url.searchParams.set("grant", grant);
       return { redirectTo: url.toString() };
+    }),
+
+  /**
+   * AI apps the user has connected (Account › MCP Servers). Each grant's
+   * allowlist is resolved against what the user can edit today, so a website
+   * they lost access to never shows up as "connected".
+   */
+  connections: authenticatedProcedure.query(async ({ ctx }) => {
+    const [grants, projects] = await Promise.all([
+      listMcpGrants(ctx.session.user.id),
+      listMcpProjects(ctx.session.user),
+    ]);
+    const byId = new Map(projects.map((p) => [p.id, p]));
+    return grants.map((grant) => ({
+      ...grant,
+      allProjects: grant.allowedProjectIds === null,
+      projects: (grant.allowedProjectIds ?? projects.map((p) => p.id)).flatMap((id) => {
+        const project = byId.get(id);
+        return project ? [{ id, name: project.name, websiteUrl: project.websiteUrl ?? null }] : [];
+      }),
+    }));
+  }),
+
+  setProjects: authenticatedProcedure
+    .input(
+      z.object({
+        grantId: z.number().int().positive(),
+        /** null = every website the user can edit, now and later. */
+        projectIds: z.array(z.string().uuid()).max(200).nullable(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      let projectIds: string[] | null = null;
+      if (input.projectIds) {
+        const editable = new Set((await listMcpProjects(ctx.session.user)).map((p) => p.id));
+        projectIds = [...new Set(input.projectIds)].filter((id) => editable.has(id));
+        if (!projectIds.length) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Select at least one website." });
+        }
+      }
+      await setMcpGrantProjects(ctx.session.user.id, input.grantId, projectIds);
+      return { ok: true };
+    }),
+
+  revoke: authenticatedProcedure
+    .input(z.object({ grantId: z.number().int().positive() }))
+    .mutation(async ({ ctx, input }) => {
+      await revokeMcpGrant(ctx.session.user.id, input.grantId);
+      return { ok: true };
     }),
 });

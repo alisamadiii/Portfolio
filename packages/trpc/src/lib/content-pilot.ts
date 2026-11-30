@@ -440,3 +440,52 @@ export async function setProjectTier(
   const body = (await res.json()) as { tier: Tier };
   return body.tier;
 }
+
+// ---------------------------------------------------------------------------
+// MCP connections (Claude, ChatGPT, …), stored and enforced by content-pilot
+// ---------------------------------------------------------------------------
+
+export type McpGrant = {
+  id: number;
+  clientId: string;
+  clientName: string;
+  /** null = every website the user can edit. */
+  allowedProjectIds: string[] | null;
+  createdAt: string;
+  lastUsedAt: string | null;
+};
+
+const grantNotFound = () =>
+  new TRPCError({ code: "NOT_FOUND", message: "That connection no longer exists." });
+
+/** The user's live MCP connections, newest first. */
+export async function listMcpGrants(sub: string): Promise<McpGrant[]> {
+  const res = await pilotFetch(`/api/v1/mcp/grants?sub=${encodeURIComponent(sub)}`);
+  if (!res.ok) await pilotError(res);
+  const body = (await res.json()) as { grants: McpGrant[] };
+  return body.grants;
+}
+
+/** Narrows (or widens) the websites one connection can edit. Applies on its next call. */
+export async function setMcpGrantProjects(
+  sub: string,
+  grantId: number,
+  allowedProjectIds: string[] | null
+): Promise<void> {
+  const res = await pilotFetch(`/api/v1/mcp/grants/${grantId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ sub, allowedProjectIds }),
+  });
+  if (res.status === 404) throw grantNotFound();
+  if (!res.ok) await pilotError(res);
+}
+
+/** Revokes the connection and every token it holds. */
+export async function revokeMcpGrant(sub: string, grantId: number): Promise<void> {
+  const res = await pilotFetch(
+    `/api/v1/mcp/grants/${grantId}?sub=${encodeURIComponent(sub)}`,
+    { method: "DELETE" }
+  );
+  if (res.status === 404) throw grantNotFound();
+  if (!res.ok) await pilotError(res);
+}

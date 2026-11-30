@@ -39,16 +39,19 @@ function Content() {
 
   const [magicSent, setMagicSent] = useState(false);
 
-  useEffect(() => {
-    if (user?.user?.emailVerified && !isOpen) {
-      // The client router can't route to another origin (admin, motion, …)
-      if (destination.startsWith("/")) {
-        router.replace(destination);
-      } else {
-        window.location.href = destination;
-      }
+  // The client router can't route to another origin (admin, partners, …)
+  const goToDestination = () => {
+    if (destination.startsWith("/")) {
+      router.replace(destination);
+    } else {
+      window.location.assign(destination);
     }
-  }, [user, isOpen, router, destination]);
+  };
+
+  useEffect(() => {
+    if (user?.user?.emailVerified && !isOpen) goToDestination();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, isOpen, destination]);
 
   // Carry the incoming redirect params over to /sign-in unchanged
   const carriedParams = new URLSearchParams();
@@ -58,7 +61,9 @@ function Content() {
 
   return (
     <div className="flex flex-col">
-      <VerifyEmailDialog email="" />
+      {/* Without onSuccess the dialog falls back to "/" and drops a
+          cross-app redirectUrl (e.g. back to the partners site) */}
+      <VerifyEmailDialog email="" onSuccess={goToDestination} />
       {!magicSent && (
         <AuthHeader
           title="Create your account"

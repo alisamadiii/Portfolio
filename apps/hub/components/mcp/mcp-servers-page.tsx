@@ -19,6 +19,7 @@ import { Card, CardHeader } from "@/components/ds/ui/card";
 import { SegmentedTabs } from "@/components/ds/ui/tabs";
 import { Copy, ExternalLink, LockKeyhole } from "@/components/icon";
 import { ChatGptMark, ClaudeMark } from "@/components/mcp/ai-marks";
+import { ConnectedApps } from "@/components/mcp/connected-apps";
 
 /**
  * MCP Servers: how to connect an AI app to the Content Pilot MCP server so
@@ -272,6 +273,9 @@ export function McpServersPage() {
         description="Connect Claude or ChatGPT to your websites. The AI edits them while you watch a live preview; nothing goes live until you say publish."
       />
 
+      {/* Outside the plan gate: a downgraded account can still disconnect. */}
+      <ConnectedApps />
+
       {isLoading ? (
         <div className="rounded-card bg-subtle h-40 animate-pulse" />
       ) : locked ? (
@@ -409,7 +413,8 @@ export function McpServersPage() {
             <li>
               <b className="text-ink font-medium">You stay in control.</b>{" "}
               Untick a website when connecting to keep it away from the AI.
-              Revoke access anytime from the AI app's connector settings.
+              Change its websites or disconnect it anytime under Connected
+              apps above.
             </li>
             <li>
               <b className="text-ink font-medium">
