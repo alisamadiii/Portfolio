@@ -19,7 +19,9 @@ export const businessSchema = () => {
     email: site.email,
     logo: new URL(seo.site.logo, url).href,
     image: new URL(seo.site.ogImage, url).href,
-    areaServed: site.areaServed.map((name) => ({ "@type": "Place", name })),
+    areaServed: site.areaServed.map((a) => ({ "@type": a.type, name: a.name })),
+    founder: { "@type": "Person", "@id": id("founder"), name: site.founder, jobTitle: "Founder", url: new URL("/about", url).href },
+    knowsAbout: site.knowsAbout,
     sameAs: seo.site.sameAs,
     ...(a.street
       ? { address: { "@type": "PostalAddress", streetAddress: a.street, addressLocality: a.city, addressRegion: a.region, postalCode: a.zip, addressCountry: a.country } }
@@ -58,13 +60,14 @@ export const breadcrumbSchema = (crumbs: { name: string; path: string }[]) => ({
   itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: new URL(c.path, url).href })),
 });
 
-export const serviceSchema = (s: { name: string; description: string; path: string }) => ({
+/** A service we offer. `area` narrows it to one place (city pages); otherwise it covers everywhere we serve. */
+export const serviceSchema = (s: { name: string; description: string; path: string; area?: { type: string; name: string } }) => ({
   "@type": "Service",
   name: s.name,
   description: s.description,
   url: new URL(s.path, url).href,
   provider: { "@id": id("business") },
-  areaServed: site.areaServed,
+  areaServed: (s.area ? [s.area] : site.areaServed).map((a) => ({ "@type": a.type, name: a.name })),
 });
 
 export const articleSchema = (a: { title: string; description: string; path: string; date?: string; image?: string }) => ({
@@ -74,6 +77,6 @@ export const articleSchema = (a: { title: string; description: string; path: str
   url: new URL(a.path, url).href,
   ...(a.date ? { datePublished: a.date } : {}),
   ...(a.image ? { image: new URL(a.image, url).href } : {}),
-  author: { "@type": "Person", name: "Ali Samadi" },
+  author: { "@type": "Person", "@id": id("founder"), name: site.founder },
   publisher: { "@id": id("business") },
 });

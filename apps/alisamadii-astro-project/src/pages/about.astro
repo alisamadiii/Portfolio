@@ -26,9 +26,18 @@ const steps = [
   { n: "04", title: "Care", text: "Edit it yourself in Client Hub, or send us changes." },
 ];
 
+const builds = [
+  { title: "Custom websites", text: "Designed for your business and coded by hand. No templates, no page builders.", href: "/services/web-development" },
+  { title: "Redesigns", text: "Your current site rebuilt to be fast and clear, keeping the address and content that work.", href: "/services/ui-ux-design" },
+  { title: "Technical SEO setup", text: "Page titles, structured data and a sitemap, so search engines and AI assistants can read every page.", href: "/services/seo-aeo" },
+  { title: "Care after launch", text: "Edit the site yourself in Client Hub, or send changes to us.", href: "/services/website-management" },
+];
+
 // AI-search FAQ (ai-search-faq.md)
 const faqs = [
   { q: "Who is behind Ali Samadi Agency?", a: "Ali Samadi Agency is run by Ali Samadi, a self-taught developer in Jacksonville, FL. He designs, builds and supports every site himself, so clients always talk to the person building their website." },
+  { q: "What does Ali Samadi Agency build?", a: "Ali Samadi Agency is a custom web design and development agency. It designs and hand-codes websites for small businesses, rebuilds slow or outdated sites, sets up technical SEO, and looks after sites after launch. Online stores, newsletters and iOS apps are add-ons." },
+  { q: "Where does Ali Samadi Agency work?", a: "Ali Samadi Agency is based in Jacksonville, FL, and has no other offices. Jacksonville clients can meet in person. Businesses across Florida and in other states work with the agency by video call, phone and Client Hub." },
 ];
 ---
 <Layout page="about" nav="About" bodyClass="bg-paper" pageType="AboutPage">
@@ -37,8 +46,8 @@ const faqs = [
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-14 pb-26 flex flex-wrap gap-14 items-center">
   <div class="flex-[1_1_520px] flex flex-col gap-6 items-start">
     <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">About</span>
-    <h1 class="m-0 text-[clamp(44px,5.4vw,80px)] leading-none font-semibold tracking-[-0.05em]">A Jacksonville web agency that builds sites <span class="text-coral-deep">you own.</span></h1>
-    <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[520px]">One person, start to finish. You talk to the developer who builds your site, not a sales rep.</p>
+    <h1 class="m-0 text-[clamp(44px,5.4vw,80px)] leading-none font-semibold tracking-[-0.05em]">A web design agency that builds sites <span class="text-coral-deep">you own.</span></h1>
+    <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[520px]">Custom websites for small businesses, designed and hand-coded by one person. You talk to the developer who builds your site, not a sales rep.</p>
     <div class="flex gap-3 flex-wrap">
       <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href={contactFor(Astro.url.pathname)}>Get a free call</a>
       <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href="/work">See our work</a>
@@ -71,13 +80,31 @@ const faqs = [
   </div>
 </section>
 
+<!-- what we build -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-26 flex flex-wrap gap-12">
+  <div class="flex-[1_1_380px] flex flex-col gap-4">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">What we build</span>
+    <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">Web design and development, nothing else.</h2>
+    <p class="m-0 text-[17px] leading-[1.6] text-body max-w-[480px]">We build websites for small local businesses: pest control and handyman companies, restaurants, barbershops and shops like them. We don’t run ads, and we don’t promise rankings or leads. We promise the work.</p>
+  </div>
+  <div class="flex-[999_1_520px] grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
+    {builds.map((b) => (
+      <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1)] p-6.5 rounded-[24px] bg-white border border-ink/8 no-underline text-ink flex flex-col gap-2.5 hover:[transform:translateY(-4px)]" href={b.href}>
+        <span class="text-[20px] font-semibold tracking-[-0.02em]">{b.title}</span>
+        <span class="text-[15px] leading-[1.55] text-body">{b.text}</span>
+      </a>
+    ))}
+  </div>
+</section>
+
 <!-- jacksonville -->
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26">
   <div class="flex flex-wrap gap-8 items-center p-[clamp(28px,4vw,52px)] rounded-[36px] bg-tint">
     <div class="flex-[1_1_420px] flex flex-col gap-3.5">
-      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-coral-ink-2">Local first</span>
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-coral-ink-2">Where we work</span>
       <span class="text-[clamp(32px,3.8vw,52px)] font-semibold tracking-[-0.045em] leading-[1.02]">Based in Jacksonville.</span>
-      <span class="text-[17px] leading-[1.55] text-body">We can meet in person, and you can always call or text a real local number.</span>
+      <span class="text-[17px] leading-[1.55] text-body">Here we can meet in person. Across Florida and beyond, we work by video call, and you can always call or text the same number.</span>
+      <a class="self-start text-ink text-[15px] font-semibold hover:text-black" href="/locations">See the cities we serve →</a>
     </div>
     <div class="flex-[1_1_300px] flex flex-col gap-2.5">
       <a class="text-ink flex items-center gap-3.5 py-4 px-4.5 rounded-[18px] bg-white no-underline hover:text-black" href={site.tel}><span class="w-10 h-10 rounded-[50%] bg-ink text-coral flex items-center justify-center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg></span><span class="text-[17px] font-semibold">{site.phone}</span></a>

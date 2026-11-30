@@ -30,7 +30,9 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 | Partner program rate/text, partners site link | `_site.json` → `variables.partnerProgram`, `variables.links.partners` |
 | Home promo bar (above the header) | `src/components/home/PromoBar.astro` |
 | Google "write a review" link | `_site.json` → `variables.links.writeReview` |
-| Old URL redirects | `public/_redirects` (Netlify) |
+| Old URL redirects | `astro.config.mjs` → `redirects` |
+| A city page (copy, FAQs, title, description), or adding a city | `src/data/locations.ts` (one entry per city) |
+| City page layout | `src/pages/locations/[city].astro` |
 
 ## Pages (route → file, `_site.json` key)
 | Route | File | Key |
@@ -47,7 +49,7 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 | `/showcase/jose-artigas-…` | `showcase/jose-artigas-handyman-services--ChIJaVer_JnN5YgR0XOdaqClZD8.astro` (preview template, kept out of the sitemap) | `showcase-item` |
 | `/ecommerce`, `/newsletter` | one file each | same as route |
 | `/locations` | `locations.astro` | `locations` |
-| `/locations/jacksonville` | `locations/jacksonville.astro` (city page template) | `city-jacksonville` |
+| `/locations/<city>` | `locations/[city].astro`, one page per entry in `src/data/locations.ts` (jacksonville, miami, orlando, tampa) | none: title/description come from the entry's `seo` |
 | `/blog` | `blog.astro` | `blog` |
 | `/blog/why-is-my-website-slow` | `blog/why-is-my-website-slow.astro` (post template) | `post-why-slow` |
 | `/docs` | `docs.astro` (search overlay script) | `docs` |
@@ -63,9 +65,13 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 **New page:** create `src/pages/<name>.astro` with `<Layout page="<key>" nav="…">`, add `seo.pages.<key>`
 (`title`, `description`, `path`) to `_site.json`. The sitemap and llms.txt pick it up from there.
 
-**New blog post / journal entry / doc / city / service page:** copy the matching template file listed above,
+**New city:** add one entry to `src/data/locations.ts` (copy the shape of an existing one, write every text
+field fresh for that market, keep "based in Jacksonville, no office here" facts true). The page, `/locations`
+card, footer link, sitemap, llms.txt and cross-links follow. Do not touch the homepage or `_site.json`.
+
+**New blog post / journal entry / doc / service page:** copy the matching template file listed above,
 change its content, add its `seo.pages` entry, and link it from the index page (blog/journal/docs/locations
-cards currently all point at the single existing example). For blog posts also add a card to
+cards currently all point at the single existing example; locations are data-driven, see above). For blog posts also add a card to
 `src/data/posts.ts`.
 
 **New service page:** add an entry to `src/data/services.ts` (it appears in every service page's switcher
@@ -88,5 +94,5 @@ in a page.
 - Tailwind utilities only; colors through tokens. No hex, no `<style>`, no `@apply`, full class strings only.
 - Behavior goes in a `<script>` next to its markup, inside `astro:page-load`.
 - Hide toggled elements with the `hidden` attribute (a base rule makes it win over display utilities).
-- Copy: no prices, no Google Ads, no promised results (calls, leads, rankings), lead with Jacksonville.
+- Copy: no prices, no Google Ads, no promised results (calls, leads, rankings). Brand-level copy everywhere; city targeting only in `locations.ts`; we are based in Jacksonville and have no other office.
 - Finish with `npm run build` (0 errors) and check the page in `npm run preview`.

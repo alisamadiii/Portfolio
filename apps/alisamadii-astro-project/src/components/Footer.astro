@@ -1,6 +1,7 @@
 ---
 import { site } from "../data/site";
 import { socialIcons } from "../data/social-icons";
+import { locations, locationPath } from "../data/locations";
 const { footer, socials } = site;
 ---
 <footer class="w-full bg-ink text-paper font-sans">
@@ -25,6 +26,10 @@ const { footer, socials } = site;
             {g.links.map((l) => <a class="text-paper no-underline min-h-6" href={l.href}>{l.label}</a>)}
           </div>
         ))}
+        <div class="flex flex-col gap-3">
+          <a class="font-mono text-[12px] tracking-[.06em] uppercase text-taupe no-underline" href="/locations">Locations</a>
+          {locations.map((l) => <a class="text-paper no-underline min-h-6" href={locationPath(l)}>{l.city} web design</a>)}
+        </div>
       </div>
     </div>
     <div class="text-[clamp(64px,15.5vw,220px)] font-bold tracking-[-0.065em] leading-[.8] text-ink-2 whitespace-nowrap overflow-hidden" aria-hidden="true">{site.short}<span class="text-coral">.</span></div>

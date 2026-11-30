@@ -26,7 +26,7 @@ export const services: Service[] = [
   {
     key: "web-development", label: "Web development", path: "/services/web-development", page: "service-web-development",
     h1: { lead: "Custom websites, built fast and ", accent: "built to last." },
-    intro: "Hand-coded sites for Jacksonville businesses: quick to load, easy for Google and AI to understand, and 100% yours.",
+    intro: "Hand-coded sites for small businesses: quick to load, easy for Google and AI to understand, and 100% yours.",
     chips: ["Simple sites live in about a day", "Edit it yourself", "Your code, your domain"],
     whyTitle: "Your website is the first thing customers check.",
     why: [{ title: "Fast on every phone", text: "Pre-built pages on a global network. Speed is a launch requirement.", icon: "M13 3L5 14h6l-1 7 8-11h-6l1-7z" }, { title: "Found by Google & AI", text: "Clean code, a sitemap and business details search engines and AI assistants can read.", icon: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" }, { title: "Edit it yourself", text: "Change text and photos in Client Hub. It publishes on save.", icon: "M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" }, { title: "100% yours", text: "Code in your own repository. Your domain, your content.", icon: "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" }],

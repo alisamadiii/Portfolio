@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { seo } from "../data/site";
 import { listShowcase } from "../lib/showcase";
 import { getCollection } from "astro:content";
+import { locations, locationPath } from "../data/locations";
 
 type PageMeta = { path: string; sitemap?: boolean };
 
@@ -11,11 +12,12 @@ export const prerender = false;
 
 const loc = (path: string) => new URL(path, seo.site.url).href.replace(/\/$/, path === "/" ? "/" : "");
 
-/** Every indexable page from _site.json seo.pages (skips the 404 and pages marked sitemap: false), every docs guide and blog post, plus each showcase preview. */
+/** Every indexable page from _site.json seo.pages (skips the 404 and pages marked sitemap: false), every city page (locations.ts), every docs guide and blog post, plus each showcase preview. */
 export const GET: APIRoute = async () => {
   const urls = Object.values(seo.pages as Record<string, PageMeta>)
     .filter((p) => p.path && p.sitemap !== false)
     .map((p) => `  <url><loc>${loc(p.path)}</loc></url>`);
+  for (const l of locations) urls.push(`  <url><loc>${loc(locationPath(l))}</loc></url>`);
   for (const d of await getCollection("docs", ({ data }) => !data.draft)) {
     urls.push(`  <url><loc>${loc(`/docs/${d.id}`)}</loc>${d.data.updatedDate ? `<lastmod>${d.data.updatedDate.toISOString().slice(0, 10)}</lastmod>` : ""}</url>`);
   }

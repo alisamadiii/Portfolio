@@ -3,6 +3,8 @@
 // type -> the wizard's business chip, need -> pre-picked service cards (step 2), note -> the step 3 message.
 // Every link to /contact goes through contactHref(); the wizard reads the same lists below.
 
+import { locations, locationPath } from "./locations";
+
 export const CONTACT_TYPES = [
   { id: "pest-control", label: "Pest control" },
   { id: "handyman", label: "Handyman" },
@@ -55,8 +57,12 @@ const BY_PATH: Record<string, ContactContext> = {
 };
 
 /** The contact link for a page, from its pathname ("/handyman", "/handyman.html" and "/handyman/" all match). */
-export const contactFor = (pathname: string) =>
-  contactHref(BY_PATH[pathname.replace(/\.html$/, "").replace(/(.)\/$/, "$1")]);
+export const contactFor = (pathname: string) => {
+  const path = pathname.replace(/\.html$/, "").replace(/(.)\/$/, "$1");
+  // City pages: tell the wizard which city the visitor was reading about.
+  const city = locations.find((l) => path === locationPath(l));
+  return contactHref(city ? { need: ["new"], note: `Business in ${city.city}, ${city.state}` } : BY_PATH[path]);
+};
 
 /** Reads ?type=&need=&note= back (contact wizard). Unknown values are dropped. */
 export const readContactContext = (search: string) => {

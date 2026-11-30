@@ -1,0 +1,188 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Faq from "../../components/Faq.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { site } from "../../data/site";
+import { breadcrumbSchema, serviceSchema } from "../../data/seo";
+import { Image } from "astro:assets";
+import { contactFor } from "../../data/contact";
+import { projects, projectsIn } from "../../data/projects";
+import { locations, locationPath, type IndustryKey, type Location } from "../../data/locations";
+import ClientMap from "../../components/locations/ClientMap.astro";
+
+// One page per entry in src/data/locations.ts. Add a city there, not here.
+export const getStaticPaths = () => locations.map((l) => ({ params: { city: l.slug }, props: { l } }));
+
+interface Props { l: Location }
+const { l } = Astro.props;
+const path = locationPath(l);
+
+// Clients we've built for in this city: pins on the map and the "Local work" cards.
+// A city without local clients shows our featured work instead, labelled as what it is.
+const local = projectsIn(l.city);
+const work = local.length ? local : projects.filter((p) => p.featured);
+const others = locations.filter((x) => x.slug !== l.slug);
+
+const inds: { key: IndustryKey; href: string; theme: string; icon: string }[] = [
+  { key: "pest-control", href: "/pest-control", theme: "bg-pest text-pest-lime", icon: "M12 8a4 4 0 0 1 4 4v3a4 4 0 0 1-8 0v-3a4 4 0 0 1 4-4zM12 8V5M8 12H4M20 12h-4" },
+  { key: "handyman", href: "/handyman", theme: "bg-handy-yellow text-handy", icon: "M14 6l4 4-9 9H5v-4zM16 4l4 4" },
+  { key: "restaurants", href: "/restaurants", theme: "bg-food-red text-white", icon: "M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9" },
+  { key: "barbershops", href: "/barbershops", theme: "bg-barber text-barber-gold", icon: "M6 6a3 3 0 1 0 0-.01M6 18a3 3 0 1 0 0-.01M8.5 7.5L20 18M8.5 16.5L20 6" },
+];
+
+const schema = [
+  breadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Locations", path: "/locations" },
+    { name: l.city, path },
+  ]),
+  serviceSchema({ name: `Web design and development in ${l.city}, ${l.state}`, description: l.seo.description, path, area: { type: "City", name: `${l.city}, ${l.state}` } }),
+];
+---
+<Layout page={`city-${l.slug}`} title={l.seo.title} description={l.seo.description} bodyClass="bg-paper" schema={schema}>
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- hero -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-8 pb-24">
+  <nav class="font-mono text-[12px] text-faint flex gap-2 mb-7" aria-label="Breadcrumb"><a class="text-faint no-underline" href="/">Home</a><span>/</span><a class="text-faint no-underline hover:text-black" href="/locations">Locations</a><span>/</span><span class="text-ink">{l.city}</span></nav>
+  <div class="flex flex-wrap gap-12 items-center">
+    <div class="flex-[1_1_480px] flex flex-col gap-6 items-start">
+      <span class="inline-flex items-center gap-2 py-2 px-3.5 rounded-full bg-tint text-[14px] font-medium"><span class="w-2 h-2 rounded-[50%] bg-coral"></span>{l.pill}</span>
+      <h1 class="m-0 text-[clamp(44px,5.6vw,84px)] leading-[.98] font-semibold tracking-[-0.05em]">{l.h1[0]}<span class="text-coral-deep">{l.h1[1]}</span>{l.h1[2]}</h1>
+      <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[520px]">{l.intro}</p>
+      <div class="flex gap-3 flex-wrap">
+        <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href={contactFor(Astro.url.pathname)}>Get a free call</a>
+        <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href={site.tel}>{site.phone}</a>
+      </div>
+    </div>
+    {local.length ? (
+      <!-- real map: a pin per client in this city -->
+      <ClientMap clients={local} class="flex-[1_1_440px] max-w-[560px] aspect-[1/1.15] sm:aspect-[1/.85] rounded-[36px] isolate">
+        <div class="absolute left-4 right-4 bottom-4 py-3.5 px-4 rounded-[18px] bg-white flex justify-between items-center gap-3 shadow-[0_16px_30px_-18px_color-mix(in_srgb,var(--color-black)_35%,transparent)]" data-map-avoid>
+          <span class="flex flex-col gap-0.5"><span class="text-[15px] font-semibold">Serving all of {l.city}</span><span class="text-[13px] text-muted">{l.home ? "In-person meetings" : "Video calls"} · {site.phone}</span></span>
+          <a class="text-ink text-[13px] font-semibold whitespace-nowrap hover:text-black" href={contactFor(Astro.url.pathname)}>Book a call →</a>
+        </div>
+      </ClientMap>
+    ) : (
+      <!-- no clients here yet: plain facts about how we work with this city, no map -->
+      <div class="flex-[1_1_440px] max-w-[560px] p-[clamp(24px,3vw,36px)] rounded-[36px] bg-ink text-paper flex flex-col gap-6">
+        <span class="font-mono text-[13px] tracking-[.06em] uppercase text-stone">How we work with {l.city}</span>
+        <dl class="m-0 flex flex-col">
+          {l.facts.map((f) => (
+            <div class="flex flex-col gap-1.5 py-4.5 border-t border-t-paper/18">
+              <dt class="font-mono text-[13px] text-coral">{f.label}</dt>
+              <dd class="m-0 text-[19px] font-medium leading-[1.4] tracking-[-0.01em]">{f.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <a class="self-start text-paper text-[15px] font-semibold hover:text-white" href={contactFor(Astro.url.pathname)}>Book a video call →</a>
+      </div>
+    )}
+  </div>
+</section>
+
+<!-- this market -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-24 flex flex-wrap gap-12">
+  <div class="flex-[1_1_440px] flex flex-col gap-5">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">{l.market.eyebrow}</span>
+    <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">{l.market.title}</h2>
+    {l.market.paragraphs.map((p) => <p class="m-0 text-[17px] leading-[1.6] text-body max-w-[560px]">{p}</p>)}
+  </div>
+  <div class="flex-[1_1_440px] flex flex-col gap-3.5">
+    {l.challenges.map((c, i) => (
+      <div class="p-6.5 rounded-[24px] bg-white border border-ink/8 flex gap-4.5 items-start">
+        <span class="font-mono text-[13px] text-coral-deep pt-1">0{i + 1}</span>
+        <span class="flex flex-col gap-1.5">
+          <span class="text-[20px] font-semibold tracking-[-0.02em]">{c.title}</span>
+          <span class="text-[15px] leading-[1.55] text-body">{c.text}</span>
+        </span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- industries -->
+<section class="bg-sand">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-24 flex flex-col gap-9">
+    <div class="flex flex-col gap-4 max-w-[720px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Built for {l.city} trades</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">The businesses we know best.</h2>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3.5">
+      {inds.map((i) => (
+        <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] p-6 rounded-[24px] bg-white no-underline text-ink flex flex-col gap-3.5 min-h-47.5 hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]" href={i.href}>
+          <span class:list={["w-11.5 h-11.5 rounded-[14px] flex items-center justify-center", i.theme]}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={i.icon}></path></svg></span>
+          <span class="text-[20px] font-semibold">{l.industries[i.key]}</span>
+          <span class="text-[14px] font-medium mt-auto">See more →</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- work -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-24 flex flex-col gap-9">
+  <div class="flex flex-wrap justify-between items-end gap-5">
+    <div class="flex flex-col gap-4 max-w-[720px]">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">{local.length ? "Local work" : "Recent client work"}</span>
+      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">{local.length ? `Built right here in ${l.city}.` : "Sites we’ve built for real clients."}</h2>
+      {!local.length && <p class="m-0 text-[17px] leading-[1.55] text-body">These clients are in Jacksonville and other cities. We don’t have a {l.city} project to show yet, and we won’t pretend to.</p>}
+    </div>
+    <a class="text-ink font-medium min-h-11 inline-flex items-center hover:text-black" href="/work">See all work →</a>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-5">
+    {work.map((w) => (
+      <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1)] flex flex-col gap-3.5 no-underline text-ink rounded-[24px] hover:[transform:translateY(-4px)]" href={w.story ?? "/work"}>
+        <span class={`aspect-[4/3] rounded-[22px] pt-[8%] px-[8%] flex overflow-hidden ${w.bg}`}>
+          <span class={`flex-1 relative rounded-t-[12px] overflow-hidden shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--color-black)_35%,transparent)] ${w.panel}`}>
+            <Image class="absolute top-0 left-0 w-full h-auto" src={w.shot} widths={[400, 800, 1100]} sizes="(max-width: 700px) 85vw, 400px" alt={`${w.name} website homepage, built by Ali Samadi Agency`} />
+          </span>
+        </span>
+        <span class="flex flex-col gap-1 px-1">
+          <span class="text-[18px] font-semibold tracking-[-0.02em]">{w.name}</span>
+          <span class="text-[14px] text-muted">{w.cat}{w.location && ` · ${local.length ? w.location.address.replace(/, FL \d{5}$/, "") : `${w.location.city}, FL`}`}</span>
+        </span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<!-- steps -->
+<section class="bg-ink text-paper">
+  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-24 flex flex-col gap-10">
+    <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">{l.stepsTitle[0]}<span class="text-coral">{l.stepsTitle[1]}</span></h2>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
+      {l.steps.map((s) => (
+        <div class="flex flex-col gap-3.5 pt-6 border-t border-t-paper/18">
+          <span class="font-mono text-[14px] text-coral">{s.n}</span>
+          <span class="text-[26px] font-semibold tracking-[-0.03em]">{s.t}</span>
+          <span class="text-[15px] leading-[1.55] text-smoke">{s.d}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<div class="h-24"></div>
+<Faq items={l.faqs} eyebrow={`${l.city} FAQ`} title={l.faqTitle} />
+
+<!-- nearby places + other city pages -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-24 flex flex-col gap-5">
+  <div class="flex flex-wrap gap-3 items-center">
+    <span class="text-[15px] font-semibold mr-1.5">Also serving:</span>
+    {l.nearby.map((n) => (
+      <span class="text-ink py-2.5 px-4 rounded-full bg-white border border-ink/10 text-[14px]">{n}</span>
+    ))}
+  </div>
+  <div class="flex flex-wrap gap-3 items-center">
+    <span class="text-[15px] font-semibold mr-1.5">Other cities:</span>
+    {others.map((o) => (
+      <a class="text-ink py-2.5 px-4 rounded-full bg-tint no-underline text-[14px] font-medium hover:text-black" href={locationPath(o)}>Web design in {o.city}</a>
+    ))}
+    <a class="text-ink py-2.5 px-4 text-[14px] font-medium hover:text-black" href="/locations">All locations →</a>
+  </div>
+</section>
+
+<CtaBand title={l.cta} />
+</div>
+
+</Layout>

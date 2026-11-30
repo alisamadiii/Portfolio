@@ -45,7 +45,7 @@ const heroPests = ["Roaches", "Termites", "Ants", "Rodents", "Spiders"];
 
 const checks = [
   { t: "Click-to-call everywhere", d: "A sticky call bar on phones and your number in every section." },
-  { t: "Service-area pages", d: "One page per city you serve, built to rank without ads." },
+  { t: "Service-area pages", d: "One page per city you serve, structured so Google can read each one clearly." },
   { t: "Review wall", d: "Your Google reviews, front and center." },
   { t: "Booking & quote form", d: "Pest type, address and an optional photo, straight to your inbox." },
   { t: "Before-and-after proof", d: "Photos of real jobs you’ve done." },
@@ -76,7 +76,7 @@ const steps = [
 const incl = ["Custom design", "Per-pest pages", "Per-city pages", "Click-to-call", "Quote form", "Review wall", "Hosting & security", "You own it all"];
 
 const faqs = [
-  { q: "What should a pest control company website include?", a: "A pest control website should have a tap-to-call button on every phone screen, a page for each pest you treat, your service areas, Google reviews, your license and insurance details, and a quote form. Ali Samadi Agency builds all of these into its Jacksonville pest control websites." },
+  { q: "What should a pest control company website include?", a: "A pest control website should have a tap-to-call button on every phone screen, a page for each pest you treat, your service areas, Google reviews, your license and insurance details, and a quote form. Ali Samadi Agency builds all of these into its pest control websites." },
   { q: "What does it cost?", a: "It depends on your pests, cities and features. You get a written quote before anything starts." },
   { q: "Can you redesign my current site?", a: "Yes. Your content and reviews move over, and every old page is redirected." },
   { q: "Who writes the content?", a: "We write every page from what you tell us." },
@@ -92,7 +92,7 @@ const faqs = [
   <div class="[background:radial-gradient(circle_at_80%_10%,color-mix(in_srgb,var(--color-pest-lime)_12%,transparent),transparent_40%),var(--color-pest)] rounded-[40px] text-pest-paper p-[clamp(32px,5vw,72px)] flex flex-wrap gap-12 items-center">
     <div class="flex-[1_1_460px] flex flex-col gap-6 items-start">
       <span class="font-mono text-[13px] tracking-[.06em] text-pest-lime">11:47 PM · “ROACH EXTERMINATOR NEAR ME”</span>
-      <h1 class="m-0 text-[clamp(44px,5.6vw,84px)] leading-[.96] font-[650] tracking-[-0.055em]">Pest control websites in <span class="text-pest-lime">Jacksonville.</span></h1>
+      <h1 class="m-0 text-[clamp(44px,5.6vw,84px)] leading-[.96] font-[650] tracking-[-0.055em]">Pest control websites with <span class="text-pest-lime">one-tap calling.</span></h1>
       <p class="m-0 text-[19px] leading-[1.55] text-pest-mist max-w-[520px]">Late at night, homeowners pick the company whose site looks trustworthy on a phone. We design, build and run that site.</p>
       <div class="flex gap-3 flex-wrap">
         <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-semibold border-0 cursor-pointer [transition:transform_.2s] bg-pest-lime text-pest hover:[transform:translateY(-1px)]" href="#quote">Get a free quote</a>
@@ -161,7 +161,7 @@ const faqs = [
   <div class="flex-[1_1_440px] flex flex-col gap-5.5">
     <span class="font-mono text-[13px] tracking-[.06em] uppercase text-pest-muted">A page for every pest</span>
     <h2 class="m-0 text-[clamp(34px,4vw,56px)] leading-[1.02] font-[650] tracking-[-0.045em]">People search for the bug, not the company.</h2>
-    <p class="m-0 text-[17px] leading-[1.55] text-pest-muted">Each pest you treat gets its own page, written to rank. Tap one to preview.</p>
+    <p class="m-0 text-[17px] leading-[1.55] text-pest-muted">Each pest you treat gets its own page, with a clear title and answer. Tap one to preview.</p>
     <div class="flex flex-wrap gap-2" role="group" aria-label="Preview a pest page" data-pests>
       {pests.map((p, i) => (
         <button class="[transition:background-color_.3s,color_.3s,opacity_.3s] min-h-11 py-0 px-4 rounded-full cursor-pointer text-[14px] font-medium border bg-white text-pest border-pest-line data-[state=on]:bg-pest data-[state=on]:text-pest-lime data-[state=on]:border-pest" type="button" data-pest={i} data-name={p.name} data-slug={p.slug} data-blurb={p.blurb} data-state={i === initialPest ? "on" : "off"} aria-pressed={i === initialPest ? "true" : "false"}>{p.name}</button>

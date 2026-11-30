@@ -20,13 +20,13 @@
     },
     "pages": {
       "home": {
-        "title": "Custom Websites in Jacksonville | Ali Samadi Agency",
-        "description": "Custom websites for Jacksonville businesses. Live fast, easy to edit, and 100% yours. Built for pest control, handyman, restaurant and barbershop owners.",
+        "title": "Custom Web Design & Development | Ali Samadi Agency",
+        "description": "Hand-coded websites for small businesses: fast on every phone, easy to edit and 100% yours. Based in Jacksonville, FL, serving owners across Florida and the US.",
         "path": "/"
       },
       "services": {
-        "title": "Website Services in Jacksonville | Ali Samadi Agency",
-        "description": "Custom websites, hosting and Client Hub editing for Jacksonville businesses. You own the site, and stores or apps are add-ons when you need them.",
+        "title": "Web Design & Development Services | Ali Samadi Agency",
+        "description": "Custom websites, hosting and Client Hub editing for small businesses. You own the site, and stores or apps are add-ons when you need them.",
         "path": "/services"
       },
       "pricing": {
@@ -40,8 +40,8 @@
         "path": "/work"
       },
       "about": {
-        "title": "About Ali Samadi | Jacksonville Web Designer",
-        "description": "One person, start to finish. You talk to the developer who designs, builds and supports your site, not a sales rep. Based in Jacksonville, FL.",
+        "title": "About Ali Samadi Agency | Custom Web Design & Development",
+        "description": "A one-person web design and development agency in Jacksonville, FL. You work with the developer who designs, builds and supports your site, anywhere in Florida.",
         "path": "/about"
       },
       "contact": {
@@ -50,27 +50,27 @@
         "path": "/contact"
       },
       "pest-control": {
-        "title": "Pest Control Websites in Jacksonville | Ali Samadi Agency",
-        "description": "Websites for Jacksonville pest control companies that look trustworthy on a phone. We design, build and run the site.",
+        "title": "Pest Control Website Design | Ali Samadi Agency",
+        "description": "Websites for pest control companies that look trustworthy on a phone, with tap-to-call and a page per pest. We design, build and run the site.",
         "path": "/pest-control"
       },
       "handyman": {
-        "title": "Handyman Websites in Jacksonville | Ali Samadi Agency",
+        "title": "Handyman Website Design | Ali Samadi Agency",
         "description": "A website that answers customers’ questions, shows your work and sends ready-to-quote estimate requests to your inbox.",
         "path": "/handyman"
       },
       "restaurants": {
-        "title": "Restaurant Websites in Jacksonville | Ali Samadi Agency",
+        "title": "Restaurant Website Design | Ali Samadi Agency",
         "description": "Fast restaurant websites with the menu first and ordering one tap away, plus printed menus and receipts that match.",
         "path": "/restaurants"
       },
       "barbershops": {
-        "title": "Barbershop Websites in Jacksonville | Ali Samadi Agency",
+        "title": "Barbershop Website Design | Ali Samadi Agency",
         "description": "Your cuts, your barbers and your booking on one clean page that looks as sharp as your work. Keep Squire or Booksy for appointments.",
         "path": "/barbershops"
       },
       "showcase": {
-        "title": "Free Website Previews in Jacksonville | Ali Samadi Agency",
+        "title": "Free Website Previews for Local Businesses | Ali Samadi Agency",
         "description": "We design websites for local businesses before they ask. Find yours, watch the preview, and if you like it, it’s yours to keep.",
         "path": "/showcase"
       },
@@ -85,14 +85,9 @@
         "path": "/newsletter"
       },
       "locations": {
-        "title": "Locations: Jacksonville, FL | Ali Samadi Agency",
-        "description": "Based in Jacksonville. We meet local clients in person and work with the rest of Florida over video calls and Client Hub.",
+        "title": "Locations We Serve in Florida | Ali Samadi Agency",
+        "description": "Based in Jacksonville, where we meet clients in person. Businesses in Miami, Orlando, Tampa and the rest of Florida work with us over video calls and Client Hub.",
         "path": "/locations"
-      },
-      "city-jacksonville": {
-        "title": "Web Design in Jacksonville, FL | Ali Samadi Agency",
-        "description": "We’re local. Meet in person, call a 904 number, and get a site that’s fast, easy to edit and 100% yours, like Jax Auto Lab and Bunny’s.",
-        "path": "/locations/jacksonville"
       },
       "blog": {
         "title": "Blog | Ali Samadi Agency",
@@ -110,8 +105,8 @@
         "path": "/docs"
       },
       "service-web-development": {
-        "title": "Web Development in Jacksonville | Ali Samadi Agency",
-        "description": "Hand-coded sites for Jacksonville businesses: quick to load, easy for Google and AI to understand, and 100% yours.",
+        "title": "Custom Web Development | Ali Samadi Agency",
+        "description": "Hand-coded sites for small businesses: quick to load, easy for Google and AI to understand, and 100% yours.",
         "path": "/services/web-development"
       },
       "privacy": {
@@ -145,17 +140,17 @@
         "path": "/terms"
       },
       "service-ui-ux-design": {
-        "title": "UI/UX Design in Jacksonville | Ali Samadi Agency",
+        "title": "UI/UX Design for Websites & Apps | Ali Samadi Agency",
         "description": "Websites and apps designed around what customers came to do: call, book or order. Reviewed on your phone before anything is built.",
         "path": "/services/ui-ux-design"
       },
       "service-brand-identity": {
-        "title": "Brand Identity in Jacksonville | Ali Samadi Agency",
+        "title": "Brand Identity & Logo Design | Ali Samadi Agency",
         "description": "Logo, colors and type that fit your trade, so your sign, your truck and your website all look like the same business.",
         "path": "/services/brand-identity"
       },
       "service-seo-aeo": {
-        "title": "SEO & AEO in Jacksonville | Ali Samadi Agency",
+        "title": "Technical SEO & AEO Setup | Ali Samadi Agency",
         "description": "We set up the technical side so Google and AI assistants can read your business clearly: who you are, what you do, and where.",
         "path": "/services/seo-aeo"
       },
@@ -192,7 +187,7 @@
     "legalName": "Ali Samadii LLC d/b/a Ali Samadi Agency",
     "company": "Ali Samadii LLC",
     "short": "Ali Samadi",
-    "tagline": "Custom websites for local businesses in Jacksonville: live fast, easy to edit, and 100% yours.",
+    "tagline": "Custom websites for small businesses: live fast, easy to edit, and 100% yours. Based in Jacksonville, FL.",
     "phone": "(904) 274-2126",
     "tel": "tel:+19042742126",
     "email": "a@alisamadii.com",
@@ -206,8 +201,18 @@
     },
     "hours": "",
     "areaServed": [
-      "Jacksonville",
-      "Florida"
+      { "type": "City", "name": "Jacksonville" },
+      { "type": "State", "name": "Florida" },
+      { "type": "Country", "name": "United States" }
+    ],
+    "founder": "Ali Samadi",
+    "twitter": "@alisamadii_",
+    "knowsAbout": [
+      "Web design",
+      "Web development",
+      "Technical SEO",
+      "Website performance",
+      "Small business websites"
     ],
     "rating": {
       "value": "5.0",

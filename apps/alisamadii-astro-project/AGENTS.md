@@ -23,8 +23,9 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 | `src/data/seo.ts` | JSON-LD builders (business, website, page, FAQ, breadcrumb, service, article). |
 | `src/data/posts.ts` | Every blog post as a card (slug, date, blurb, cover word/colors), newest first: `/blog` (first = featured), "Keep reading". |
 | `src/content/blog/<slug>.md` | **Blog posts** (`/blog/<slug>`, template `src/pages/blog/[...slug].astro`), images in `public/blog/`. Frontmatter: title, description, keyword, publishDate, updatedDate, heroImage(+Alt, Pexels credit). FAQ answers carry inline FAQPage JSON-LD. Add a post = the `.md` + one `posts.ts` card. No prices in posts. The Hazara case study is its own hand-built page (`hazara-oregon-speed-case-study.astro`). |
+| `src/data/locations.ts` | **Every city page.** One entry = the page at `/locations/<slug>` (template `src/pages/locations/[city].astro`), its card on `/locations`, its footer link, its sitemap + llms.txt line, and the cross-links between cities. Title, description, H1, intro, market copy, challenges and FAQs are written per city. `home: true` only on Jacksonville. |
 | `src/data/projects.ts` | Client websites (name, labels, link, screenshot, colors). One list for Home "Real work" (`featured`), `/work` (filters come from `group`) and the industry case studies (`project("slug")`). |
-| `src/components/locations/ClientMap.astro` | Real street map (MapLibre GL + CARTO Positron, tinted with `@theme` tokens, controls styled at the end of `global.css`) with a pin per client that has a `location` in `projects.ts`. Lazy-loaded; used on `/locations/jacksonville`. Built with the `client-map` skill. |
+| `src/components/locations/ClientMap.astro` | Real street map (MapLibre GL + CARTO Positron, tinted with `@theme` tokens, controls styled at the end of `global.css`) with a pin per client that has a `location` in `projects.ts`. Lazy-loaded; shown on a city page only when that city has clients with a `location` (today: Jacksonville). Built with the `client-map` skill. |
 | `src/content/docs/<group>/*.md` | **Docs guides** (`/docs/<group>/<slug>`), plain Markdown + `<img src="/docs-media/...">` (screenshots in `public/docs-media/`). Frontmatter: `title`, `description`, `order`, `updatedDate`, `icon` (key of `docIcons`), optional `section` (sub-heading like "For restaurants"). Add a guide = drop a `.md` file; the index, sidebar, prev/next, search and sitemap pick it up. Group labels/blurbs in `src/data/docs.ts`; page template `src/pages/docs/[...slug].astro` styles the Markdown with descendant utilities; search dialog `src/components/docs/DocsSearch.astro`. |
 | `src/components/ZoomImage.astro` | `<Image>` that opens full screen on click (native `<dialog>`, Esc/backdrop/✕ close, page scroll locked). Props: `src`, `alt`, `class` (frame), `imgClass`, `widths`, `sizes`. Used on the Bunny’s journal "After launch" screenshots. |
 | `src/data/journal.ts` | Journal entries (number, photo, tag, date, link), sorted newest first. Feeds `/journal` and the Home "From the journal" section. Each story page is `src/pages/journal/<slug>.astro`. |
@@ -68,14 +69,23 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
   links and never use Astro's `<Font />` (it flashes on every page swap with the ClientRouter).
 - Forms that will post to a real endpoint need `data-astro-reload` on the `<form>` (or submit via `fetch`).
 - **Copy rules from the brief:** no prices, no Google Ads, promise only what we control (no "more calls",
-  "rank #1", guarantees), lead with Jacksonville, real Google rating only (5.0 · 3 reviews), showcase items
+  "rank #1", guarantees), real Google rating only (5.0 · 3 reviews), showcase items
   labelled "Sample preview", apps/stores are add-ons, one H1 per page, no made-up stats.
-- Schema/JSON-LD states facts only. The street address and hours stay empty in `_site.json` (home-based
+- **Brand first, city second.** The homepage, global title/description, tagline and the service + industry
+  pages describe the agency (custom web design and development for small businesses) and never target one
+  city. Jacksonville is the real base and is stated as "Based in Jacksonville, FL". City targeting lives only
+  in `src/data/locations.ts`.
+- **New city = one entry in `locations.ts`**, nothing else. Before adding: write original title, description,
+  H1, intro, market paragraphs, 3 challenges and 4-5 FAQs for that market (no copy with the city name
+  swapped), say plainly that we work there remotely from Jacksonville, and invent nothing (no office, address,
+  local clients, reviews or stats). If you can't write something specific about the city, don't add it.
+- Schema/JSON-LD states facts only. One business entity (Jacksonville); city pages add a `Service` with that
+  city as `areaServed`, never a second LocalBusiness. The street address and hours stay empty in `_site.json` (home-based
   business); don't add `AggregateRating`/`Review` markup unless real reviews are on the page.
 
 ## Before launch (open items)
 - Verify the map pins (Bunny’s, Jax Auto Lab in `projects.ts` `location.geo`) against Google Maps.
-- `/locations` lists Jacksonville only; add a city there only once it has its own page.
+- City pages: Jacksonville, Miami, Orlando, Tampa. Non-home cities show featured work with its real city label until we have a client there (add `location` to the project in `projects.ts` and it switches to the map + "Built right here").
 - Index pages (locations, showcase, work cards) link every card to the single example
   page that exists; update the links as pages are added.
 - Journal: #01 Jax Auto Lab (/journal/jax-auto-lab), #02 Bunny's (its review block appears once a "Bunny’s Donut Shop" review is added to reviews.ts). The index lists entries newest first.

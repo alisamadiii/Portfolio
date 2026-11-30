@@ -267,11 +267,11 @@ export default function Hero() {
         <div class="flex-[1_1_460px] min-w-0 flex flex-col gap-7 items-start">
           <a class="inline-flex items-center gap-2.5 pr-4 pl-3 py-2 bg-tint text-ink rounded-full text-[14px] font-medium no-underline" href="/contact">
             <span class="animate-[home-pulse_2s_ease-out_infinite] w-2 h-2 rounded-[50%] bg-coral"></span>
-            Jacksonville, FL · taking new projects
+            Jacksonville, FL · serving all of Florida
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
           </a>
-          <h1 class="m-0 text-[clamp(46px,5.6vw,80px)] leading-none font-semibold tracking-[-0.045em]">Custom websites for Jacksonville businesses.</h1>
-          <p class="m-0 max-w-[500px] text-[19px] leading-[1.55] text-body">Live fast, easy to edit, and 100% yours. Built for pest control, handyman, restaurant and barbershop owners.</p>
+          <h1 class="m-0 text-[clamp(46px,5.6vw,80px)] leading-none font-semibold tracking-[-0.045em]">Custom websites for small businesses.</h1>
+          <p class="m-0 max-w-[500px] text-[19px] leading-[1.55] text-body">Hand-coded, fast on every phone, easy to edit, and 100% yours. Built for pest control, handyman, restaurant and barbershop owners in Florida and beyond.</p>
           <div class="flex gap-3 flex-wrap">
             <a class={`${BTN} inline-flex items-center gap-3 min-h-14 px-7 bg-ink text-white rounded-full no-underline text-[16px] font-medium`} href="/contact">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg>
@@ -289,7 +289,7 @@ export default function Hero() {
               <span><strong class="text-ink font-semibold">{site.rating.value}</strong> on {site.rating.source} · {site.rating.count} reviews</span>
             </div>
             <span class="w-px h-4 bg-ink/18"></span>
-            <span>Based in {site.address.city}, {site.address.region}</span>
+            <span>Taking new projects</span>
           </div>
         </div>
 

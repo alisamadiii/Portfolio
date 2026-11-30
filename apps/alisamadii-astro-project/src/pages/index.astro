@@ -9,6 +9,7 @@ import { site } from "../data/site";
 import { reviews } from "../data/reviews";
 import { projects } from "../data/projects";
 import { entries as journal } from "../data/journal";
+import { locations, locationPath } from "../data/locations";
 
 // Industry cards: per-industry colors as full utility classes
 const inds = [
@@ -34,9 +35,10 @@ const steps = [
 
 // AI-search FAQ (ai-search-faq.md): first sentence answers, says who and where.
 const faq5 = [
-  { q: "Who builds websites for small businesses in Jacksonville, FL?", a: "Ali Samadi Agency is a Jacksonville web design agency that builds custom, hand-coded websites for local businesses, especially pest control, handyman, restaurant and barbershop owners. Each site is mobile-first, easy to edit, and owned by the client." },
-  { q: "What does Ali Samadi Agency do?", a: "Ali Samadi Agency designs and builds custom websites for local businesses in Jacksonville, FL. Every site comes with Client Hub for editing, hosting and SEO setup. Online stores (Shopify, Wix or Square), newsletters and iOS apps are available as add-ons." },
-  { q: "How much does a small business website cost in Jacksonville?", a: "At Ali Samadi Agency, every website is quoted for the business. After a free 20-minute call, you get a written price before any work starts. The price depends on your industry, the number of pages and features, the areas you serve, and the tools to connect, like booking or ordering." },
+  { q: "Who is Ali Samadi Agency?", a: "Ali Samadi Agency is a custom web design and development agency based in Jacksonville, FL. It builds hand-coded websites for small businesses, especially pest control, handyman, restaurant and barbershop owners. Each site is mobile-first, easy to edit, and owned by the client." },
+  { q: "What does Ali Samadi Agency do?", a: "Ali Samadi Agency designs and builds custom websites for small businesses. Every site comes with Client Hub for editing, hosting and SEO setup. Online stores (Shopify, Wix or Square), newsletters and iOS apps are available as add-ons." },
+  { q: "Do you work with businesses outside Jacksonville?", a: "Yes. Ali Samadi Agency is based in Jacksonville, FL, and meets local clients in person. Businesses in the rest of Florida and other states work with us over video calls and Client Hub. There are no other offices." },
+  { q: "How much does a small business website cost?", a: "At Ali Samadi Agency, every website is quoted for the business. After a free 20-minute call, you get a written price before any work starts. The price depends on your industry, the number of pages and features, the areas you serve, and the tools to connect, like booking or ordering." },
   { q: "How long does it take to build a small business website?", a: "Simple sites from Ali Samadi Agency go live the day after you approve the design. Most other sites take a few days, and fully custom builds take one to two weeks. You get the timeline in writing before work starts." },
   { q: "Do I own my website and domain?", a: "Yes. With Ali Samadi Agency, your domain, code and content are in your name and transfer fully once the project is paid in full. There’s no lock-in." },
   { q: "Can I update my website myself?", a: "Yes. Every Ali Samadi Agency site comes with Client Hub, where you can change text, photos and hours by describing what you want, preview it, then publish. If you’d rather not, the Care plan covers edits for you." },
@@ -236,6 +238,15 @@ const faq5 = [
       ))}
     </div>
   </div>
+</section>
+
+<!-- ============ WHERE WE WORK ============ -->
+<section class="max-w-[1440px] mx-auto pt-26 px-[clamp(20px,4vw,40px)] box-border flex flex-wrap items-center gap-3">
+  <span class="text-[15px] font-semibold mr-1.5">Based in Jacksonville, FL. Web design in:</span>
+  {locations.map((l) => (
+    <a class="text-ink py-2.5 px-4 rounded-full bg-tint no-underline text-[14px] font-medium hover:text-black" href={locationPath(l)}>{l.city}</a>
+  ))}
+  <a class="text-ink py-2.5 px-4 text-[14px] font-medium hover:text-black" href="/locations">All locations →</a>
 </section>
 
 <div class="h-26"></div>

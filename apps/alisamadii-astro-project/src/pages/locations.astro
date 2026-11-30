@@ -3,15 +3,13 @@ import Layout from "../layouts/Layout.astro";
 import Faq from "../components/Faq.astro";
 import { breadcrumbSchema } from "../data/seo";
 import { contactFor } from "../data/contact";
-
-// One location page for now: Jacksonville, where our clients are. Add a city here once it has its own page.
-const cities = [
-  { city: "Jacksonville", county: "Duval County", region: "North Florida", note: "Home base, where we meet clients in person.", href: "/locations/jacksonville" },
-];
+import { locations, locationPath } from "../data/locations";
+// The cards come from src/data/locations.ts: a city shows up here once it has an entry (and so a page) there.
 
 // AI-search FAQ (ai-search-faq.md)
 const faqs = [
   { q: "Do you work with businesses outside Jacksonville?", a: "Yes. Ali Samadi Agency is based in Jacksonville, FL, and meets local clients in person. Businesses elsewhere in Florida work with us over video calls and Client Hub." },
+  { q: "Do you have offices in other Florida cities?", a: "No. Ali Samadi Agency has one base, in Jacksonville, FL. Clients in Miami, Orlando, Tampa and other cities work directly with the same developer by video call, phone and Client Hub." },
 ];
 ---
 <Layout page="locations" bodyClass="bg-paper" schema={[breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Locations", path: "/locations" }])]}>
@@ -19,13 +17,13 @@ const faqs = [
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-14 pb-16 flex flex-col gap-5.5">
   <nav class="text-[14px] text-muted" aria-label="Breadcrumb"><a class="text-muted" href="/">Home</a> / Locations</nav>
   <h1 class="m-0 text-[clamp(44px,6vw,92px)] leading-[.98] font-semibold tracking-[-0.055em] max-w-[1080px]">Based in Jacksonville. <span class="text-coral-deep">Building across Florida.</span></h1>
-  <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[640px]">We meet Jacksonville clients in person, and work with the rest of Florida over video calls and Client Hub.</p>
+  <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[640px]">We meet Jacksonville clients in person. Everywhere else in Florida, we work over video calls and Client Hub, with the same developer from first call to launch.</p>
 </section>
 
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-26 flex flex-col gap-7">
   <div class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
-    {cities.map((c) => (
-      <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] flex flex-col gap-3.5 p-6.5 rounded-[26px] bg-white border border-ink/8 no-underline text-ink min-h-55 hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]" href={c.href}>
+    {locations.map((c) => (
+      <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] flex flex-col gap-3.5 p-6.5 rounded-[26px] bg-white border border-ink/8 no-underline text-ink min-h-55 hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]" href={locationPath(c)}>
         <div class="flex justify-between items-start gap-2.5">
           <span class="flex flex-col gap-1">
             <span class="text-[26px] font-semibold tracking-[-0.035em]">{c.city}</span>
@@ -34,7 +32,7 @@ const faqs = [
           <span class="font-mono text-[11px] py-[5px] px-[9px] rounded-full bg-tint whitespace-nowrap">{c.region}</span>
         </div>
         <span class="text-[15px] leading-[1.5] text-body flex-1">{c.note}</span>
-        <span class="text-[14px] font-medium">Websites in {c.city} →</span>
+        <span class="text-[14px] font-medium">Web design in {c.city} →</span>
       </a>
     ))}
   </div>
