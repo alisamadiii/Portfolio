@@ -2,17 +2,26 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 
-import { agencyClient, hubProject, type CollaboratorRole } from "@workspace/drizzle/schema";
+import {
+  agencyClient,
+  hubProject,
+  type CollaboratorRole,
+} from "@workspace/drizzle/schema";
 
 import { isAdminUser, roleAtLeast } from "../authz-shared";
+import { getProjectTiers } from "../content-pilot";
 import { installationCommitAuthor } from "../github-app";
 import { projectDisplayName } from "../partners-shared";
-import { getEntitlements } from "../payment/entitlements";
-import { canUse } from "../payment/plans";
+import { TIER_LABELS, tierAllowsAi } from "../payment/tiers";
 import { accessibleProjectsWhere } from "./accessible-projects";
 import { collaboratorMatchesUser } from "./collaborator-access";
 import { db } from "./db";
-import { mcpExclusionReason, type McpExcludedProject, type McpProject, type McpProjectList } from "./mcp-shared";
+import {
+  mcpExclusionReason,
+  type McpExcludedProject,
+  type McpProject,
+  type McpProjectList,
+} from "./mcp-shared";
 
 export type McpUser = {
   id: string;
@@ -24,8 +33,8 @@ export type McpUser = {
 /**
  * The websites a hub user may edit through the MCP connector — the same set
  * `cms.repos.listMine` shows, narrowed to projects where the user can write
- * (content-editor or better) and the plan includes AI chat (admins pass the
- * plan gate, as in requireFeature). Shaped for pilot's `open_preview`, which
+ * (content-editor or better) and the workspace tier (content-pilot) is Basic
+ * or Pro. Pilot enforces the tier for everyone, so admins don't bypass it. Shaped for pilot's `open_preview`, which
  * forwards owner/repo/source/commit author to POST /api/v1/sessions exactly
  * like `previewSession.start` does.
  */
@@ -38,12 +47,16 @@ export async function listMcpProjects(user: McpUser): Promise<McpProject[]> {
  * role, or a plan without AI chat). Pilot relays the reasons to the AI and
  * the consent page shows them, so an empty list is never a mystery.
  */
-export async function listMcpProjectsDetailed(user: McpUser): Promise<McpProjectList> {
+export async function listMcpProjectsDetailed(
+  user: McpUser
+): Promise<McpProjectList> {
   const isAdmin = isAdminUser(user);
   // Retry once: the shared Neon WebSocket pool can drop a query on cold start.
   const collaboratorsQuery = () =>
     db.query.hubCollaborator.findMany({ where: collaboratorMatchesUser(user) });
-  const collaborations = isAdmin ? null : await collaboratorsQuery().catch(collaboratorsQuery);
+  const collaborations = isAdmin
+    ? null
+    : await collaboratorsQuery().catch(collaboratorsQuery);
 
   const rows = await db
     .select({
@@ -58,7 +71,11 @@ export async function listMcpProjectsDetailed(user: McpUser): Promise<McpProject
     })
     .from(hubProject)
     .where(
-      accessibleProjectsWhere({ isAdmin, collaborations, session: { user: { id: user.id } } })
+      accessibleProjectsWhere({
+        isAdmin,
+        collaborations,
+        session: { user: { id: user.id } },
+      })
     );
   if (!rows.length) return { projects: [], excluded: [] };
 
@@ -70,32 +87,52 @@ export async function listMcpProjectsDetailed(user: McpUser): Promise<McpProject
         .where(eq(agencyClient.userId, user.id))
     ).map((row) => row.projectId)
   );
-  const roleFor = (row: { id: string; githubConnectedUserId: string | null }): CollaboratorRole =>
+  const roleFor = (row: {
+    id: string;
+    githubConnectedUserId: string | null;
+  }): CollaboratorRole =>
     isAdmin || row.githubConnectedUserId === user.id || agencyOwned.has(row.id)
       ? "full-access"
-      : (collaborations?.find((c) => c.projectId === row.id)?.role ?? "view-only");
+      : (collaborations?.find((c) => c.projectId === row.id)?.role ??
+        "view-only");
 
   const withRole = rows.map((row) => ({ row, role: roleFor(row) }));
-  const editable = withRole.filter(({ role }) => roleAtLeast(role, "content-editor"));
+  const editable = withRole.filter(({ role }) =>
+    roleAtLeast(role, "content-editor")
+  );
   const excluded: McpExcludedProject[] = withRole
     .filter(({ role }) => !roleAtLeast(role, "content-editor"))
-    .map(({ row }) => ({ id: row.id, name: projectDisplayName(row), reason: "role", plan: "" }));
+    .map(({ row }) => ({
+      id: row.id,
+      name: projectDisplayName(row),
+      reason: "role",
+      plan: "",
+    }));
   if (!editable.length) return { projects: [], excluded };
 
-  const entitlements = await getEntitlements(editable.map(({ row }) => row.id));
-  const entitled = editable.filter(({ row }, index) => {
-    const entitlement = entitlements[index]!;
+  const tiers = await getProjectTiers(editable.map(({ row }) => row.id));
+  const entitled = editable.filter(({ row }) => {
+    const tier = tiers[row.id] ?? "free";
     const reason = mcpExclusionReason({
       isAdmin,
       canEdit: true,
-      hasAiChat: canUse(entitlement, "ai-chat"),
+      hasAiChat: tierAllowsAi(tier),
     });
-    if (reason) excluded.push({ id: row.id, name: projectDisplayName(row), reason, plan: entitlement.label });
+    if (reason)
+      excluded.push({
+        id: row.id,
+        name: projectDisplayName(row),
+        reason,
+        plan: TIER_LABELS[tier],
+      });
     return !reason;
   });
 
   const uploadAuthor = user.email
-    ? { commitAuthorName: user.name || user.email, commitAuthorEmail: user.email }
+    ? {
+        commitAuthorName: user.name || user.email,
+        commitAuthorEmail: user.email,
+      }
     : {};
 
   const projects = await Promise.all(

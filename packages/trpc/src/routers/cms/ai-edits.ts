@@ -1,9 +1,10 @@
 import { TRPCError } from "@trpc/server";
 
+import { signEditToken } from "@workspace/trpc/lib/cms/edit-token";
+import { requireAiTier } from "@workspace/trpc/lib/payment/tier-gate";
+
 import { cmsProcedure, createTRPCRouter } from "../../init";
 import { roleAtLeast } from "../../lib/authz-shared";
-import { signEditToken } from "@workspace/trpc/lib/cms/edit-token";
-import { requireFeature } from "@workspace/trpc/lib/payment/entitlements";
 
 export const aiEditsRouter = createTRPCRouter({
   /**
@@ -17,9 +18,9 @@ export const aiEditsRouter = createTRPCRouter({
     if (!roleAtLeast(ctx.role, "content-editor")) {
       throw new TRPCError({ code: "FORBIDDEN", message: "View-only access." });
     }
-    // AI chat is a paid feature: messages go straight to content-pilot with
-    // this token, so gating the mint blocks chat server-side.
-    await requireFeature(ctx.user, ctx.projectId, "ai-chat");
+    // AI chat needs a Basic or Pro workspace tier. content-pilot refuses
+    // Free messages too; gating the mint shows the upgrade dialog up front.
+    await requireAiTier(ctx.projectId);
     const secret = process.env.EDIT_TOKEN_SECRET;
     if (!secret) {
       throw new TRPCError({

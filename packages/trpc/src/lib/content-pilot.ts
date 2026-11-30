@@ -1,5 +1,7 @@
 import { TRPCError } from "@trpc/server";
 
+import type { Tier } from "./payment/tiers";
+
 /**
  * Server-side client for the content-pilot AI editing service. Its session API
  * is server-to-server (x-api-key, no CORS), so the hub reads it here and exposes
@@ -147,14 +149,19 @@ export type PilotProjectStatus = {
 };
 
 /** A project's pilot workspace state. */
-export async function getImport(projectId: string): Promise<PilotProjectStatus> {
+export async function getImport(
+  projectId: string
+): Promise<PilotProjectStatus> {
   const res = await pilotFetch(`/api/v1/imports/${projectId}`);
   if (!res.ok) await pilotError(res);
   return (await res.json()) as PilotProjectStatus;
 }
 
 /** Upload projects: pilot force-pushes main to this backup-org repo (queued). */
-export async function pushBackup(projectId: string, repo: string): Promise<void> {
+export async function pushBackup(
+  projectId: string,
+  repo: string
+): Promise<void> {
   const res = await pilotFetch(`/api/v1/imports/${projectId}/backup`, {
     method: "POST",
     body: JSON.stringify({ repo }),
@@ -178,7 +185,11 @@ export async function pullBackup(
     body: JSON.stringify({ repo, sha }),
   });
   if (!res.ok) await pilotError(res);
-  return (await res.json()) as { sha: string; message: string; framework: string };
+  return (await res.json()) as {
+    sha: string;
+    message: string;
+    framework: string;
+  };
 }
 
 /**
@@ -224,7 +235,10 @@ export async function publishPreviewSession(
   const res = await pilotFetch(`/api/v1/sessions/${sessionId}`, {
     method: "POST",
     // Upload projects: pilot pushes the new main to this backup-org repo.
-    body: JSON.stringify({ action: "publish", ...(options.backupRepo && { backupRepo: options.backupRepo }) }),
+    body: JSON.stringify({
+      action: "publish",
+      ...(options.backupRepo && { backupRepo: options.backupRepo }),
+    }),
   });
   if (res.status === 409) {
     const body = (await res.json().catch(() => null)) as {
@@ -379,4 +393,50 @@ export async function latestNetlifyDeploy(
   if (!res.ok) await pilotError(res);
   const data = (await res.json()) as { deploy: NetlifyDeployJob | null };
   return data.deploy;
+}
+
+// ---------------------------------------------------------------------------
+// Workspace tiers (Free / Basic / Pro), stored and enforced by content-pilot
+// ---------------------------------------------------------------------------
+
+/** One workspace's tier. Unset reads as free on the pilot side. */
+export async function getProjectTier(projectId: string): Promise<Tier> {
+  const res = await pilotFetch(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/tier`
+  );
+  if (!res.ok) await pilotError(res);
+  const body = (await res.json()) as { tier: Tier };
+  return body.tier;
+}
+
+/** Tiers for many workspaces in one call (max 200 per request). */
+export async function getProjectTiers(
+  projectIds: string[]
+): Promise<Record<string, Tier>> {
+  const ids = [...new Set(projectIds)];
+  const tiers: Record<string, Tier> = {};
+  for (let i = 0; i < ids.length; i += 200) {
+    const res = await pilotFetch("/api/v1/projects/tiers", {
+      method: "POST",
+      body: JSON.stringify({ projectIds: ids.slice(i, i + 200) }),
+    });
+    if (!res.ok) await pilotError(res);
+    const body = (await res.json()) as { tiers: Record<string, Tier> };
+    Object.assign(tiers, body.tiers);
+  }
+  return tiers;
+}
+
+/** Admin switch today; the Stripe webhook will call this later. */
+export async function setProjectTier(
+  projectId: string,
+  tier: Tier
+): Promise<Tier> {
+  const res = await pilotFetch(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/tier`,
+    { method: "PUT", body: JSON.stringify({ tier }) }
+  );
+  if (!res.ok) await pilotError(res);
+  const body = (await res.json()) as { tier: Tier };
+  return body.tier;
 }

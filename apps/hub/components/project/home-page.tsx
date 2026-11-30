@@ -7,27 +7,35 @@ import { format } from "date-fns";
 import { ArrowUpRight, Building2, Sparkles } from "lucide-react";
 
 import { useTRPC } from "@workspace/trpc/client";
-import { useCurrentUser } from "@workspace/auth/hooks/use-user";
 import { isAdminUser } from "@workspace/trpc/lib/authz-shared";
+import { useCurrentUser } from "@workspace/auth/hooks/use-user";
+
+import { APPS, appState } from "@/lib/apps";
+import { useInstalledApps } from "@/hooks/use-installed-apps";
+import { useEntitlement } from "@/hooks/use-plans";
+import { useProject } from "@/hooks/use-project";
+import { useProjectId } from "@/hooks/use-repo";
 
 import { BUSINESS_STEPS } from "@/components/agency/business-info-config";
-import { doneCount, stepStatuses } from "@/components/agency/business-info/status";
+import {
+  doneCount,
+  stepStatuses,
+} from "@/components/agency/business-info/status";
 import { useAgencyOptional } from "@/components/agency/use-agency";
 import { Button, ButtonAnchor, ButtonLink } from "@/components/ds/ui/button";
 import { Card, TextLink } from "@/components/ds/ui/card";
-import { SetupChecklist, type ChecklistItem } from "@/components/ds/ui/checklist";
+import {
+  SetupChecklist,
+  type ChecklistItem,
+} from "@/components/ds/ui/checklist";
 import { IconTile, InfoStrip } from "@/components/ds/ui/misc";
-import { useEntitlement } from "@/hooks/use-plans";
-import { useInstalledApps } from "@/hooks/use-installed-apps";
-import { useProject } from "@/hooks/use-project";
-import { useProjectId } from "@/hooks/use-repo";
-import { APPS, appState } from "@/lib/apps";
 import { installedDeliveryApps } from "@/components/orders/providers";
 import { UptimeSummary } from "@/components/site-monitor/uptime-cards";
 
 import { GithubRepoDialog } from "./github-repo-dialog";
 import { AnalyticsSection } from "./home/analytics-section";
 import { LeadsSection } from "./home/leads-section";
+import { McpPromo } from "./home/mcp-promo";
 import { OrdersSection } from "./home/orders-section";
 import { RangeMenu } from "./home/range-menu";
 import { ReviewsSection } from "./home/reviews-section";
@@ -51,23 +59,38 @@ export function HomePage() {
   const { installed, install, isPending } = useInstalledApps(projectId);
   const router = useRouter();
   // Admins can pin an existing Netlify site while none is linked yet.
-  const projects = useQuery(trpc.cms.repos.listMine.queryOptions(undefined, { enabled: !!projectId }));
-  const netlifyLinked = projects.data?.find((p) => p.projectId === projectId)?.netlify ?? true;
+  const projects = useQuery(
+    trpc.cms.repos.listMine.queryOptions(undefined, { enabled: !!projectId })
+  );
+  const netlifyLinked =
+    projects.data?.find((p) => p.projectId === projectId)?.netlify ?? true;
 
   const websiteUrl = project?.websiteUrl ?? null;
   // Site Monitor status inside the website card, once the site is monitored.
   const monitor = useQuery(
-    trpc.siteMonitor.overview.queryOptions({ projectId }, { enabled: !!websiteUrl, retry: false, staleTime: 60_000 })
+    trpc.siteMonitor.overview.queryOptions(
+      { projectId },
+      { enabled: !!websiteUrl, retry: false, staleTime: 60_000 }
+    )
   );
-  const sites = useQuery(trpc.websites.getMine.queryOptions(undefined, { enabled: !!websiteUrl }));
+  const sites = useQuery(
+    trpc.websites.getMine.queryOptions(undefined, { enabled: !!websiteUrl })
+  );
   const site = sites.data?.find(
-    (s) => s.id.toLowerCase() === `${project?.owner}/${project?.repo}`.toLowerCase()
+    (s) =>
+      s.id.toLowerCase() === `${project?.owner}/${project?.repo}`.toLowerCase()
   );
 
   // Business info is free on every project.
-  const info = useQuery(trpc.agency.businessInfo.get.queryOptions({ projectId }));
-  const campaigns = useQuery(trpc.agency.campaigns.list.queryOptions({ projectId }));
-  const infoDone = doneCount(stepStatuses(info.data ?? {}, campaigns.data ?? [], project?.name));
+  const info = useQuery(
+    trpc.agency.businessInfo.get.queryOptions({ projectId })
+  );
+  const campaigns = useQuery(
+    trpc.agency.campaigns.list.queryOptions({ projectId })
+  );
+  const infoDone = doneCount(
+    stepStatuses(info.data ?? {}, campaigns.data ?? [], project?.name)
+  );
 
   // GitHub projects without the App installed can't be edited: surface the
   // install link here (the editor shows its own overlay).
@@ -89,7 +112,12 @@ export function HomePage() {
       title: "Your website is live",
       state: live ? "done" : "todo",
       href: domainSet ? undefined : `${base}/settings`,
-      meta: domainSet && !live ? (sites.isPending ? "Checking…" : "Not reachable") : undefined,
+      meta:
+        domainSet && !live
+          ? sites.isPending
+            ? "Checking…"
+            : "Not reachable"
+          : undefined,
     },
     {
       id: "domain",
@@ -101,7 +129,9 @@ export function HomePage() {
       id: "business-info",
       title: "Complete your business info",
       state: infoDone >= BUSINESS_STEPS.length ? "done" : "todo",
-      meta: agency ? `${infoDone} of ${BUSINESS_STEPS.length} sections` : undefined,
+      meta: agency
+        ? `${infoDone} of ${BUSINESS_STEPS.length} sections`
+        : undefined,
       href: `${base}/business-info`,
     },
     {
@@ -117,7 +147,8 @@ export function HomePage() {
       id: "github",
       title: "Install the GitHub App on your repository",
       state: "active",
-      description: "The editor can't read or publish your site until the app is installed.",
+      description:
+        "The editor can't read or publish your site until the app is installed.",
       action: installation.data.installUrl ? (
         <ButtonAnchor
           variant="primary"
@@ -129,7 +160,9 @@ export function HomePage() {
           Install GitHub App
         </ButtonAnchor>
       ) : (
-        <span className="text-[13px] text-dim">Ask the repository owner to install it.</span>
+        <span className="text-dim text-[13px]">
+          Ask the repository owner to install it.
+        </span>
       ),
     });
   } else {
@@ -150,7 +183,8 @@ export function HomePage() {
   const deliveryApps = installedDeliveryApps(installed);
   const showLeads = has("leads") && agency != null;
   const showReviews = has("google-reviews");
-  const hasDashboard = showLeads || has("analytics") || deliveryApps.length > 0 || showReviews;
+  const hasDashboard =
+    showLeads || has("analytics") || deliveryApps.length > 0 || showReviews;
   const allDone = items.every((i) => i.state === "done");
 
   const recommended = APPS.filter((a) => !installed.includes(a.id));
@@ -160,8 +194,10 @@ export function HomePage() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] text-dim">{format(new Date(), "EEEE, MMMM d")}</span>
-          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em]">
+          <span className="text-dim text-[13px]">
+            {format(new Date(), "EEEE, MMMM d")}
+          </span>
+          <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">
             {greeting()}
             {firstName ? `, ${firstName}` : ""}
           </h1>
@@ -174,7 +210,10 @@ export function HomePage() {
           {
             label: entitlement?.label ?? "—",
             value: (
-              <Link href={`${base}/billing`} className="font-medium text-coral-text">
+              <Link
+                href={`${base}/billing`}
+                className="text-coral-text font-medium"
+              >
                 View plan
               </Link>
             ),
@@ -182,20 +221,24 @@ export function HomePage() {
           {
             label: websiteUrl ? hostOf(websiteUrl) : "No domain yet",
             value: !websiteUrl ? (
-              <Link href={`${base}/settings`} className="font-medium text-coral-text">
+              <Link
+                href={`${base}/settings`}
+                className="text-coral-text font-medium"
+              >
                 Add your domain
               </Link>
             ) : sites.isPending ? (
               <span className="text-faint">—</span>
             ) : live ? (
-              <span className="inline-flex items-center gap-1.5 text-success-text">
-                <span className="size-[7px] rounded-full bg-success" />
+              <span className="text-success-text inline-flex items-center gap-1.5">
+                <span className="bg-success size-[7px] rounded-full" />
                 Online
-                {site?.status.responseTimeMs != null && ` · ${site.status.responseTimeMs} ms`}
+                {site?.status.responseTimeMs != null &&
+                  ` · ${site.status.responseTimeMs} ms`}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-danger">
-                <span className="size-[7px] rounded-full bg-danger" />
+              <span className="text-danger inline-flex items-center gap-1.5">
+                <span className="bg-danger size-[7px] rounded-full" />
                 Offline
               </span>
             ),
@@ -203,7 +246,10 @@ export function HomePage() {
           {
             label: appsLabel,
             value: (
-              <Link href={`${base}/apps`} className="font-medium text-coral-text">
+              <Link
+                href={`${base}/apps`}
+                className="text-coral-text font-medium"
+              >
                 Browse apps
               </Link>
             ),
@@ -221,14 +267,18 @@ export function HomePage() {
         }
       />
 
+      <McpPromo />
+
       <Card className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
         <SitePreview projectId={projectId} websiteUrl={websiteUrl} />
         <div className="flex flex-col gap-3">
-          <span className="text-[13px] text-dim">Your website</span>
-          <h2 className="text-xl font-semibold tracking-[-0.01em]">Change your site by describing it</h2>
-          <p className="text-sm leading-relaxed text-dim">
-            Tell the AI what to update, like new photos, prices or a new section, and see it on your
-            site before you publish.
+          <span className="text-dim text-[13px]">Your website</span>
+          <h2 className="text-xl font-semibold tracking-[-0.01em]">
+            Change your site by describing it
+          </h2>
+          <p className="text-dim text-sm leading-relaxed">
+            Tell the AI what to update, like new photos, prices or a new
+            section, and see it on your site before you publish.
           </p>
           <div className="mt-1 flex flex-wrap gap-2">
             <ButtonLink
@@ -252,13 +302,17 @@ export function HomePage() {
               (project.role == null || project.role === "full-access") && (
                 <ReplaceSourceDialog projectId={projectId} />
               )}
-            {project?.source === "upload" && (isAdminUser(user) || project.ownerOrAdmin) && (
-              <GithubRepoDialog projectId={projectId} />
-            )}
+            {project?.source === "upload" &&
+              (isAdminUser(user) || project.ownerOrAdmin) && (
+                <GithubRepoDialog projectId={projectId} />
+              )}
           </div>
           {monitor.data?.state === "ok" && (
             <div className="mt-2">
-              <UptimeSummary site={monitor.data.site} uptime={monitor.data.uptime} />
+              <UptimeSummary
+                site={monitor.data.site}
+                uptime={monitor.data.uptime}
+              />
             </div>
           )}
           {isAdminUser(user) && !netlifyLinked && (
@@ -271,9 +325,23 @@ export function HomePage() {
 
       {hasDashboard && (
         <div className="grid gap-5 xl:grid-cols-2">
-          {showLeads && <LeadsSection projectId={projectId} days={days} leadsRange={leadsRange} />}
-          {has("analytics") && <AnalyticsSection projectId={projectId} range={range} />}
-          {deliveryApps.length > 0 && <OrdersSection projectId={projectId} days={days} providers={deliveryApps} />}
+          {showLeads && (
+            <LeadsSection
+              projectId={projectId}
+              days={days}
+              leadsRange={leadsRange}
+            />
+          )}
+          {has("analytics") && (
+            <AnalyticsSection projectId={projectId} range={range} />
+          )}
+          {deliveryApps.length > 0 && (
+            <OrdersSection
+              projectId={projectId}
+              days={days}
+              providers={deliveryApps}
+            />
+          )}
           {showReviews && <ReviewsSection projectId={projectId} />}
         </div>
       )}
@@ -283,7 +351,9 @@ export function HomePage() {
       {recommended.length > 0 && (
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">Recommended for your business</h2>
+            <h2 className="text-base font-semibold">
+              Recommended for your business
+            </h2>
             <TextLink href={`${base}/apps`}>See all apps</TextLink>
           </div>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -296,7 +366,13 @@ export function HomePage() {
                   <div className="flex items-center gap-3">
                     <IconTile
                       size={36}
-                      tone={Logo ? "brand" : state === "locked" ? "neutral" : "solid"}
+                      tone={
+                        Logo
+                          ? "brand"
+                          : state === "locked"
+                            ? "neutral"
+                            : "solid"
+                      }
                     >
                       {Logo ? (
                         <Logo className="size-[18px]" />
@@ -308,22 +384,38 @@ export function HomePage() {
                       <span className="text-sm font-semibold">{app.name}</span>
                       <span
                         className={
-                          state === "locked" ? "text-xs text-dim" : "text-xs text-success-text"
+                          state === "locked"
+                            ? "text-dim text-xs"
+                            : "text-success-text text-xs"
                         }
                       >
-                        {state === "locked" ? "Not in your plan" : "Included in your plan"}
+                        {state === "locked"
+                          ? "Not in your plan"
+                          : "Included in your plan"}
                       </span>
                     </div>
                   </div>
-                  <p className="text-[13px] leading-normal text-dim">{app.description}</p>
+                  <p className="text-dim text-[13px] leading-normal">
+                    {app.description}
+                  </p>
                   {state === "locked" ? (
-                    <ButtonLink variant="dark" size="sm" href={`${base}/billing`}>
+                    <ButtonLink
+                      variant="dark"
+                      size="sm"
+                      href={`${base}/billing`}
+                    >
                       Upgrade
                     </ButtonLink>
                   ) : (
-                    <Button size="sm" onClick={() =>
-                        install(app.id, { onSuccess: () => router.push(`${base}/${app.path}`) })
-                      } disabled={isPending}>
+                    <Button
+                      size="sm"
+                      onClick={() =>
+                        install(app.id, {
+                          onSuccess: () => router.push(`${base}/${app.path}`),
+                        })
+                      }
+                      disabled={isPending}
+                    >
                       Add
                     </Button>
                   )}

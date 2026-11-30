@@ -8,7 +8,9 @@ import { Spinner } from "@workspace/ui/components/spinner";
 import { useTRPC } from "@workspace/trpc/client";
 
 import { useEntitlement } from "@/hooks/use-plans";
+import { useProjectId } from "@/hooks/use-repo";
 
+import { AdminTierCard } from "@/components/billing/admin-tier-card";
 import { AdminOfferCard } from "@/components/billing/plan-offer-panel";
 import {
   ProjectManage,
@@ -16,7 +18,6 @@ import {
 } from "@/components/billing/project-billing";
 import { PageHeader } from "@/components/ds/layout/page-header";
 import { PanelError } from "@/components/settings/panel-error";
-import { useProjectId } from "@/hooks/use-repo";
 
 /**
  * Billing: this site's plan and invoices (reusing the picker / manage
@@ -71,9 +72,13 @@ export function AgencyBillingPage() {
             <Spinner className="text-muted-foreground size-6" />
           </div>
         ) : !data.subscription || data.subscription.status === "canceled" ? (
-          <ProjectPlans projectId={data.projectId} />
+          <div className="space-y-6">
+            <AdminTierCard projectId={data.projectId} />
+            <ProjectPlans projectId={data.projectId} />
+          </div>
         ) : (
           <div className="space-y-6">
+            <AdminTierCard projectId={data.projectId} />
             <ProjectManage
               projectId={data.projectId}
               subscription={data.subscription}

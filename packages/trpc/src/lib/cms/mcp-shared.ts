@@ -34,7 +34,7 @@ export type McpProject = {
  * consent page and relayed by pilot to the AI so "0 websites" always comes
  * with a reason the user can act on.
  *  - role: the user is view-only on it (needs content-editor or better)
- *  - plan: the project's plan has no AI chat (admins are exempt)
+ *  - plan: the workspace is on the Free tier (no AI chat or MCP, admins too)
  */
 export type McpExclusionReason = "role" | "plan";
 export type McpExcludedProject = {
@@ -44,7 +44,10 @@ export type McpExcludedProject = {
   /** The plan label the project is on (e.g. "Free"), for the message. */
   plan: string;
 };
-export type McpProjectList = { projects: McpProject[]; excluded: McpExcludedProject[] };
+export type McpProjectList = {
+  projects: McpProject[];
+  excluded: McpExcludedProject[];
+};
 
 /** Why a visible project is left out of the connector list, or null when it is listed. */
 export const mcpExclusionReason = (input: {
@@ -52,8 +55,8 @@ export const mcpExclusionReason = (input: {
   canEdit: boolean;
   hasAiChat: boolean;
 }): McpExclusionReason | null => {
-  if (input.isAdmin) return null;
-  if (!input.canEdit) return "role";
+  if (!input.isAdmin && !input.canEdit) return "role";
+  // The tier is enforced by content-pilot for everyone, admins included.
   if (!input.hasAiChat) return "plan";
   return null;
 };
@@ -61,7 +64,7 @@ export const mcpExclusionReason = (input: {
 /** One human sentence per excluded project; the same text on the hub and in the AI. */
 export const mcpExclusionText = (project: McpExcludedProject): string =>
   project.reason === "plan"
-    ? `${project.name}: AI editing isn't included in its ${project.plan} plan. Upgrade the website's plan in the Client Hub to enable it.`
+    ? `${project.name}: it's on the ${project.plan} plan, which doesn't include AI editing. Upgrade the website to Basic or Pro in the Client Hub to enable it.`
     : `${project.name}: you have view-only access. Ask the website's owner for content-editor access.`;
 
 /** When an account is linked to no website at all. */
@@ -71,7 +74,9 @@ export const mcpNoProjectsText = (email: string | null | undefined): string =>
 const trimSlashes = (value: string) => value.replace(/\/+$/, "");
 
 /** Pilot's OAuth callback for a given pilot origin, or null when unconfigured. */
-export const mcpCallbackUrl = (pilotUrl: string | undefined | null): string | null => {
+export const mcpCallbackUrl = (
+  pilotUrl: string | undefined | null
+): string | null => {
   if (!pilotUrl) return null;
   try {
     const url = new URL(pilotUrl);
@@ -102,11 +107,7 @@ export const isValidMcpReturnTo = (
 };
 
 export type McpPublishErrorCode =
-  | "needs_netlify"
-  | "merge_conflict"
-  | "busy"
-  | "forbidden"
-  | "error";
+  "needs_netlify" | "merge_conflict" | "busy" | "forbidden" | "error";
 
 /** The error text `publishPreviewSession` emits on a 409 merge_conflict from pilot. */
 const MERGE_CONFLICT_PREFIX = "The live site changed while you were editing";
@@ -128,7 +129,8 @@ const TRPC_CODES = new Set<string>([
 
 /** A TRPCError, or anything shaped like one (`{ code, message }`). */
 const trpcLike = (error: unknown): { code: string; message: string } | null => {
-  if (error instanceof TRPCError) return { code: error.code, message: error.message };
+  if (error instanceof TRPCError)
+    return { code: error.code, message: error.message };
   if (error && typeof error === "object") {
     const { code, message } = error as { code?: unknown; message?: unknown };
     if (typeof code === "string" && TRPC_CODES.has(code)) {
@@ -164,7 +166,10 @@ export const publishErrorToHttp = (
     default:
       return {
         status: 500,
-        body: { error: "Publishing failed on the Client Hub. Try again in a moment.", code: "error" },
+        body: {
+          error: "Publishing failed on the Client Hub. Try again in a moment.",
+          code: "error",
+        },
       };
   }
 };
