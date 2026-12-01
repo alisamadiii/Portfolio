@@ -137,13 +137,15 @@ describe("publishErrorToHttp", () => {
 });
 
 describe("mcpExclusionReason", () => {
-  it("lists editable projects whose tier has AI chat", () => {
+  it("lists editable projects whose plan has AI chat", () => {
     expect(
       mcpExclusionReason({ isAdmin: false, canEdit: true, hasAiChat: true })
     ).toBeNull();
   });
 
-  it("names the role before the plan; admins skip the role check only", () => {
+  // Workspace tiers removed 2026-12-01: admins are exempt from both checks
+  // again (deliberately flips the "admins skip the role check only" case).
+  it("names the role before the plan, and exempts admins from both", () => {
     expect(
       mcpExclusionReason({ isAdmin: false, canEdit: false, hasAiChat: true })
     ).toBe("role");
@@ -158,7 +160,7 @@ describe("mcpExclusionReason", () => {
     ).toBeNull();
     expect(
       mcpExclusionReason({ isAdmin: true, canEdit: false, hasAiChat: false })
-    ).toBe("plan");
+    ).toBeNull();
   });
 
   it("explains each reason in one actionable sentence", () => {
@@ -170,7 +172,8 @@ describe("mcpExclusionReason", () => {
         plan: "Free",
       })
     ).toBe(
-      "dad-portfolio: it's on the Free plan, which doesn't include AI editing. Upgrade the website to Basic or Pro in the Client Hub to enable it."
+      // Tier wording removed with the tiers (2026-12-01).
+      "dad-portfolio: AI editing isn't included in its Free plan. Upgrade the website's plan in the Client Hub to enable it."
     );
     expect(
       mcpExclusionText({ id: "1", name: "Site", reason: "role", plan: "" })

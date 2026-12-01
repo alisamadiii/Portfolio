@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -94,11 +95,36 @@ export function AiInfoDialog() {
                 </li>
                 <li>
                   <span className="font-medium text-foreground">
+                    Add new pages or redesign a page.
+                  </span>{" "}
+                  It edits what is already on your site. Use Claude or ChatGPT
+                  for that (below).
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">
                     Change site settings or billing.
                   </span>{" "}
                   It edits page content only, never your configuration.
                 </li>
               </ul>
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="font-semibold">
+                Need more? Use Claude or ChatGPT (recommended)
+              </h3>
+              <p className="text-muted-foreground">
+                Connect Claude or ChatGPT through our MCP server and you get
+                full control of your website: new pages, redesigns and anything
+                else, with the same live preview and nothing live until you
+                publish.{" "}
+                <Link
+                  href="/mcp-servers"
+                  className="text-coral-text font-medium hover:underline"
+                >
+                  Set up MCP servers
+                </Link>
+              </p>
             </section>
 
             <section className="space-y-2">

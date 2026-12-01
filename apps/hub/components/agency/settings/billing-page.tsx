@@ -10,7 +10,6 @@ import { useTRPC } from "@workspace/trpc/client";
 import { useEntitlement } from "@/hooks/use-plans";
 import { useProjectId } from "@/hooks/use-repo";
 
-import { AdminTierCard } from "@/components/billing/admin-tier-card";
 import { AdminOfferCard } from "@/components/billing/plan-offer-panel";
 import {
   ProjectManage,
@@ -72,13 +71,9 @@ export function AgencyBillingPage() {
             <Spinner className="text-muted-foreground size-6" />
           </div>
         ) : !data.subscription || data.subscription.status === "canceled" ? (
-          <div className="space-y-6">
-            <AdminTierCard projectId={data.projectId} />
-            <ProjectPlans projectId={data.projectId} />
-          </div>
+          <ProjectPlans projectId={data.projectId} />
         ) : (
           <div className="space-y-6">
-            <AdminTierCard projectId={data.projectId} />
             <ProjectManage
               projectId={data.projectId}
               subscription={data.subscription}

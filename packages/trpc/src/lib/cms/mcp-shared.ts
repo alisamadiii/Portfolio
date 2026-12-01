@@ -34,7 +34,7 @@ export type McpProject = {
  * consent page and relayed by pilot to the AI so "0 websites" always comes
  * with a reason the user can act on.
  *  - role: the user is view-only on it (needs content-editor or better)
- *  - plan: the workspace is on the Free tier (no AI chat or MCP, admins too)
+ *  - plan: the project's plan has no AI chat (admins are exempt)
  */
 export type McpExclusionReason = "role" | "plan";
 export type McpExcludedProject = {
@@ -55,8 +55,8 @@ export const mcpExclusionReason = (input: {
   canEdit: boolean;
   hasAiChat: boolean;
 }): McpExclusionReason | null => {
-  if (!input.isAdmin && !input.canEdit) return "role";
-  // The tier is enforced by content-pilot for everyone, admins included.
+  if (input.isAdmin) return null;
+  if (!input.canEdit) return "role";
   if (!input.hasAiChat) return "plan";
   return null;
 };
@@ -64,7 +64,7 @@ export const mcpExclusionReason = (input: {
 /** One human sentence per excluded project; the same text on the hub and in the AI. */
 export const mcpExclusionText = (project: McpExcludedProject): string =>
   project.reason === "plan"
-    ? `${project.name}: it's on the ${project.plan} plan, which doesn't include AI editing. Upgrade the website to Basic or Pro in the Client Hub to enable it.`
+    ? `${project.name}: AI editing isn't included in its ${project.plan} plan. Upgrade the website's plan in the Client Hub to enable it.`
     : `${project.name}: you have view-only access. Ask the website's owner for content-editor access.`;
 
 /** When an account is linked to no website at all. */

@@ -9,10 +9,10 @@ import {
 } from "@workspace/drizzle/schema";
 
 import { isAdminUser, roleAtLeast } from "../authz-shared";
-import { getProjectTiers } from "../content-pilot";
 import { installationCommitAuthor } from "../github-app";
 import { projectDisplayName } from "../partners-shared";
-import { TIER_LABELS, tierAllowsAi } from "../payment/tiers";
+import { getEntitlements } from "../payment/entitlements";
+import { canUse } from "../payment/plans";
 import { accessibleProjectsWhere } from "./accessible-projects";
 import { collaboratorMatchesUser } from "./collaborator-access";
 import { db } from "./db";
@@ -33,8 +33,8 @@ export type McpUser = {
 /**
  * The websites a hub user may edit through the MCP connector — the same set
  * `cms.repos.listMine` shows, narrowed to projects where the user can write
- * (content-editor or better) and the workspace tier (content-pilot) is Basic
- * or Pro. Pilot enforces the tier for everyone, so admins don't bypass it. Shaped for pilot's `open_preview`, which
+ * (content-editor or better) and the plan includes AI chat (admins pass the
+ * plan gate, as in requireFeature). Shaped for pilot's `open_preview`, which
  * forwards owner/repo/source/commit author to POST /api/v1/sessions exactly
  * like `previewSession.start` does.
  */
@@ -110,20 +110,22 @@ export async function listMcpProjectsDetailed(
     }));
   if (!editable.length) return { projects: [], excluded };
 
-  const tiers = await getProjectTiers(editable.map(({ row }) => row.id));
-  const entitled = editable.filter(({ row }) => {
-    const tier = tiers[row.id] ?? "free";
+  const entitlements = await getEntitlements(
+    editable.map(({ row }) => row.id)
+  );
+  const entitled = editable.filter(({ row }, index) => {
+    const entitlement = entitlements[index]!;
     const reason = mcpExclusionReason({
       isAdmin,
       canEdit: true,
-      hasAiChat: tierAllowsAi(tier),
+      hasAiChat: canUse(entitlement, "ai-chat"),
     });
     if (reason)
       excluded.push({
         id: row.id,
         name: projectDisplayName(row),
         reason,
-        plan: TIER_LABELS[tier],
+        plan: entitlement.label,
       });
     return !reason;
   });

@@ -86,8 +86,8 @@ export function McpPromo() {
             Edit your website from Claude or ChatGPT
           </p>
           <p className="text-dim text-[13px]">
-            Connect our MCP server and ask for changes in the AI app you already
-            use, with a live preview before anything goes live.
+            Full control from the AI app you already use: add pages, redesign,
+            change anything, with a live preview before anything goes live.
           </p>
         </div>
         <Link

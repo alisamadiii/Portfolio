@@ -1,29 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-
-import { useTRPC } from "@workspace/trpc/client";
-
-import { useProjectId } from "@/hooks/use-repo";
 
 import { ArrowRight } from "@/components/icon";
 import { ChatGptMark, ClaudeMark } from "@/components/mcp/ai-marks";
 
 /**
- * Canvas chat nudge: bigger changes go better from Claude or ChatGPT through
- * the MCP server. Always shown until an AI app can edit this project; hidden
- * while loading or when the connection list can't be read.
+ * Canvas chat nudge, always shown: this chat edits what's already on the
+ * site, while Claude or ChatGPT through the MCP server get full control (new
+ * pages, redesigns, anything).
  */
 export function McpBadge() {
-  const trpc = useTRPC();
-  const projectId = useProjectId();
-  const { data: connections } = useQuery(
-    trpc.mcp.connections.queryOptions({ projectId }, { enabled: !!projectId })
-  );
-
-  if (!connections || connections.length > 0) return null;
-
   return (
     <Link
       href="/mcp-servers"
@@ -34,12 +21,15 @@ export function McpBadge() {
         <ChatGptMark className="ring-card size-6 rounded-md ring-2" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-ink text-[12px] leading-4 font-medium">
-          Smarter edits with Claude or ChatGPT
+        <span className="text-ink flex items-center gap-1.5 text-[12px] leading-4 font-medium">
+          Full control with Claude or ChatGPT
+          <span className="bg-coral-soft text-coral-deep rounded px-1 text-[10px] leading-4 font-medium">
+            Recommended
+          </span>
         </span>
         <span className="text-dim text-[11px] leading-4">
-          For new sections or page redesigns, connect your own AI app. Same live
-          preview, nothing goes live until you say so.
+          Add pages, redesign, change anything. This chat only edits what&apos;s
+          already on your site.
         </span>
       </span>
       <span className="text-coral-text inline-flex shrink-0 items-center gap-0.5 text-[12px] font-medium group-hover:underline">
