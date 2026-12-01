@@ -164,10 +164,10 @@
         "description": "Hosting, updates and 24/7 uptime monitoring for your website, and a real person to call when something looks off.",
         "path": "/services/website-management"
       },
-      "service-custom-web-apps": {
-        "title": "Custom Web Apps & Client Portals | Ali Samadi Agency",
-        "description": "Booking systems, dashboards and client portals: custom web apps for the jobs a template can’t handle, built to fit how your business works.",
-        "path": "/services/custom-web-apps"
+      "service-custom-software": {
+        "title": "Custom Software for Small Businesses | Ali Samadi Agency",
+        "description": "Custom systems that fix a specific problem in your business: client portals, dashboards and automations that replace spreadsheets and busywork.",
+        "path": "/services/custom-software"
       },
       "service-ios-apps": {
         "title": "iOS App Development (Add-on) | Ali Samadi Agency",
@@ -329,6 +329,10 @@
             {
               "label": "iOS apps (add-on)",
               "href": "/services/ios-apps"
+            },
+            {
+              "label": "Custom software",
+              "href": "/services/custom-software"
             }
           ]
         },

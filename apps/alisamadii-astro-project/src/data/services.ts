@@ -1,6 +1,6 @@
 /** The seven service pages: one entry per page, rendered by src/components/service/ServiceBody.astro.
  *  Edit a service page's copy here. The hero picture lives in src/components/service/visuals/. */
-export type ServiceKey = "web-development" | "ui-ux-design" | "brand-identity" | "seo-aeo" | "website-management" | "custom-web-apps" | "ios-apps";
+export type ServiceKey = "web-development" | "ui-ux-design" | "brand-identity" | "seo-aeo" | "website-management" | "custom-software" | "ios-apps";
 
 export type Service = {
   key: ServiceKey;
@@ -33,7 +33,7 @@ export const services: Service[] = [
     stepsTitle: "Four steps, no hand-offs.",
     steps: [{ title: "Scope", text: "Pages, features and a written quote, before any work starts." }, { title: "Design & build", text: "Design and code happen together. You review real pages." }, { title: "Launch", text: "Live with forms and analytics connected. Simple sites in about a day." }, { title: "Maintain", text: "Optional hosting, care plan and Client Hub editing." }],
     techLabel: "BUILT WITH", tech: ["Astro", "Next.js", "React", "Postgres", "Global CDN"],
-    faqs: [{ q: "How much does a website cost?", a: "Every project is quoted for your business. After a free 20-minute call you get a written price." }, { q: "Why not WordPress or Wix?", a: "Hand-coded sites are faster and more secure, with no plugins or database slowing them down." }, { q: "Can I edit the site myself?", a: "Yes. Changes you make in Client Hub publish automatically." }, { q: "How fast can you launch?", a: "Simple sites go live about a day after you confirm. Bigger builds get a timeline up front." }, { q: "What if I need more than a website?", a: "We build custom web apps and native iOS apps too." }],
+    faqs: [{ q: "How much does a website cost?", a: "Every project is quoted for your business. After a free 20-minute call you get a written price." }, { q: "Why not WordPress or Wix?", a: "Hand-coded sites are faster and more secure, with no plugins or database slowing them down." }, { q: "Can I edit the site myself?", a: "Yes. Changes you make in Client Hub publish automatically." }, { q: "How fast can you launch?", a: "Simple sites go live about a day after you confirm. Bigger builds get a timeline up front." }, { q: "What if I need more than a website?", a: "We build custom software and native iOS apps too." }],
     pairs: ["SEO & AEO", "Website management", "Online stores", "iOS apps"],
     cta: "Make the next step obvious.",
   },
@@ -48,7 +48,7 @@ export const services: Service[] = [
     steps: [{ title: "Map", text: "What customers need to do, and what gets in their way today." }, { title: "Wireframe", text: "Simple layouts to agree on structure before any color." }, { title: "Design", text: "Your colors, type and real content, as a clickable prototype." }, { title: "Build", text: "Handed straight into code, or to your own team." }],
     techLabel: "YOU GET", tech: ["Wireframes", "Clickable prototype", "Design system", "Accessibility check"],
     faqs: [{ q: "How much does design cost?", a: "Every project is quoted for your business. After a free 20-minute call you get a written price." }, { q: "Do I see it before it’s built?", a: "Yes. You review the designs and click through a prototype on your own phone first." }, { q: "Can you redesign my current site?", a: "Yes. We keep what works and fix what slows people down." }, { q: "Who owns the designs?", a: "You do: the files, the design system and the finished site." }],
-    pairs: ["Web development", "Brand identity", "Custom web apps", "iOS apps"],
+    pairs: ["Web development", "Brand identity", "Custom software", "iOS apps"],
     cta: "Let’s design something people get.",
   },
   {
@@ -90,20 +90,20 @@ export const services: Service[] = [
     steps: [{ title: "Move in", text: "Hosting, domain and SSL set up for you." }, { title: "Watch", text: "Hourly automatic checks, 24/7." }, { title: "Fix", text: "If something breaks, we fix it and tell you." }, { title: "Grow", text: "New pages or features when you need them, quoted first." }],
     techLabel: "WE HANDLE", tech: ["Hosting", "SSL", "Uptime checks", "Updates", "Client Hub"],
     faqs: [{ q: "How much is a care plan?", a: "It’s quoted for your site after a free 20-minute call. You get the price in writing." }, { q: "Can I still edit the site myself?", a: "Yes. Edit it any time in Client Hub; the care plan is there for everything else." }, { q: "What happens if my site goes down?", a: "The hourly check flags it, we fix it, and we let you know." }, { q: "What if I want to leave?", a: "Your code and domain are yours. We hand everything over." }],
-    pairs: ["Web development", "SEO & AEO", "Newsletter", "Custom web apps"],
+    pairs: ["Web development", "SEO & AEO", "Newsletter", "Custom software"],
     cta: "Let’s take it off your plate.",
   },
   {
-    key: "custom-web-apps", label: "Custom web apps", path: "/services/custom-web-apps", page: "service-custom-web-apps",
-    h1: { lead: "Tools built for ", accent: "how you actually work." },
-    intro: "Booking systems, dashboards and client portals: custom web apps for the jobs a template can’t handle.",
-    chips: ["Dashboards & portals", "Logins & payments", "Yours to keep"],
+    key: "custom-software", label: "Custom software", path: "/services/custom-software", page: "service-custom-software",
+    h1: { lead: "Software built around ", accent: "how your business works." },
+    intro: "Custom systems that fix a specific problem in your business: messy spreadsheets, double data entry, tools that don’t talk to each other. Portals, dashboards and automations, built to fit.",
+    chips: ["Built for your problem", "Portals & automations", "Yours to keep"],
     whyTitle: "When spreadsheets stop keeping up.",
-    why: [{ title: "One place", text: "Requests, jobs and customers together, not in five apps.", icon: "M3 4h18v16H3zM3 9h18M9 9v11" }, { title: "Built around you", text: "Your steps and your words, not a template’s.", icon: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" }, { title: "Any device", text: "Works in the browser on phones, tablets and computers.", icon: "M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2" }, { title: "We use it too", text: "Our own Client Hub is a custom web app we built and run.", icon: "M5 12.5l4.5 4.5L19 7.5" }],
+    why: [{ title: "One place", text: "Requests, jobs and customers together, not in five apps.", icon: "M3 4h18v16H3zM3 9h18M9 9v11" }, { title: "Built around you", text: "Your steps and your words, not a template’s.", icon: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" }, { title: "Less busywork", text: "Orders synced, reports sent and leads moved between tools automatically.", icon: "M13 3L5 14h6l-1 7 8-11h-6l1-7z" }, { title: "We use it too", text: "Our own Client Hub is custom software we built and run.", icon: "M5 12.5l4.5 4.5L19 7.5" }],
     stepsTitle: "Built in small steps.",
-    steps: [{ title: "Scope", text: "What it must do, quoted in writing." }, { title: "Prototype", text: "Click through the main screens before we build." }, { title: "Build", text: "In small steps, so you can use it early." }, { title: "Launch & support", text: "Hosting, fixes and new features when you need them." }],
+    steps: [{ title: "Find the problem", text: "Where your team loses time, and what fixing it is worth. Quoted in writing." }, { title: "Prototype", text: "Click through the main screens before we build." }, { title: "Build", text: "In small steps, so you can use it early." }, { title: "Launch & support", text: "Hosting, fixes and new features when you need them." }],
     techLabel: "BUILT WITH", tech: ["Next.js", "React", "Postgres", "Stripe", "Secure logins"],
-    faqs: [{ q: "What can you build?", a: "Client portals, booking tools, dashboards, internal tools: if it runs in a browser, ask us." }, { q: "How much does an app cost?", a: "Every project is quoted for your business. After a free 20-minute call you get a written price." }, { q: "Do I own the code?", a: "Yes. It lives in your own repository." }, { q: "Can it connect to tools I already use?", a: "Often, yes. We check what’s possible while scoping." }],
+    faqs: [{ q: "What problems can you solve?", a: "Anything your team does by hand that software could do: tracking jobs, quoting, scheduling, client portals, reports, syncing data between tools. Tell us what slows you down." }, { q: "How much does custom software cost?", a: "Every project is quoted for your business. After a free 20-minute call you get a written price." }, { q: "Do I own the code?", a: "Yes. It lives in your own repository." }, { q: "Can it connect to tools I already use?", a: "Often, yes. We check what’s possible while scoping." }],
     pairs: ["UI/UX design", "iOS apps", "Website management", "Web development"],
     cta: "Tell us what slows you down.",
   },
@@ -118,7 +118,7 @@ export const services: Service[] = [
     steps: [{ title: "Plan", text: "Is an app worth it for you? We’ll tell you honestly." }, { title: "Design", text: "Screens designed for iPhone, reviewed on your phone." }, { title: "Build", text: "Native code, built in Xcode." }, { title: "Publish", text: "We handle App Store review and updates." }],
     techLabel: "BUILT WITH", tech: ["Swift", "SwiftUI", "Xcode", "App Store Connect"],
     faqs: [{ q: "Do I need an app?", a: "Most businesses don’t. It’s worth it when customers order or book often, and we’ll say so on the call." }, { q: "Do you build for Android?", a: "Right now we build native apps for iPhone." }, { q: "How much does an app cost?", a: "Every project is quoted for your business. After a free 20-minute call you get a written price." }, { q: "Is it a separate project?", a: "It’s an add-on. Most clients start with their website, then add an app." }],
-    pairs: ["Web development", "Custom web apps", "UI/UX design", "Newsletter"],
+    pairs: ["Web development", "Custom software", "UI/UX design", "Newsletter"],
     cta: "Let’s see if an app makes sense.",
   },
 ];
@@ -130,7 +130,7 @@ export const pairCards: Record<string, { title: string; text: string; href: stri
   "Brand identity": { title: "Brand identity", text: "Logo, colors and type that fit your trade.", href: "/services/brand-identity" },
   "SEO & AEO": { title: "SEO & AEO", text: "Help Google and AI assistants understand you.", href: "/services/seo-aeo" },
   "Website management": { title: "Website management", text: "Hosting, updates and 24/7 monitoring.", href: "/services/website-management" },
-  "Custom web apps": { title: "Custom web apps", text: "Portals, dashboards and booking tools.", href: "/services/custom-web-apps" },
+  "Custom software": { title: "Custom software", text: "Systems, portals and automations built for your business.", href: "/services/custom-software" },
   "iOS apps": { title: "iOS apps", text: "Your business on your customers’ home screens.", href: "/services/ios-apps" },
   "Online stores": { title: "Online stores", text: "A custom storefront on Shopify, Wix or Square.", href: "/ecommerce" },
   "Newsletter": { title: "Newsletter", text: "Email your customers from your own domain.", href: "/newsletter" },

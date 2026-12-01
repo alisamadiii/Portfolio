@@ -5,17 +5,17 @@ import WebAppsVisual from "../../components/service/visuals/WebAppsVisual.astro"
 import { seo } from "../../data/site";
 import { serviceSchema, breadcrumbSchema } from "../../data/seo";
 
-const path = "/services/custom-web-apps";
+const path = "/services/custom-software";
 const schema = [
-  serviceSchema({ name: "Custom web apps", description: seo.pages["service-custom-web-apps"].description, path }),
+  serviceSchema({ name: "Custom software", description: seo.pages["service-custom-software"].description, path }),
   breadcrumbSchema([
     { name: "Services", path: "/services" },
-    { name: "Custom web apps", path },
+    { name: "Custom software", path },
   ]),
 ];
 ---
-<Layout page="service-custom-web-apps" nav="Services" bodyClass="bg-paper" schema={schema}>
-  <ServiceBody service="custom-web-apps">
+<Layout page="service-custom-software" nav="Services" bodyClass="bg-paper" schema={schema}>
+  <ServiceBody service="custom-software">
     <WebAppsVisual slot="visual" />
   </ServiceBody>
 </Layout>

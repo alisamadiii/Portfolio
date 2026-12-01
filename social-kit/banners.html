@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Banner template</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+  /* Render with ?w=<px>&h=<px>&safe=<w>x<h>. All copy sits inside the safe box (YouTube crops to 1546x423 on desktop). */
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: #FBFAF8; }
+  body { font-family: "Geist", system-ui, sans-serif; color: #221F1C; overflow: hidden; }
+  .canvas { position: relative; overflow: hidden; background: #FBFAF8; }
+  .blob { position: absolute; border-radius: 50%; background: #FC8464; }
+  .blob.b2 { background: #FFE4DA; }
+  .safe { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: space-between; gap: 4%; padding: 0 5%; }
+  .copy { display: flex; flex-direction: column; gap: 0.32em; }
+  h1 { font-weight: 600; letter-spacing: -0.04em; line-height: 1.02; }
+  h1 em { font-style: normal; color: #221F1C; background: #FC8464; padding: 0 0.12em; border-radius: 0.12em; }
+  p { color: #4F4842; font-weight: 500; letter-spacing: -0.01em; }
+  .chips { display: flex; gap: 0.5em; flex-wrap: wrap; margin-top: 0.4em; }
+  .chip { background: #F3EFEA; border-radius: 999px; padding: 0.3em 0.8em; font-weight: 500; color: #221F1C; }
+  .url { font-weight: 600; color: #221F1C; }
+</style>
+</head>
+<body>
+<div class="canvas" id="c">
+  <div class="blob" id="b1"></div>
+  <div class="blob b2" id="b2"></div>
+  <div class="safe" id="s">
+    <div class="copy">
+      <h1 id="h">Websites and <em>custom software</em><br>for small businesses.</h1>
+      <p id="p">Ali Samadi Agency · Jacksonville, FL · <span class="url">alisamadii.com</span></p>
+      <div class="chips" id="chips"><span class="chip">Web design</span><span class="chip">Custom software</span><span class="chip">SEO</span><span class="chip">Free website preview</span></div>
+    </div>
+  </div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const W = +q.get("w") || 1500, H = +q.get("h") || 500;
+  const [SW, SH] = (q.get("safe") || `${W}x${H}`).split("x").map(Number);
+  const c = document.getElementById("c"), s = document.getElementById("s");
+  c.style.width = W + "px"; c.style.height = H + "px";
+  s.style.width = SW + "px"; s.style.height = SH + "px";
+  const u = Math.min(SW / 16, SH / 4.2);
+  document.getElementById("h").style.fontSize = u * 0.78 + "px";
+  document.getElementById("p").style.fontSize = u * 0.27 + "px";
+  document.getElementById("chips").style.fontSize = u * 0.22 + "px";
+  const b1 = document.getElementById("b1"), b2 = document.getElementById("b2");
+  // Blobs anchor to the safe box so cropped views (YouTube desktop) still show them.
+  const r = SH * 1.6, ox = (W - SW) / 2, oy = (H - SH) / 2;
+  Object.assign(b1.style, { width: r + "px", height: r + "px", right: ox - r * 0.55 + "px", top: oy - r * 0.35 + "px" });
+  Object.assign(b2.style, { width: r * 0.7 + "px", height: r * 0.7 + "px", right: ox + r * 0.05 + "px", bottom: oy - r * 0.5 + "px" });
+</script>
+</body>
+</html>

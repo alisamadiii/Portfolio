@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Kit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+  /* One page to keep Google, Yelp and every social profile saying the same thing.
+     Edit the DATA object below; everything renders from it. No em dashes in copy. */
+  :root {
+    --ink: #221F1C; --body: #4F4842; --muted: #5C554F; --paper: #FBFAF8; --sand: #F3EFEA;
+    --coral: #FC8464; --tint: #FFE4DA; --line: rgba(34, 31, 28, 0.1); --card: #FFFFFF; --bad: #C2410C; --ok: #15803D;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #F3EFEA; --body: #D6CFC7; --muted: #A9A097; --paper: #1A1816; --sand: #2A2724;
+      --tint: #3A2A24; --line: rgba(243, 239, 234, 0.12); --card: #221F1C; --bad: #FB923C; --ok: #4ADE80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 16px 96px; }
+  header h1 { font-size: clamp(30px, 5vw, 44px); letter-spacing: -0.04em; line-height: 1.05; margin: 0 0 8px; font-weight: 600; }
+  header p { color: var(--body); margin: 0; max-width: 640px; }
+  nav { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); margin: 24px -16px 0; padding: 10px 16px; display: flex; gap: 6px; overflow-x: auto; }
+  nav a { color: var(--ink); text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  nav a:hover { background: var(--sand); }
+  section { padding-top: 48px; scroll-margin-top: 56px; }
+  h2 { font-size: 26px; letter-spacing: -0.03em; margin: 0 0 4px; font-weight: 600; }
+  .lead { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
+  h3 { font-size: 16px; margin: 0; font-weight: 600; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .field { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .field:first-of-type { border-top: 0; padding-top: 0; }
+  .label { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .text { white-space: pre-wrap; word-break: break-word; font-size: 14px; color: var(--body); margin: 0; }
+  .count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .count.over { color: var(--bad); font-weight: 600; }
+  button, .btn { font: inherit; font-size: 13px; font-weight: 500; height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap; flex-shrink: 0; }
+  button:hover, .btn:hover { background: var(--sand); }
+  button.done { background: var(--coral); border-color: var(--coral); color: #221F1C; }
+  .primary { background: var(--coral); border-color: var(--coral); color: #221F1C; }
+  .badge { white-space: nowrap; flex-shrink: 0; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--sand); color: var(--ink); }
+  .badge.free { background: var(--tint); }
+  .cat { margin-bottom: 28px; }
+  .cat-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .cat-head small { color: var(--muted); font-size: 13px; display: block; }
+  .new { font-size: 11px; font-weight: 600; background: var(--coral); color: #221F1C; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 2px; }
+  a.link { color: var(--ink); font-size: 13px; }
+  ul.notes { margin: 0; padding-left: 18px; color: var(--body); font-size: 14px; }
+  ul.notes li { margin: 4px 0; }
+  .asset img { width: 100%; border-radius: 6px; border: 1px solid var(--line); background: var(--sand); display: block; }
+  .asset .meta { font-size: 13px; color: var(--muted); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 6px; font-size: 14px; transition: .2s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Social kit</h1>
+    <p>Same name, same services, same words on Google, Yelp and every social profile. Click Copy, paste, done. Counters turn red when text is over that platform's limit.</p>
+  </header>
+  <nav>
+    <a href="#basics">Business info</a><a href="#bios">Bios</a><a href="#services">Services</a><a href="#setup">Platform setup</a><a href="#assets">Images</a>
+  </nav>
+  <section id="basics"><h2>Business info</h2><p class="lead">Must match character for character everywhere (Google checks this).</p><div class="grid" id="basics-grid"></div></section>
+  <section id="bios"><h2>Bios</h2><p class="lead">One voice everywhere: first person, plain, what you do, where, and the free preview as the next step.</p><div class="grid" id="bios-grid"></div></section>
+  <section id="services"><h2>Services</h2><p class="lead">Price type: Free for the preview, No price for everything else (every project gets a written quote). Descriptions fit Google's 300-character limit.</p><div id="services-list"></div></section>
+  <section id="setup"><h2>Platform setup</h2><p class="lead">Where each piece goes.</p><div class="grid" id="setup-grid"></div></section>
+  <section id="assets"><h2>Images</h2><p class="lead">Same photo and same banner everywhere. YouTube keeps text inside the center 1546×423 so it shows on every device.</p><div class="grid" id="assets-grid"></div></section>
+</div>
+<div class="toast" id="toast">Copied</div>
+
+<script>
+const SITE = "https://www.alisamadii.com";
+const utm = (src, path = "/free-preview") => `${SITE}${path}?utm_source=${src}&utm_medium=social&utm_campaign=profile`;
+
+const DATA = {
+  basics: [
+    { label: "Business name", text: "Ali Samadi Agency" },
+    { label: "Legal name", text: "Ali Samadii LLC" },
+    { label: "Phone", text: "(904) 274-2126" },
+    { label: "Email", text: "a@alisamadii.com" },
+    { label: "Website", text: SITE },
+    { label: "City", text: "Jacksonville, FL 32216" },
+    { label: "Service area", text: "Jacksonville, FL and clients across Florida and the US (remote)" },
+    { label: "Booking link", text: "https://cal.com/alisamadii" },
+    { label: "Tagline", text: "Websites and custom software for small businesses." },
+  ],
+
+  bios: [
+    { platform: "Instagram", fields: [
+      { label: "Name field (searchable, 30)", text: "Ali Samadi | Websites & Apps", limit: 30 },
+      { label: "Bio (150)", text: "websites, apps and custom software for small businesses. one guy in jacksonville, fl. i post as i build.\nfree website preview 👇", limit: 150 },
+      { label: "Link", text: utm("instagram") },
+    ] },
+    { platform: "TikTok", fields: [
+      { label: "Bio (80)", text: "websites + custom software for small businesses. jacksonville, fl", limit: 80 },
+      { label: "Link", text: utm("tiktok") },
+    ] },
+    { platform: "YouTube", fields: [
+      { label: "Channel description (1000)", text: "I'm Ali, a one-person web agency in Jacksonville, FL. I build websites, iPhone apps and custom software for small businesses, and I post the builds here: real client sites, how they were made, and quick web development tips in under a minute.\n\nWhat I do:\n• Custom websites that load fast and are 100% yours\n• Custom software that fixes how your business runs\n• SEO and Google Business Profile setup\n• iPhone apps for businesses with regulars\n\nWant to see your new website before you pay anything? Get a free preview: alisamadii.com/free-preview\n\nBusiness: a@alisamadii.com · (904) 274-2126", limit: 1000 },
+      { label: "Link title + URL", text: "Free website preview\n" + utm("youtube") },
+    ] },
+    { platform: "Facebook", fields: [
+      { label: "Intro (101)", text: "Websites and custom software for small businesses. Jacksonville, FL. Free website preview.", limit: 101 },
+      { label: "Category", text: "Website designer" },
+      { label: "Link", text: utm("facebook") },
+    ] },
+    { platform: "X", fields: [
+      { label: "Bio (160)", text: "websites, apps and custom software for small businesses. one guy in jacksonville, fl. posting the builds as i go.", limit: 160 },
+      { label: "Link", text: utm("x") },
+    ] },
+    { platform: "LinkedIn", fields: [
+      { label: "Headline (220)", text: "Founder, Ali Samadi Agency | Websites and custom software for small businesses | Jacksonville, FL", limit: 220 },
+      { label: "About (2600)", text: "I run Ali Samadi Agency, a one-person web design and development studio in Jacksonville, FL.\n\nI build custom websites for small businesses: hand-coded, fast on every phone, easy for Google and AI to understand, and 100% owned by the client. When a business outgrows spreadsheets and disconnected tools, I build custom software for it: client portals, dashboards and automations that fit how the business actually works. I also build native iPhone apps and handle SEO and Google Business Profile setup.\n\nYou work with the same person from the first call to launch and after. Every project gets a written quote before any work starts.\n\nWant to see your new website before you pay anything? Request a free preview at alisamadii.com/free-preview, or email a@alisamadii.com.", limit: 2600 },
+    ] },
+    { platform: "Google Business Profile", fields: [
+      { label: "Description (750)", text: "Ali Samadi Agency is a web design and development agency based in Jacksonville, FL. We build custom websites for small businesses that load fast on every phone, are easy for Google and AI search to read, and are 100% yours: your code, your domain, your content. We also build custom software that solves specific business problems, like client portals, dashboards and automations that replace spreadsheets and busywork, plus iPhone apps, SEO and Google Business Profile setup. You work with one developer from the first call to launch, and every project gets a written quote before work starts. Not sure yet? Request a free website preview and see your new site before you pay anything.", limit: 750 },
+      { label: "Website link", text: `${SITE}/?utm_source=google&utm_medium=organic&utm_campaign=gbp` },
+    ] },
+    { platform: "Yelp", fields: [
+      { label: "Specialties", text: "Ali Samadi Agency builds custom websites and custom software for small businesses in Jacksonville and across Florida. Websites are hand-coded, fast on phones, easy to edit and fully owned by you. Custom software fixes the problems templates can't: client portals, dashboards, booking tools and automations. We also do SEO, Google Business Profile setup, logos and branding, online stores and iPhone apps. Every project starts with a free 20-minute call and a written quote. Want proof first? Ask for a free website preview.", limit: 1500 },
+      { label: "History", text: "Ali Samadi started building websites for local businesses in Jacksonville and grew it into a one-person agency. Clients include an auto repair shop, a family donut shop, nonprofits and contractors. You work directly with the developer who designs, builds and supports your site.", limit: 1500 },
+      { label: "Meet the business owner", text: "I'm Ali, a developer in Jacksonville. I design and code every site and system myself, so nothing gets lost between a salesperson, a designer and a developer. Call or text me any time.", limit: 1500 },
+    ] },
+  ],
+
+  categories: [
+    { name: "Website designer", note: "Primary category on Google", services: [
+      { name: "Web design", price: "No price", line: "Custom websites, fast and 100% yours", path: "/services/web-development",
+        desc: "Custom, hand-coded websites for small businesses. Fast on every phone, easy for Google and AI to read, and 100% yours: your code, your domain, your content. Simple sites go live in about a day. Written quote after a free 20-minute call." },
+      { name: "Free website preview", price: "Free", line: "See your new site before you pay", path: "/free-preview",
+        desc: "Tell us about your business and we design a preview of your new website, usually within a few days. Like it? We finish it and set it up in your own accounts. Not for you? No charge, nothing to cancel." },
+      { name: "Website redesign", price: "No price", line: "Old site rebuilt to bring in calls", path: "/services/web-development",
+        desc: "Your current site, rebuilt to load fast, look right on phones and turn visitors into calls. We keep what works, fix what slows people down, and move your domain over without losing your Google rankings." },
+      { name: "E-commerce website development", price: "No price", line: "Custom storefronts for Shopify, Wix, Square", path: "/ecommerce",
+        desc: "A custom storefront for your Shopify, Wix or Square store. You keep your products, inventory and secure checkout; we replace the theme customers see with a fast site designed just for your brand." },
+      { name: "UI/UX design", price: "No price", line: "Screens that make the next step obvious", path: "/services/ui-ux-design",
+        desc: "Websites and apps designed around what customers came to do: call, book or order. Mobile-first wireframes and a clickable prototype you review on your own phone before anything is built." },
+      { name: "Website management & hosting", price: "No price", line: "Hosting, updates and 24/7 monitoring", path: "/services/website-management",
+        desc: "Hosting, SSL, updates and 24/7 uptime monitoring, plus edits on request. Change text and photos yourself in Client Hub, and call the developer who built your site when you need help." },
+    ] },
+    { name: "Software company", note: "Add as a second category", services: [
+      { name: "Software development", isNew: true, price: "No price", line: "Custom software that fixes your problem", path: "/services/custom-software",
+        desc: "Custom software built to fix a specific problem in your business: messy spreadsheets, double data entry, tools that don't talk to each other. We map how you work, then build a system that fits it. You own the code." },
+      { name: "Application development", price: "No price", line: "Client portals, dashboards, booking tools", path: "/services/custom-software",
+        desc: "Client portals, booking tools, dashboards and internal tools that run in the browser on any device. Secure logins, payments and connections to tools you already use. Built in small steps so you use it early." },
+      { name: "Business process automation", isNew: true, price: "No price", line: "Software that does the busywork for you", path: "/services/custom-software",
+        desc: "Repetitive work handled by software: syncing orders, sending reports, moving leads between tools, generating documents. We find the hours your team loses each week and automate them." },
+      { name: "iPhone app development", price: "No price", line: "Native iPhone apps for your regulars", path: "/services/ios-apps",
+        desc: "Native iPhone apps for rewards, ordering and booking, in your brand colors. An add-on for businesses whose customers come back often. We handle design, build and App Store publishing." },
+    ] },
+    { name: "Internet marketing service", note: "Add as a third category", services: [
+      { name: "Small business SEO", price: "No price", line: "Technical SEO done right", path: "/services/seo-aeo",
+        desc: "Technical SEO done right: Search Console, sitemap, schema, fast pages and the same name, address and phone everywhere. We fix what's in our control so nothing technical holds your site back on Google." },
+      { name: "Google Business Profile setup", price: "No price", line: "Show up on Google Maps", path: "/services/seo-aeo",
+        desc: "Your Google Business Profile filled out completely: categories, services, description, hours, photos and service areas, linked to your website so you show up on Google Maps." },
+      { name: "AI search optimization", price: "No price", line: "Get found by ChatGPT and AI answers", path: "/services/seo-aeo",
+        desc: "Make your business easy for ChatGPT, Google AI answers and other assistants to read and quote: clear FAQs, structured data and an llms.txt file on your site." },
+      { name: "Email newsletter", price: "No price", line: "Email customers from your own domain", path: "/newsletter",
+        desc: "Email your customers from your own domain. We set up templates and import your contacts; you write in a simple editor, or send us the news and we write and send it for you." },
+    ] },
+    { name: "Graphic designer", note: "Add as a fourth category", services: [
+      { name: "Logo & brand identity", price: "No price", line: "Logo, colors and fonts that fit your trade", path: "/services/brand-identity",
+        desc: "Logo, colors and fonts that fit your trade, so your sign, truck and website all look like the same business. You get every file plus a one-page guide, and you own all of it." },
+      { name: "Print design", price: "No price", line: "Cards, menus and signs that match", path: "/services/brand-identity",
+        desc: "Business cards, menus, flyers and signs that match your website and brand. Print-ready files you can send to any printer." },
+    ] },
+  ],
+
+  setup: [
+    { platform: "Google Business Profile", notes: [
+      "Primary category stays Website designer. Add Software company, Internet marketing service, Graphic designer. No others: unrelated categories dilute ranking.",
+      "Under each category, add the services listed for it. Use Google's suggested name when it appears (Software development, Application development, Web design).",
+      "Price: Free website preview = Free. Everything else = No price.",
+      "Cover photo: google-cover-1024x576.png. Logo: logo-512.png.",
+    ] },
+    { platform: "Yelp", notes: [
+      "Categories: Web Design (primary), Software Development, Marketing, Graphic Design.",
+      "Paste Specialties, History and Meet the business owner from Bios.",
+      "Same phone, city and website as Business info.",
+    ] },
+    { platform: "Facebook", notes: [
+      "Page settings › Services: add each service with its description; price No price (Free for the preview).",
+      "Cover: facebook-cover-1640x624.png. Action button: Learn more → free preview link.",
+    ] },
+    { platform: "LinkedIn", notes: [
+      "Profile › Services (max 10): Web design, Website redesign, Software development, Application development, Business process automation, iPhone app development, UI/UX design, Small business SEO, E-commerce website development, Logo & brand identity.",
+      "Banner: linkedin-banner-1584x396.png.",
+    ] },
+    { platform: "Instagram + TikTok", notes: [
+      "Story highlights (Instagram): Websites · Software · Previews · Reviews · About.",
+      "Use each service's one-liner as the first line of highlight covers or pinned posts.",
+      "Profile photo: profile-photo-1080.jpg (same one everywhere).",
+    ] },
+    { platform: "YouTube + X", notes: [
+      "YouTube banner: youtube-banner-2560x1440.png. X header: x-header-1500x500.png.",
+      "YouTube: add the link title + URL from Bios under Links.",
+    ] },
+  ],
+
+  assets: [
+    { name: "Profile photo", file: "assets/profile-photo-1080.jpg", meta: "1080×1080 · every platform" },
+    { name: "Logo", file: "assets/logo-512.png", meta: "512×512 · Google logo, Yelp" },
+    { name: "YouTube banner", file: "assets/youtube-banner-2560x1440.png", meta: "2560×1440, text in center safe area" },
+    { name: "Facebook cover", file: "assets/facebook-cover-1640x624.png", meta: "1640×624" },
+    { name: "LinkedIn banner", file: "assets/linkedin-banner-1584x396.png", meta: "1584×396" },
+    { name: "X header", file: "assets/x-header-1500x500.png", meta: "1500×500" },
+    { name: "Google cover", file: "assets/google-cover-1024x576.png", meta: "1024×576" },
+  ],
+};
+
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const store = [];
+const copyBtn = (text, label = "Copy") => { store.push(text); return `<button data-copy="${store.length - 1}">${label}</button>`; };
+const count = (text, limit) => limit ? `<span class="count${[...text].length > limit ? " over" : ""}">${[...text].length}/${limit}</span>` : "";
+const field = (f) => `<div class="field"><div class="row"><span class="label">${esc(f.label)}</span><span class="row">${count(f.text, f.limit)}${copyBtn(f.text)}</span></div><p class="text">${esc(f.text)}</p></div>`;
+
+document.getElementById("basics-grid").innerHTML = DATA.basics.map((b) =>
+  `<div class="card"><div class="row"><span class="label">${esc(b.label)}</span>${copyBtn(b.text)}</div><p class="text" style="color:var(--ink);font-weight:500">${esc(b.text)}</p></div>`).join("");
+
+document.getElementById("bios-grid").innerHTML = DATA.bios.map((b) =>
+  `<div class="card"><h3>${esc(b.platform)}</h3>${b.fields.map(field).join("")}</div>`).join("");
+
+document.getElementById("services-list").innerHTML = DATA.categories.map((c) => {
+  const all = c.services.map((s) => `${s.name} (${s.price})\n${s.desc}`).join("\n\n");
+  return `<div class="cat"><div class="cat-head"><div><h3>${esc(c.name)}</h3><small>${esc(c.note)} · ${c.services.length} services</small></div><span class="row">${copyBtn(c.name, "Copy category")}${copyBtn(all, "Copy all services")}</span></div><div class="grid">${c.services.map((s) => `
+    <div class="card">
+      <div class="row"><h3>${esc(s.name)}${s.isNew ? '<span class="new">New</span>' : ""}</h3><span class="badge${s.price === "Free" ? " free" : ""}">${s.price}</span></div>
+      <div class="field"><div class="row"><span class="label">Service name</span>${copyBtn(s.name)}</div></div>
+      ${field({ label: "Description", text: s.desc, limit: 300 })}
+      ${field({ label: "One-liner", text: s.line, limit: 60 })}
+      ${field({ label: "Link", text: SITE + s.path })}
+    </div>`).join("")}</div></div>`;
+}).join("");
+
+document.getElementById("setup-grid").innerHTML = DATA.setup.map((s) =>
+  `<div class="card"><h3>${esc(s.platform)}</h3><ul class="notes">${s.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>`).join("");
+
+document.getElementById("assets-grid").innerHTML = DATA.assets.map((a) =>
+  `<div class="card asset"><img src="${a.file}" alt="${esc(a.name)}" loading="lazy"><div class="row"><div><h3>${esc(a.name)}</h3><span class="meta">${esc(a.meta)}</span></div><a class="btn primary" href="${a.file}" download>Download</a></div></div>`).join("");
+
+const toast = document.getElementById("toast");
+let t;
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const ta = document.createElement("textarea"); ta.value = text; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  await copy(store[+b.dataset.copy]);
+  const old = b.textContent; b.textContent = "Copied"; b.classList.add("done");
+  setTimeout(() => { b.textContent = old; b.classList.remove("done"); }, 1200);
+  toast.classList.add("show"); clearTimeout(t); t = setTimeout(() => toast.classList.remove("show"), 1200);
+});
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ import geistMonoLatin from "@fontsource-variable/geist-mono/files/geist-mono-lat
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import PromoPopup from "../components/PromoPopup.astro";
 import { seo, site, type NavKey } from "../data/site";
 import { businessSchema, ldJson, webPageSchema, websiteSchema } from "../data/seo";
 
@@ -77,6 +78,7 @@ const preloadFonts = [geistLatin, geistMonoLatin];
     <Header active={nav} page={page} overlay={headerOverlay} />
     <slot />
     <Footer />
+    {page !== "free-preview" && <PromoPopup />}
     <script>
       // Partner links (?ref=CODE): verified once, then sent with every form (src/lib/send-form.ts).
       import { initPartnerRef } from "../lib/send-form";

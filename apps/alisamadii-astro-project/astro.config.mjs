@@ -23,6 +23,7 @@ export default defineConfig({
     "/services/google-ads": { status: 301, destination: "/services" },
     "/lead-generation": { status: 301, destination: "/services" },
     "/quote": { status: 301, destination: "/contact" },
+    "/services/custom-web-apps": { status: 301, destination: "/services/custom-software" },
   },
   compressHTML: true,
   prefetch: { prefetchAll: true, defaultStrategy: "viewport" },

@@ -1,0 +1,72 @@
+---
+// Free preview promo pop-up, on every page except /free-preview. Shows 2s after a page
+// loads, then stays quiet for 3 hours (timestamp in localStorage). Native <dialog> for
+// focus trap + Esc; data-open drives the intro and exit transitions.
+---
+<dialog class="group m-0 p-4 border-0 font-sans text-ink antialiased bg-transparent w-screen h-dvh max-w-none max-h-none open:flex items-center justify-center backdrop:bg-transparent overflow-hidden" aria-labelledby="promo-popup-title" data-promo-popup>
+  <div class="absolute inset-0 bg-ink/55 opacity-0 [transition:opacity_.35s_ease] group-data-open:opacity-100 motion-reduce:transition-none" data-promo-close aria-hidden="true"></div>
+  <div class="relative box-border w-full max-w-[540px] overflow-hidden flex flex-col gap-5 px-[clamp(24px,5vw,40px)] pt-9 pb-8 rounded-[32px] bg-coral text-ink opacity-0 [transform:translateY(24px)_scale(.96)] [filter:blur(8px)] [transition:opacity_.4s_cubic-bezier(.2,.7,.2,1),transform_.5s_cubic-bezier(.2,.7,.2,1),filter_.4s_cubic-bezier(.2,.7,.2,1)] group-data-open:opacity-100 group-data-open:[transform:none] group-data-open:[filter:none] motion-reduce:transition-none">
+    <div class="absolute -right-16 -top-16 w-56 h-56 rounded-[50%] border-[40px] border-white/18" aria-hidden="true"></div>
+    <button class="absolute top-4 right-4 w-10 h-10 rounded-[50%] border-0 bg-ink/10 text-ink cursor-pointer flex items-center justify-center [transition:background_.2s] hover:bg-ink/20" type="button" aria-label="Close" data-promo-close>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+    <span class="relative inline-flex items-center gap-2 self-start py-1.5 px-3 rounded-full bg-ink text-white font-mono text-[12px] tracking-[.06em] uppercase">
+      <span class="w-1.5 h-1.5 rounded-[50%] bg-coral" aria-hidden="true"></span>Promotion
+    </span>
+    <div class="relative flex flex-col gap-3">
+      <h2 class="m-0 text-[clamp(28px,6vw,38px)] leading-[1.05] font-semibold tracking-[-0.035em]" id="promo-popup-title">Sign up now and get a free preview of your website.</h2>
+      <p class="m-0 text-[16px] leading-[1.5]">We’re designing previews for local businesses at no cost, for now. See your new site before you pay anything.</p>
+    </div>
+    <div class="relative flex flex-wrap items-center gap-3 pt-1">
+      <a class="inline-flex items-center gap-2.5 min-h-13.5 px-6.5 bg-ink text-white rounded-full text-[16px] font-medium no-underline [transition:transform_.2s] hover:[transform:translateY(-1px)]" href="/free-preview" autofocus data-promo-cta>Get my free preview
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+      </a>
+      <button class="min-h-13.5 px-4 border-0 bg-transparent text-ink text-[16px] font-medium cursor-pointer underline-offset-4 hover:underline" type="button" data-promo-close>Maybe later</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const KEY = "promo-popup-seen";
+  const EVERY = 3 * 60 * 60 * 1000;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const seenRecently = () => {
+    try { return Date.now() - Number(localStorage.getItem(KEY) || 0) < EVERY; } catch { return false; }
+  };
+  const markSeen = () => {
+    try { localStorage.setItem(KEY, String(Date.now())); } catch {}
+  };
+
+  document.addEventListener("astro:page-load", () => {
+    clearTimeout(timer);
+    const dialog = document.querySelector<HTMLDialogElement>("[data-promo-popup]");
+    if (!dialog || location.pathname.startsWith("/free-preview") || seenRecently()) return;
+
+    const root = document.documentElement;
+    const lock = (on: boolean) => {
+      root.style.paddingRight = on ? `${innerWidth - root.clientWidth}px` : "";
+      root.style.overflow = on ? "hidden" : "";
+    };
+    const hide = () => {
+      if (!dialog.open || !dialog.hasAttribute("data-open")) return;
+      dialog.removeAttribute("data-open");
+      const done = () => { dialog.close(); lock(false); };
+      matchMedia("(prefers-reduced-motion: reduce)").matches ? done() : setTimeout(done, 400);
+    };
+
+    dialog.querySelectorAll("[data-promo-close]").forEach((el) => el.addEventListener("click", hide));
+    dialog.querySelector("[data-promo-cta]")!.addEventListener("click", () => { dialog.close(); lock(false); });
+    // Esc runs the exit animation instead of closing instantly.
+    dialog.addEventListener("cancel", (e) => { e.preventDefault(); hide(); });
+    document.addEventListener("astro:before-swap", () => { clearTimeout(timer); if (dialog.open) { dialog.close(); lock(false); } }, { once: true });
+
+    timer = setTimeout(() => {
+      if (seenRecently() || document.querySelector("dialog[open]")) return;
+      markSeen();
+      lock(true);
+      dialog.showModal();
+      requestAnimationFrame(() => requestAnimationFrame(() => dialog.setAttribute("data-open", "")));
+    }, 2000);
+  });
+</script>
