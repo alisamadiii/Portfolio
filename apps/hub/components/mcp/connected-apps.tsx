@@ -18,6 +18,8 @@ import {
 import { useTRPC } from "@workspace/trpc/client";
 import type { RouterOutputs } from "@workspace/trpc/routers/_app";
 
+import { useProjectId } from "@/hooks/use-repo";
+
 import { Button } from "@/components/ds/ui/button";
 import { Card, CardHeader } from "@/components/ds/ui/card";
 import { ConfirmDialog } from "@/components/ds/ui/confirm-dialog";
@@ -36,13 +38,17 @@ const websitesLabel = (connection: Connection) => {
 };
 
 /**
- * The AI apps (Claude, ChatGPT, …) holding access to the MCP server for this
- * account. Each row is one OAuth grant on content-pilot: narrowing its
- * websites or disconnecting applies on the app's next call.
+ * The AI apps (Claude, ChatGPT, …) whose MCP access covers the focused
+ * project. Each row is one OAuth grant on content-pilot: narrowing its
+ * websites or disconnecting applies on the app's next call. Grants scoped to
+ * other websites only show up on those projects.
  */
 export function ConnectedApps() {
   const trpc = useTRPC();
-  const { data: connections } = useQuery(trpc.mcp.connections.queryOptions());
+  const projectId = useProjectId();
+  const { data: connections } = useQuery(
+    trpc.mcp.connections.queryOptions({ projectId }, { enabled: !!projectId })
+  );
   const [editing, setEditing] = useState<Connection | null>(null);
 
   if (!connections?.length) return null;

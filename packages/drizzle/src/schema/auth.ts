@@ -1,10 +1,4 @@
-import {
-  boolean,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { boolean, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -25,13 +19,15 @@ export const user = pgTable("user", {
   banReason: text("ban_reason"),
   banExpires: timestamp("ban_expires"),
   metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}),
-  phone: text("phone"),
-  company: text("company"),
-  address: text("address"),
   // One Stripe customer per user. Written by the Stripe webhook on first
   // purchase and reused as the checkout `customer` so a user never spawns
   // duplicate customers. NOT keyed off email (Stripe emails aren't unique).
   stripeCustomerId: text("stripe_customer_id"),
+  // Better Auth phoneNumber plugin: the verified sign-in number (E.164), set
+  // only through the SMS code flow. Business phone/address live on
+  // hub_project (Settings › Business), not on the user.
+  phoneNumber: text("phone_number").unique(),
+  phoneNumberVerified: boolean("phone_number_verified"),
 });
 
 export const session = pgTable("session", {

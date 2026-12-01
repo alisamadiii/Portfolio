@@ -20,6 +20,7 @@ import { RequestDialog } from "@workspace/ui/custom/request-dialog";
 import { useTRPC } from "@workspace/trpc/client";
 import type { RouterOutputs } from "@workspace/trpc/routers/_app";
 import { useCurrentUser } from "@workspace/auth/hooks/use-user";
+import { useProjectId } from "@/hooks/use-repo";
 
 import {
   formatCurrency,
@@ -389,7 +390,13 @@ const SubscriptionCard = ({
   onManageBilling: () => void;
   isManaging: boolean;
 }) => {
-  const { data: currentUser } = useCurrentUser();
+  const trpc = useTRPC();
+  const projectId = useProjectId();
+  // Business info (Settings › Business) names the subscriber; nothing invented.
+  const { data: business } = useQuery(
+    trpc.project.business.get.queryOptions({ projectId }, { enabled: !!projectId })
+  );
+  const subscriber = [business?.name, business?.address].filter(Boolean).join(" · ") || "—";
   const isCanceling = sub.cancelAtPeriodEnd || !!sub.canceledAt;
   const renewal = new Date(sub.currentPeriodEnd * 1000);
   const effective = effectiveAmount(sub);
@@ -407,8 +414,7 @@ const SubscriptionCard = ({
             {sub.productName || "Agency"}
           </p>
           <p className="text-muted-foreground text-[13.5px]">
-            {currentUser?.user.company || "AliSamadii.LLC"}
-            {currentUser?.user.address ? ` · ${currentUser.user.address}` : ""}
+            {subscriber}
           </p>
         </div>
         <div className="flex items-center gap-2">

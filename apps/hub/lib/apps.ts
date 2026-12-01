@@ -266,6 +266,14 @@ export const MEMBERS_NAV: NavItem = {
   icon: Users,
   path: "members",
 };
+/** Connect Claude / ChatGPT to the Content Pilot MCP server for this project; lists the apps that can edit it. */
+export const MCP_SERVERS_NAV: NavItem = {
+  id: "mcp-servers",
+  label: "MCP Servers",
+  icon: Bot,
+  path: "mcp-servers",
+  addedAt: "2026-11-29",
+};
 /** Every order in one list; shown once an orders app (Uber Eats, DoorDash, Grubhub, Shopify) is installed. */
 export const ORDERS_NAV: NavItem = {
   id: "orders",
@@ -274,7 +282,7 @@ export const ORDERS_NAV: NavItem = {
   path: "orders",
 };
 
-/** Top sidebar group: core, then Members (managers only), Netlify (linked upload sites), Orders (orders apps). */
+/** Top sidebar group: core, Members (managers only), MCP Servers, Netlify (linked upload sites), Orders (orders apps). */
 export const projectCoreNav = ({
   netlify,
   members,
@@ -286,6 +294,7 @@ export const projectCoreNav = ({
 }): NavItem[] => [
   ...PROJECT_CORE,
   ...(members ? [MEMBERS_NAV] : []),
+  MCP_SERVERS_NAV,
   ...(netlify ? [NETLIFY_NAV] : []),
   ...(orders ? [ORDERS_NAV] : []),
 ];
@@ -321,14 +330,6 @@ export const accountNav = ({ isAdmin }: { isAdmin: boolean }): NavItem[] => [
     label: "Integrations",
     icon: Plug,
     path: "/integrations",
-  },
-  // How to connect Claude / ChatGPT to the Content Pilot MCP server.
-  {
-    id: "mcp-servers",
-    label: "MCP Servers",
-    icon: Bot,
-    path: "/mcp-servers",
-    addedAt: "2026-11-29",
   },
   {
     id: "billing",

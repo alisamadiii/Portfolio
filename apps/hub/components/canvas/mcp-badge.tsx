@@ -5,17 +5,22 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useTRPC } from "@workspace/trpc/client";
 
+import { useProjectId } from "@/hooks/use-repo";
+
 import { ArrowRight } from "@/components/icon";
 import { ChatGptMark, ClaudeMark } from "@/components/mcp/ai-marks";
 
 /**
  * Canvas chat nudge: bigger changes go better from Claude or ChatGPT through
- * the MCP server. Always shown until the account connects an AI app; hidden
+ * the MCP server. Always shown until an AI app can edit this project; hidden
  * while loading or when the connection list can't be read.
  */
 export function McpBadge() {
   const trpc = useTRPC();
-  const { data: connections } = useQuery(trpc.mcp.connections.queryOptions());
+  const projectId = useProjectId();
+  const { data: connections } = useQuery(
+    trpc.mcp.connections.queryOptions({ projectId }, { enabled: !!projectId })
+  );
 
   if (!connections || connections.length > 0) return null;
 

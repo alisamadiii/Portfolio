@@ -31,9 +31,6 @@ export const usersRouter = createTRPCRouter({
         .object({
           name: z.string().optional(),
           image: z.string().optional(),
-          phone: z.string().optional(),
-          company: z.string().optional(),
-          address: z.string().optional(),
         })
         .partial()
         .refine(
@@ -157,9 +154,6 @@ export const usersRouter = createTRPCRouter({
             banned: user.banned,
             banReason: user.banReason,
             banExpires: user.banExpires,
-            phone: user.phone,
-            company: user.company,
-            address: user.address,
           })
           .from(user)
           .limit(limit)

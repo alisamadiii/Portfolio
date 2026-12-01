@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, KeyRound, Mail, MailCheck } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Mail } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import {
   useMagicLink,
+  usePhoneSendOtp,
   useSignin,
   useSignInWithProvider,
 } from "@workspace/auth/hooks/use-functions";
+import { parseIdentifier } from "@workspace/auth/phone";
 
 import { Button } from "../components/button";
 import {
@@ -20,15 +22,43 @@ import {
   FieldLabel,
 } from "../components/field";
 import { Input } from "../components/input";
+import { AuthPhoneCodeStep } from "./auth-phone-code-step";
+import {
+  AuthSentScreen,
+  EmailPreview,
+  ResendButton,
+  useResendCooldown,
+} from "./auth-sent-screen";
 import { GitHubIcon, GoogleIcon } from "./provider-icons";
 
-const loginSchema = z.object({
-  email: z.email(),
-  password: z.string().min(8),
-});
+// One input takes an email or a phone number. Phone users get an SMS code
+// instead of a password, so the password is only required for emails.
+const identifierSchema = z
+  .string()
+  .refine((value) => parseIdentifier(value) !== null, {
+    message: "Enter your email or phone number",
+  });
+
+const loginSchema = z
+  .object({
+    identifier: identifierSchema,
+    password: z.string(),
+  })
+  .superRefine((values, ctx) => {
+    if (
+      parseIdentifier(values.identifier)?.kind === "email" &&
+      values.password.length < 8
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["password"],
+        message: "Password must be at least 8 characters",
+      });
+    }
+  });
 
 const magicSchema = z.object({
-  email: z.email(),
+  identifier: identifierSchema,
 });
 
 const inputClassName = "bg-background h-12 rounded-full px-5 text-base";
@@ -51,34 +81,70 @@ export function SignInForm({
   const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<"magic" | "password">("password");
   const [magicSent, setMagicSent] = useState(false);
+  // E.164 number a code was just texted to; shows the code step.
+  const [phoneStep, setPhoneStep] = useState<string | null>(null);
+  const magicCooldown = useResendCooldown();
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { identifier: "", password: "" },
   });
 
   const magicForm = useForm<z.infer<typeof magicSchema>>({
     resolver: zodResolver(magicSchema),
-    defaultValues: { email: "" },
+    defaultValues: { identifier: "" },
   });
 
   const signin = useSignin();
   const magicLink = useMagicLink();
+  const phoneSend = usePhoneSendOtp();
   const onSignInWithGoogle = useSignInWithProvider("google");
   const onSignInWithGitHub = useSignInWithProvider("github");
 
-  const handleLogin = (values: z.infer<typeof loginSchema>) => {
-    signin.mutate(values, {
-      onSuccess: () => onSuccess(),
-      onError: (error) => {
-        form.setError("root", { message: error.message });
+  const typedIsPhone =
+    parseIdentifier(form.watch("identifier"))?.kind === "phone";
+  const magicTypedIsPhone =
+    parseIdentifier(magicForm.watch("identifier"))?.kind === "phone";
+
+  const sendPhoneCode = (e164: string, setError: (message: string) => void) => {
+    phoneSend.mutate(e164, {
+      onSuccess: () => {
+        setPhoneStep(e164);
+        onMagicSentChange?.(true);
       },
+      onError: (error) => setError(error.message),
     });
   };
 
+  const handleLogin = (values: z.infer<typeof loginSchema>) => {
+    const parsed = parseIdentifier(values.identifier);
+    if (parsed?.kind === "phone") {
+      sendPhoneCode(parsed.e164, (message) =>
+        form.setError("root", { message })
+      );
+      return;
+    }
+    signin.mutate(
+      { email: values.identifier.trim(), password: values.password },
+      {
+        onSuccess: () => onSuccess(),
+        onError: (error) => {
+          form.setError("root", { message: error.message });
+        },
+      }
+    );
+  };
+
   const handleMagicLink = (values: z.infer<typeof magicSchema>) => {
+    const parsed = parseIdentifier(values.identifier);
+    if (parsed?.kind === "phone") {
+      sendPhoneCode(parsed.e164, (message) =>
+        magicForm.setError("root", { message })
+      );
+      return;
+    }
     magicLink.mutate(
-      { email: values.email, callbackURL: socialRedirectUrl },
+      { email: values.identifier.trim(), callbackURL: socialRedirectUrl },
       {
         onSuccess: () => {
           setMagicSent(true);
@@ -104,35 +170,75 @@ export function SignInForm({
     );
   };
 
-  if (magicSent) {
-    const email = magicForm.getValues("email");
+  if (phoneStep) {
     return (
-      <div className="flex flex-col items-center gap-5 py-2 text-center">
-        <div className="bg-primary/10 text-primary flex size-14 items-center justify-center rounded-full">
-          <MailCheck className="size-6" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <h2 className="text-lg font-semibold tracking-tight">
-            Check your email
-          </h2>
-          <p className="text-muted-foreground text-sm text-balance">
+      <AuthPhoneCodeStep
+        phoneNumber={phoneStep}
+        onVerified={onSuccess}
+        onChangeNumber={() => {
+          setPhoneStep(null);
+          onMagicSentChange?.(false);
+        }}
+      />
+    );
+  }
+
+  if (magicSent) {
+    const email = magicForm.getValues("identifier").trim();
+    const resendMagic = () =>
+      magicLink.mutate(
+        { email, callbackURL: socialRedirectUrl },
+        { onSuccess: () => magicCooldown.restart() }
+      );
+    return (
+      <AuthSentScreen
+        title="Check your email"
+        description={
+          <>
             We sent a sign-in link to{" "}
             <span className="text-foreground font-medium">{email}</span>. Click
             it to log in.
-          </p>
+          </>
+        }
+        preview={
+          <EmailPreview
+            to={email}
+            subject="Your Ali Samadii Client Hub sign-in link"
+            snippet="Use the button below to sign in. The link works once."
+          />
+        }
+        steps={[
+          { title: "Open your inbox", text: "Check spam if it's not there." },
+          { title: "Click the link", text: "It works once, for 5 minutes." },
+          { title: "You're in", text: "No password to remember." },
+        ]}
+      >
+        <div className="flex flex-col items-start gap-2 text-sm">
+          {magicLink.isError && (
+            <FieldError errors={[{ message: magicLink.error.message }]} />
+          )}
+          <div className="flex items-center gap-4">
+            <ResendButton
+              left={magicCooldown.left}
+              pending={magicLink.isPending}
+              label="Send again"
+              onClick={resendMagic}
+            />
+            <span className="text-muted-foreground">·</span>
+            <button
+              type="button"
+              onClick={() => {
+                setMagicSent(false);
+                onMagicSentChange?.(false);
+                magicForm.reset();
+              }}
+              className="text-muted-foreground hover:text-foreground font-medium transition-colors"
+            >
+              Use a different email
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setMagicSent(false);
-            onMagicSentChange?.(false);
-            magicForm.reset();
-          }}
-          className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
-        >
-          Use a different email
-        </button>
-      </div>
+      </AuthSentScreen>
     );
   }
 
@@ -146,15 +252,19 @@ export function SignInForm({
         >
           <Controller
             control={magicForm.control}
-            name="email"
+            name="identifier"
             render={({ field, fieldState }) => (
               <Field aria-invalid={fieldState.invalid}>
-                <FieldLabel className="sr-only">Email</FieldLabel>
+                <FieldLabel className="sr-only">
+                  Email or phone number
+                </FieldLabel>
                 <FieldContent>
                   <Input
                     {...field}
-                    type="email"
-                    placeholder="Email"
+                    type="text"
+                    inputMode="email"
+                    autoComplete="username"
+                    placeholder="Email or phone number"
                     aria-invalid={fieldState.invalid}
                     size="lg"
                     className={inputClassName}
@@ -179,9 +289,9 @@ export function SignInForm({
             type="submit"
             size="lg"
             className="mt-1 h-12 w-full rounded-full"
-            isLoading={magicLink.isPending}
+            isLoading={magicLink.isPending || phoneSend.isPending}
           >
-            Send magic link
+            {magicTypedIsPhone ? "Send code" : "Send magic link"}
           </Button>
         </form>
       ) : (
@@ -192,15 +302,19 @@ export function SignInForm({
         >
           <Controller
             control={form.control}
-            name="email"
+            name="identifier"
             render={({ field, fieldState }) => (
               <Field aria-invalid={fieldState.invalid}>
-                <FieldLabel className="sr-only">Email</FieldLabel>
+                <FieldLabel className="sr-only">
+                  Email or phone number
+                </FieldLabel>
                 <FieldContent>
                   <Input
                     {...field}
-                    type="email"
-                    placeholder="Email"
+                    type="text"
+                    inputMode="email"
+                    autoComplete="username"
+                    placeholder="Email or phone number"
                     aria-invalid={fieldState.invalid}
                     size="lg"
                     className={inputClassName}
@@ -213,42 +327,44 @@ export function SignInForm({
             )}
           />
 
-          <Controller
-            control={form.control}
-            name="password"
-            render={({ field, fieldState }) => (
-              <Field aria-invalid={fieldState.invalid}>
-                <FieldLabel className="sr-only">Password</FieldLabel>
-                <FieldContent className="relative">
-                  <Input
-                    {...field}
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Password"
-                    aria-invalid={fieldState.invalid}
-                    size="lg"
-                    className={`${inputClassName} pr-12`}
+          {!typedIsPhone && (
+            <Controller
+              control={form.control}
+              name="password"
+              render={({ field, fieldState }) => (
+                <Field aria-invalid={fieldState.invalid}>
+                  <FieldLabel className="sr-only">Password</FieldLabel>
+                  <FieldContent className="relative">
+                    <Input
+                      {...field}
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Password"
+                      aria-invalid={fieldState.invalid}
+                      size="lg"
+                      className={`${inputClassName} pr-12`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-4 flex items-center transition-colors"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="size-4" />
+                      ) : (
+                        <Eye className="size-4" />
+                      )}
+                    </button>
+                  </FieldContent>
+                  <FieldError
+                    errors={fieldState.error ? [fieldState.error] : undefined}
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
-                    className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-4 flex items-center transition-colors"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="size-4" />
-                    ) : (
-                      <Eye className="size-4" />
-                    )}
-                  </button>
-                </FieldContent>
-                <FieldError
-                  errors={fieldState.error ? [fieldState.error] : undefined}
-                />
-              </Field>
-            )}
-          />
+                </Field>
+              )}
+            />
+          )}
 
           <FieldError
             errors={
@@ -262,9 +378,9 @@ export function SignInForm({
             type="submit"
             size="lg"
             className="mt-1 h-12 w-full rounded-full"
-            isLoading={signin.isPending}
+            isLoading={signin.isPending || phoneSend.isPending}
           >
-            Log in
+            {typedIsPhone ? "Send code" : "Log in"}
           </Button>
         </form>
       )}
@@ -314,7 +430,7 @@ export function SignInForm({
       </div>
 
       <div className="mt-2 flex flex-col gap-2 text-sm">
-        {mode === "password" && (
+        {mode === "password" && !typedIsPhone && (
           <a
             href={forgotPasswordHref}
             className="text-foreground w-fit font-medium transition-opacity hover:opacity-70"

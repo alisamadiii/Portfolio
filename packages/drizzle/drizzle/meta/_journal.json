@@ -561,6 +561,20 @@
       "when": 1796063983701,
       "tag": "0079_small_omega_red",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796084449149,
+      "tag": "0080_ordinary_doomsday",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1796085183108,
+      "tag": "0081_serious_slipstream",
+      "breakpoints": true
     }
   ]
 }

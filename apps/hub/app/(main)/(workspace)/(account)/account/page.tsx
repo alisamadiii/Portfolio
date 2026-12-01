@@ -10,7 +10,6 @@ import { PageHeader } from "@/components/ds/layout/page-header";
 import { Accounts } from "@/components/account/accounts";
 import { DangerSettings } from "@/components/account/danger";
 import { GeneralAvatar } from "@/components/account/general/avatar";
-import { Company } from "@/components/account/general/company";
 import { EmailName } from "@/components/account/general/email-name";
 
 const PageHeading = () => (
@@ -32,7 +31,6 @@ export default function AccountPage() {
         <PageHeading />
         <div className="space-y-5">
           <Skeleton className="h-48 w-full rounded-lg" />
-          <Skeleton className="h-48 w-full rounded-lg" />
           <Skeleton className="h-36 w-full rounded-lg" />
         </div>
         <div className="space-y-5">
@@ -49,10 +47,9 @@ export default function AccountPage() {
       <section className="space-y-5">
         <SectionHeading
           title="General"
-          description="Your personal and company details."
+          description="Your personal details."
         />
         <EmailName />
-        <Company />
         <GeneralAvatar />
       </section>
 

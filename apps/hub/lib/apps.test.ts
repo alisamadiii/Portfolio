@@ -222,10 +222,33 @@ describe("workspace sidebar account group (2026-11-19)", () => {
 describe("Orders in the core nav (2026-11-19)", () => {
   it("sits right after Netlify when a delivery app is installed, else absent", () => {
     const ids = (nav: { id: string }[]) => nav.map((i) => i.id);
-    expect(ids(projectCoreNav({ netlify: true, members: true, orders: true })).slice(-3)).toEqual(["members", "netlify", "orders"]);
+    // DELIBERATE CHANGE (2026-11-30): MCP Servers moved into the project group after Members.
+    expect(ids(projectCoreNav({ netlify: true, members: true, orders: true })).slice(-4)).toEqual([
+      "members",
+      "mcp-servers",
+      "netlify",
+      "orders",
+    ]);
     expect(ids(projectCoreNav({ netlify: false, members: false, orders: true })).at(-1)).toBe("orders");
     expect(ids(projectCoreNav({ netlify: true, members: true }))).not.toContain("orders");
     expect(projectCoreNav({ netlify: false, members: false, orders: true }).at(-1)?.path).toBe("orders");
+  });
+});
+
+describe("MCP Servers in the project nav (2026-11-30)", () => {
+  const ids = (nav: { id: string }[]) => nav.map((i) => i.id);
+
+  it("sits right after Members for managers and right after the core pages for everyone else", () => {
+    const managers = ids(projectCoreNav({ netlify: false, members: true }));
+    expect(managers.indexOf("mcp-servers")).toBe(managers.indexOf("members") + 1);
+    const editors = ids(projectCoreNav({ netlify: false, members: false }));
+    expect(editors).not.toContain("members");
+    expect(editors.at(-1)).toBe("mcp-servers");
+  });
+
+  it("is a project page (relative path), no longer in the account group", () => {
+    expect(projectCoreNav({ netlify: false, members: false }).find((i) => i.id === "mcp-servers")?.path).toBe("mcp-servers");
+    expect(accountNav({ isAdmin: true }).some((i) => i.id === "mcp-servers")).toBe(false);
   });
 });
 

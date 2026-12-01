@@ -8,18 +8,27 @@ import {
   emailOTP,
   genericOAuth,
   magicLink,
+  phoneNumber,
 } from "better-auth/plugins";
-
 import { and, eq, sql } from "drizzle-orm";
 
 import { ALLOWED_ORIGINS } from "@workspace/trpc/lib/allow-origin";
 import { parseRefCookie } from "@workspace/trpc/lib/partners-shared";
 import { db } from "@workspace/drizzle/index";
-import { account, partner, session, user, verification } from "@workspace/drizzle/schema";
+import {
+  account,
+  partner,
+  session,
+  user,
+  verification,
+} from "@workspace/drizzle/schema";
 import { email as emailService } from "@workspace/email";
 import MagicLink from "@workspace/email/emails/magic-link";
 import ResetPassword from "@workspace/email/emails/reset-password";
 import VerifyEmail from "@workspace/email/emails/verify-email";
+
+import { formatPhone, parseIdentifier, phonePlaceholderEmail } from "./phone";
+import { sendSms } from "./sms";
 
 /** JWT payload without verification (the token came straight from the issuer). */
 const decodeJwtPayload = (
@@ -173,15 +182,6 @@ export const auth = betterAuth({
       metadata: {
         type: "json",
       },
-      phone: {
-        type: "string",
-      },
-      company: {
-        type: "string",
-      },
-      address: {
-        type: "string",
-      },
       stripeCustomerId: {
         type: "string",
         required: false,
@@ -218,6 +218,12 @@ export const auth = betterAuth({
       maxAge: 5 * 60, // Cache duration in seconds (5 minutes)
     },
   },
+  rateLimit: {
+    customRules: {
+      // Every code is a paid SMS: 3 sends per number/IP per minute.
+      "/phone-number/send-otp": { window: 60, max: 3 },
+    },
+  },
   plugins: [
     expo(),
     admin(),
@@ -235,10 +241,13 @@ export const auth = betterAuth({
     }),
     emailOTP({
       overrideDefaultEmailVerification: true,
+      // Account page: a new email is set only after its code is verified
+      // (authClient.emailOtp.requestEmailChange + changeEmail).
+      changeEmail: { enabled: true },
       async sendVerificationOTP({ email, otp, type }) {
         if (type === "sign-in") {
           // Send the OTP for sign in
-        } else if (type === "email-verification") {
+        } else if (type === "email-verification" || type === "change-email") {
           const { error: sendError } = await emailService.send({
             to: email,
             subject: `${otp} is your Ali Samadii Client Hub code`,
@@ -251,6 +260,30 @@ export const auth = betterAuth({
         } else {
           // Send the OTP for password reset
         }
+      },
+    }),
+    // Phone sign-in / sign-up: "Email or phone number" on the hub auth forms.
+    // A phone user gets a 6-digit SMS code (no password). A new number creates
+    // the account on first verify with a placeholder email (no inbox;
+    // @workspace/email skips it). Numbers are only ever set through the code.
+    phoneNumber({
+      otpLength: 6,
+      expiresIn: 5 * 60,
+      allowedAttempts: 3,
+      phoneNumberValidator: (number) =>
+        parseIdentifier(number)?.kind === "phone",
+      async sendOTP({ phoneNumber: to, code }) {
+        const { error } = await sendSms({
+          to,
+          text: `${code} is your Ali Samadii Client Hub code. It expires in 5 minutes.`,
+        });
+        if (error) {
+          throw new APIError(403, { message: error });
+        }
+      },
+      signUpOnVerification: {
+        getTempEmail: phonePlaceholderEmail,
+        getTempName: formatPhone,
       },
     }),
     // Netlify: link-only (hub Integrations), never a sign-in method. The
@@ -312,7 +345,9 @@ export const auth = betterAuth({
             // Identity only: the user row is never updated from a link. Better
             // Auth still requires a name.
             const name =
-              typeof claims?.team_name === "string" ? claims.team_name : "Resend";
+              typeof claims?.team_name === "string"
+                ? claims.team_name
+                : "Resend";
             return { id, email, name, emailVerified: false };
           },
         },
@@ -338,9 +373,12 @@ export const auth = betterAuth({
           authentication: "post",
           disableSignUp: true,
           getUserInfo: async (tokens) => {
-            const res = await fetch("https://console.neon.tech/api/v2/users/me", {
-              headers: { Authorization: `Bearer ${tokens.accessToken}` },
-            });
+            const res = await fetch(
+              "https://console.neon.tech/api/v2/users/me",
+              {
+                headers: { Authorization: `Bearer ${tokens.accessToken}` },
+              }
+            );
             if (!res.ok) return null;
             const profile = (await res.json()) as {
               id?: string;
@@ -349,13 +387,17 @@ export const auth = betterAuth({
               last_name?: string;
             };
             if (!profile.id) return null;
-            const email = profile.email || `neon-${profile.id}@users.noreply.alisamadii.com`;
+            const email =
+              profile.email ||
+              `neon-${profile.id}@users.noreply.alisamadii.com`;
             // Identity only: the user row is never updated from a link. Better
             // Auth still requires a name.
             return {
               id: profile.id,
               email,
-              name: [profile.name, profile.last_name].filter(Boolean).join(" ") || email,
+              name:
+                [profile.name, profile.last_name].filter(Boolean).join(" ") ||
+                email,
               emailVerified: false,
             };
           },

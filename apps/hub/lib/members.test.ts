@@ -50,6 +50,8 @@ describe("projectCoreNav", () => {
   // DELIBERATE CHANGE (2026-11-28): the core nav grew Site Monitor (2026-11-20)
   // and SEO, and lost Automations (removed with the Flows service). Members
   // still comes after the last core item.
+  // DELIBERATE CHANGE (2026-11-30): MCP Servers follows Members (project
+  // page now, was in the account group).
   it("Members sits right below Business info for managers", () => {
     expect(ids({ netlify: false, members: true })).toEqual([
       "home",
@@ -59,6 +61,7 @@ describe("projectCoreNav", () => {
       "templates",
       "seo",
       "members",
+      "mcp-servers",
     ]);
     expect(ids({ netlify: true, members: true })).toEqual([
       "home",
@@ -68,6 +71,7 @@ describe("projectCoreNav", () => {
       "templates",
       "seo",
       "members",
+      "mcp-servers",
       "netlify",
     ]);
   });

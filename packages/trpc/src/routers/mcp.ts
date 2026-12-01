@@ -65,25 +65,32 @@ export const mcpRouter = createTRPCRouter({
     }),
 
   /**
-   * AI apps the user has connected (Account › MCP Servers). Each grant's
-   * allowlist is resolved against what the user can edit today, so a website
-   * they lost access to never shows up as "connected".
+   * AI apps the user has connected that can edit the focused project (MCP
+   * Servers page, canvas badge, Home promo): "all websites" grants plus the
+   * ones ticked for this project. Each grant's allowlist is resolved against
+   * what the user can edit today, so a website they lost access to never
+   * shows up as "connected"; a project they can't edit lists nothing.
    */
-  connections: authenticatedProcedure.query(async ({ ctx }) => {
-    const [grants, projects] = await Promise.all([
-      listMcpGrants(ctx.session.user.id),
-      listMcpProjects(ctx.session.user),
-    ]);
-    const byId = new Map(projects.map((p) => [p.id, p]));
-    return grants.map((grant) => ({
-      ...grant,
-      allProjects: grant.allowedProjectIds === null,
-      projects: (grant.allowedProjectIds ?? projects.map((p) => p.id)).flatMap((id) => {
-        const project = byId.get(id);
-        return project ? [{ id, name: project.name, websiteUrl: project.websiteUrl ?? null }] : [];
-      }),
-    }));
-  }),
+  connections: authenticatedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const [grants, projects] = await Promise.all([
+        listMcpGrants(ctx.session.user.id),
+        listMcpProjects(ctx.session.user),
+      ]);
+      const byId = new Map(projects.map((p) => [p.id, p]));
+      if (!byId.has(input.projectId)) return [];
+      return grants
+        .filter((grant) => grant.allowedProjectIds?.includes(input.projectId) ?? true)
+        .map((grant) => ({
+          ...grant,
+          allProjects: grant.allowedProjectIds === null,
+          projects: (grant.allowedProjectIds ?? projects.map((p) => p.id)).flatMap((id) => {
+            const project = byId.get(id);
+            return project ? [{ id, name: project.name, websiteUrl: project.websiteUrl ?? null }] : [];
+          }),
+        }));
+    }),
 
   setProjects: authenticatedProcedure
     .input(

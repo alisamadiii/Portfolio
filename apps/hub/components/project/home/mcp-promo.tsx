@@ -6,6 +6,8 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useTRPC } from "@workspace/trpc/client";
 
+import { useProjectId } from "@/hooks/use-repo";
+
 import { ArrowRight, X } from "@/components/icon";
 import { AiMark, aiClientKind, ChatGptMark, ClaudeMark } from "@/components/mcp/ai-marks";
 
@@ -13,12 +15,15 @@ const DISMISS_KEY = "hub:mcp-promo-dismissed";
 
 /**
  * Home promo for the MCP servers (new 2026-11-29): edit the website from
- * Claude or ChatGPT. Once an AI app is connected it turns into a status line
- * linking to Connected apps. Dismissal is a per-browser convenience.
+ * Claude or ChatGPT. Once an AI app can edit this project it turns into a
+ * status line linking to Connected apps. Dismissal is a per-browser convenience.
  */
 export function McpPromo() {
   const trpc = useTRPC();
-  const { data: connections } = useQuery(trpc.mcp.connections.queryOptions());
+  const projectId = useProjectId();
+  const { data: connections } = useQuery(
+    trpc.mcp.connections.queryOptions({ projectId }, { enabled: !!projectId })
+  );
   // One mark and name per app, even with several connections of the same one.
   const apps = [...new Map((connections ?? []).map((c) => [aiClientKind(c.clientName), c.clientName])).entries()];
   // Hidden until mounted so a dismissed banner never flashes in.

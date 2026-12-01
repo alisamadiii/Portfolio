@@ -9,7 +9,6 @@ import { resolveAppName, urls } from "@workspace/ui/lib/company";
 import { useCurrentUser } from "@workspace/auth/hooks/use-user";
 
 import { resolveAuthTarget } from "@/lib/auth-redirect";
-
 import { useNugsVerifyEmail } from "@/hooks/use-nugs";
 
 import { AuthHeader } from "@/components/auth/auth-header";
@@ -82,13 +81,16 @@ function Content() {
             setIsOpen(true);
             setEmail(email);
           }}
+          onPhoneSuccess={goToDestination}
           onSignIn={() => {
             router.push(`/sign-in${carriedQuery ? `?${carriedQuery}` : ""}`);
           }}
           socialRedirectUrl={
             // Social callbacks resolve on the auth server's origin — make
             // same-app targets absolute so they land back on the hub
-            destination.startsWith("/") ? `${urls.cms}${destination}` : destination
+            destination.startsWith("/")
+              ? `${urls.cms}${destination}`
+              : destination
           }
           onMagicSentChange={setMagicSent}
         />
