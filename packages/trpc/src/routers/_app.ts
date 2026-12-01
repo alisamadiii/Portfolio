@@ -13,6 +13,7 @@ import { googleReviewsRouter } from "./google-reviews";
 import { inspirationRouter } from "./inspiration";
 import { integrationsRouter } from "./integrations/index";
 import { leadsRouter } from "./leads";
+import { localRankRouter } from "./local-rank";
 import { mcpRouter } from "./mcp";
 import { netlifyRouter } from "./netlify";
 import { partnersRouter } from "./partners";
@@ -61,6 +62,7 @@ export const appRouter = createTRPCRouter({
   clientWebsites: clientWebsitesRouter,
   inspiration: inspirationRouter,
   googleReviews: googleReviewsRouter,
+  localRank: localRankRouter,
   uberEats: uberEatsRouter,
   shopify: shopifyRouter,
   doordash: doordashRouter,

@@ -226,3 +226,24 @@
   height: auto;
   border-radius: 0.5rem;
 }
+
+/* Thin overlay-style scrollbar for panels that float over the map (Local
+   Rank side panel, SEO guide sheet). Track transparent, thumb only on hover. */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 18%, transparent) transparent;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-ink) 18%, transparent);
+  border-radius: 999px;
+}
+.scrollbar-thin:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-ink) 32%, transparent);
+}

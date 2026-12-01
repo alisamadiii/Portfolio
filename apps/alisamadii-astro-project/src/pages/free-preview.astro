@@ -1,0 +1,89 @@
+---
+// Landing page for ads aimed at Jacksonville businesses: short pitch, then the
+// 3-step preview request form. Ali calls every lead back, so the phone is
+// required and the form sits right under the hero. sendForm sends the page
+// URL, so ad UTMs arrive in the email.
+import Layout from "../layouts/Layout.astro";
+import StepForm from "../components/StepForm.tsx";
+import Faq from "../components/Faq.astro";
+import { breadcrumbSchema } from "../data/seo";
+import { site } from "../data/site";
+
+const schema = [breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Free preview", path: "/free-preview" }])];
+
+const steps = [
+  { n: "1", title: "Tell us about your business", text: "Two minutes. Your name, what you do and where to reach you." },
+  { n: "2", title: "We call you back and design your preview", text: "We confirm the details the same day, then design a preview of your new website, usually within a few days." },
+  { n: "3", title: "Keep it or walk away", text: "Like it? We finish it and set it up in your own accounts. Not for you? No charge, nothing to cancel." },
+];
+
+const formCfg = {
+  name: "Free preview request (landing)",
+  steps: [
+    { label: "You", title: "Nice to meet you.", titleNamed: "Hi {first}!", sub: "How can we reach you?", next: "Next", fields: [
+      { key: "name", label: "Your name", required: true, auto: "name", placeholder: "Jane Smith" },
+      { key: "email", label: "Email", type: "email", required: true, auto: "email", placeholder: "you@business.com" },
+      { key: "phone", label: "Phone", type: "tel", required: true, auto: "tel", placeholder: "(904) 555-0123" },
+      { key: "bestTime", label: "Best time to call", optional: true, placeholder: "Weekdays after 2pm" },
+    ] },
+    { label: "Business", title: "Tell us about your business.", sub: "The preview is designed around what you do.", next: "Next", fields: [
+      { key: "biz", label: "Business name", required: true, recap: true, placeholder: "Smith’s Bakery" },
+      { key: "industry", label: "What does your business do?", required: true, recap: true, placeholder: "Plumber, salon, restaurant…" },
+      { key: "city", label: "City", required: true, placeholder: "Jacksonville, FL" },
+    ] },
+    { label: "Extras", title: "Anything else?", sub: "All optional.", next: "Request my free preview", fields: [
+      { key: "maps", label: "Google Maps link", type: "url", optional: true, placeholder: "https://maps.app.goo.gl/…", help: "On Google Maps, find your business → tap Share → Copy link. It helps us match your photos and reviews." },
+      { key: "site", label: "Current website", type: "url", optional: true, placeholder: "https://" },
+      { key: "msg", label: "Anything we should know?", area: true, optional: true, placeholder: "Colors you love, photos to use…" },
+    ] },
+  ],
+  done: { title: "Your preview is on the way!", text: "Thanks, {first}! We’ll call or email you the same day to confirm, then send the preview within a few days.", steps: [["Received", "Your request is in."], ["We call you back", "Same day, to confirm the details."], ["You get the preview", "Usually within a few days."]] as [string, string][] },
+};
+
+// AI-search FAQ
+const faqs = [
+  { q: "Is the website preview really free?", a: "Yes. Ali Samadi Agency designs a preview of your new website at no cost and with no obligation. If you like it, you get a written quote to finish it and make it live under your name. If not, there is nothing to pay and nothing to cancel." },
+  { q: "What do you need from me?", a: "Your name, phone, email, business name, what your business does and your city. A Google Maps link and your current website help but are optional." },
+  { q: "How long does the preview take?", a: "We call or email you the same day to confirm the details, then design the preview, usually within a few days." },
+];
+---
+<Layout page="free-preview" bodyClass="bg-paper" schema={schema}>
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+<!-- hero -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-16 pb-10 flex flex-col items-center text-center gap-5.5">
+  <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Free website preview · Jacksonville, FL</span>
+  <h1 class="m-0 text-[clamp(42px,5.6vw,84px)] leading-[.98] font-semibold tracking-[-0.05em] max-w-[900px]">See your new website <span class="text-coral-deep">before</span> you pay anything.</h1>
+  <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[620px]">We design and hand-code custom websites for Jacksonville businesses. Tell us about yours and we send you a preview of your new site. Like it, keep it. Not for you, no problem.</p>
+  <a class="text-ink text-[16px] font-medium min-h-11 inline-flex items-center gap-2 hover:text-black" href={site.tel}>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg>
+    Prefer to talk? Call {site.phone}
+  </a>
+</section>
+
+<!-- form + how it works -->
+<section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-6 pb-26 flex flex-wrap gap-12" id="request">
+  <div class="flex-[1_1_360px] flex flex-col gap-6">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">How it works</span>
+    <h2 class="m-0 text-[clamp(30px,3.6vw,46px)] leading-[1.04] font-semibold tracking-[-0.04em]">Three steps, no risk.</h2>
+    <ol class="m-0 p-0 list-none flex flex-col gap-5">
+      {steps.map((s) => (
+        <li class="flex gap-4 items-start">
+          <span class="flex-none w-9 h-9 rounded-[50%] bg-ink text-white flex items-center justify-center text-[14px] font-semibold">{s.n}</span>
+          <span class="flex flex-col gap-1">
+            <span class="text-[18px] font-semibold tracking-[-0.015em]">{s.title}</span>
+            <span class="text-[16px] leading-[1.55] text-body">{s.text}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+    <div class="p-5.5 rounded-[22px] bg-tint flex flex-col gap-2">
+      <span class="text-[15px] font-semibold">No cost, no obligation</span>
+      <span class="text-[15px] leading-[1.5]">The preview is free. You only get a written quote if you want us to finish the site, and the site is built in accounts you own.</span>
+    </div>
+    <a class="text-ink text-[15px] font-medium min-h-11 inline-flex items-center hover:text-black" href={site.links.booking}>Rather talk first? Book a meeting →</a>
+  </div>
+  <div class="flex-[1_1_520px] min-w-[0]"><StepForm config={formCfg} client:visible /></div>
+</section>
+<Faq items={faqs} eyebrow="Free preview" title="Questions, answered." />
+</div>
+</Layout>

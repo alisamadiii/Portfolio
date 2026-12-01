@@ -9,6 +9,7 @@ import { type AppId, planAllowsApp } from "../apps";
 import { isAdminUser } from "../authz-shared";
 import { createHttpError, toTRPCError } from "../cms/errors";
 import {
+  FREE_PLAN,
   canUse,
   entitlementFor,
   FEATURES,
@@ -117,4 +118,30 @@ const requireApp = async (
   }
 };
 
-export { getEntitlement, getEntitlements, requireApp, requireFeature };
+/**
+ * Paid-plan gate for core pages whose actions cost us money (Local Rank
+ * scans): 402 on the free plan, admins pass. Same 503 rule as requireFeature.
+ */
+const requirePaidPlan = async (
+  user: { email: string; role?: string | null },
+  projectId: string,
+  what = "This"
+): Promise<void> => {
+  if (isAdminUser(user)) return;
+
+  let entitlement: Entitlement;
+  try {
+    entitlement = await getEntitlement(projectId);
+  } catch (error) {
+    console.error(`Plan check failed for repo ${projectId}`, error);
+    throw toTRPCError(
+      createHttpError("Could not verify this project's plan. Please try again.", 503)
+    );
+  }
+
+  if (entitlement.plan === FREE_PLAN) {
+    throw toTRPCError(createHttpError(`${what} needs a monthly plan.`, 402));
+  }
+};
+
+export { getEntitlement, getEntitlements, requireApp, requireFeature, requirePaidPlan };

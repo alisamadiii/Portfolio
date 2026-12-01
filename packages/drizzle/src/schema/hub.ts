@@ -381,6 +381,105 @@ export const hubReview = pgTable(
   })
 );
 
+// ─── Local Rank app ─────────────────────────────────────────────
+// Geo-grid Google Maps rank tracking (Local Falcon style). One config per
+// project: the grid is centered on the Google listing from Settings. Every
+// "Scan now" is one keyword searched from every grid point through DataForSEO
+// (Google Maps SERP, live); the business's rank at each point is the circle on
+// the map. Manual only, no cron: each scan is a paid call per point.
+export const LOCAL_RANK_SCAN_STATUSES = ["queued", "running", "done", "failed"] as const;
+export type LocalRankScanStatus = (typeof LOCAL_RANK_SCAN_STATUSES)[number];
+
+/** One of the top results at a grid point (competitor view). */
+export type LocalRankTopResult = {
+  rank: number;
+  title: string;
+  placeId: string | null;
+  cid: string | null;
+  rating: number | null;
+  votes: number | null;
+};
+
+export const hubLocalRankConfig = pgTable(
+  "hub_local_rank_config",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id").notNull(),
+    // hub_project.google_place_id at setup; a different listing re-centers.
+    placeId: text("place_id").notNull(),
+    centerLat: real("center_lat").notNull(),
+    centerLng: real("center_lng").notNull(),
+    // Odd N x N grid; radius = miles from the center to the grid's edge.
+    gridSize: smallint("grid_size").notNull().default(7),
+    radiusMiles: real("radius_miles").notNull().default(5),
+    keywords: jsonb("keywords").$type<string[]>().notNull().default([]),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    uqProject: uniqueIndex("uq_hub_local_rank_config_project").on(table.projectId),
+  })
+);
+
+// One scan = one keyword over the whole grid. Grid settings are copied onto
+// the scan so history stays true after the config changes. Aggregates are
+// null until the scan is done; cost = sum of DataForSEO task costs (USD).
+export const hubLocalRankScan = pgTable(
+  "hub_local_rank_scan",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id").notNull(),
+    keyword: text("keyword").notNull(),
+    status: text("status").$type<LocalRankScanStatus>().notNull().default("queued"),
+    placeId: text("place_id").notNull(),
+    centerLat: real("center_lat").notNull(),
+    centerLng: real("center_lng").notNull(),
+    gridSize: smallint("grid_size").notNull(),
+    radiusMiles: real("radius_miles").notNull(),
+    pointCount: smallint("point_count").notNull(),
+    // Over points where the business was found.
+    avgRank: real("avg_rank"),
+    // Share (0-100) of all points where the rank is <= 3 / <= 10.
+    top3Pct: real("top3_pct"),
+    top10Pct: real("top10_pct"),
+    bestRank: smallint("best_rank"),
+    worstRank: smallint("worst_rank"),
+    foundCount: smallint("found_count"),
+    cost: real("cost"),
+    error: text("error"),
+    startedAt: timestamp("started_at"),
+    finishedAt: timestamp("finished_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    idxProjectCreated: index("hub_local_rank_scan_project_created_idx").on(
+      table.projectId,
+      table.createdAt
+    ),
+  })
+);
+
+// One row per grid cell. rank null + fetched = the business wasn't in the
+// results at that point. topResults = the first 5 results there.
+export const hubLocalRankPoint = pgTable(
+  "hub_local_rank_point",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    scanId: uuid("scan_id").notNull(),
+    row: smallint("row").notNull(),
+    col: smallint("col").notNull(),
+    lat: real("lat").notNull(),
+    lng: real("lng").notNull(),
+    rank: smallint("rank"),
+    fetched: boolean("fetched").notNull().default(false),
+    error: text("error"),
+    topResults: jsonb("top_results").$type<LocalRankTopResult[]>(),
+  },
+  (table) => ({
+    uqScanCell: uniqueIndex("uq_hub_local_rank_point_scan_cell").on(table.scanId, table.row, table.col),
+  })
+);
+
 // ─── Uber Eats app ──────────────────────────────────────────────
 // One Uber Eats store per project. The owner connects it through Uber's
 // OAuth (eats.pos_provisioning), the hub activates the integration on the

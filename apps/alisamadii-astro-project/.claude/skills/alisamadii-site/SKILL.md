@@ -46,6 +46,7 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 | `/contact` | `contact.astro` | `contact` |
 | `/pest-control`, `/handyman`, `/restaurants`, `/barbershops` | one file each | same as route |
 | `/showcase` | `showcase.astro` | `showcase` |
+| `/free-preview` | `free-preview.astro` (ad landing page: pitch + `StepForm`, phone required, Jacksonville copy) | `free-preview` |
 | `/showcase/jose-artigas-…` | `showcase/jose-artigas-handyman-services--ChIJaVer_JnN5YgR0XOdaqClZD8.astro` (preview template, kept out of the sitemap) | `showcase-item` |
 | `/ecommerce`, `/newsletter` | one file each | same as route |
 | `/locations` | `locations.astro` | `locations` |

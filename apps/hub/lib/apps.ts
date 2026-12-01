@@ -17,6 +17,7 @@ import {
   Images,
   Inbox,
   LayoutGrid,
+  MapPinned,
   Megaphone,
   MonitorSmartphone,
   Plug,
@@ -25,7 +26,6 @@ import {
   Settings,
   ShoppingBag,
   Star,
-  Trophy,
   User,
   Users,
   UtensilsCrossed,
@@ -247,7 +247,8 @@ export const PROJECT_CORE: NavItem[] = [
   },
   // Appointment templates + "/" snippets with [[placeholders]].
   { id: "templates", label: "Templates", icon: FileText, path: "templates" },
-  { id: "seo", label: "SEO", icon: Trophy, path: "seo", addedAt: "2026-11-27" },
+  // Geo-grid Google Maps rank tracking; the SEO guide opens in a sheet from it.
+  { id: "seo", label: "Local Rank", icon: MapPinned, path: "local-rank", addedAt: "2026-11-30" },
 ];
 
 /** Core link shown only once an upload project has published to Netlify. */

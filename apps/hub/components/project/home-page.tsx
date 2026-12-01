@@ -38,6 +38,7 @@ import { LeadsSection } from "./home/leads-section";
 import { McpPromo } from "./home/mcp-promo";
 import { OrdersSection } from "./home/orders-section";
 import { RangeMenu } from "./home/range-menu";
+import { LocalRankSection } from "./home/local-rank-section";
 import { ReviewsSection } from "./home/reviews-section";
 import { useHomeRange } from "./home/use-home-range";
 import { LinkNetlifyDialog } from "./link-netlify-dialog";
@@ -75,6 +76,10 @@ export function HomePage() {
   );
   const sites = useQuery(
     trpc.websites.getMine.queryOptions(undefined, { enabled: !!websiteUrl })
+  );
+  // Local Rank is a core page: its Home section shows once a grid is set up.
+  const localRank = useQuery(
+    trpc.localRank.get.queryOptions({ projectId }, { retry: false, staleTime: 5 * 60_000 })
   );
   const site = sites.data?.find(
     (s) =>
@@ -183,8 +188,9 @@ export function HomePage() {
   const deliveryApps = installedDeliveryApps(installed);
   const showLeads = has("leads") && agency != null;
   const showReviews = has("google-reviews");
+  const showLocalRank = Boolean(localRank.data?.config);
   const hasDashboard =
-    showLeads || has("analytics") || deliveryApps.length > 0 || showReviews;
+    showLeads || has("analytics") || deliveryApps.length > 0 || showReviews || showLocalRank;
   const allDone = items.every((i) => i.state === "done");
 
   const recommended = APPS.filter((a) => !installed.includes(a.id));
@@ -343,6 +349,7 @@ export function HomePage() {
             />
           )}
           {showReviews && <ReviewsSection projectId={projectId} />}
+          {showLocalRank && <LocalRankSection projectId={projectId} />}
         </div>
       )}
 

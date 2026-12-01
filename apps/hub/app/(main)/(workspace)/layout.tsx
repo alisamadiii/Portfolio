@@ -9,10 +9,11 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
   const pathname = usePathname() ?? "";
   // Dashboards (Home, Orders) and the Business info steps use the full width.
   const wide = pathname === "/" || pathname === "/orders" || pathname.includes("/business-info/");
-  // Edge to edge, scrolling inside: the Source Code browser and a client
-  // website preview.
+  // Edge to edge, scrolling inside: the Source Code browser, a client
+  // website preview and the Local Rank map.
   const bleed =
     pathname.endsWith("/source-code") ||
+    pathname === "/local-rank" ||
     /^\/client-websites\/[^/]+/.test(pathname);
   return (
     <WorkspaceShell wide={wide} bleed={bleed}>

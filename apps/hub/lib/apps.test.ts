@@ -256,7 +256,8 @@ describe("Site Monitor in the core nav (2026-11-20)", () => {
 // hub_project.apps; the registry must not know them so the sidebar, the Apps
 // page and useInstalledApps drop them instead of crashing.
 describe("removed apps (2026-11-28)", () => {
-  it.each(["gcal", "newsletter", "feedback", "automations"])("%s is gone from the registry", (id) => {
+  // 2026-11-30: Local Rank became the core "seo" page (path /local-rank).
+  it.each(["gcal", "newsletter", "feedback", "automations", "local-rank"])("%s is gone from the registry", (id) => {
     expect(appById(id)).toBeUndefined();
     expect((APP_IDS as readonly string[]).includes(id)).toBe(false);
     expect(projectCoreNav({ netlify: false, members: false }).find((i) => i.id === id)).toBeUndefined();
@@ -274,5 +275,13 @@ describe("isNewNav (sidebar New badge, 2026-11-28)", () => {
     expect(isNewNav(undefined, now)).toBe(false);
     expect(isNewNav("not-a-date", now)).toBe(false);
     expect(isNewNav("2026-12-30", now)).toBe(false);
+  });
+});
+
+describe("Local Rank core page (2026-11-30)", () => {
+  it("replaces the SEO entry: same id, new label and path", () => {
+    const item = projectCoreNav({ netlify: false, members: false }).find((i) => i.id === "seo")!;
+    expect(item.label).toBe("Local Rank");
+    expect(item.path).toBe("local-rank");
   });
 });

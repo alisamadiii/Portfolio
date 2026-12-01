@@ -554,6 +554,13 @@
       "when": 1795871499754,
       "tag": "0078_optimal_electro",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796063983701,
+      "tag": "0079_small_omega_red",
+      "breakpoints": true
     }
   ]
 }
