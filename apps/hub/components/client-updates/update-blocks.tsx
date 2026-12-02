@@ -245,7 +245,7 @@ function Control({ block, value, onChange, disabled }: QuestionProps) {
             <tbody>
               {block.rows.map((row) => (
                 <tr key={row} className="border-t border-divider">
-                  <td className="px-3.5 py-2 font-medium text-ink">{row}</td>
+                  <td className="px-3.5 py-2 font-medium text-ink"><RichText text={row} /></td>
                   {block.columns.map((col) => (
                     <td key={col} className="px-2 py-2">
                       <Input

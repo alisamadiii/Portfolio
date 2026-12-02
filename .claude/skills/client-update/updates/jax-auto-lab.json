@@ -1,0 +1,397 @@
+{
+  "title": "Questions to move you up on Google",
+  "intro": "Hi Derek and Josh,\n\nWe just finished a full Google check of the website and your Google listing. The site is in good shape. These answers are what will move you up on Google Maps and in search. Everything we put on the site has to be true, so we only use what you tell us here.\n\n**How to answer:** type your answers here, or send us a voice memo that says which question you're answering. Skip anything you're not sure about. Photos can go in a shared folder or a text.\n\n**Most important first:** the quick facts in step 1 and the Google Profile steps in step 7. Those make the biggest difference.",
+  "sections": [
+    {
+      "id": "quick_facts",
+      "title": "Quick facts",
+      "urgent": true,
+      "why": "These go in the website FAQ and on Google. People ask Google these questions all the time.",
+      "blocks": [
+        {
+          "type": "textarea",
+          "id": "walk_ins",
+          "label": "**Walk-ins.** Can people just show up, or is it appointment only?",
+          "hint": "If walk-ins are OK, are there better times of day?"
+        },
+        {
+          "type": "text",
+          "id": "oil_change_time",
+          "label": "**Oil change time.** How long does a normal oil change take while someone waits?"
+        },
+        {
+          "type": "textarea",
+          "id": "warranty",
+          "label": "**Warranty.** Do you give a warranty on parts and labor?",
+          "hint": "If yes, the exact terms (for example \"12 months / 12,000 miles\"). If it depends on the job or the part, say so. \"No warranty\" is a fine answer too."
+        },
+        {
+          "type": "text",
+          "id": "opening_date",
+          "label": "**Opening date.** The exact day the shop opened (month, day, 2025).",
+          "hint": "Why: Google shows \"X years in business\" next to every shop except yours, because this date isn't set on your Google Profile.",
+          "placeholder": "Month day, 2025"
+        },
+        {
+          "type": "choice",
+          "id": "hours",
+          "label": "**Hours.** Still Monday–Friday 7 AM–5 PM, closed weekends?",
+          "hint": "If anything changed, or you have Saturday hours, pick Other and write them.",
+          "options": ["Yes, still the same"],
+          "other": true
+        },
+        {
+          "type": "checklist",
+          "id": "holidays_closed",
+          "label": "Which holidays are you closed?",
+          "options": ["Dec 24", "Dec 25", "Dec 31", "Jan 1"]
+        },
+        {
+          "type": "choice",
+          "id": "same_day",
+          "label": "**Getting the car to you.** Do you do same-day work?",
+          "options": ["Yes", "No", "Depends on the job"]
+        },
+        {
+          "type": "choice",
+          "id": "key_drop",
+          "label": "Can people drop a car off before opening or after closing (key drop box)?",
+          "options": ["Yes", "No"]
+        },
+        {
+          "type": "text",
+          "id": "tow_company",
+          "label": "Is there a tow company you send people to?"
+        },
+        {
+          "type": "textarea",
+          "id": "prices",
+          "label": "**Prices (optional).** Is diagnostics free, or is there a fee? Are there \"starting at\" prices you're OK showing on the site (brake pads, oil change, diagnostics)?",
+          "hint": "It's fine to say no. We won't publish any price you haven't approved."
+        }
+      ]
+    },
+    {
+      "id": "about_you",
+      "title": "About you two",
+      "why": "People choose a mechanic they trust. Right now the About page only says your first names.",
+      "blocks": [
+        {
+          "type": "note",
+          "text": "For each of you: how many years you've worked on cars, where you worked or trained before (dealer, other shops, the military, school), any certifications like ASE (only ones you actually hold), what you're each best at (diagnostics, European cars, off-road builds…), and whether we can show your last names."
+        },
+        {
+          "type": "textarea",
+          "id": "background_derek",
+          "label": "Derek's background"
+        },
+        {
+          "type": "textarea",
+          "id": "background_josh",
+          "label": "Josh's background"
+        },
+        {
+          "type": "textarea",
+          "id": "why_opened",
+          "label": "**Why you opened the shop,** in a sentence or two, in your own words."
+        }
+      ]
+    },
+    {
+      "id": "real_jobs",
+      "title": "Real jobs",
+      "why": "Google ranks pages that show real experience. This is what makes the service pages stronger.",
+      "blocks": [
+        {
+          "type": "note",
+          "text": "For each service, give us **one recent real job**: the vehicle, what was wrong, and what you did. One or two sentences is enough. Tell us if we can use a photo of it (no license plates needed)."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "text": "Example: \"2016 Honda Accord, grinding when braking. Front pads were down to metal and had scored the rotors. Replaced pads and rotors and flushed the brake fluid.\""
+        },
+        {
+          "type": "grid",
+          "id": "real_jobs",
+          "label": "One real job per service",
+          "rows": [
+            "Diagnostics / check engine light",
+            "Heat & A/C",
+            "Brakes",
+            "Electrical",
+            "European vehicles",
+            "Engine repair",
+            "Steering & suspension",
+            "Oil changes & maintenance",
+            "Transmission",
+            "Wheel alignment & tires",
+            "Truck & SUV upgrades",
+            "SxS / ATV / UTV builds",
+            "Lighting & audio"
+          ],
+          "columns": ["Real job (vehicle, problem, what you did)", "Photo OK?"]
+        },
+        {
+          "type": "checklist",
+          "id": "european_makes",
+          "label": "**European cars.** The site only names Audi and Mercedes. Which other makes do you work on?",
+          "options": ["BMW", "VW", "Porsche", "Mini", "Volvo", "Land Rover"]
+        },
+        {
+          "type": "text",
+          "id": "european_makes_other",
+          "label": "Any other European makes?"
+        },
+        {
+          "type": "checklist",
+          "id": "build_words",
+          "label": "**Custom builds.** What words do your build customers use?",
+          "options": ["UTV", "Side by side", "RZR build", "Lift kit", "Off-road build"]
+        },
+        {
+          "type": "checklist",
+          "id": "build_brands",
+          "label": "Which brands do you build?",
+          "options": ["Polaris", "Can-Am", "Honda", "Kawasaki", "CFMOTO"]
+        },
+        {
+          "type": "text",
+          "id": "build_brands_other",
+          "label": "Any other brands?"
+        },
+        {
+          "type": "textarea",
+          "id": "recent_builds",
+          "label": "2–3 recent builds, with a line about what you did on each.",
+          "hint": "Send the photos in a shared folder or a text."
+        }
+      ]
+    },
+    {
+      "id": "directions",
+      "title": "Directions and the area",
+      "blocks": [
+        {
+          "type": "textarea",
+          "id": "directions",
+          "label": "**How do people find you?** Which road do they turn off? What's nearby (a store, restaurant or gas station everyone knows)?"
+        },
+        {
+          "type": "text",
+          "id": "closest_exit",
+          "label": "Which I-95 or I-295 exit is closest?"
+        },
+        {
+          "type": "choice",
+          "id": "turn_in",
+          "label": "Is the turn-in off Baymeadows Rd or Southside Blvd?",
+          "options": ["Baymeadows Rd", "Southside Blvd"],
+          "other": true
+        },
+        {
+          "type": "checklist",
+          "id": "neighborhoods",
+          "label": "**Which neighborhoods** do most of your customers come from?",
+          "options": ["Southside", "Baymeadows", "Deerwood", "Tinseltown", "Mandarin", "Arlington", "Beaches"]
+        },
+        {
+          "type": "text",
+          "id": "neighborhoods_other",
+          "label": "Any other areas?"
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "title": "The online store",
+      "why": "Google can show your parts in its free Shopping listings, but it needs clear return and shipping terms. The current Shopify policies are general templates (they don't say how many days for returns, for example).",
+      "blocks": [
+        {
+          "type": "text",
+          "id": "return_days",
+          "label": "**Returns.** How many days does a customer have to return a part?"
+        },
+        {
+          "type": "choice",
+          "id": "return_shipping_payer",
+          "label": "Who pays the return shipping?",
+          "options": ["The customer", "We do"],
+          "other": true
+        },
+        {
+          "type": "choice",
+          "id": "return_method",
+          "label": "Can they return by mail, in the shop, or both?",
+          "options": ["By mail", "In the shop", "Both"]
+        },
+        {
+          "type": "text",
+          "id": "restocking_fee",
+          "label": "Any restocking fee?"
+        },
+        {
+          "type": "textarea",
+          "id": "no_return_parts",
+          "label": "Any parts you never take back (electrical, special order, installed)?"
+        },
+        {
+          "type": "text",
+          "id": "carriers",
+          "label": "**Shipping.** Which carriers?"
+        },
+        {
+          "type": "choice",
+          "id": "shipping_pricing",
+          "label": "How do you charge for shipping?",
+          "options": ["Flat price", "Free over a certain amount", "Calculated at checkout"],
+          "other": true
+        },
+        {
+          "type": "text",
+          "id": "handling_days",
+          "label": "How many business days to pack an order?"
+        },
+        {
+          "type": "text",
+          "id": "transit_days",
+          "label": "About how many days in transit?"
+        },
+        {
+          "type": "choice",
+          "id": "us_only",
+          "label": "US only?",
+          "options": ["Yes, US only", "No"],
+          "other": true
+        },
+        {
+          "type": "choice",
+          "id": "skus",
+          "label": "**Part numbers.** Are the SKUs on your parts the manufacturer's part numbers (e.g. the SuperATV or Rough Country number)?",
+          "options": ["Yes", "No", "Some of them"]
+        },
+        {
+          "type": "grid",
+          "id": "merch",
+          "label": "**Shirts, hats, hoodies, tumbler.** Right now those pages only have one line of text.",
+          "rows": ["Shirts", "Hats", "Hoodies", "Tumbler"],
+          "columns": ["Material", "Sizes", "Colors", "Fit"]
+        }
+      ]
+    },
+    {
+      "id": "address",
+      "title": "The address",
+      "why": "If they were you, their old reviews might be merged into your profile. If not, we report them as closed so Google doesn't mix them up with you.",
+      "blocks": [
+        {
+          "type": "note",
+          "text": "Online directories list two other businesses at **8802 Corporate Square Ct #205**: \"Euro Shop Service\" and \"JJs Custom Import Repair Inc\"."
+        },
+        {
+          "type": "choice",
+          "id": "old_listings",
+          "label": "Were those you (an old name), or the shop that was there before?",
+          "options": ["That was us (an old name)", "The shop that was there before", "Not sure"],
+          "other": true
+        }
+      ]
+    },
+    {
+      "id": "gbp",
+      "title": "Google Business Profile",
+      "urgent": true,
+      "why": "You manage it, so these steps are yours. About 30 minutes, and they make the biggest difference on Google Maps.",
+      "blocks": [
+        {
+          "type": "note",
+          "text": "Open business.google.com (or search \"Jax Auto Lab\" on Google while logged in and click **Edit profile**)."
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "**Opening date.** Edit profile → About → **Opening date** → the date from the quick facts step.",
+            "**Categories.** Edit profile → Business category. Primary category: **Auto repair shop**. Add these only if you really do the work: **Brake shop**, **Wheel alignment service**, **Car air conditioning repair service**, **Auto electrical service**, **Oil change service**, **Auto tune up service**. If you list off-road / UTV work, also consider **Off-road vehicle repair** or **Four-wheel drive repair** if Google offers them. **Please send us a screenshot of your categories before and after.**",
+            "**Description.** Edit profile → Description. You can paste our suggestion below, change it, or write your own. If you use a different description, tell us below so we can match the website.",
+            "**Services.** Edit profile → Services → add each one: Diagnostics, Heat & A/C, Brakes, Electrical, European Vehicles, Engine Repair, Steering & Suspension, Oil Changes, Transmission, Wheel Alignment & Tires, Truck & SUV Upgrades, SxS / ATV / UTV Builds, Lighting & Audio.",
+            "**Website link.** Edit profile → Contact → Website → paste exactly the link below. This lets us see in Google Analytics how many visits come from your Google listing.",
+            "**Holiday hours.** Edit profile → Hours → **Special hours** → add every holiday you're closed.",
+            "**Every week:** add one **Update** post (a job you finished, with a photo) and a few photos from the shop floor. Google rewards profiles that stay active.",
+            "**Reviews:** at pickup, ask happy customers for a review and text them your review link (below). It helps when they say what you fixed (\"brakes\", \"A/C\"). Don't offer discounts or rewards for reviews, and don't write the words for them: both are against Google's rules and can get reviews removed. Reply to every review, good or bad."
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "text": "**Suggested description (optional):**\nJax Auto Lab & Repair Shop is an independent auto repair shop on Jacksonville's Southside, near Baymeadows, owned and run by Derek and Josh. We handle diagnostics and check engine lights, brakes, oil changes and maintenance, A/C and heating, electrical, steering and suspension, wheel alignment, engine and transmission work, and European cars. We also build: lifted trucks and SUVs, lighting and audio, and custom side-by-side, ATV and UTV builds. Clear answers, fair prices and no upselling. Book online or call us."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "text": "**Website link to paste exactly:**\nhttps://www.jaxautorepairlab.com/?utm_source=google&utm_medium=organic&utm_campaign=gbp\n\n**Your review link:**\nhttps://g.page/r/CVN-PtnJ9D68EAE/review"
+        },
+        {
+          "type": "checklist",
+          "id": "gbp_steps_done",
+          "label": "Which steps are done?",
+          "options": [
+            "Opening date",
+            "Categories (screenshots sent)",
+            "Description",
+            "Services",
+            "Website link",
+            "Holiday hours",
+            "Weekly update posts started",
+            "Asking for reviews at pickup"
+          ]
+        },
+        {
+          "type": "textarea",
+          "id": "description_changes",
+          "label": "Did you use a different description?",
+          "hint": "If you changed ours or wrote your own, paste it here so we can update the website to match. Leave empty if you used ours as is."
+        }
+      ]
+    },
+    {
+      "id": "listings",
+      "title": "Other listings",
+      "why": "Google trusts a business more when the same name, address and phone appear on other big sites. Claim them once, about 1 hour total.",
+      "blocks": [
+        {
+          "type": "note",
+          "text": "Here are the details we use on your website. Each listing is yours: write your own description, add photos, services, anything you like. Just make sure the **name, address, phone and website** match these values, so Google can tell every listing is the same shop:"
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "text": "Jax Auto Lab & Repair Shop\n8802 Corporate Square Ct #205\nJacksonville, FL 32216\n(904) 993-6224\nhttps://www.jaxautorepairlab.com"
+        },
+        {
+          "type": "grid",
+          "id": "listings",
+          "label": "Claim each listing, then send us its link",
+          "hint": "When a listing is live, paste its link here. We add it to the website so Google connects them to you.",
+          "rows": [
+            "Apple Maps: businessconnect.apple.com",
+            "Bing Places: bingplaces.com (choose \"Import from Google\", 5 min)",
+            "Yelp: biz.yelp.com",
+            "Nextdoor: business.nextdoor.com",
+            "BBB: bbb.org → \"Get listed\"",
+            "RepairPal: repairpal.com/shops (apply)",
+            "Mechanic Advisor: mechanicadvisor.com (claim, and report the two old #205 listings)",
+            "CARFAX Service: carfax.com/service (shop sign-up)",
+            "Facebook: Settings → page name → Jax Auto Lab & Repair Shop (it now says only \"Jax Auto Lab\")",
+            "YouTube / TikTok (optional): short videos of builds and repairs"
+          ],
+          "columns": ["Done?", "Profile link"]
+        },
+        {
+          "type": "note",
+          "text": "Thanks! Once we have these answers we'll update the website: the FAQ, About page, service pages, directions and store details. Then we'll re-check your Google ranking in about 30 days."
+        }
+      ]
+    }
+  ]
+}

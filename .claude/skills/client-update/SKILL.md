@@ -70,3 +70,4 @@ Questions (client answers):
 - Horizontal rules, the H1 title, and "write your answers under each question" style instructions are dropped (the UI handles that). The H1 becomes `title` (shortened, no client name needed since it lives in their project).
 - No em dashes (—) in any text: use a colon, comma or period. En dashes in time ranges (5 AM – 2 PM) are fine.
 - Plain, warm, client-facing language. No jargon the MD didn't already use.
+- **The client owns their profiles (Google, Yelp, Facebook…): suggest, never order.** Copy we wrote for them (a description, a bio) is "Suggested (optional)": they can use it, edit it, or write their own, and a follow-up question asks them to paste what they used so we can match the website. For NAP details, don't say "use exactly this, letter for letter"; say they can write anything on the listing, but the **name, address, phone and website** must match what's on the website.
