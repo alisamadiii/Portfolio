@@ -31,7 +31,7 @@ export function WorkspaceShell({
   // the server, so the label waits for mount to avoid a hydration mismatch.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const { installed, netlify } = useInstalledApps(projectId);
+  const { installed } = useInstalledApps(projectId);
   const trpc = useTRPC();
   const sourceCode = useQuery(
     trpc.project.sourceCode.queryOptions({ projectId }, { enabled: Boolean(projectId && project?.ownerOrAdmin), staleTime: 60_000 })
@@ -52,7 +52,6 @@ export function WorkspaceShell({
         <WorkspaceSidebar
           hasProject={Boolean(projectId)}
           installed={installed}
-          netlify={netlify}
           orders={hasDeliveryApp(installed)}
           showSettings={project?.role == null || project.role === "full-access"}
           showProjectSettings={project?.ownerOrAdmin ?? false}

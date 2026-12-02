@@ -4,13 +4,13 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@workspace/drizzle/index";
 import { hubProject, projectOffers } from "@workspace/drizzle/schema";
 
-import { getImport, pushBackup } from "./content-pilot";
-
-// Upload projects' source lives in a private GitHub org. The hub owns the
-// repos (creates, links, archives); content-pilot only pushes main to the
-// repo the hub names on publish/replace (pilot src/worker/backup.ts).
+// Agency-hosted projects (every upload) live in a private repo in
+// GITHUB_BACKUP_ORG, linked to a Vercel project (see ensureHosted). The hub
+// owns the repos (creates, archives); content-pilot clones and pushes them
+// with the GitHub App installation token like any GitHub project.
 // GITHUB_BACKUP_TOKEN: fine-grained PAT on the org, Administration RW +
-// Contents R. Pilot's own token only needs Contents RW.
+// Contents R (the App has no Administration permission, so it can't create
+// repos).
 export const isBackupConfigured = () =>
   Boolean(process.env.GITHUB_BACKUP_ORG && process.env.GITHUB_BACKUP_TOKEN);
 
@@ -86,32 +86,18 @@ export async function hasWebsiteSetup(projectId: string): Promise<boolean> {
   return Boolean(row);
 }
 
-/**
- * The project's backup repo, or null when none is linked. The GitHub id is
- * stored on hub_project; when it's missing, the repo pilot last pushed to
- * (older projects, from before the hub owned repos) is adopted and saved.
- */
+/** The project's agency-org repo, or null when none is linked. */
 export async function linkedBackupRepo(projectId: string): Promise<BackupRepo | null> {
-  const { org, token } = config();
+  const { token } = config();
   const [project] = await db
     .select({ backupRepoId: hubProject.backupRepoId })
     .from(hubProject)
     .where(eq(hubProject.id, projectId))
     .limit(1);
 
-  if (project?.backupRepoId) {
-    const repo = await githubJson<GithubRepo>(`/repositories/${project.backupRepoId}`, token);
-    return repo ? toBackupRepo(repo) : null;
-  }
-
-  const backup = await getImport(projectId)
-    .then((s) => s.backup)
-    .catch(() => null);
-  if (!backup?.repo) return null;
-  const repo = await githubJson<GithubRepo>(`/repos/${org}/${backup.repo}`, token);
-  if (!repo) return null;
-  await db.update(hubProject).set({ backupRepoId: repo.id }).where(eq(hubProject.id, projectId));
-  return toBackupRepo(repo);
+  if (!project?.backupRepoId) return null;
+  const repo = await githubJson<GithubRepo>(`/repositories/${project.backupRepoId}`, token);
+  return repo ? toBackupRepo(repo) : null;
 }
 
 export type BackupHead = {
@@ -132,7 +118,7 @@ type GithubCommit = {
 };
 
 /**
- * The backup repo plus its latest commit on the default branch ("GitHub"
+ * The agency-org repo plus its latest commit on the default branch ("GitHub"
  * dialog on the project home). `head` is null for a repo nothing was pushed
  * to yet; the whole thing is null when no repo is linked.
  */
@@ -168,44 +154,6 @@ export async function backupRepoInfo(projectId: string): Promise<{
   return { repo: { ...linked, fullName: `${org}/${linked.name}`, defaultBranch }, head };
 }
 
-/** Every repo in the backup org, most recently pushed first (admin linking). */
-export async function listBackupRepos(): Promise<BackupRepo[]> {
-  const { org, token } = config();
-  const repos: GithubRepo[] = [];
-  for (let page = 1; page <= 10; page++) {
-    const batch = await githubJson<GithubRepo[]>(
-      `/orgs/${org}/repos?type=all&sort=pushed&per_page=100&page=${page}`,
-      token
-    );
-    if (!batch?.length) break;
-    repos.push(...batch);
-    if (batch.length < 100) break;
-  }
-  return repos.map(toBackupRepo);
-}
-
-/** Links a backup-org repo to the project. Only repos in the backup org. */
-export async function linkBackupRepo(
-  projectId: string,
-  repoId: number
-): Promise<BackupRepo & { pushed: boolean }> {
-  const { org, token } = config();
-  const repo = await githubJson<GithubRepo>(`/repositories/${repoId}`, token);
-  if (!repo || repo.owner.login.toLowerCase() !== org.toLowerCase()) {
-    throw new TRPCError({ code: "NOT_FOUND", message: "That repository isn't in the backup organization." });
-  }
-  await db.update(hubProject).set({ backupRepoId: repo.id }).where(eq(hubProject.id, projectId));
-  // Push the current main there now, so the download is never stale.
-  const pushed = await pushBackup(projectId, repo.name).then(
-    () => true,
-    (error) => {
-      console.error("[backup] push after link failed", error);
-      return false;
-    }
-  );
-  return { ...toBackupRepo(repo), pushed };
-}
-
 /** Repo-safe slug + the project id prefix: `acme-plumbing-1a2b3c4d`. */
 const backupRepoName = (nameHint: string, projectId: string) => {
   const slug = nameHint
@@ -219,14 +167,14 @@ const backupRepoName = (nameHint: string, projectId: string) => {
 };
 
 /**
- * The project's backup repo, linking or creating one when needed: the linked
- * repo, else the one pilot already pushed to, else a new private repo in the
- * org. The repo description is the project id, so a retry after a crash
- * between "created" and "saved" adopts its own repo instead of duplicating.
+ * The project's agency-org repo, creating a private one when none is linked.
+ * The repo description is the project id, so a retry after a crash between
+ * "created" and "saved" adopts its own repo instead of duplicating (old
+ * backup repos are adopted the same way).
  */
-async function ensureBackupRepo(projectId: string): Promise<BackupRepo> {
+export async function ensureOrgRepo(projectId: string): Promise<BackupRepo & { org: string }> {
   const linked = await linkedBackupRepo(projectId);
-  if (linked) return linked;
+  if (linked) return { ...linked, org: config().org };
 
   const { org, token } = config();
   const [project] = await db
@@ -261,34 +209,13 @@ async function ensureBackupRepo(projectId: string): Promise<BackupRepo> {
     }
     if (repo) {
       await db.update(hubProject).set({ backupRepoId: repo.id }).where(eq(hubProject.id, projectId));
-      return toBackupRepo(repo);
+      return { ...toBackupRepo(repo), org };
     }
   }
-  throw new TRPCError({ code: "CONFLICT", message: "Could not find a free repo name in the backup org." });
+  throw new TRPCError({ code: "CONFLICT", message: "Could not find a free repo name in the agency org." });
 }
 
-/**
- * Publish: the repo name pilot should push main to, or null (backups off or
- * GitHub failing). Never throws: a backup problem must not block a publish.
- */
-export async function backupRepoForPublish(projectId: string): Promise<string | null> {
-  if (!isBackupConfigured()) return null;
-  try {
-    return (await ensureBackupRepo(projectId)).name;
-  } catch (error) {
-    console.error("[backup] resolve repo for publish failed", error);
-    return null;
-  }
-}
-
-/** Replace source: push the new main now. Best effort, never throws. */
-export async function backupNow(projectId: string): Promise<void> {
-  const repo = await backupRepoForPublish(projectId);
-  if (!repo) return;
-  await pushBackup(projectId, repo).catch((error) => console.error("[backup] push failed", error));
-}
-
-/** Project deleted: archive (never delete) its backup repo. Best effort. */
+/** Project deleted: archive (never delete) its agency-org repo. Best effort. */
 export async function archiveBackupRepo(projectId: string): Promise<void> {
   if (!isBackupConfigured()) return;
   try {
@@ -330,7 +257,7 @@ export async function sourceCodeZipUrl(projectId: string): Promise<string> {
 
 export type SourceTreeEntry = { path: string; type: "blob" | "tree"; sha: string; size: number | null };
 
-/** Every file and folder in the backup repo's default branch (code browser). */
+/** Every file and folder in the repo's default branch (code browser). */
 export async function sourceTree(projectId: string): Promise<{ entries: SourceTreeEntry[]; truncated: boolean }> {
   const { token } = config();
   const repo = await linkedBackupRepo(projectId);
@@ -372,7 +299,7 @@ export type SourceFile =
   | { kind: "too-large"; size: number };
 
 /**
- * One file of the backup repo, by blob sha. The lookup is scoped to the
+ * One file of the agency-org repo, by blob sha. The lookup is scoped to the
  * project's own repo id, so a sha from another repo can't be read.
  */
 export async function sourceFile(projectId: string, sha: string, path: string): Promise<SourceFile> {

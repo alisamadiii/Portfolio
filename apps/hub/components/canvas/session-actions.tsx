@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRepo } from "@/hooks/use-repo";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import {
@@ -19,11 +19,6 @@ import { Button } from "@workspace/ui/components/button";
 
 import { useTRPC } from "@workspace/trpc/client";
 
-import {
-  NETLIFY_CONNECTED_PARAM,
-  NetlifyConnectDialog,
-} from "@/components/netlify/netlify-connect-dialog";
-
 import { roleAtLeast } from "@/lib/authz-shared";
 import { handleCmsError } from "@/lib/trpc-errors";
 import {
@@ -37,7 +32,8 @@ import { Loader2, UploadCloud } from "@/components/icon";
 
 /**
  * Header Publish / Discard / Restart for the live AI session (moved out of
- * the chat panel). Publish squash-merges the preview branch onto the site;
+ * the chat panel). Publish squash-merges the preview branch onto the
+ * repo's default branch and pushes it; the site's host deploys from GitHub;
  * Discard resets the preview back to the live production site (throwing away
  * this session's changes + chat) while keeping the session open. Restart does
  * the same, stops the AI and restarts the dev server too.
@@ -63,22 +59,14 @@ export function SessionActions() {
         noteSessionEnded(result.merged ? "published" : "closed");
         invalidateSession();
         if (source === "upload") {
-          // The first deploy creates the Netlify site: refresh the sidebar.
+          // A leftover upload was just moved to its GitHub repo + Vercel.
           void queryClient.invalidateQueries({
             queryKey: trpc.cms.repos.listMine.queryKey(),
           });
-          if (result.netlify === "deploying") {
-            toast.success("Published. Deploying to Netlify…");
-          } else {
-            toast.success("Published.", {
-              description: "The Netlify deploy didn't start. Try Redeploy on the Netlify page.",
-            });
-          }
-          return;
         }
         toast.success(
           result.merged
-            ? "Published! Changes pushed to GitHub."
+            ? "Published! Saved to GitHub, your site is deploying now."
             : "Nothing to publish. Session closed."
         );
       },
@@ -120,35 +108,6 @@ export function SessionActions() {
   const busy = transcriptBusy(transcriptQuery.data);
 
   const [confirmPublish, setConfirmPublish] = useState(false);
-  const [connectOpen, setConnectOpen] = useState(false);
-  // Upload projects deploy to Netlify: where, and whether the caller can.
-  const netlifyTarget = useQuery(
-    trpc.netlify.target.queryOptions(
-      { projectId },
-      { enabled: source === "upload" && canPublish }
-    )
-  );
-  const startPublish = async () => {
-    if (source !== "upload") {
-      setConfirmPublish(true);
-      return;
-    }
-    const target = (await netlifyTarget.refetch()).data;
-    if (target?.action === "needs_netlify") setConnectOpen(true);
-    else setConfirmPublish(true);
-  };
-
-  // Back from the Netlify OAuth link: drop the marker and resume publishing.
-  useEffect(() => {
-    if (source !== "upload" || !canPublish || !session) return;
-    const url = new URL(window.location.href);
-    if (url.searchParams.get(NETLIFY_CONNECTED_PARAM) !== "connected") return;
-    url.searchParams.delete(NETLIFY_CONNECTED_PARAM);
-    window.history.replaceState(null, "", url.toString());
-    void startPublish();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, canPublish, session?.id]);
-
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
 
@@ -202,7 +161,7 @@ export function SessionActions() {
             publishMutation.isPending ||
             (session.status !== "ready" && session.status !== "paused")
           }
-          onClick={() => void startPublish()}
+          onClick={() => setConfirmPublish(true)}
         >
           {publishMutation.isPending ? (
             <Loader2 className="size-4 animate-spin" />
@@ -218,20 +177,10 @@ export function SessionActions() {
           <AlertDialogHeader>
             <AlertDialogTitle>Publish these changes?</AlertDialogTitle>
             <AlertDialogDescription>
-              {netlifyTarget.data?.siteUrl
-                ? `Everything you see in the preview goes live on ${netlifyTarget.data.siteUrl.replace(/^https?:\/\//, "")}.`
-                : "Everything you see in the preview goes live on your website."}
+              Everything you see in the preview is saved to GitHub and goes
+              live on your website.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          {source === "upload" && netlifyTarget.data && (
-            <p className="text-sm text-muted-foreground">
-              {netlifyTarget.data.siteUrl
-                ? "Deploys to the project's Netlify site."
-                : netlifyTarget.data.host === "agency"
-                  ? "Your website will be created on the agency Netlify account."
-                  : "Your website will be created on the project owner's Netlify account."}
-            </p>
-          )}
           <AlertDialogFooter>
             <AlertDialogCancel>Keep editing</AlertDialogCancel>
             <AlertDialogAction
@@ -247,8 +196,6 @@ export function SessionActions() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      <NetlifyConnectDialog open={connectOpen} onClose={() => setConnectOpen(false)} />
 
       <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
         <AlertDialogContent>

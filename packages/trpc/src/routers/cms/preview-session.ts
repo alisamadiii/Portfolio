@@ -456,7 +456,7 @@ export const previewSessionRouter = createTRPCRouter({
   /**
    * Publishes the session: content-pilot squashes its branch (preview/<id> or
    * a named branch) into the default branch locally as ONE commit authored by
-   * the project owner (so git-contributor licensing like Netlify's sees a
+   * the project owner (so git-contributor checks like Vercel's see a
    * known collaborator on the deployed branch), pushes, and the hub then
    * deletes the branch and ends the session. On a conflict nothing is lost —
    * the branch and session stay intact.

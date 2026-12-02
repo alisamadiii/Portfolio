@@ -13,7 +13,7 @@ describe("connectErrorURL", () => {
 
 describe("connectErrorMessage", () => {
   it("explains known Better Auth codes", () => {
-    expect(connectErrorMessage("Netlify", "access_denied")).toBe("Connecting Netlify was cancelled.");
+    expect(connectErrorMessage("Resend", "access_denied")).toBe("Connecting Resend was cancelled.");
     expect(connectErrorMessage("Resend", "account_already_linked_to_different_user")).toMatch(
       /already linked to another Client Hub user/
     );

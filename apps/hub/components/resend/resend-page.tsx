@@ -258,10 +258,7 @@ export function ResendPage() {
         <DomainsCard domains={overview.data.domains} />
       )}
       {fullAccess && (
-        <ApiKeyCard
-          domains={overview.data?.domains ?? []}
-          onNetlify={!!status.data?.onNetlify}
-        />
+        <ApiKeyCard domains={overview.data?.domains ?? []} />
       )}
       <Card>
         <CardHeader title="Recent emails" divided />
@@ -359,7 +356,7 @@ function DomainsCard({ domains }: { domains: Domain[] }) {
   );
 }
 
-function ApiKeyCard({ domains, onNetlify }: { domains: Domain[]; onNetlify: boolean }) {
+function ApiKeyCard({ domains }: { domains: Domain[] }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const projectId = useProjectId();
@@ -379,8 +376,7 @@ function ApiKeyCard({ domains, onNetlify }: { domains: Domain[]; onNetlify: bool
   const [domainId, setDomainId] = useState("");
   const [key, setKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [savedToNetlify, setSavedToNetlify] = useState(false);
-  const [confirming, setConfirming] = useState<"create" | "netlify" | null>(null);
+  const [confirming, setConfirming] = useState<"create" | null>(null);
 
   const create = useMutation(
     trpc.resend.createApiKey.mutationOptions({
@@ -388,21 +384,10 @@ function ApiKeyCard({ domains, onNetlify }: { domains: Domain[]; onNetlify: bool
         void queryClient.invalidateQueries({ queryKey: keysKey });
         setKey(result.token);
         setCopied(false);
-        setSavedToNetlify(false);
       },
       onError: (error) => toast.error(handleCmsError(error, "Couldn't create the key.")),
     })
   );
-  const push = useMutation(
-    trpc.resend.pushToNetlify.mutationOptions({
-      onSuccess: () => {
-        setSavedToNetlify(true);
-        toast.success("Saved as RESEND_API_KEY on Netlify. It applies on the next publish.");
-      },
-      onError: (error) => toast.error(handleCmsError(error, "Couldn't save it on Netlify.")),
-    })
-  );
-
   const copy = async () => {
     if (!key) return;
     await navigator.clipboard.writeText(key);
@@ -450,16 +435,6 @@ function ApiKeyCard({ domains, onNetlify }: { domains: Domain[]; onNetlify: bool
             >
               {copied ? "Copied" : "Copy"}
             </Button>
-            {onNetlify && (
-              <Button
-                size="sm"
-                variant="dark"
-                disabled={push.isPending || savedToNetlify}
-                onClick={() => setConfirming("netlify")}
-              >
-                {savedToNetlify ? "Saved on Netlify" : "Add to Netlify"}
-              </Button>
-            )}
           </div>
         )}
       </div>
@@ -530,14 +505,6 @@ function ApiKeyCard({ domains, onNetlify }: { domains: Domain[]; onNetlify: bool
         onConfirm={() =>
           create.mutate({ projectId, name: name.trim(), domainId: domainId || undefined })
         }
-      />
-      <ConfirmDialog
-        open={confirming === "netlify"}
-        onOpenChange={(open) => !open && setConfirming(null)}
-        title="Save this key on Netlify?"
-        description="It's saved as RESEND_API_KEY on the website's Netlify site, replacing any existing value. It applies on the next publish."
-        confirmLabel="Save on Netlify"
-        onConfirm={() => key && push.mutate({ projectId, apiKey: key })}
       />
     </Card>
   );

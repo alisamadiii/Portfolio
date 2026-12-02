@@ -322,8 +322,8 @@ const GithubImport = ({ onClose }: { onClose: () => void }) => {
       </div>
 
       <p className="text-muted-foreground mt-4 text-[13px]">
-        Every publish pushes the changes to GitHub and your host (e.g.
-        Netlify) deploys them. It must be an Astro, Vite, or plain HTML site.
+        Every publish pushes the changes to GitHub and your host deploys them.
+        It must be an Astro, Vite, or plain HTML site.
       </p>
       <div className="mt-6 flex items-center justify-between">
         <Button variant="ghost" onClick={() => setRepo(null)}>

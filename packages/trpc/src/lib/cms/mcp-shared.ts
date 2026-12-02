@@ -106,12 +106,10 @@ export const isValidMcpReturnTo = (
   }
 };
 
-export type McpPublishErrorCode =
-  "needs_netlify" | "merge_conflict" | "busy" | "forbidden" | "error";
+export type McpPublishErrorCode = "merge_conflict" | "busy" | "forbidden" | "error";
 
 /** The error text `publishPreviewSession` emits on a 409 merge_conflict from pilot. */
 const MERGE_CONFLICT_PREFIX = "The live site changed while you were editing";
-const NEEDS_NETLIFY_PREFIX = "Connect Netlify";
 
 /**
  * Maps whatever the publish path throws (TRPCError, pilot HttpError, plain
@@ -147,9 +145,7 @@ export const publishErrorToHttp = (
   const message = trpc.message || "Publishing failed.";
   switch (trpc.code) {
     case "PRECONDITION_FAILED":
-      return message.startsWith(NEEDS_NETLIFY_PREFIX)
-        ? { status: 409, body: { error: message, code: "needs_netlify" } }
-        : { status: 412, body: { error: message, code: "error" } };
+      return { status: 412, body: { error: message, code: "error" } };
     case "CONFLICT":
       return message.startsWith(MERGE_CONFLICT_PREFIX)
         ? { status: 409, body: { error: message, code: "merge_conflict" } }

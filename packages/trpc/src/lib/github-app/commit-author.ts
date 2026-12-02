@@ -8,7 +8,7 @@ import { installationForRepo } from "./resolve-installation";
 // ─── Commit attribution ──────────────────────────────────────────
 // Sessions push with the installation token, but the git author is set to the
 // human who installed the app (the project owner) via their GitHub noreply
-// address. Services that license git contributors (Netlify) then see a known
+// address. Services that check git contributors (Vercel) then see a known
 // collaborator instead of our bot; GitHub renders the owner's avatar.
 
 export type CommitAuthor = { name: string; email: string };

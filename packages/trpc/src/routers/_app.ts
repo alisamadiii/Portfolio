@@ -15,7 +15,6 @@ import { integrationsRouter } from "./integrations/index";
 import { leadsRouter } from "./leads";
 import { localRankRouter } from "./local-rank";
 import { mcpRouter } from "./mcp";
-import { netlifyRouter } from "./netlify";
 import { partnersRouter } from "./partners";
 import { paymentsRouter } from "./payments";
 import { plansRouter } from "./plans";
@@ -55,7 +54,6 @@ export const appRouter = createTRPCRouter({
   websites: websitesRouter,
   leads: leadsRouter,
   agency: agencyRouter,
-  netlify: netlifyRouter,
   resend: resendRouter,
   neon: neonRouter,
   wix: wixRouter,

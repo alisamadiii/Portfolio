@@ -24,7 +24,6 @@ export const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events";
 export type IntegrationId =
   | "google-analytics"
   | "google-calendar"
-  | "netlify"
   | "resend";
 
 type IntegrationProvider = {
@@ -38,8 +37,6 @@ type IntegrationProvider = {
 export const INTEGRATIONS: IntegrationProvider[] = [
   { id: "google-analytics", providerId: "google", requiredScope: GA_SCOPE },
   { id: "google-calendar", providerId: "google", requiredScope: CALENDAR_SCOPE },
-  // Deploys upload projects to the user's own Netlify account (lib/netlify).
-  { id: "netlify", providerId: "netlify" },
   // Client's Resend account: domains, recent emails, API keys (lib/resend).
   { id: "resend", providerId: "resend" },
 ];

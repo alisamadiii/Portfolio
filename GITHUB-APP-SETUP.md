@@ -80,7 +80,16 @@ GIT_AUTHOR_EMAIL=<bot user id>+<slug>[bot]@users.noreply.github.com
 
 The app credentials are mandatory in both services — ALL GitHub access (reads, commits, pushes, repo listing) runs on installation tokens. `GITHUB_PAT` and `AGENCY_GITHUB_LOGIN` no longer exist; a project whose repo has no installation shows the install overlay until its owner installs the app.
 
-Note: `GIT_AUTHOR_*` is only the fallback identity. Sessions commit as the human who installed the app (their GitHub noreply address), which keeps Netlify-style git-contributor licensing happy.
+Note: `GIT_AUTHOR_*` is only the fallback identity. Sessions commit as the human who installed the app (their GitHub noreply address), which keeps git-contributor checks happy (Vercel only deploys commits whose author is on the team).
+
+## Agency hosting (uploads → `GITHUB_BACKUP_ORG` + Vercel)
+
+Every uploaded project (drag-drop folder/zip, client-websites Import, agency starter site) gets a private repo in `GITHUB_BACKUP_ORG` (`ali-web-agency`) and a Vercel project linked to it (`ensureHosted`, `packages/trpc/src/lib/cms/hosted-project.ts`). After that it is a normal GitHub project: Publish squashes into `main` and pushes, Vercel deploys the push. Requirements:
+
+- The app is installed on the org with **All repositories** (new repos are covered automatically). Install it as a GitHub user who is a member of the Vercel team: that user becomes the commit author on every publish.
+- The Vercel GitHub integration has access to the org.
+- api env: `GITHUB_BACKUP_ORG`, `GITHUB_BACKUP_TOKEN` (fine-grained PAT, Administration RW + Contents R: creates/archives repos only), `VERCEL_TOKEN`, `VERCEL_TEAM_ID`.
+- Vercel builds only `main` (ignored build step skips the `preview/*` session branches).
 
 ## 4. Dev app (for local testing)
 

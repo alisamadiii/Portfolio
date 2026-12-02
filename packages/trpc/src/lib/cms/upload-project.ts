@@ -10,12 +10,14 @@ import { hubProject } from "@workspace/drizzle/schema";
 import { getImport } from "../content-pilot";
 import { isUniqueViolation } from "../db-errors";
 import { signImportToken } from "./edit-token";
+import { ensureHosted } from "./hosted-project";
 import { uploadSlug } from "./upload-slug";
 
-// ─── Upload (no-GitHub) projects ────────────────────────────────
+// ─── Upload projects ────────────────────────────────────────────
 // Shared by deploy.importUpload/finalizeUpload (browser zip upload), the
 // agency starter project (server-side zip of a placeholder index.html) and
-// client website Import (server-side zip of an R2 design folder).
+// client website Import (server-side zip of an R2 design folder). Finalize
+// makes every one agency-hosted (org repo + Vercel, see ensureHosted).
 
 export const importSecret = () => {
   const secret = process.env.EDIT_TOKEN_SECRET;
@@ -82,7 +84,10 @@ export async function reserveUploadProject(userId: string, name: string, project
   });
 }
 
-/** Verify the workspace landed on content-pilot, then reveal the row. */
+/**
+ * Verify the workspace landed on content-pilot, host it (org repo + Vercel),
+ * then reveal the row.
+ */
 export async function finalizeUploadProject(projectId: string) {
   const status = await getImport(projectId);
   if (!status.exists) {
@@ -91,6 +96,7 @@ export async function finalizeUploadProject(projectId: string) {
       message: "The upload did not reach the preview server. Try again.",
     });
   }
+  await ensureHosted(projectId);
   await db
     .update(hubProject)
     .set({

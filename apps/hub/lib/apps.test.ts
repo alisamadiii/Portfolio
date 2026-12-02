@@ -220,18 +220,18 @@ describe("workspace sidebar account group (2026-11-19)", () => {
 });
 
 describe("Orders in the core nav (2026-11-19)", () => {
-  it("sits right after Netlify when a delivery app is installed, else absent", () => {
+  it("sits right after MCP Servers when a delivery app is installed, else absent", () => {
     const ids = (nav: { id: string }[]) => nav.map((i) => i.id);
     // DELIBERATE CHANGE (2026-11-30): MCP Servers moved into the project group after Members.
-    expect(ids(projectCoreNav({ netlify: true, members: true, orders: true })).slice(-4)).toEqual([
+    // DELIBERATE CHANGE (2026-12-02): Netlify removed (uploads host on Vercel).
+    expect(ids(projectCoreNav({ members: true, orders: true })).slice(-3)).toEqual([
       "members",
       "mcp-servers",
-      "netlify",
       "orders",
     ]);
-    expect(ids(projectCoreNav({ netlify: false, members: false, orders: true })).at(-1)).toBe("orders");
-    expect(ids(projectCoreNav({ netlify: true, members: true }))).not.toContain("orders");
-    expect(projectCoreNav({ netlify: false, members: false, orders: true }).at(-1)?.path).toBe("orders");
+    expect(ids(projectCoreNav({ members: false, orders: true })).at(-1)).toBe("orders");
+    expect(ids(projectCoreNav({ members: true }))).not.toContain("orders");
+    expect(projectCoreNav({ members: false, orders: true }).at(-1)?.path).toBe("orders");
   });
 });
 
@@ -239,15 +239,15 @@ describe("MCP Servers in the project nav (2026-11-30)", () => {
   const ids = (nav: { id: string }[]) => nav.map((i) => i.id);
 
   it("sits right after Members for managers and right after the core pages for everyone else", () => {
-    const managers = ids(projectCoreNav({ netlify: false, members: true }));
+    const managers = ids(projectCoreNav({ members: true }));
     expect(managers.indexOf("mcp-servers")).toBe(managers.indexOf("members") + 1);
-    const editors = ids(projectCoreNav({ netlify: false, members: false }));
+    const editors = ids(projectCoreNav({ members: false }));
     expect(editors).not.toContain("members");
     expect(editors.at(-1)).toBe("mcp-servers");
   });
 
   it("is a project page (relative path), no longer in the account group", () => {
-    expect(projectCoreNav({ netlify: false, members: false }).find((i) => i.id === "mcp-servers")?.path).toBe("mcp-servers");
+    expect(projectCoreNav({ members: false }).find((i) => i.id === "mcp-servers")?.path).toBe("mcp-servers");
     expect(accountNav({ isAdmin: true }).some((i) => i.id === "mcp-servers")).toBe(false);
   });
 });
@@ -268,9 +268,9 @@ describe("Coming soon badge (2026-11-19)", () => {
 
 describe("Site Monitor in the core nav (2026-11-20)", () => {
   it("shows for every project, right after Website", () => {
-    const ids = projectCoreNav({ netlify: false, members: false }).map((i) => i.id);
+    const ids = projectCoreNav({ members: false }).map((i) => i.id);
     expect(ids.slice(0, 3)).toEqual(["home", "website", "site-monitor"]);
-    expect(projectCoreNav({ netlify: false, members: false }).find((i) => i.id === "site-monitor")?.path).toBe("site-monitor");
+    expect(projectCoreNav({ members: false }).find((i) => i.id === "site-monitor")?.path).toBe("site-monitor");
   });
 });
 
@@ -283,7 +283,7 @@ describe("removed apps (2026-11-28)", () => {
   it.each(["gcal", "newsletter", "feedback", "automations", "local-rank"])("%s is gone from the registry", (id) => {
     expect(appById(id)).toBeUndefined();
     expect((APP_IDS as readonly string[]).includes(id)).toBe(false);
-    expect(projectCoreNav({ netlify: false, members: false }).find((i) => i.id === id)).toBeUndefined();
+    expect(projectCoreNav({ members: false }).find((i) => i.id === id)).toBeUndefined();
   });
 });
 
@@ -303,7 +303,7 @@ describe("isNewNav (sidebar New badge, 2026-11-28)", () => {
 
 describe("Local Rank core page (2026-11-30)", () => {
   it("replaces the SEO entry: same id, new label and path", () => {
-    const item = projectCoreNav({ netlify: false, members: false }).find((i) => i.id === "seo")!;
+    const item = projectCoreNav({ members: false }).find((i) => i.id === "seo")!;
     expect(item.label).toBe("Local Rank");
     expect(item.path).toBe("local-rank");
   });

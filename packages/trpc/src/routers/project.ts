@@ -17,19 +17,18 @@ import { getEntitlement } from "@workspace/trpc/lib/payment/entitlements";
 import { isAdminUser } from "@workspace/trpc/lib/authz-shared";
 import { assertProjectOwnerOrAdmin, isProjectOwnerOrAdmin } from "@workspace/trpc/lib/cms/authz";
 import { toTRPCError } from "@workspace/trpc/lib/cms/errors";
-import { deleteImport, getImport, pullBackup } from "@workspace/trpc/lib/content-pilot";
+import { deleteImport } from "@workspace/trpc/lib/content-pilot";
 import {
   archiveBackupRepo,
   backupRepoInfo,
   hasWebsiteSetup,
-  linkBackupRepo,
   linkedBackupRepo,
-  listBackupRepos,
   sourceCodeZipUrl,
   sourceFile,
   sourceTree,
 } from "@workspace/trpc/lib/github-backup";
-import { netlifyPlan } from "@workspace/trpc/lib/netlify";
+import { isAgencyProject } from "@workspace/trpc/lib/cms/hosted-project";
+import { deleteVercelProject } from "@workspace/trpc/lib/vercel";
 import { normalizeWebsiteUrl } from "@workspace/trpc/lib/website-url";
 import { deleteProjectChildRows } from "@workspace/trpc/lib/cms/org-repos";
 import { deleteProjectLogos } from "@workspace/trpc/lib/logo";
@@ -68,6 +67,7 @@ export const projectRouter = createTRPCRouter({
         .select({
           owner: hubProject.owner,
           repo: hubProject.repo,
+          vercelProjectId: hubProject.vercelProjectId,
         })
         .from(hubProject)
         .where(eq(hubProject.id, projectId))
@@ -83,8 +83,10 @@ export const projectRouter = createTRPCRouter({
       //    staged uploads), and the per-repo setting overrides. Auto-closes a
       //    live editing session, so this never 409s.
       await deleteImport(projectId);
-      // Upload projects: archive (never delete) the backup-org repo. Best effort.
+      // Agency-hosted projects: archive (never delete) the org repo and take
+      // the Vercel project down. Best effort.
       await archiveBackupRepo(projectId);
+      if (project.vercelProjectId) await deleteVercelProject(project.vercelProjectId);
 
       // 3. Wipe project-scoped hub rows (subscription, collaborators, invites,
       //    config + content cache).
@@ -108,7 +110,8 @@ export const projectRouter = createTRPCRouter({
   }),
 
   /**
-   * The client's live website (hosted on their own Netlify etc.). Feeds speed
+   * The client's live website (Vercel for agency-hosted projects, else the
+   * client's own host). Feeds speed
    * reports, campaign URLs, the SEO base URL and the embed-script origin
    * auto-allow. Project owner or admin; null clears it.
    */
@@ -212,25 +215,15 @@ export const projectRouter = createTRPCRouter({
       available: await canDownloadSource(ctx.session.user, input.projectId),
     })),
 
-  /** Source Code page: the linked backup repo (null = not linked yet). */
+  /** Source Code page: the project's org repo (null = not linked yet). */
   sourceCodeRepo: authenticatedProcedure
     .input(z.object({ projectId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
       if (!(await canDownloadSource(ctx.session.user, input.projectId))) {
         throw new TRPCError({ code: "FORBIDDEN", message: "Source code comes with the Website Setup plan." });
       }
-      return {
-        repo: await linkedBackupRepo(input.projectId),
-        canLink: isAdminUser(ctx.session.user),
-      };
+      return { repo: await linkedBackupRepo(input.projectId) };
     }),
-
-  /** Admin: every repo in the backup org, to link one to a project. */
-  backupRepos: adminProcedure.query(() => listBackupRepos()),
-
-  linkBackupRepo: adminProcedure
-    .input(z.object({ projectId: z.string().uuid(), repoId: z.number().int().positive() }))
-    .mutation(({ input }) => linkBackupRepo(input.projectId, input.repoId)),
 
   downloadSourceCode: authenticatedProcedure
     .input(z.object({ projectId: z.string().uuid() }))
@@ -241,7 +234,7 @@ export const projectRouter = createTRPCRouter({
       return { url: await sourceCodeZipUrl(input.projectId) };
     }),
 
-  /** Code browser: every path in the backup repo. */
+  /** Code browser: every path in the org repo. */
   sourceTree: authenticatedProcedure
     .input(z.object({ projectId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
@@ -252,50 +245,15 @@ export const projectRouter = createTRPCRouter({
     }),
 
   /**
-   * "GitHub" dialog on the project home (owner or admin, upload projects):
-   * the backup repo, its latest commit, and the sha the workspace was last
-   * backed up at, so the dialog can tell whether GitHub is ahead.
+   * "GitHub" dialog on the project home (owner or admin, agency-hosted
+   * projects): the org repo and its latest commit. Vercel deploys main.
    */
   backupRepoInfo: authenticatedProcedure
     .input(z.object({ projectId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
-      await assertUploadOwnerOrAdmin(ctx.session.user, input.projectId);
-      const [info, pilot] = await Promise.all([
-        backupRepoInfo(input.projectId),
-        getImport(input.projectId).catch(() => null),
-      ]);
-      return {
-        repo: info?.repo ?? null,
-        head: info?.head ?? null,
-        workspaceSha: pilot?.backup?.sha ?? null,
-        backupError: pilot?.backup?.error ?? null,
-      };
-    }),
-
-  /**
-   * Pull the backup repo's latest commit into the workspace: the pilot
-   * hard-resets main to it, so the workspace matches GitHub exactly. The live
-   * Netlify site keeps the old version until a redeploy, like Import.
-   */
-  pullFromBackup: cmsFullAccessProcedure
-    .input(z.object({ sha: z.string().regex(/^[0-9a-f]{40}$/) }))
-    .mutation(async ({ ctx, input }) => {
-      await assertProjectOwnerOrAdmin(ctx.session.user, ctx.projectId);
-      if (ctx.source !== "upload") {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "GitHub projects update through GitHub." });
-      }
-      const repo = await linkedBackupRepo(ctx.projectId);
-      if (!repo) {
-        throw new TRPCError({ code: "PRECONDITION_FAILED", message: "This project has no GitHub backup yet." });
-      }
-      const pulled = await pullBackup(ctx.projectId, repo.name, input.sha);
-      const [row] = await db
-        .update(hubProject)
-        .set({ githubUpdatedAt: new Date() })
-        .where(eq(hubProject.id, ctx.projectId))
-        .returning({ netlifySiteId: hubProject.netlifySiteId });
-      const plan = await netlifyPlan(ctx.projectId, ctx.user);
-      return { sha: pulled.sha, netlify: Boolean(row?.netlifySiteId) && plan.action === "deploy" };
+      await assertAgencyOwnerOrAdmin(ctx.session.user, input.projectId);
+      const info = await backupRepoInfo(input.projectId);
+      return { repo: info?.repo ?? null, head: info?.head ?? null };
     }),
 
   /** Code browser: one file's contents (path only picks the image type). */
@@ -315,26 +273,16 @@ export const projectRouter = createTRPCRouter({
     }),
 });
 
-/** Owner or admin of an upload project; GitHub projects have no backup repo. */
-async function assertUploadOwnerOrAdmin(user: Parameters<typeof assertProjectOwnerOrAdmin>[0], projectId: string) {
+/** Owner or admin of an agency-hosted project; client repos live on their own GitHub. */
+async function assertAgencyOwnerOrAdmin(user: Parameters<typeof assertProjectOwnerOrAdmin>[0], projectId: string) {
   await assertProjectOwnerOrAdmin(user, projectId);
-  const [project] = await db
-    .select({ source: hubProject.source })
-    .from(hubProject)
-    .where(eq(hubProject.id, projectId))
-    .limit(1);
-  if (project?.source !== "upload") {
+  if (!(await isAgencyProject(projectId))) {
     throw new TRPCError({ code: "BAD_REQUEST", message: "GitHub projects update through GitHub." });
   }
 }
 
 async function canDownloadSource(user: Parameters<typeof assertProjectOwnerOrAdmin>[0], projectId: string) {
   await assertProjectOwnerOrAdmin(user, projectId);
-  const [project] = await db
-    .select({ source: hubProject.source })
-    .from(hubProject)
-    .where(eq(hubProject.id, projectId))
-    .limit(1);
-  if (project?.source !== "upload") return false;
+  if (!(await isAgencyProject(projectId))) return false;
   return isAdminUser(user) || (await hasWebsiteSetup(projectId));
 }

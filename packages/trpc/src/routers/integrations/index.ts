@@ -70,7 +70,7 @@ export const integrationsRouter = createTRPCRouter({
   disconnect: authenticatedProcedure
     .input(
       z.object({
-        id: z.enum(["google-analytics", "google-calendar", "netlify", "resend"]),
+        id: z.enum(["google-analytics", "google-calendar", "resend"]),
       })
     )
     .mutation(async ({ ctx, input }) => {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -28,15 +27,14 @@ import {
 import { appPath } from "@/lib/paths";
 
 /**
- * "Import" inside an uploaded project: replace the whole source with a new
- * folder or zip (any supported stack: Astro, Vite or plain HTML, switching
- * between them is fine). The pilot builds the new tree as one commit on main,
- * so history and the GitHub backup are kept. The live site is NOT redeployed;
- * the toast points at the Netlify page for that.
+ * "Import" inside an agency-hosted project: replace the whole source with a
+ * new folder or zip (any supported stack: Astro, Vite or plain HTML,
+ * switching between them is fine). The pilot builds the new tree as one
+ * commit on main and pushes it to the project's GitHub repo, so history is
+ * kept and Vercel deploys it like a publish.
  */
 export function ReplaceSourceDialog({ projectId }: { projectId: string }) {
   const trpc = useTRPC();
-  const router = useRouter();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -71,21 +69,11 @@ export function ReplaceSourceDialog({ projectId }: { projectId: string }) {
       if (!result.ok) {
         throw new Error(result.error ?? `Upload failed (${result.status}).`);
       }
-      const { netlify } = await finalizeMutation.mutateAsync({ projectId });
+      await finalizeMutation.mutateAsync({ projectId });
       await queryClient.invalidateQueries();
       setOpen(false);
       reset();
-      toast.success("New version imported.", {
-        description: netlify
-          ? "Your live site still shows the old version until you redeploy."
-          : undefined,
-        action: netlify
-          ? {
-              label: "Redeploy",
-              onClick: () => router.push("/netlify"),
-            }
-          : undefined,
-      });
+      toast.success("New version imported. Your site is deploying now.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Import failed. Try again.");
       setBusy(false);
@@ -109,9 +97,8 @@ export function ReplaceSourceDialog({ projectId }: { projectId: string }) {
         <DialogHeader>
           <DialogTitle>Import a new version</DialogTitle>
           <DialogDescription>
-            Replaces every file in this project with the folder or zip you pick. Unpublished
-            editor changes are discarded. Your live site keeps the current version until you
-            redeploy.
+            Replaces every file in this project with the folder or zip you pick and puts it
+            live. Unpublished editor changes are discarded.
           </DialogDescription>
         </DialogHeader>
 

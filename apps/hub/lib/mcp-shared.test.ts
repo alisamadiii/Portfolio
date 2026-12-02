@@ -75,7 +75,8 @@ describe("publishErrorToHttp", () => {
           message: "Connect Netlify to host your website.",
         })
       )
-    ).toBe("409 needs_netlify");
+      // DELIBERATE CHANGE (2026-12-02): Netlify removed; no needs_netlify code.
+    ).toBe("412 error");
     expect(
       code(
         new TRPCError({

@@ -65,7 +65,6 @@ export async function listMcpProjectsDetailed(
       repo: hubProject.repo,
       source: hubProject.source,
       websiteUrl: hubProject.websiteUrl,
-      netlifySiteUrl: hubProject.netlifySiteUrl,
       name: hubProject.name,
       githubConnectedUserId: hubProject.githubConnectedUserId,
     })
@@ -145,7 +144,7 @@ export async function listMcpProjectsDetailed(
           : await installationCommitAuthor(row.owner, row.repo).then((a) =>
               a ? { commitAuthorName: a.name, commitAuthorEmail: a.email } : {}
             );
-      const website = row.websiteUrl ?? row.netlifySiteUrl ?? null;
+      const website = row.websiteUrl ?? null;
       return {
         id: row.id,
         name: projectDisplayName(row),

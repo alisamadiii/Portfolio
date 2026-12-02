@@ -41,7 +41,6 @@ import { RangeMenu } from "./home/range-menu";
 import { LocalRankSection } from "./home/local-rank-section";
 import { ReviewsSection } from "./home/reviews-section";
 import { useHomeRange } from "./home/use-home-range";
-import { LinkNetlifyDialog } from "./link-netlify-dialog";
 import { ReplaceSourceDialog } from "./replace-source-dialog";
 import { hostOf, SitePreview } from "./site-preview";
 
@@ -59,12 +58,14 @@ export function HomePage() {
   const { entitlement } = useEntitlement(projectId || undefined);
   const { installed, install, isPending } = useInstalledApps(projectId);
   const router = useRouter();
-  // Admins can pin an existing Netlify site while none is linked yet.
   const projects = useQuery(
     trpc.cms.repos.listMine.queryOptions(undefined, { enabled: !!projectId })
   );
-  const netlifyLinked =
-    projects.data?.find((p) => p.projectId === projectId)?.netlify ?? true;
+  // Agency-hosted (our GitHub org + Vercel), or an upload not moved there yet:
+  // Import a new version and the GitHub dialog.
+  const agencyHosted =
+    project?.source === "upload" ||
+    (projects.data?.find((p) => p.projectId === projectId)?.hosted ?? false);
 
   const websiteUrl = project?.websiteUrl ?? null;
   // Site Monitor status inside the website card, once the site is monitored.
@@ -304,12 +305,12 @@ export function HomePage() {
                 View site
               </ButtonAnchor>
             )}
-            {project?.source === "upload" &&
-              (project.role == null || project.role === "full-access") && (
+            {agencyHosted &&
+              (project?.role == null || project.role === "full-access") && (
                 <ReplaceSourceDialog projectId={projectId} />
               )}
-            {project?.source === "upload" &&
-              (isAdminUser(user) || project.ownerOrAdmin) && (
+            {agencyHosted &&
+              (isAdminUser(user) || project?.ownerOrAdmin) && (
                 <GithubRepoDialog projectId={projectId} />
               )}
           </div>
@@ -319,11 +320,6 @@ export function HomePage() {
                 site={monitor.data.site}
                 uptime={monitor.data.uptime}
               />
-            </div>
-          )}
-          {isAdminUser(user) && !netlifyLinked && (
-            <div>
-              <LinkNetlifyDialog projectId={projectId} />
             </div>
           )}
         </div>

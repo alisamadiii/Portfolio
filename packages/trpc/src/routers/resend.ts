@@ -8,11 +8,6 @@ import { account, hubProject } from "@workspace/drizzle/schema";
 
 import { cmsFullAccessProcedure, cmsProcedure, createTRPCRouter } from "../init";
 import {
-  getNetlifySite,
-  netlifyWriteTokenFor,
-  setNetlifySiteEnv,
-} from "../lib/netlify";
-import {
   createResendApiKey,
   deleteResendApiKey,
   forgetResendToken,
@@ -51,8 +46,6 @@ const projectRow = async (projectId: string) => {
     .select({
       resendConnectedUserId: hubProject.resendConnectedUserId,
       resendAccountId: hubProject.resendAccountId,
-      netlifySiteId: hubProject.netlifySiteId,
-      netlifyConnectedUserId: hubProject.netlifyConnectedUserId,
     })
     .from(hubProject)
     .where(eq(hubProject.id, projectId))
@@ -77,7 +70,6 @@ export const resendRouter = createTRPCRouter({
     const row = await projectRow(ctx.projectId);
     return {
       connected: !!(row.resendConnectedUserId && row.resendAccountId),
-      onNetlify: !!row.netlifySiteId,
     };
   }),
 
@@ -246,22 +238,5 @@ export const resendRouter = createTRPCRouter({
       const token = await projectToken(ctx.projectId);
       const key = await createResendApiKey(token, input);
       return { id: key.id, token: key.token };
-    }),
-
-  // Saves a freshly minted key as RESEND_API_KEY on the project's Netlify site.
-  pushToNetlify: appCmsFullAccessProcedure
-    .input(z.object({ apiKey: z.string().regex(/^re_[A-Za-z0-9_]+$/) }))
-    .mutation(async ({ ctx, input }) => {
-      const row = await projectRow(ctx.projectId);
-      if (!row.netlifySiteId) {
-        throw new TRPCError({
-          code: "PRECONDITION_FAILED",
-          message: "This site isn't on Netlify.",
-        });
-      }
-      const token = await netlifyWriteTokenFor(row, ctx.user);
-      const site = await getNetlifySite(token, row.netlifySiteId);
-      await setNetlifySiteEnv(token, site, "RESEND_API_KEY", input.apiKey);
-      return { ok: true };
     }),
 });

@@ -62,8 +62,6 @@ export function useInstalledApps(projectId: string) {
 
   return {
     installed,
-    /** Published to Netlify (upload projects): the sidebar shows the Netlify page. */
-    netlify: !!row?.netlify,
     isLoaded: !!projects.data,
     isInstalled: (id: AppId) => installed.includes(id),
     /** `onSuccess` runs once the app is saved (e.g. open its page). */

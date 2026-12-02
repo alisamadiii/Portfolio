@@ -575,6 +575,20 @@
       "when": 1796085183108,
       "tag": "0081_serious_slipstream",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796222770793,
+      "tag": "0082_colossal_jasper_sitwell",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796222771403,
+      "tag": "0083_quiet_quasimodo",
+      "breakpoints": true
     }
   ]
 }

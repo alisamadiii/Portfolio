@@ -45,7 +45,7 @@ describe("member management rules", () => {
 });
 
 describe("projectCoreNav", () => {
-  const ids = (o: { netlify: boolean; members: boolean }) => projectCoreNav(o).map((i) => i.id);
+  const ids = (o: { members: boolean }) => projectCoreNav(o).map((i) => i.id);
 
   // DELIBERATE CHANGE (2026-11-28): the core nav grew Site Monitor (2026-11-20)
   // and SEO, and lost Automations (removed with the Flows service). Members
@@ -53,7 +53,7 @@ describe("projectCoreNav", () => {
   // DELIBERATE CHANGE (2026-11-30): MCP Servers follows Members (project
   // page now, was in the account group).
   it("Members sits right below Business info for managers", () => {
-    expect(ids({ netlify: false, members: true })).toEqual([
+    expect(ids({ members: true })).toEqual([
       "home",
       "website",
       "site-monitor",
@@ -63,20 +63,11 @@ describe("projectCoreNav", () => {
       "members",
       "mcp-servers",
     ]);
-    expect(ids({ netlify: true, members: true })).toEqual([
-      "home",
-      "website",
-      "site-monitor",
-      "business-info",
-      "templates",
-      "seo",
-      "members",
-      "mcp-servers",
-      "netlify",
-    ]);
+    // DELIBERATE CHANGE (2026-12-02): the Netlify page is gone, so the
+    // second (Netlify-linked) assertion was removed.
   });
 
   it("Members is hidden for content editors and view-only", () => {
-    expect(ids({ netlify: false, members: false })).not.toContain("members");
+    expect(ids({ members: false })).not.toContain("members");
   });
 });

@@ -121,9 +121,10 @@ export const hubProject = pgTable(
     // projects). Null for uploads (legacy upload rows still hold a synthetic
     // id until the follow-up cleanup).
     repoId: bigint("repo_id", { mode: "number" }),
-    // Where the project's files live: 'github' = App-installed repo (today's
-    // flow), 'upload' = zip/folder imported straight into content-pilot's
-    // workspace; GitHub-specific features are gated off for uploads.
+    // Where the project's files live: 'github' = App-installed repo (client
+    // imports and, after ensureHosted, every upload in the agency org);
+    // 'upload' = zip/folder workspace on content-pilot not yet linked to its
+    // org repo (in-flight imports only).
     source: text("source").notNull().default("github"),
     owner: text("owner").notNull(),
     repo: text("repo").notNull(),
@@ -145,8 +146,8 @@ export const hubProject = pgTable(
     // set via the Analytics tab.
     gaPropertyId: text("ga_property_id"),
     gaConnectedUserId: text("ga_connected_user_id"),
-    // The client's live website URL, e.g. "https://acme.com" (hosted on their
-    // own Netlify etc.; the hub only previews + publishes). Shown across the
+    // The client's live website URL, e.g. "https://acme.com" (Vercel for
+    // agency-hosted projects, the client's own host otherwise). Shown across the
     // hub (thumbnail preview, PageSpeed, suggested sending domain), used as the
     // canvas/SEO base URL and auto-allowed for the embed scripts. Set at import
     // or in Settings > Domain.
@@ -172,18 +173,13 @@ export const hubProject = pgTable(
     // token backstops reads/commits when there's no interactive caller. Set at
     // import.
     githubConnectedUserId: text("github_connected_user_id"),
-    // Netlify hosting for upload projects. Publish builds the site in
-    // content-pilot and zip-deploys it to this Netlify site, created on the
-    // first publish. netlifyConnectedUserId is the Better Auth user.id whose
-    // Netlify OAuth token (account table) owns the site; null = the agency's
-    // personal access token (NETLIFY_AGENCY_TOKEN).
-    netlifySiteId: text("netlify_site_id"),
-    netlifySiteUrl: text("netlify_site_url"),
-    netlifyConnectedUserId: text("netlify_connected_user_id"),
-    // Upload projects: GitHub repo id of the private backup repo content-pilot
-    // pushes main to (GITHUB_BACKUP_ORG). Resolved from pilot on the first
-    // Source Code download; the id survives repo renames.
+    // Agency-hosted projects (every drag-drop / zip / server-side upload):
+    // GitHub repo id of the project's private repo in GITHUB_BACKUP_ORG and
+    // the Vercel project linked to it. Publish pushes to the repo, Vercel
+    // deploys on push. Both set by ensureHosted; null for client-owned GitHub
+    // imports (the client's host deploys those).
     backupRepoId: bigint("backup_repo_id", { mode: "number" }),
+    vercelProjectId: text("vercel_project_id"),
     // The project's own Resend team (one team per project, never shared): the
     // Better Auth user.id who linked it + the Resend team id, which is that
     // user's account.account_id row for provider "resend". Set from the

@@ -48,7 +48,7 @@ const decodeJwtPayload = (
  * emails are not trusted for identity, so a sign-in through them could log
  * into whichever user owns that email.
  */
-const LINK_ONLY_PROVIDERS = new Set(["netlify", "resend", "neon"]);
+const LINK_ONLY_PROVIDERS = new Set(["resend", "neon"]);
 
 type Referral = { code: string; partnerId: string; at: string };
 
@@ -167,9 +167,9 @@ export const auth = betterAuth({
     encryptOAuthTokens: true,
     accountLinking: {
       enabled: true,
-      trustedProviders: ["google", "github", "netlify", "resend", "neon"],
+      trustedProviders: ["google", "github", "resend", "neon"],
       allowDifferentEmails: true,
-      // Linking an account (Google, GitHub, Netlify, Resend…) never touches
+      // Linking an account (Google, GitHub, Resend…) never touches
       // the user row: name/image change only from Account settings.
       updateUserInfoOnLink: false,
     },
@@ -286,38 +286,8 @@ export const auth = betterAuth({
         getTempName: formatPhone,
       },
     }),
-    // Netlify: link-only (hub Integrations), never a sign-in method. The
-    // token deploys the user's upload projects to their own Netlify account.
-    // Netlify tokens don't expire, so there is no refresh token.
     genericOAuth({
       config: [
-        {
-          providerId: "netlify",
-          clientId: process.env.NETLIFY_CLIENT_ID ?? "",
-          clientSecret: process.env.NETLIFY_CLIENT_SECRET ?? "",
-          authorizationUrl: "https://app.netlify.com/authorize",
-          tokenUrl: "https://api.netlify.com/oauth/token",
-          disableSignUp: true,
-          getUserInfo: async (tokens) => {
-            const res = await fetch("https://api.netlify.com/api/v1/user", {
-              headers: { Authorization: `Bearer ${tokens.accessToken}` },
-            });
-            if (!res.ok) return null;
-            const profile = (await res.json()) as {
-              id: string;
-              email: string;
-              full_name?: string | null;
-            };
-            // Identity only: the user row is never updated from a link. Better
-            // Auth still requires a name, so fall back to the email.
-            return {
-              id: profile.id,
-              email: profile.email,
-              name: profile.full_name || profile.email,
-              emailVerified: false,
-            };
-          },
-        },
         // Resend: link-only, OAuth 2.1 + PKCE. Access tokens live 15 minutes;
         // refresh tokens rotate on every use (Better Auth stores the new one).
         // full_access lets the hub read domains/emails and mint API keys.

@@ -26,11 +26,12 @@ import {
 } from "./upload-dropzone";
 
 /**
- * Netlify-style import: drop a folder or a zip. A folder is packed into a zip
+ * Folder/zip import: drop a folder or a zip. A folder is packed into a zip
  * in the browser (fflate); either way one zip is uploaded STRAIGHT to
  * content-pilot (Vercel's request-body cap rules out proxying through the hub)
  * with a one-time import token from deploy.importUpload, then
- * deploy.finalizeUpload reveals the project.
+ * deploy.finalizeUpload hosts it (private repo in the agency org + Vercel)
+ * and reveals the project.
  */
 
 export const UploadImport = ({

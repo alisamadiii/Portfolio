@@ -1,0 +1,1 @@
+ALTER TABLE "hub_project" ADD COLUMN "vercel_project_id" text;

@@ -27,7 +27,6 @@ import { Sidebar, SidebarDivider, SidebarLink, SidebarSection, useIsActive } fro
 export function WorkspaceSidebar({
   hasProject,
   installed,
-  netlify = false,
   orders = false,
   showSettings = true,
   showProjectSettings = false,
@@ -35,13 +34,12 @@ export function WorkspaceSidebar({
 }: {
   hasProject: boolean;
   installed: readonly AppId[];
-  netlify?: boolean;
   /** A delivery app is installed: the Orders page. */
   orders?: boolean;
   showSettings?: boolean;
   /** Owner or admin: the project Settings page. */
   showProjectSettings?: boolean;
-  /** Upload project with Website Setup paid (or admin): the Source Code page. */
+  /** Agency-hosted project with Website Setup paid (or admin): the Source Code page. */
   showSourceCode?: boolean;
 }) {
   const isActive = useIsActive();
@@ -51,7 +49,7 @@ export function WorkspaceSidebar({
     <Sidebar label="Workspace">
       {hasProject && (
         <>
-          {projectCoreNav({ netlify, members: showSettings, orders }).map((i) => (
+          {projectCoreNav({ members: showSettings, orders }).map((i) => (
             <SidebarLink key={i.id} item={i} href={url(i.path)} active={isActive(url(i.path), i.path === "")} />
           ))}
           <SidebarSection label="Apps">

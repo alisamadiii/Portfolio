@@ -12,13 +12,13 @@ import {
 } from "../init";
 import { isAdminUser } from "../lib/authz-shared";
 import { signImportToken } from "../lib/cms/edit-token";
+import { ensureHosted, isAgencyProject } from "../lib/cms/hosted-project";
 import {
   cancelUploadProject,
   finalizeUploadProject,
   importSecret,
   reserveUploadProject,
 } from "../lib/cms/upload-project";
-import { netlifyPlan } from "../lib/netlify";
 import { checkGithubRepoFramework } from "../lib/detect-framework";
 import { normalizeWebsiteUrl } from "../lib/website-url";
 import { createOctokitInstance } from "../lib/cms/octokit";
@@ -29,7 +29,6 @@ import {
   mintInstallationToken,
 } from "../lib/github-app";
 import { getConnectedAccount } from "../lib/integrations";
-import { backupNow } from "@workspace/trpc/lib/github-backup";
 
 // ─── Deploy / import flow ────────────────────────────────────────
 // "Add project": pick a GitHub repo + enter its live website URL (used for the
@@ -321,8 +320,8 @@ export const deployRouter = createTRPCRouter({
         }));
     }),
 
-  // GitHub source: link a repo. The live site is hosted elsewhere (the client's
-  // Netlify); websiteUrl is its optional address. Only static sites get in,
+  // GitHub source: link a repo. The live site is hosted by the client (their
+  // own host deploys from the repo); websiteUrl is its optional address. Only static sites get in,
   // checked BEFORE save.
   importGithub: authenticatedProcedure
     .input(
@@ -370,7 +369,7 @@ export const deployRouter = createTRPCRouter({
     }),
 
   // ─── Upload source (no GitHub) ────────────────────────────────────
-  // Netlify-style import: the user drops a folder or zip; the browser uploads
+  // Folder/zip import: the user drops a folder or zip; the browser uploads
   // it STRAIGHT to content-pilot (Vercel body caps rule out proxying) with a
   // one-time import token minted here. The row starts hidden and is revealed
   // by finalizeUpload once the workspace verifiably exists on the pilot.
@@ -381,7 +380,7 @@ export const deployRouter = createTRPCRouter({
     .mutation(({ ctx, input }) => reserveUploadProject(ctx.session.user.id, input.name)),
 
   // Step 2 (after the browser's zip upload): verify the workspace landed on
-  // content-pilot, then reveal the row and store the live URL.
+  // content-pilot, host it (org repo + Vercel), then reveal the row.
   finalizeUpload: authenticatedProcedure
     .input(z.object({ projectId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
@@ -399,13 +398,13 @@ export const deployRouter = createTRPCRouter({
       return { ok: true };
     }),
 
-  // ─── Replace an upload project's source ("Import" inside a project) ──
+  // ─── Replace an agency-hosted project's source ("Import" inside a project) ──
   // Same direct browser → pilot upload as the first import, but into the
-  // existing workspace: the pilot builds the new tree as one commit on main
-  // and swaps it in. The live Netlify site keeps the old version until a
-  // redeploy (Ali's call: replacing never deploys on its own).
-  replaceUploadToken: cmsFullAccessProcedure.mutation(({ ctx }) => {
-    if (ctx.source !== "upload") {
+  // existing workspace: the pilot builds the new tree as one commit on main,
+  // pushes it to the org repo and swaps it in; Vercel deploys the push.
+  // Client-owned GitHub repos update through GitHub.
+  replaceUploadToken: cmsFullAccessProcedure.mutation(async ({ ctx }) => {
+    if (!(await isAgencyProject(ctx.projectId))) {
       throw new TRPCError({
         code: "BAD_REQUEST",
         message: "Only uploaded projects can import a new version.",
@@ -421,19 +420,16 @@ export const deployRouter = createTRPCRouter({
 
   // After the pilot accepted the replace: mark the project as changed.
   finalizeReplace: cmsFullAccessProcedure.mutation(async ({ ctx }) => {
-    if (ctx.source !== "upload") {
+    if (!(await isAgencyProject(ctx.projectId))) {
       throw new TRPCError({ code: "BAD_REQUEST", message: "Not an uploaded project." });
     }
-    const [row] = await db
+    await db
       .update(hubProject)
       .set({ githubUpdatedAt: new Date() })
-      .where(eq(hubProject.id, ctx.projectId))
-      .returning({ netlifySiteId: hubProject.netlifySiteId });
-    // Mirror the new source to the backup-org repo. Best effort.
-    await backupNow(ctx.projectId);
-    // Offer Redeploy only when there's a site this caller may deploy.
-    const plan = await netlifyPlan(ctx.projectId, ctx.user);
-    return { netlify: Boolean(row?.netlifySiteId) && plan.action === "deploy" };
+      .where(eq(hubProject.id, ctx.projectId));
+    // A leftover upload gets its org repo + Vercel project now.
+    if (ctx.source === "upload") await ensureHosted(ctx.projectId);
+    return { ok: true };
   }),
 });
 

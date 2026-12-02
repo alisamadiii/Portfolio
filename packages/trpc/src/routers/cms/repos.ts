@@ -46,7 +46,7 @@ export const reposRouter = createTRPCRouter({
             websiteUrl: hubProject.websiteUrl,
             name: hubProject.name,
             apps: hubProject.apps,
-            netlifySiteId: hubProject.netlifySiteId,
+            vercelProjectId: hubProject.vercelProjectId,
             githubConnectedUserId: hubProject.githubConnectedUserId,
             logoKey: hubProject.logoKey,
           })
@@ -79,8 +79,9 @@ export const reposRouter = createTRPCRouter({
           name: row.name ?? null,
           logoUrl: publicObjectUrl(row.logoKey),
           apps: (row.apps ?? []) as AppId[],
-          // Upload project published to Netlify: shows the Netlify page.
-          netlify: !!row.netlifySiteId,
+          // Agency-hosted (org repo + Vercel): Import replace, GitHub dialog,
+          // Source Code.
+          hosted: !!row.vercelProjectId,
           // The caller's role on this project, for the shell's nav gating
           // (settings group only for full access). The importer and admins own
           // the project; otherwise the collaborator invite's role, else

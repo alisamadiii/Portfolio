@@ -45,7 +45,6 @@ import {
   GoogleLogo,
   GrubhubLogo,
   NeonLogo,
-  NetlifyLogo,
   ResendLogo,
   ShopifyLogo,
   UberEatsLogo,
@@ -251,14 +250,6 @@ export const PROJECT_CORE: NavItem[] = [
   { id: "seo", label: "Local Rank", icon: MapPinned, path: "local-rank", addedAt: "2026-11-30" },
 ];
 
-/** Core link shown only once an upload project has published to Netlify. */
-export const NETLIFY_NAV: NavItem = {
-  id: "netlify",
-  label: "Netlify",
-  logo: NetlifyLogo,
-  path: "netlify",
-};
-
 /** Who has access to the project. Full-access only (the server 403s anyone else). */
 export const MEMBERS_NAV: NavItem = {
   id: "members",
@@ -282,20 +273,17 @@ export const ORDERS_NAV: NavItem = {
   path: "orders",
 };
 
-/** Top sidebar group: core, Members (managers only), MCP Servers, Netlify (linked upload sites), Orders (orders apps). */
+/** Top sidebar group: core, Members (managers only), MCP Servers, Orders (orders apps). */
 export const projectCoreNav = ({
-  netlify,
   members,
   orders = false,
 }: {
-  netlify: boolean;
   members: boolean;
   orders?: boolean;
 }): NavItem[] => [
   ...PROJECT_CORE,
   ...(members ? [MEMBERS_NAV] : []),
   MCP_SERVERS_NAV,
-  ...(netlify ? [NETLIFY_NAV] : []),
   ...(orders ? [ORDERS_NAV] : []),
 ];
 

@@ -15,8 +15,8 @@ import { useProject } from "@/hooks/use-project";
 import { clearWebsiteUrlCache } from "@/hooks/use-website-url";
 
 /**
- * The client's live website address (hosted on their own Netlify etc.; the
- * hub only previews and publishes). Feeds speed reports, campaign URLs, the
+ * The client's live website address (Vercel for uploaded sites, else the
+ * client's own host; the hub only previews and publishes). Feeds speed reports, campaign URLs, the
  * SEO base URL, and is auto-allowed for the embed scripts. Editable by
  * the owner or an admin (same rule as project.setWebsiteUrl); everyone else
  * sees it read-only. Reads the project row, so it never depends on GitHub.
@@ -52,7 +52,7 @@ export function WebsiteUrlCard({ projectId }: { projectId: string }) {
       <div className="flex flex-col gap-3 px-6 py-5">
         <p className="text-[13px] text-dim">
           {canEdit
-            ? "Where the live site is hosted, for example your Netlify domain. Publishing pushes your changes to GitHub and that host deploys them."
+            ? "Where the live site is hosted. Publishing pushes your changes to GitHub and that host deploys them."
             : "Where the live site is hosted. Only the project owner can change this."}
         </p>
         <div className="flex flex-wrap items-center gap-2">

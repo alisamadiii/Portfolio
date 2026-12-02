@@ -137,13 +137,6 @@ export type PilotProjectStatus = {
   /** Workspace on disk (uploads always; GitHub after the first session). */
   exists: boolean;
   framework: string | null;
-  /** Upload projects: the private GitHub org mirror of main; null until the first push. */
-  backup?: {
-    repo: string;
-    url: string;
-    sha: string | null;
-    error: string | null;
-  } | null;
 };
 
 /** A project's pilot workspace state. */
@@ -155,39 +148,21 @@ export async function getImport(
   return (await res.json()) as PilotProjectStatus;
 }
 
-/** Upload projects: pilot force-pushes main to this backup-org repo (queued). */
-export async function pushBackup(
-  projectId: string,
-  repo: string
-): Promise<void> {
-  const res = await pilotFetch(`/api/v1/imports/${projectId}/backup`, {
-    method: "POST",
-    body: JSON.stringify({ repo }),
-  });
-  if (!res.ok) await pilotError(res);
-}
-
 /**
- * Upload projects: make the workspace main the backup repo's latest commit
- * ("GitHub" dialog, Pull latest commit). `sha` is the head the user saw;
- * CONFLICT when GitHub moved on, BAD_REQUEST when the commit's framework is
- * unsupported. The workspace is untouched on any error.
+ * Links an uploaded workspace to its repo in the agency org and pushes main
+ * (ensureHosted). From then on pilot treats it like any GitHub clone.
  */
-export async function pullBackup(
+export async function attachOrigin(
   projectId: string,
-  repo: string,
-  sha?: string
-): Promise<{ sha: string; message: string; framework: string }> {
-  const res = await pilotFetch(`/api/v1/imports/${projectId}/pull`, {
+  owner: string,
+  repo: string
+): Promise<{ sha: string }> {
+  const res = await pilotFetch(`/api/v1/imports/${projectId}/origin`, {
     method: "POST",
-    body: JSON.stringify({ repo, sha }),
+    body: JSON.stringify({ owner, repo }),
   });
   if (!res.ok) await pilotError(res);
-  return (await res.json()) as {
-    sha: string;
-    message: string;
-    framework: string;
-  };
+  return (await res.json()) as { sha: string };
 }
 
 /**
@@ -227,16 +202,11 @@ export async function getPreviewSession(
  * branch stay intact.
  */
 export async function publishPreviewSession(
-  sessionId: string,
-  options: { backupRepo?: string | null } = {}
+  sessionId: string
 ): Promise<{ sha: string | null; changed: boolean }> {
   const res = await pilotFetch(`/api/v1/sessions/${sessionId}`, {
     method: "POST",
-    // Upload projects: pilot pushes the new main to this backup-org repo.
-    body: JSON.stringify({
-      action: "publish",
-      ...(options.backupRepo && { backupRepo: options.backupRepo }),
-    }),
+    body: JSON.stringify({ action: "publish" }),
   });
   if (res.status === 409) {
     const body = (await res.json().catch(() => null)) as {
@@ -345,52 +315,6 @@ export async function savePreviewEnv(
     });
   }
   if (!res.ok) await pilotError(res);
-}
-
-// ---------------------------------------------------------------------------
-// Netlify deploys (upload projects)
-// ---------------------------------------------------------------------------
-
-export type NetlifyDeployJob = {
-  id: number;
-  projectId: string;
-  sha: string;
-  siteId: string;
-  status: "queued" | "building" | "uploading" | "ready" | "error" | "skipped";
-  error: string | null;
-  netlifyDeployId: string | null;
-  createdAt: string;
-  finishedAt: string | null;
-};
-
-/**
- * Queues a build + zip deploy of the workspace's default branch to a Netlify
- * site. Returns at once (202); the pilot builds in the background. The token
- * is only held in the pilot's memory for the running job, never stored.
- */
-export async function deployToNetlify(params: {
-  projectId: string;
-  siteId: string;
-  token: string;
-}): Promise<NetlifyDeployJob> {
-  const res = await pilotFetch(`/api/v1/deploys`, {
-    method: "POST",
-    body: JSON.stringify(params),
-  });
-  if (!res.ok) await pilotError(res);
-  const data = (await res.json()) as { deploy: NetlifyDeployJob };
-  return data.deploy;
-}
-
-/** The project's latest build + deploy job, or null when it never deployed. */
-export async function latestNetlifyDeploy(
-  projectId: string
-): Promise<NetlifyDeployJob | null> {
-  const res = await pilotFetch(`/api/v1/deploys/${projectId}`);
-  if (res.status === 404) return null;
-  if (!res.ok) await pilotError(res);
-  const data = (await res.json()) as { deploy: NetlifyDeployJob | null };
-  return data.deploy;
 }
 
 // ---------------------------------------------------------------------------

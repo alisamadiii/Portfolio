@@ -26,7 +26,7 @@ import { clearWebsiteUrlCache } from "@/hooks/use-website-url";
 
 /**
  * Website project settings, opened from the header gear. Holds the live
- * website URL (the client's own host, e.g. Netlify): it feeds speed reports
+ * website URL (Vercel or the client's own host): it feeds speed reports
  * and the SEO base URL. Editable by the project owner or an admin; everyone
  * else sees it read-only.
  */
@@ -107,7 +107,7 @@ export function ProjectSettingsDialog({
               />
               <p className="text-muted-foreground text-[12.5px]">
                 {canEdit
-                  ? "Where the live site is hosted, for example the client's Netlify domain."
+                  ? "Where the live site is hosted."
                   : "Where the live site is hosted. Only the project owner can change this."}
               </p>
             </div>

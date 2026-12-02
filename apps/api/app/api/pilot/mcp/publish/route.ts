@@ -5,7 +5,7 @@ import { publishSessionAs } from "@workspace/trpc/lib/cms/publish-session";
 
 import { authenticateMcpHub, mcpJson } from "../auth";
 
-// Pilot squash + push (+ backup push and Netlify kick-off for uploads).
+// Pilot squash + push (+ org repo / Vercel setup for a leftover upload).
 export const maxDuration = 120;
 
 const bodySchema = z.object({
@@ -16,8 +16,8 @@ const bodySchema = z.object({
 /**
  * content-pilot → hub: the MCP `publish` tool. Runs exactly what the canvas
  * Publish button runs (`publishSession`) as the connected user, so the
- * Netlify precondition, the squash, the close and the deploy / branch cleanup
- * live in one place. Errors come back as `{ error, code }` for pilot to relay.
+ * squash, push, close and branch cleanup live in one place; the site's host
+ * deploys from GitHub. Errors come back as `{ error, code }` for pilot to relay.
  */
 export async function POST(request: Request) {
   const auth = await authenticateMcpHub(request);
