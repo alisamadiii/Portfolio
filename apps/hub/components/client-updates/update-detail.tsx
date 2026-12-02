@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 
+import { useCurrentUser } from "@workspace/auth/hooks/use-user";
 import { useTRPC } from "@workspace/trpc/client";
 import {
   answeredCount,
@@ -27,8 +28,10 @@ import { Badge } from "@/components/ds/ui/badge";
 import { Button } from "@/components/ds/ui/button";
 import { Card } from "@/components/ds/ui/card";
 import { EmptyState, Progress } from "@/components/ds/ui/misc";
+import { isAdminUser } from "@/lib/authz-shared";
 import { handleCmsError } from "@/lib/trpc-errors";
 
+import { useCopyForAi } from "./copy-for-ai";
 import { ContentBlock, QuestionField, RichText } from "./update-blocks";
 
 type Update = RouterOutputs["clientUpdates"]["get"];
@@ -85,6 +88,8 @@ function UpdateSteps({ row }: { row: Update }) {
   const projectId = useProjectId();
   const canAnswer = useProject()?.role !== "view-only";
   const topRef = useRef<HTMLDivElement>(null);
+  const isAdmin = isAdminUser(useCurrentUser().data?.user ?? null);
+  const copyForAi = useCopyForAi();
 
   // Local edits on top of the saved answers; empty = nothing unsaved.
   const [edits, setEdits] = useState<Answers>({});
@@ -148,6 +153,17 @@ function UpdateSteps({ row }: { row: Update }) {
         title={row.title}
         description={
           total > 0 ? "One step at a time. Your answers save each time you continue, so you can stop and come back." : undefined
+        }
+        actions={
+          isAdmin && (
+            // Admin only: questions + answers (unsaved edits included) as a brief for Claude.
+            <Button
+              icon={copyForAi.copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+              onClick={() => void copyForAi.copy({ ...row, answers })}
+            >
+              Copy for AI
+            </Button>
+          )
         }
       />
 

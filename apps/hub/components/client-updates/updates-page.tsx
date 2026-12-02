@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ClipboardList, Pencil, Plus, Trash2 } from "lucide-react";
+import { ClipboardList, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useCurrentUser } from "@workspace/auth/hooks/use-user";
@@ -22,6 +22,7 @@ import { EmptyState, Progress } from "@/components/ds/ui/misc";
 import { isAdminUser } from "@/lib/authz-shared";
 import { handleCmsError } from "@/lib/trpc-errors";
 
+import { useCopyForAi } from "./copy-for-ai";
 import { UpdateEditorDialog } from "./update-editor-dialog";
 
 type Row = RouterOutputs["clientUpdates"]["list"][number];
@@ -40,6 +41,7 @@ export function UpdatesPage() {
   // null = closed, "new" = create, otherwise the id being edited.
   const [editing, setEditing] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Row | null>(null);
+  const copyForAi = useCopyForAi();
 
   const remove = useMutation(
     trpc.clientUpdates.remove.mutationOptions({
@@ -89,10 +91,18 @@ export function UpdatesPage() {
           {
             key: "actions",
             header: "",
-            width: "90px",
+            width: "124px",
             align: "end" as const,
             cell: (r: Row) => (
               <div className="flex gap-1">
+                <IconAction
+                  label="Copy for AI"
+                  onClick={() =>
+                    void copyForAi.copy(queryClient.fetchQuery(trpc.clientUpdates.get.queryOptions({ projectId, id: r.id })))
+                  }
+                >
+                  <Copy className="size-3.5" />
+                </IconAction>
                 <IconAction label="Edit" onClick={() => setEditing(r.id)}>
                   <Pencil className="size-3.5" />
                 </IconAction>

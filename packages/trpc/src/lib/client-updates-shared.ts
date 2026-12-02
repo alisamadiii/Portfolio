@@ -130,3 +130,139 @@ export function parseUpdateJson(text: string): { data: ClientUpdateContent } | {
   const issue = result.error.issues[0]!;
   return { error: `${issue.path.join(".") || "JSON"}: ${issue.message}` };
 }
+
+// ─── Copy for AI ────────────────────────────────────────────────
+// A Markdown brief an AI can act on: the context we sent the client, every
+// question with the client's answer, and rules against inventing facts.
+
+const plain = (text: string) => text.replace(/\*\*(.+?)\*\*/g, "$1").trim();
+
+const contentToMarkdown = (block: ClientUpdateBlock): string | null => {
+  if (block.type === "note") return plain(block.text);
+  if (block.type === "list") {
+    return block.items.map((item, i) => `${block.ordered ? `${i + 1}.` : "-"} ${plain(item)}`).join("\n");
+  }
+  if (block.type === "table") {
+    const row = (cells: string[]) => `| ${cells.map((c) => plain(c).replace(/\|/g, "/")).join(" | ")} |`;
+    return [
+      row(block.columns),
+      row(block.columns.map(() => "---")),
+      ...block.rows.map((r) => row(block.columns.map((_, i) => r[i] ?? ""))),
+    ].join("\n");
+  }
+  return null;
+};
+
+const NO_ANSWER = "No answer";
+
+/** "A: ..." lines (already indented) for one question. */
+const answerLines = (q: QuestionBlock, a: ClientUpdateAnswer | undefined): string[] => {
+  if (!isAnswered(a)) {
+    if (q.type === "compare") {
+      const sources = q.sources.map((s) => `${s.name} = ${s.value || "not listed"}`).join("; ");
+      return [`  A: ${NO_ANSWER}`, `  (sources: ${sources})`];
+    }
+    return [`  A: ${NO_ANSWER}`];
+  }
+  switch (q.type) {
+    case "text":
+    case "textarea":
+    case "choice": {
+      const value = (a as string).trim();
+      const [first, ...more] = value.split("\n");
+      const other = q.type === "choice" && !q.options.includes(value);
+      return [
+        `  A: ${first}`,
+        ...more.map((line) => `     ${line}`),
+        ...(other ? ["  (client wrote this instead of picking an option)"] : []),
+      ];
+    }
+    case "compare": {
+      const value = (a as string).trim();
+      const sources = q.sources.map((s) => `${s.name} = ${s.value || "not listed"}`).join("; ");
+      const picked = q.sources.filter((s) => s.value === value).map((s) => s.name);
+      const how = picked.length ? `client picked ${picked.join(" / ")}` : "client wrote a new value, none of the sources were right";
+      return [`  A: ${value}`, `  (sources: ${sources}; ${how})`];
+    }
+    case "checklist": {
+      const picked = a as string[];
+      const rest = q.options.filter((o) => !picked.includes(o));
+      return [`  A: ${picked.join(", ")}`, ...(rest.length ? [`  (not picked: ${rest.join(", ")})`] : [])];
+    }
+    case "grid": {
+      const grid = a as Record<string, Record<string, string>>;
+      const lines: string[] = [];
+      for (const row of q.rows) {
+        const cells = q.columns
+          .map((col) => [col, grid[row]?.[col]?.trim() ?? ""] as const)
+          .filter(([, v]) => v);
+        if (!cells.length) continue;
+        lines.push(
+          q.columns.length === 1
+            ? `  - ${plain(row)}: ${cells[0]![1]}`
+            : `  - ${plain(row)}: ${cells.map(([c, v]) => `${c} = ${v}`).join("; ")}`
+        );
+      }
+      const empty = q.rows.filter((row) => !q.columns.some((col) => grid[row]?.[col]?.trim()));
+      return [
+        "  A:",
+        ...lines,
+        ...(empty.length ? [`  (no answer for: ${empty.map(plain).join(", ")})`] : []),
+      ];
+    }
+  }
+};
+
+export function updateToAiBrief(
+  update: {
+    title: string;
+    intro: string;
+    sections: ClientUpdateSection[];
+    answers: Record<string, ClientUpdateAnswer>;
+    answeredAt: Date | string | null;
+  },
+  project: { name: string | null; websiteUrl: string | null }
+): string {
+  const { answered, total } = answeredCount(update.sections, update.answers);
+  const saved = update.answeredAt
+    ? new Date(update.answeredAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    : "never";
+  const meta = [
+    project.name && `Business: ${project.name}`,
+    project.websiteUrl && `Website: ${project.websiteUrl}`,
+    `Answered ${answered} of ${total}`,
+    `Last saved ${saved}`,
+  ].filter(Boolean);
+
+  const out: string[] = [
+    `# Client answers: ${plain(update.title)}`,
+    meta.join(" · "),
+    "",
+    "Instructions for the AI:",
+    "- These are the client's own answers to questions we sent them. Use them to update the website (pages, FAQ, structured data), the Google Business Profile copy and other listings.",
+    "- Treat every answer as the source of truth. Never invent facts, prices, names, dates or numbers that are not written here.",
+    '- "No answer" means unknown: leave that detail as it is on the site and list it as still open.',
+    "- Where the client picked between sources (website vs Instagram, etc.), make every place match the picked value.",
+    "- Answers are typed by the client: fix spelling and wording when you publish them, but keep the meaning.",
+  ];
+
+  if (update.intro.trim()) out.push("", "## Context we sent the client", "", plain(update.intro));
+
+  const open: string[] = [];
+  update.sections.forEach((section, i) => {
+    out.push("", `## ${i + 1}. ${plain(section.title)}${section.urgent ? " (urgent)" : ""}`);
+    if (section.why) out.push(`Why we asked: ${plain(section.why)}`);
+    const context = section.blocks.map(contentToMarkdown).filter((c): c is string => !!c);
+    if (context.length) out.push("", "Context:", ...context.flatMap((c) => [c, ""]));
+    else out.push("");
+    for (const block of section.blocks) {
+      if (!isQuestion(block)) continue;
+      const a = update.answers[block.id];
+      if (!isAnswered(a)) open.push(`- ${plain(block.label)} (${plain(section.title)})`);
+      out.push(`- Q: ${plain(block.label)}${block.hint ? ` (${plain(block.hint)})` : ""}`, ...answerLines(block, a));
+    }
+  });
+
+  out.push("", "## Still open", "", open.length ? open.join("\n") : "Nothing. Every question is answered.");
+  return out.join("\n").replace(/\n{3,}/g, "\n\n") + "\n";
+}
