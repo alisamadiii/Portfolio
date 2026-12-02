@@ -1,0 +1,358 @@
+{
+  "title": "A few questions to help you rank higher on Google",
+  "intro": "Hi Khai,\n\nThe new website is live at **www.bunnysdonutshop.com**. We ran a full check on how it shows up in Google and in AI tools like ChatGPT. It scored **82 out of 100**. The technical side is in good shape: every page loads fast, Google can read the whole menu with prices, and the old Wix links send visitors to the right new pages.\n\nWhat's left is information only you have. Google ranks local shops on how complete and consistent their details are across the web, and on how much real, specific detail each page has. Your answers below will go straight onto the site and your listings.\n\nYou don't need to answer everything at once. **Section 1 is the most urgent.** Save as you go, or call us and we'll fill it in together.",
+  "sections": [
+    {
+      "id": "hours",
+      "title": "Opening hours",
+      "urgent": true,
+      "why": "Your website and your Instagram show different weekend hours. When Google sees two different answers, it trusts the listing less, and customers may show up when you're closed.",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": ["Day", "Website says"],
+          "rows": [
+            ["Monday", "Not posted (\"call ahead\")"],
+            ["Tuesday – Friday", "5 AM – 2 PM"],
+            ["Saturday – Sunday", "**5 AM** – 1 PM"]
+          ]
+        },
+        {
+          "type": "compare",
+          "id": "weekend_open",
+          "label": "What time do you open on Saturday and Sunday?",
+          "sources": [
+            { "name": "Website", "value": "5 AM" },
+            { "name": "Instagram", "value": "7 AM" }
+          ]
+        },
+        {
+          "type": "compare",
+          "id": "monday",
+          "label": "Are you closed on Mondays?",
+          "hint": "If you're open, pick the last option and write your Monday hours.",
+          "sources": [
+            { "name": "Website", "value": "Not posted (\"call ahead\")" },
+            { "name": "Instagram", "value": "Closed" }
+          ]
+        },
+        {
+          "type": "choice",
+          "id": "weekday_hours",
+          "label": "Are Tuesday – Friday 5 AM – 2 PM correct?",
+          "options": ["Yes, correct"],
+          "other": true
+        },
+        {
+          "type": "textarea",
+          "id": "holidays",
+          "label": "Do you close for any holidays (Thanksgiving, Christmas, New Year's)?"
+        }
+      ]
+    },
+    {
+      "id": "address",
+      "title": "Your address",
+      "why": "Google matches your shop across every website by name, address and phone. Small differences (\"Floor 1\" on one site, \"Suite 3\" on another) can look like two different businesses.",
+      "blocks": [
+        { "type": "note", "text": "The website shows: **6426 Bowden Rd, Floor 1, South Point Plaza, Jacksonville, FL 32216**" },
+        {
+          "type": "choice",
+          "id": "floor_or_suite",
+          "label": "Is \"Floor 1\" correct, or do you have a suite or unit number?",
+          "options": ["Floor 1 is correct"],
+          "other": true
+        },
+        { "type": "text", "id": "google_address", "label": "How is the address written on your Google listing, exactly?" },
+        {
+          "type": "choice",
+          "id": "phone",
+          "label": "Is the phone number (904) 716-0613 the best number for customers?",
+          "options": ["Yes"],
+          "other": true
+        }
+      ]
+    },
+    {
+      "id": "gbp",
+      "title": "Your Google Business Profile",
+      "why": "This is the listing that appears in Google Maps and in the map box at the top of the search results. It matters more for \"donut shop near me\" than anything on the website.",
+      "blocks": [
+        { "type": "text", "id": "gbp_manager", "label": "Who manages your Google Business Profile today?" },
+        {
+          "type": "text",
+          "id": "gbp_manager_email",
+          "label": "Can you add us as a Manager?",
+          "hint": "In the profile: Settings → People and access → Add. Write the email you'd like us to use, or \"Done\" once added."
+        },
+        {
+          "type": "choice",
+          "id": "gbp_category",
+          "label": "What is your main category on Google? (It should be \"Donut shop\".)",
+          "options": ["Donut shop", "I don't know"],
+          "other": true
+        },
+        {
+          "type": "choice",
+          "id": "gbp_website",
+          "label": "Does the website link on your Google listing point to www.bunnysdonutshop.com?",
+          "options": ["Yes", "No", "I don't know"]
+        }
+      ]
+    },
+    {
+      "id": "listings",
+      "title": "Your other listings",
+      "why": "The same name, address, phone and hours on every site where people find you helps Google trust your details. We also link these from the website.",
+      "blocks": [
+        {
+          "type": "grid",
+          "id": "listings",
+          "label": "Which of these do you have?",
+          "hint": "Add the link, or who has the login, if you can share it.",
+          "rows": [
+            "Yelp",
+            "Apple Maps (Apple Business Connect)",
+            "Bing Places",
+            "TripAdvisor",
+            "Facebook",
+            "DoorDash",
+            "Uber Eats",
+            "Grubhub",
+            "Anything else"
+          ],
+          "columns": ["Do you have it?", "Link or who has the login"]
+        }
+      ]
+    },
+    {
+      "id": "domain",
+      "title": "Website domain access",
+      "why": "To see which searches bring people to your site and to fix any problems Google reports, we need to connect the site to Google Search Console and Bing Webmaster Tools. This needs a one-time check on the domain.",
+      "blocks": [
+        {
+          "type": "choice",
+          "id": "registrar",
+          "label": "Where did you buy the domain bunnysdonutshop.com?",
+          "options": ["GoDaddy", "Wix", "Namecheap", "I don't know"],
+          "other": true
+        },
+        {
+          "type": "choice",
+          "id": "domain_access",
+          "label": "Can you give us access, or should we walk you through the one-time step on a call?",
+          "options": ["I'll give you access", "Walk me through it on a call"]
+        }
+      ]
+    },
+    {
+      "id": "catering",
+      "title": "Catering",
+      "why": "People searching for donut catering compare minimum orders, notice needed, and price. Big chains list all three, so we want to show yours clearly at the top of the catering page.",
+      "blocks": [
+        { "type": "text", "id": "catering_minimum", "label": "What's the smallest catering order you take?" },
+        {
+          "type": "text",
+          "id": "catering_notice",
+          "label": "How much notice do you need?",
+          "hint": "The site currently says at least one day ahead."
+        },
+        { "type": "textarea", "id": "catering_boxes", "label": "What box sizes do you offer, and roughly what does each cost?" },
+        {
+          "type": "choice",
+          "id": "catering_delivery",
+          "label": "Catering is currently pickup only on the website. Is that right?",
+          "options": ["Pickup only is right", "We deliver big orders"],
+          "other": true
+        },
+        { "type": "note", "text": "This is the \"how it works\" text on the catering page now:" },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "**Pick a package:** order a catering package online, or call with your date, headcount and favorite flavors.",
+            "**Settle the details:** online orders are confirmed at checkout. For custom orders, the shop gets back to you with the mix and the price.",
+            "**Pick it up:** collect your boxes at 6426 Bowden Rd on the day and time you chose."
+          ]
+        },
+        {
+          "type": "choice",
+          "id": "catering_steps",
+          "label": "Is that text correct?",
+          "options": ["Correct"],
+          "other": true
+        },
+        {
+          "type": "textarea",
+          "id": "catering_past_jobs",
+          "label": "Any past catering jobs we can mention, such as an office, school, church or wedding?",
+          "hint": "Only with their OK."
+        },
+        {
+          "type": "choice",
+          "id": "ezcater",
+          "label": "Would you like to be listed on ezCater (a catering marketplace offices use)?",
+          "options": ["Yes", "No", "Tell me more"]
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "title": "Your donuts and food",
+      "why": "Each of these items has its own page on the site, for searches like \"apple fritter Jacksonville\". Right now the pages are short and similar to each other, and Google prefers pages with real detail. A sentence or two per item is enough; we'll write it up.",
+      "blocks": [
+        {
+          "type": "grid",
+          "id": "product_notes",
+          "label": "Tell us anything that applies to each item",
+          "hint": "What's in it, the flavors or fillings, when it's made, whether it's there every day, whether it's a best seller, and what people like to pair it with.",
+          "rows": [
+            "Glazed donuts",
+            "Strawberry frosted donuts",
+            "Maple bacon donuts",
+            "Boston cream donuts",
+            "Chocolate frosted donuts",
+            "Jelly-filled donuts",
+            "Apple fritters",
+            "Cronuts (croissant donuts)",
+            "Cinnamon rolls",
+            "Donut holes",
+            "Kolaches (pigs in a blanket)",
+            "Breakfast sandwiches",
+            "Iced coffee"
+          ],
+          "columns": ["Your notes"]
+        },
+        { "type": "text", "id": "best_seller", "label": "Which item is your number one best seller?" },
+        {
+          "type": "textarea",
+          "id": "how_made",
+          "label": "Anything special about how you make them?",
+          "placeholder": "Dough made fresh every morning, family recipe..."
+        }
+      ]
+    },
+    {
+      "id": "areas",
+      "title": "Neighborhoods",
+      "why": "The site has a page for each nearby area, so people searching \"donuts Baymeadows\" or \"donuts near Tinseltown\" find you. Each page needs a few true local details. We will never say you have a shop in those areas, only that you're nearby.",
+      "blocks": [
+        { "type": "note", "text": "Areas: **Southside, St Johns Town Center, Downtown Jacksonville, Arlington, Tinseltown, Deerwood, Baymeadows**" },
+        { "type": "text", "id": "customer_areas", "label": "Which areas do most of your customers come from?" },
+        {
+          "type": "textarea",
+          "id": "regular_orders",
+          "label": "Do you have regular orders from offices, schools, churches or businesses in any of these areas?",
+          "hint": "Names only with their OK."
+        },
+        { "type": "textarea", "id": "landmarks", "label": "What landmarks or roads do people use to find you?" },
+        {
+          "type": "grid",
+          "id": "drive_times",
+          "label": "How long is the drive from each area, roughly?",
+          "rows": [
+            "Southside",
+            "St Johns Town Center",
+            "Downtown Jacksonville",
+            "Arlington",
+            "Tinseltown",
+            "Deerwood",
+            "Baymeadows"
+          ],
+          "columns": ["Drive time"]
+        }
+      ]
+    },
+    {
+      "id": "visit",
+      "title": "Visiting the shop",
+      "why": "The \"Hours & Location\" page is very short. People deciding whether to stop by want these details, and Google rewards pages that answer them.",
+      "blocks": [
+        { "type": "text", "id": "parking", "label": "Parking: where do people park, and is it free?" },
+        { "type": "text", "id": "entrance", "label": "How do people find the entrance in the plaza?" },
+        { "type": "text", "id": "seating", "label": "Is there seating inside? How many people?" },
+        { "type": "text", "id": "kids", "label": "Kid-friendly? Anything for kids?" },
+        {
+          "type": "checklist",
+          "id": "payment",
+          "label": "Payment: what do you take?",
+          "options": ["Cash", "Credit and debit cards", "Apple Pay", "Google Pay"]
+        },
+        { "type": "text", "id": "payment_other", "label": "Any other payment methods?" },
+        { "type": "choice", "id": "wheelchair", "label": "Wheelchair accessible?", "options": ["Yes", "No", "Partly"] },
+        { "type": "choice", "id": "wifi", "label": "Wi-Fi for customers?", "options": ["Yes", "No"] }
+      ]
+    },
+    {
+      "id": "story",
+      "title": "Your story",
+      "why": "Google gives more trust to businesses with real people and a clear history behind them. Your \"Our Story\" page already mentions you. A few more facts would help.",
+      "blocks": [
+        { "type": "text", "id": "opened", "label": "When did Bunny's open (month and year)?" },
+        { "type": "textarea", "id": "family", "label": "Can we name other family members who work at the shop, and their roles?" },
+        { "type": "text", "id": "contact_email", "label": "Is there a contact email customers can use?" },
+        { "type": "textarea", "id": "press", "label": "Any awards, news stories, or \"best donuts\" lists you've been featured in?" },
+        { "type": "textarea", "id": "community", "label": "Community events, sponsorships or donations you're part of?" }
+      ]
+    },
+    {
+      "id": "photos",
+      "title": "Photos",
+      "why": "Real photos make the site and your Google listing more trustworthy, and they help you show up in image search.",
+      "blocks": [
+        {
+          "type": "checklist",
+          "id": "photos",
+          "label": "Which of these can you send us? (Phone photos are fine.)",
+          "options": [
+            "You and your team at the shop",
+            "The kitchen or donuts being made",
+            "The storefront and the plaza from the parking lot",
+            "The donut case when it's full",
+            "Close-ups of your best sellers",
+            "A catering order or a big box spread"
+          ]
+        },
+        { "type": "note", "tone": "info", "text": "Text or email the photos to us, and tick the ones you've sent here." }
+      ]
+    },
+    {
+      "id": "reviews",
+      "title": "Google reviews",
+      "why": "Steady new reviews help you rank in the map results. Your 4.9 rating is already great.",
+      "blocks": [
+        {
+          "type": "choice",
+          "id": "review_card",
+          "label": "Would you like a small card or stand at the counter that customers tap or scan to leave a review? We can make one for you.",
+          "options": ["Yes, please", "No thanks"]
+        },
+        { "type": "text", "id": "review_replies", "label": "Who replies to Google reviews today?" }
+      ]
+    },
+    {
+      "id": "local",
+      "title": "Local connections",
+      "why": "Links from other local websites tell Google you're a real part of the community.",
+      "blocks": [
+        {
+          "type": "text",
+          "id": "business_groups",
+          "label": "Are you a member of any business group (Chamber of Commerce, a Southside business group)?"
+        },
+        { "type": "text", "id": "plaza_site", "label": "Does South Point Plaza have a website that lists its shops?" },
+        { "type": "text", "id": "sponsorships", "label": "Do you sponsor any schools, teams or events?" },
+        {
+          "type": "textarea",
+          "id": "coverage",
+          "label": "Has any blogger, news site or food account written about you?",
+          "hint": "Links if you have them."
+        },
+        {
+          "type": "note",
+          "text": "Thank you! Once we have your answers, we'll update the website, your Google listing and the other sites, then check in on how your rankings move."
+        }
+      ]
+    }
+  ]
+}

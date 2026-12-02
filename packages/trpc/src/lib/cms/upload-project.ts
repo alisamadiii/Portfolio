@@ -7,7 +7,8 @@ import { strToU8, zipSync } from "fflate";
 import { db } from "@workspace/drizzle/index";
 import { hubProject } from "@workspace/drizzle/schema";
 
-import { getImport } from "../content-pilot";
+import { deleteImport, getImport } from "../content-pilot";
+import { deleteOrgRepo } from "../github-backup";
 import { isUniqueViolation } from "../db-errors";
 import { signImportToken } from "./edit-token";
 import { ensureHosted } from "./hosted-project";
@@ -111,6 +112,24 @@ export async function finalizeUploadProject(projectId: string) {
 export async function cancelUploadProject(projectId: string) {
   // Hard-delete only hidden rows — a visible project goes through
   // project.delete (billing settle + pilot cleanup).
+  const [row] = await db
+    .select({ id: hubProject.id })
+    .from(hubProject)
+    .where(
+      and(
+        eq(hubProject.id, projectId),
+        eq(hubProject.source, "upload"),
+        eq(hubProject.hidden, true)
+      )
+    )
+    .limit(1);
+  if (!row) return;
+  // Nothing of a failed import may linger: its org repo (if one was made)
+  // and the pilot workspace. Both best effort.
+  await deleteOrgRepo(projectId);
+  await deleteImport(projectId).catch((error) =>
+    console.error("[upload] cancel: workspace cleanup failed", error)
+  );
   await db
     .delete(hubProject)
     .where(

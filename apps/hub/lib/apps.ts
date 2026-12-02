@@ -6,6 +6,7 @@ import {
   BarChart3,
   BookOpen,
   Building2,
+  ClipboardList,
   Code,
   CreditCard,
   Database,
@@ -244,6 +245,8 @@ export const PROJECT_CORE: NavItem[] = [
     icon: Building2,
     path: "business-info",
   },
+  // Admin-written pages (notes, comparisons, questions) the client answers.
+  { id: "updates", label: "Updates", icon: ClipboardList, path: "updates", addedAt: "2026-12-02" },
   // Appointment templates + "/" snippets with [[placeholders]].
   { id: "templates", label: "Templates", icon: FileText, path: "templates" },
   // Geo-grid Google Maps rank tracking; the SEO guide opens in a sheet from it.

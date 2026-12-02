@@ -172,9 +172,11 @@ const backupRepoName = (nameHint: string, projectId: string) => {
  * "created" and "saved" adopts its own repo instead of duplicating (old
  * backup repos are adopted the same way).
  */
-export async function ensureOrgRepo(projectId: string): Promise<BackupRepo & { org: string }> {
+export async function ensureOrgRepo(
+  projectId: string
+): Promise<BackupRepo & { org: string; created: boolean }> {
   const linked = await linkedBackupRepo(projectId);
-  if (linked) return { ...linked, org: config().org };
+  if (linked) return { ...linked, org: config().org, created: false };
 
   const { org, token } = config();
   const [project] = await db
@@ -198,8 +200,10 @@ export async function ensureOrgRepo(projectId: string): Promise<BackupRepo & { o
       }),
     });
     let repo: GithubRepo | null = null;
+    let created = false;
     if (res.ok) {
       repo = (await res.json()) as GithubRepo;
+      created = true;
     } else if (res.status === 422) {
       // Name taken. Ours (same project id) → adopt; anyone else's → next.
       const existing = await githubJson<GithubRepo>(`/repos/${org}/${name}`, token);
@@ -209,10 +213,39 @@ export async function ensureOrgRepo(projectId: string): Promise<BackupRepo & { o
     }
     if (repo) {
       await db.update(hubProject).set({ backupRepoId: repo.id }).where(eq(hubProject.id, projectId));
-      return { ...toBackupRepo(repo), org };
+      return { ...toBackupRepo(repo), org, created };
     }
   }
   throw new TRPCError({ code: "CONFLICT", message: "Could not find a free repo name in the agency org." });
+}
+
+/**
+ * Rollback of a failed import/hosting attempt: deletes the project's org repo
+ * and unlinks it. Only a repo whose description is this project id (one the
+ * hub created for it) is ever deleted. Best effort, never throws.
+ */
+export async function deleteOrgRepo(projectId: string): Promise<void> {
+  if (!isBackupConfigured()) return;
+  try {
+    const { token } = config();
+    const [project] = await db
+      .select({ backupRepoId: hubProject.backupRepoId })
+      .from(hubProject)
+      .where(eq(hubProject.id, projectId))
+      .limit(1);
+    if (!project?.backupRepoId) return;
+    const repo = await githubJson<GithubRepo>(`/repositories/${project.backupRepoId}`, token);
+    if (repo && repo.description === projectId) {
+      const res = await github(`/repositories/${repo.id}`, token, { method: "DELETE" });
+      if (!res.ok && res.status !== 404) {
+        console.error(`[org-repo] delete ${repo.name} failed (${res.status})`);
+        return;
+      }
+    }
+    await db.update(hubProject).set({ backupRepoId: null }).where(eq(hubProject.id, projectId));
+  } catch (error) {
+    console.error("[org-repo] delete failed", error);
+  }
 }
 
 /** Project deleted: archive (never delete) its agency-org repo. Best effort. */

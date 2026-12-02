@@ -5,8 +5,8 @@ import { db } from "@workspace/drizzle/index";
 import { hubProject } from "@workspace/drizzle/schema";
 
 import { attachOrigin, getImport } from "../content-pilot";
-import { ensureOrgRepo } from "../github-backup";
-import { deployMain, ensureVercelProject, productionUrl } from "../vercel";
+import { deleteOrgRepo, ensureOrgRepo } from "../github-backup";
+import { deleteVercelProject, deployMain, ensureVercelProject, productionUrl } from "../vercel";
 
 /**
  * Makes an uploaded project agency-hosted, the one hosting path for every
@@ -21,6 +21,11 @@ import { deployMain, ensureVercelProject, productionUrl } from "../vercel";
  * Idempotent and safe to retry at any step: the repo is adopted by its
  * description (project id), the origin attach re-pushes, the Vercel project
  * is adopted by name + linked repo. A no-op once `vercelProjectId` is set.
+ *
+ * A failed attempt rolls back what it created itself (the Vercel project,
+ * then the org repo), so retries never leave empty repos behind. A repo or
+ * project it only adopted (an old backup repo, an earlier attempt's Vercel
+ * project) is kept.
  */
 export async function ensureHosted(projectId: string): Promise<void> {
   try {
@@ -36,6 +41,20 @@ export async function ensureHosted(projectId: string): Promise<void> {
 }
 
 async function hostProject(projectId: string): Promise<void> {
+  const created = { repo: false, vercelProjectId: null as string | null };
+  try {
+    await hostSteps(projectId, created);
+  } catch (error) {
+    if (created.vercelProjectId) await deleteVercelProject(created.vercelProjectId);
+    if (created.repo) await deleteOrgRepo(projectId);
+    throw error;
+  }
+}
+
+async function hostSteps(
+  projectId: string,
+  created: { repo: boolean; vercelProjectId: string | null }
+): Promise<void> {
   const [project] = await db
     .select({
       source: hubProject.source,
@@ -62,6 +81,7 @@ async function hostProject(projectId: string): Promise<void> {
   }
 
   const repo = await ensureOrgRepo(projectId);
+  created.repo = repo.created;
   await attachOrigin(projectId, repo.org, repo.name);
 
   const vercelProject = await ensureVercelProject({
@@ -70,6 +90,7 @@ async function hostProject(projectId: string): Promise<void> {
     repo: repo.name,
     framework: status.framework,
   });
+  if (vercelProject.created) created.vercelProjectId = vercelProject.id;
   await deployMain(vercelProject, repo.id);
   const url = project.websiteUrl ? null : await productionUrl(vercelProject.id);
 

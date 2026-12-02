@@ -4,6 +4,7 @@ import { createTRPCRouter } from "../init";
 import { agencyRouter } from "./agency";
 import { analyticsRouter } from "./integrations/analytics";
 import { authRouter } from "./auth";
+import { clientUpdatesRouter } from "./client-updates";
 import { clientWebsitesRouter } from "./client-websites";
 import { cmsRouter } from "./cms/index";
 import { contactRouter } from "./contact";
@@ -57,6 +58,7 @@ export const appRouter = createTRPCRouter({
   resend: resendRouter,
   neon: neonRouter,
   wix: wixRouter,
+  clientUpdates: clientUpdatesRouter,
   clientWebsites: clientWebsitesRouter,
   inspiration: inspirationRouter,
   googleReviews: googleReviewsRouter,

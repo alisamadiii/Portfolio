@@ -75,10 +75,10 @@ export async function ensureVercelProject(input: {
   org: string;
   repo: string;
   framework: string | null;
-}): Promise<VercelProject> {
+}): Promise<VercelProject & { created: boolean }> {
   const fullName = `${input.org}/${input.repo}`;
   try {
-    return await vercel<VercelProject>("/v11/projects", {
+    const project = await vercel<VercelProject>("/v11/projects", {
       method: "POST",
       body: JSON.stringify({
         name: input.name,
@@ -87,13 +87,14 @@ export async function ensureVercelProject(input: {
         commandForIgnoringBuildStep: '[ "$VERCEL_GIT_COMMIT_REF" != "main" ]',
       }),
     });
+    return { ...project, created: true };
   } catch (error) {
     if (!(error instanceof VercelError) || error.status !== 409) throw toTrpc(error);
     const existing = await vercel<VercelProject>(`/v9/projects/${encodeURIComponent(input.name)}`).catch(
       () => null
     );
     const linked = existing?.link?.org && `${existing.link.org}/${existing.link.repo}`;
-    if (existing && linked?.toLowerCase() === fullName.toLowerCase()) return existing;
+    if (existing && linked?.toLowerCase() === fullName.toLowerCase()) return { ...existing, created: false };
     throw new TRPCError({ code: "CONFLICT", message: `A Vercel project named ${input.name} already exists.` });
   }
 }

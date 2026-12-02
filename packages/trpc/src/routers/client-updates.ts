@@ -1,0 +1,115 @@
+import { TRPCError } from "@trpc/server";
+import { and, desc, eq } from "drizzle-orm";
+import z from "zod";
+
+import { db } from "@workspace/drizzle/pool";
+import { hubProject, hubClientUpdate, type ClientUpdateAnswer } from "@workspace/drizzle/schema";
+
+import { authenticatedProcedure, createTRPCRouter } from "../init";
+import { isAdminUser, roleAtLeast } from "../lib/authz-shared";
+import { resolveProjectRole } from "../lib/cms/project-access";
+import { answerSchema, answeredCount, questions, updateContentSchema } from "../lib/client-updates-shared";
+
+// Client updates: free on every project. Project access reads, content
+// editors answer, only admins write the updates. Saving never notifies
+// anyone (no email/SMS).
+const projectProcedure = authenticatedProcedure
+  .input(z.object({ projectId: z.string().uuid() }))
+  .use(async ({ next, ctx, input }) => {
+    const project = await db.query.hubProject.findFirst({
+      where: eq(hubProject.id, input.projectId),
+      columns: { id: true, githubConnectedUserId: true },
+    });
+    if (!project) throw new TRPCError({ code: "NOT_FOUND" });
+    const role = await resolveProjectRole(ctx.session.user, {
+      projectId: project.id,
+      githubConnectedUserId: project.githubConnectedUserId,
+    });
+    if (!role) throw new TRPCError({ code: "FORBIDDEN", message: "No access to this project." });
+    return next({ ctx: { ...ctx, role, projectId: project.id } });
+  });
+
+const adminWriteProcedure = projectProcedure.use(async ({ next, ctx }) => {
+  if (!isAdminUser(ctx.session.user)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Admins only." });
+  }
+  return next({ ctx });
+});
+
+const findRow = async (projectId: string, id: string) => {
+  const row = await db.query.hubClientUpdate.findFirst({
+    where: and(eq(hubClientUpdate.id, id), eq(hubClientUpdate.projectId, projectId)),
+  });
+  if (!row) throw new TRPCError({ code: "NOT_FOUND", message: "Update not found." });
+  return row;
+};
+
+export const clientUpdatesRouter = createTRPCRouter({
+  list: projectProcedure.query(async ({ ctx }) => {
+    const rows = await db.query.hubClientUpdate.findMany({
+      where: eq(hubClientUpdate.projectId, ctx.projectId),
+      orderBy: desc(hubClientUpdate.createdAt),
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      title: r.title,
+      createdAt: r.createdAt,
+      answeredAt: r.answeredAt,
+      ...answeredCount(r.sections, r.answers),
+    }));
+  }),
+
+  get: projectProcedure
+    .input(z.object({ id: z.string().uuid() }))
+    .query(({ ctx, input }) => findRow(ctx.projectId, input.id)),
+
+  saveAnswers: projectProcedure
+    .input(z.object({ id: z.string().uuid(), answers: z.record(z.string(), answerSchema) }))
+    .mutation(async ({ ctx, input }) => {
+      if (!roleAtLeast(ctx.role, "content-editor")) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "You have view-only access." });
+      }
+      const row = await findRow(ctx.projectId, input.id);
+      // Only keys that are questions in this update; answers to
+      // questions the admin later removed stay untouched.
+      const ids = new Set(questions(row.sections).map((q) => q.id));
+      const next: Record<string, ClientUpdateAnswer> = { ...row.answers };
+      for (const [key, value] of Object.entries(input.answers)) {
+        if (ids.has(key)) next[key] = value;
+      }
+      const now = new Date();
+      await db
+        .update(hubClientUpdate)
+        .set({ answers: next, answeredBy: ctx.session.user.id, answeredAt: now, updatedAt: now })
+        .where(eq(hubClientUpdate.id, row.id));
+      return { answeredAt: now, ...answeredCount(row.sections, next) };
+    }),
+
+  create: adminWriteProcedure.input(updateContentSchema).mutation(async ({ ctx, input }) => {
+    const [row] = await db
+      .insert(hubClientUpdate)
+      .values({ projectId: ctx.projectId, title: input.title, intro: input.intro, sections: input.sections })
+      .returning({ id: hubClientUpdate.id });
+    return row!;
+  }),
+
+  update: adminWriteProcedure
+    .input(updateContentSchema.extend({ id: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const row = await findRow(ctx.projectId, input.id);
+      await db
+        .update(hubClientUpdate)
+        .set({ title: input.title, intro: input.intro, sections: input.sections, updatedAt: new Date() })
+        .where(eq(hubClientUpdate.id, row.id));
+      return { id: row.id };
+    }),
+
+  remove: adminWriteProcedure
+    .input(z.object({ id: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await db
+        .delete(hubClientUpdate)
+        .where(and(eq(hubClientUpdate.id, input.id), eq(hubClientUpdate.projectId, ctx.projectId)));
+      return { ok: true };
+    }),
+});

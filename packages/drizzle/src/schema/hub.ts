@@ -476,6 +476,64 @@ export const hubLocalRankPoint = pgTable(
   })
 );
 
+// ─── Client updates ─────────────────────────────────────────────
+// An admin-written page inside a project: notes, lists, tables, "which one
+// is right?" comparisons and questions. The client reads it in the hub and
+// answers the questions. Answers live in their own column, keyed by question
+// id, so editing the blocks never wipes what was answered.
+export type ClientUpdateBlock =
+  // Read-only content. Text supports **bold** and [links](https://...).
+  | { type: "note"; text: string; tone?: "info" | "warning" }
+  | { type: "list"; items: string[]; ordered?: boolean }
+  | { type: "table"; columns: string[]; rows: string[][] }
+  // Questions (answered by the client).
+  | { type: "text" | "textarea"; id: string; label: string; hint?: string; placeholder?: string }
+  | { type: "choice"; id: string; label: string; hint?: string; options: string[]; other?: boolean }
+  | { type: "checklist"; id: string; label: string; hint?: string; options: string[] }
+  | { type: "grid"; id: string; label: string; hint?: string; rows: string[]; columns: string[] }
+  // Same fact in different places (website vs Instagram vs Google): the
+  // client picks the right one or writes the correct value.
+  | {
+      type: "compare";
+      id: string;
+      label: string;
+      hint?: string;
+      sources: { name: string; value: string }[];
+    };
+
+export type ClientUpdateSection = {
+  id: string;
+  title: string;
+  why?: string;
+  urgent?: boolean;
+  blocks: ClientUpdateBlock[];
+};
+
+/** text/textarea/choice/compare = string, checklist = picked options, grid = row -> column -> value. */
+export type ClientUpdateAnswer = string | string[] | Record<string, Record<string, string>>;
+
+export const hubClientUpdate = pgTable(
+  "hub_client_update",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id").notNull(),
+    title: text("title").notNull(),
+    intro: text("intro").notNull().default(""),
+    sections: jsonb("sections").$type<ClientUpdateSection[]>().notNull().default([]),
+    answers: jsonb("answers").$type<Record<string, ClientUpdateAnswer>>().notNull().default({}),
+    answeredBy: text("answered_by"),
+    answeredAt: timestamp("answered_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    idxProjectCreated: index("hub_client_update_project_created_idx").on(
+      table.projectId,
+      table.createdAt
+    ),
+  })
+);
+
 // ─── Uber Eats app ──────────────────────────────────────────────
 // One Uber Eats store per project. The owner connects it through Uber's
 // OAuth (eats.pos_provisioning), the hub activates the integration on the
