@@ -291,7 +291,7 @@ const GithubImport = ({ onClose }: { onClose: () => void }) => {
         await queryClient.invalidateQueries();
         onClose();
         // Focus the workspace on the new site and open its Home.
-        await selectProject(res.projectId);
+        void selectProject(res.projectId);
       },
       onError: (err) => toast.error(err.message),
     })

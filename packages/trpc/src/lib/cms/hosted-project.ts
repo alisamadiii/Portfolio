@@ -23,6 +23,19 @@ import { deployMain, ensureVercelProject, productionUrl } from "../vercel";
  * is adopted by name + linked repo. A no-op once `vercelProjectId` is set.
  */
 export async function ensureHosted(projectId: string): Promise<void> {
+  try {
+    await hostProject(projectId);
+  } catch (error) {
+    // BAD_GATEWAY is HTTP 502, which Cloudflare replaces with its own HTML
+    // page in front of the api: the client then only sees "Failed to fetch".
+    if (error instanceof TRPCError && error.code === "BAD_GATEWAY") {
+      throw new TRPCError({ code: "PRECONDITION_FAILED", message: error.message, cause: error });
+    }
+    throw error;
+  }
+}
+
+async function hostProject(projectId: string): Promise<void> {
   const [project] = await db
     .select({
       source: hubProject.source,

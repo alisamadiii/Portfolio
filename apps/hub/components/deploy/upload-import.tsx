@@ -84,10 +84,6 @@ export const UploadImport = ({
       }
 
       await finalizeMutation.mutateAsync({ projectId: reserved.projectId });
-      toast.success("Project imported.");
-      await queryClient.invalidateQueries();
-      onClose();
-      await selectProject(reserved.projectId);
     } catch (error) {
       if (projectId !== null) {
         cancelMutation.mutate({ projectId });
@@ -97,7 +93,13 @@ export const UploadImport = ({
       );
       setBusy(false);
       setProgress(null);
+      return;
     }
+    toast.success("Project imported. Your site is deploying now.");
+    await queryClient.invalidateQueries();
+    onClose();
+    // Outside the try: redirect() throws NEXT_REDIRECT, which must reach Next.
+    if (projectId) void selectProject(projectId);
   };
 
   return (
@@ -106,7 +108,7 @@ export const UploadImport = ({
         <DialogTitle>Upload a folder or zip</DialogTitle>
         <DialogDescription>
           Uploaded projects get the same AI editing canvas for previewing
-          changes. They aren't hosted or deployed anywhere.
+          changes. Each one gets its own GitHub repository and goes live on Vercel.
         </DialogDescription>
       </DialogHeader>
 

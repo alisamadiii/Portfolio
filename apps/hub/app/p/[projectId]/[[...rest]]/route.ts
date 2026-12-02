@@ -9,6 +9,12 @@ import { WORKSPACE_COOKIE, WORKSPACE_COOKIE_MAX_AGE } from "@/lib/workspace";
 // URLs, Uber Eats / DoorDash / Wix callbacks, old bookmarks). Focus the
 // workspace on that project, then open the id-less page with the same query.
 
+// Relative Location headers: behind Coolify the request URL is the container
+// bind address (https://0.0.0.0:3007), so an absolute redirect built from it
+// sends users nowhere. The browser resolves a relative one against the real host.
+const redirectTo = (location: string) =>
+  new NextResponse(null, { status: 307, headers: { Location: location } });
+
 const isUnauthorized = (error: unknown) =>
   typeof error === "object" &&
   error !== null &&
@@ -19,8 +25,8 @@ export async function GET(
   context: { params: Promise<{ projectId: string; rest?: string[] }> }
 ) {
   const { projectId, rest = [] } = await context.params;
-  const { origin, pathname, search } = request.nextUrl;
-  const home = NextResponse.redirect(new URL("/", origin), 307);
+  const { pathname, search } = request.nextUrl;
+  const home = redirectTo("/");
   if (!isProjectId(projectId)) return home;
 
   const caller = createHttpCaller(request.headers);
@@ -32,15 +38,11 @@ export async function GET(
     projects = await caller.cms.repos.listMine.query();
   } catch (error) {
     if (!isUnauthorized(error)) throw error;
-    const signIn = new URL("/sign-in", origin);
-    signIn.searchParams.set("redirect", `${pathname}${search}`);
-    return NextResponse.redirect(signIn, 307);
+    return redirectTo(`/sign-in?${new URLSearchParams({ redirect: `${pathname}${search}` })}`);
   }
   if (!projects.some((p) => p.projectId === projectId)) return home;
 
-  const destination = new URL(`/${rest.join("/")}`, origin);
-  destination.search = search;
-  const response = NextResponse.redirect(destination, 307);
+  const response = redirectTo(`/${rest.map(encodeURIComponent).join("/")}${search}`);
   // Router prefetches hit route handlers too; only a real visit may refocus.
   const prefetch = request.headers.get("next-router-prefetch") || request.headers.get("rsc");
   if (!prefetch) {
