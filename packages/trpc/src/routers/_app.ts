@@ -33,6 +33,7 @@ import { wixRouter } from "./wix";
 import { sourcesRouter } from "./sources";
 import { statsRouter } from "./stats";
 import { uploadsRouter } from "./uploads";
+import { vercelRouter } from "./vercel";
 import { usersRouter } from "./users";
 import { websitesRouter } from "./stripe/websites";
 
@@ -70,6 +71,7 @@ export const appRouter = createTRPCRouter({
   doordash: doordashRouter,
   grubhub: grubhubRouter,
   siteMonitor: siteMonitorRouter,
+  vercel: vercelRouter,
   mcp: mcpRouter,
 });
 

@@ -47,6 +47,15 @@ export function GoogleAdsLogo({ className }: LogoProps) {
   );
 }
 
+/** Vercel's triangle, in the current text color. */
+export function VercelLogo({ className }: LogoProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden>
+      <path fill="currentColor" d="m12 2.5 11 19H1z" />
+    </svg>
+  );
+}
+
 export function ResendLogo({ className }: LogoProps) {
   return (
     <svg className={className} viewBox="0 0 256 256" aria-hidden>

@@ -124,7 +124,7 @@ export function Sidebar({
   return (
     <nav
       aria-label={label}
-      className="border-line bg-sidebar flex w-full flex-col gap-0.5 self-start overflow-y-auto border-r px-3 py-4 md:sticky md:top-14 md:h-[calc(100dvh-3.5rem)]"
+      className="border-line bg-surface flex w-full flex-col gap-0.5 self-start overflow-y-auto border-r px-3 py-4 md:sticky md:top-14 md:h-[calc(100dvh-3.5rem)]"
     >
       {children}
       <div className="min-h-6 flex-1" />

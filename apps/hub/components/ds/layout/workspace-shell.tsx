@@ -37,6 +37,10 @@ export function WorkspaceShell({
     trpc.project.sourceCode.queryOptions({ projectId }, { enabled: Boolean(projectId && project?.ownerOrAdmin), staleTime: 60_000 })
   );
 
+  const vercel = useQuery(
+    trpc.vercel.project.queryOptions({ projectId }, { enabled: Boolean(projectId), staleTime: 5 * 60_000, retry: false })
+  );
+
   const name = project?.name?.trim() || siteName(project?.websiteUrl) || project?.repo || "Site";
   return (
     <AppShell
@@ -53,6 +57,7 @@ export function WorkspaceShell({
           hasProject={Boolean(projectId)}
           installed={installed}
           orders={hasDeliveryApp(installed)}
+          vercel={Boolean(vercel.data)}
           showSettings={project?.role == null || project.role === "full-access"}
           showProjectSettings={project?.ownerOrAdmin ?? false}
           showSourceCode={sourceCode.data?.available ?? false}

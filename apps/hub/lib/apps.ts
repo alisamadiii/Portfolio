@@ -50,6 +50,7 @@ import {
   ResendLogo,
   ShopifyLogo,
   UberEatsLogo,
+  VercelLogo,
   WixLogo,
 } from "@/components/ds/brand-logos";
 
@@ -286,17 +287,29 @@ export const ORDERS_NAV: NavItem = {
   path: "orders",
 };
 
-/** Top sidebar group: core, Members (managers only), MCP Servers, Orders (orders apps). */
+/** Deploys and domains of the Vercel project linked to the project's repo. */
+export const VERCEL_NAV: NavItem = {
+  id: "vercel",
+  label: "Vercel",
+  logo: VercelLogo,
+  path: "vercel",
+  addedAt: "2026-12-03",
+};
+
+/** Top sidebar group: core, Members (managers only), MCP Servers, Vercel (linked repo), Orders (orders apps). */
 export const projectCoreNav = ({
   members,
   orders = false,
+  vercel = false,
 }: {
   members: boolean;
   orders?: boolean;
+  vercel?: boolean;
 }): NavItem[] => [
   ...PROJECT_CORE,
   ...(members ? [MEMBERS_NAV] : []),
   MCP_SERVERS_NAV,
+  ...(vercel ? [VERCEL_NAV] : []),
   ...(orders ? [ORDERS_NAV] : []),
 ];
 
