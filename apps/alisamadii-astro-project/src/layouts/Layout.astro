@@ -33,7 +33,8 @@ const { page, nav = "", headerOverlay = false, boxSizing = "border", bodyClass =
 const meta = (seo.pages as Record<string, { title: string; description: string; ogImage?: string } | undefined>)[page];
 const title = Astro.props.title ?? meta?.title ?? site.name;
 const description = Astro.props.description ?? meta?.description ?? "";
-const image = new URL((Astro.props.image ?? meta?.ogImage) || seo.site.ogImage, seo.site.url).href;
+// Every page has its own share card in public/og/ (made by `npm run og`), named after its page key.
+const image = new URL(Astro.props.image ?? meta?.ogImage ?? `/og/${page.replace(/\//g, "-")}.png`, seo.site.url).href;
 const canonical = new URL(page === "home" ? "/" : Astro.url.pathname.replace(/\.html$/, ""), seo.site.url).href;
 const graph = ldJson({
   "@graph": [businessSchema(), websiteSchema(), webPageSchema({ url: canonical, title, description, image, type: pageType }), ...schema],
@@ -56,6 +57,9 @@ const preloadFonts = [geistLatin, geistMonoLatin];
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={image} />
+    <meta property="og:image:type" content={image.endsWith(".jpg") ? "image/jpeg" : "image/png"} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content={site.twitter} />

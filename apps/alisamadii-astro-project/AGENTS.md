@@ -35,6 +35,7 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 | `src/data/contact.ts` | Contact-wizard business types + services, and `contactHref()` / `contactFor(pathname)`. **Every link to `/contact` goes through these** so the wizard opens pre-filled (`?type=&need=&note=`). |
 | `src/lib/showcase.ts` | `/showcase` data from the private `client-websites` R2 bucket (server only, needs `SHOWCASE_R2_*` env vars in `.env` / the Coolify service). Public URL = folder name without the Place ID (`/showcase/jose-artigas-handyman-services`); old `--<PlaceID>` links 301. |
 | `src/pages/showcase/site/[slug]/[...path].ts` | Trial: serves a showcase site's own files for the live laptop/phone iframes (`frame-ancestors 'self'`, noindex, scrollbar hidden, every html/css/js stamped with the © notice + `ASA-…` fingerprint from `fingerprint()`). `_meta.json`/`presentation.html` never served. `src/middleware.ts` sends root-absolute asset requests back into the site's folder. |
+| `public/og/` + `scripts/og.ts` | **Share images (1200x630), one per page**: `<page-key>.png` (Layout uses `/og/<page>.png` by default). Made by `npm run og` (satori + sharp, templates in `src/lib/og/cards.ts`, colors read from the `@theme` tokens, card copy per page in the `COPY` map in `scripts/og.ts`). Re-run and commit after adding a page, post, guide or city. **Showcase cards are never files**: `/showcase/og/<path>.jpg` and `/showcase/og/index.jpg` are drawn on request from R2 (`src/pages/showcase/og/`, cached in memory), so new previews get one automatically. |
 | `astro.config.mjs` `redirects` | 301s from old URLs (e.g. `/services/seo-analytics` → `/services/seo-aeo`). |
 | `src/styles/global.css` | Tailwind import, **`@theme` design tokens** (every color, fonts), base resets, page keyframes. |
 | `src/layouts/Layout.astro` | `<html>`/`<head>` (SEO, Open Graph, JSON-LD, fonts, ClientRouter), Header, Footer. |
@@ -42,7 +43,7 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 | `src/pages/` | One file per page (see the route list in `.claude/skills/alisamadii-site/SKILL.md`). |
 | `src/pages/sitemap.xml.ts`, `robots.txt.ts`, `llms.txt.ts` | Generated from `_site.json` (the sitemap also lists every docs guide and every showcase preview, on demand). |
 | `src/assets/` | Photos, rendered with `<Image />` from `astro:assets`. Journal entries keep one folder per client: `src/assets/journal/<slug>/` (`cover.jpg`, `before.jpg`, `after.jpg`, …). |
-| `public/` | Brand "A" mark icons (`favicon.ico`, `icon-192.png`, `icon-512.png` (also the schema logo), `apple-touch-icon.png`, `site.webmanifest`), `og.jpg` (default share image). |
+| `public/` | Brand "A" mark icons (`favicon.ico`, `icon-192.png`, `icon-512.png` (also the schema logo), `apple-touch-icon.png`, `site.webmanifest`), `og.jpg` (last-resort share image), `og/` (per-page share cards, see above). |
 
 ## Conventions (keep these)
 - **Facts live in `_site.json` only.** Components read `site.phone`, `site.tel`, `site.email`,
