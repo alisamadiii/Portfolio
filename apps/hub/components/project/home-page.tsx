@@ -36,6 +36,7 @@ import { GithubRepoDialog } from "./github-repo-dialog";
 import { AnalyticsSection } from "./home/analytics-section";
 import { LeadsSection } from "./home/leads-section";
 import { McpPromo } from "./home/mcp-promo";
+import { AttentionCard } from "./home/attention-card";
 import { OrdersSection } from "./home/orders-section";
 import { RangeMenu } from "./home/range-menu";
 import { LocalRankSection } from "./home/local-rank-section";
@@ -273,6 +274,8 @@ export function HomePage() {
           </ButtonLink>
         }
       />
+
+      <AttentionCard />
 
       <McpPromo />
 

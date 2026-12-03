@@ -9,6 +9,7 @@ import { AppShell } from "@/components/ds/layout/app-shell";
 import { siteName, TopBar } from "@/components/ds/layout/top-bar";
 import { WorkspaceSidebar } from "@/components/ds/layout/workspace-sidebar";
 import { useEntitlement } from "@/hooks/use-plans";
+import { useAttention } from "@/hooks/use-attention";
 import { useInstalledApps } from "@/hooks/use-installed-apps";
 import { useProject } from "@/hooks/use-project";
 import { useProjectId } from "@/hooks/use-repo";
@@ -41,6 +42,8 @@ export function WorkspaceShell({
     trpc.vercel.project.queryOptions({ projectId }, { enabled: Boolean(projectId), staleTime: 5 * 60_000, retry: false })
   );
 
+  const { counts } = useAttention();
+
   const name = project?.name?.trim() || siteName(project?.websiteUrl) || project?.repo || "Site";
   return (
     <AppShell
@@ -58,6 +61,7 @@ export function WorkspaceShell({
           installed={installed}
           orders={hasDeliveryApp(installed)}
           vercel={Boolean(vercel.data)}
+          counts={counts}
           showSettings={project?.role == null || project.role === "full-access"}
           showProjectSettings={project?.ownerOrAdmin ?? false}
           showSourceCode={sourceCode.data?.available ?? false}

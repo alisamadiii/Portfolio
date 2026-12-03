@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check, Copy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleCheck, Copy, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 
@@ -144,6 +144,18 @@ function UpdateSteps({ row }: { row: Update }) {
     router.push("/updates");
   };
 
+  const setDone = useMutation(
+    trpc.clientUpdates.setDone.mutationOptions({
+      onSuccess: async (_, vars) => {
+        toast.success(vars.done ? "Marked as done. It no longer shows as a to-do." : "Reopened.");
+        await queryClient.invalidateQueries({ queryKey: trpc.clientUpdates.get.queryKey({ projectId, id: row.id }) });
+        void queryClient.invalidateQueries({ queryKey: trpc.clientUpdates.list.queryKey({ projectId }) });
+      },
+      onError: (e) => toast.error(handleCmsError(e, "Couldn't change the status.")),
+    })
+  );
+  const markedDone = row.completedAt != null;
+
   const setAnswer = (qid: string, value: ClientUpdateAnswer) => setEdits((prev) => ({ ...prev, [qid]: value }));
 
   return (
@@ -154,15 +166,28 @@ function UpdateSteps({ row }: { row: Update }) {
         description={
           total > 0 ? "One step at a time. Your answers save each time you continue, so you can stop and come back." : undefined
         }
+        pill={markedDone && <Badge tone="success" dot>Done</Badge>}
         actions={
           isAdmin && (
-            // Admin only: questions + answers (unsaved edits included) as a brief for Claude.
-            <Button
-              icon={copyForAi.copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-              onClick={() => void copyForAi.copy({ ...row, answers })}
-            >
-              Copy for AI
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              {/* Admin only: close it with questions left, so it stops showing as a to-do. */}
+              {total > 0 && (
+                <Button
+                  icon={markedDone ? <RotateCcw className="size-4" /> : <CircleCheck className="size-4" />}
+                  disabled={setDone.isPending}
+                  onClick={() => setDone.mutate({ projectId, id: row.id, done: !markedDone })}
+                >
+                  {markedDone ? "Reopen" : "Mark as done"}
+                </Button>
+              )}
+              {/* Admin only: questions + answers (unsaved edits included) as a brief for Claude. */}
+              <Button
+                icon={copyForAi.copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+                onClick={() => void copyForAi.copy({ ...row, answers })}
+              >
+                Copy for AI
+              </Button>
+            </div>
           )
         }
       />

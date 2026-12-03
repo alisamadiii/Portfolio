@@ -597,6 +597,10 @@ export const hubClientUpdate = pgTable(
     answers: jsonb("answers").$type<Record<string, ClientUpdateAnswer>>().notNull().default({}),
     answeredBy: text("answered_by"),
     answeredAt: timestamp("answered_at"),
+    // Admin marked it done (some questions may stay unanswered): no longer
+    // counts as open. Null = done only when every question is answered.
+    completedAt: timestamp("completed_at"),
+    completedBy: text("completed_by"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },

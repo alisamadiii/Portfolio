@@ -34,11 +34,14 @@ export function SidebarLink({
   href,
   active,
   muted,
+  count,
 }: {
   item: NavItem;
   href: string;
   active?: boolean;
   muted?: boolean;
+  /** Things left to do on this page (Updates, Business info, Billing). */
+  count?: number;
 }) {
   const Icon = item.icon;
   const Logo = item.logo;
@@ -64,7 +67,14 @@ export function SidebarLink({
         )}
       </span>
       <span className="min-w-0 flex-1 truncate">{item.label}</span>
-      {isNewNav(item.addedAt) && (
+      {count ? (
+        <span
+          aria-label={`${count} to do`}
+          className="border-warning bg-warning-soft text-ink ring-warning/25 ring-offset-surface inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded border px-1 text-[11px] font-semibold tabular-nums ring-2 ring-offset-1"
+        >
+          {count}
+        </span>
+      ) : isNewNav(item.addedAt) && (
         <span className="shrink-0 rounded bg-coral-soft px-1.5 py-px text-[11px] font-medium text-coral-deep">New</span>
       )}
       {item.external && <ArrowUpRight className="size-3.5 shrink-0" aria-hidden />}

@@ -36,6 +36,12 @@ const adminWriteProcedure = projectProcedure.use(async ({ next, ctx }) => {
   return next({ ctx });
 });
 
+/** Done = every question answered, or an admin marked it done. */
+const doneState = (r: Pick<typeof hubClientUpdate.$inferSelect, "sections" | "answers" | "completedAt">) => {
+  const counts = answeredCount(r.sections, r.answers);
+  return { ...counts, done: r.completedAt != null || counts.answered >= counts.total };
+};
+
 const findRow = async (projectId: string, id: string) => {
   const row = await db.query.hubClientUpdate.findFirst({
     where: and(eq(hubClientUpdate.id, id), eq(hubClientUpdate.projectId, projectId)),
@@ -55,7 +61,8 @@ export const clientUpdatesRouter = createTRPCRouter({
       title: r.title,
       createdAt: r.createdAt,
       answeredAt: r.answeredAt,
-      ...answeredCount(r.sections, r.answers),
+      completedAt: r.completedAt,
+      ...doneState(r),
     }));
   }),
 
@@ -102,6 +109,22 @@ export const clientUpdatesRouter = createTRPCRouter({
         .set({ title: input.title, intro: input.intro, sections: input.sections, updatedAt: new Date() })
         .where(eq(hubClientUpdate.id, row.id));
       return { id: row.id };
+    }),
+
+  /** Admin: mark done even with questions left (or reopen). Never notifies. */
+  setDone: adminWriteProcedure
+    .input(z.object({ id: z.string().uuid(), done: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const row = await findRow(ctx.projectId, input.id);
+      await db
+        .update(hubClientUpdate)
+        .set(
+          input.done
+            ? { completedAt: new Date(), completedBy: ctx.session.user.id }
+            : { completedAt: null, completedBy: null }
+        )
+        .where(eq(hubClientUpdate.id, row.id));
+      return { ok: true };
     }),
 
   remove: adminWriteProcedure

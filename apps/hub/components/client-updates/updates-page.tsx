@@ -71,6 +71,10 @@ export function UpdatesPage() {
           <Badge tone="success" dot>
             All {r.total} answered
           </Badge>
+        ) : r.completedAt ? (
+          <Badge tone="success" dot>
+            Done · {r.answered} of {r.total} answered
+          </Badge>
         ) : (
           <div className="flex items-center gap-3">
             <Progress value={(r.answered / r.total) * 100} className="w-20" />

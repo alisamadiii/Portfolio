@@ -29,6 +29,7 @@ export function WorkspaceSidebar({
   installed,
   orders = false,
   vercel = false,
+  counts,
   showSettings = true,
   showProjectSettings = false,
   showSourceCode = false,
@@ -39,6 +40,8 @@ export function WorkspaceSidebar({
   orders?: boolean;
   /** A Vercel project is linked to the repo: the Vercel pages. */
   vercel?: boolean;
+  /** Things left to do per nav id (useAttention). */
+  counts?: Record<string, number>;
   showSettings?: boolean;
   /** Owner or admin: the project Settings page. */
   showProjectSettings?: boolean;
@@ -53,7 +56,13 @@ export function WorkspaceSidebar({
       {hasProject && (
         <>
           {projectCoreNav({ members: showSettings, orders, vercel }).map((i) => (
-            <SidebarLink key={i.id} item={i} href={url(i.path)} active={isActive(url(i.path), i.path === "")} />
+            <SidebarLink
+              key={i.id}
+              item={i}
+              href={url(i.path)}
+              active={isActive(url(i.path), i.path === "")}
+              count={counts?.[i.id]}
+            />
           ))}
           <SidebarSection label="Apps">
             <AnimatePresence initial={false}>
@@ -97,7 +106,7 @@ export function WorkspaceSidebar({
                 ...(showSourceCode ? [SOURCE_CODE_NAV] : []),
                 ...(showProjectSettings ? [SETTINGS_NAV] : []),
               ].map((i) => (
-                <SidebarLink key={i.id} item={i} href={url(i.path)} active={isActive(url(i.path))} />
+                <SidebarLink key={i.id} item={i} href={url(i.path)} active={isActive(url(i.path))} count={counts?.[i.id]} />
               ))}
             </>
           )}
