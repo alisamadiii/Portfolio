@@ -11,6 +11,7 @@ import { contactRouter } from "./contact";
 import { deployRouter } from "./deploy";
 import { emailsRouter } from "./emails";
 import { googleReviewsRouter } from "./google-reviews";
+import { reviewsAiRouter } from "./reviews-ai";
 import { inspirationRouter } from "./inspiration";
 import { integrationsRouter } from "./integrations/index";
 import { leadsRouter } from "./leads";
@@ -62,6 +63,7 @@ export const appRouter = createTRPCRouter({
   clientWebsites: clientWebsitesRouter,
   inspiration: inspirationRouter,
   googleReviews: googleReviewsRouter,
+  reviewsAi: reviewsAiRouter,
   localRank: localRankRouter,
   uberEats: uberEatsRouter,
   shopify: shopifyRouter,

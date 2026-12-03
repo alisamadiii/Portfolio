@@ -88,7 +88,7 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 - City pages: Jacksonville, Miami, Orlando, Tampa. Non-home cities show featured work with its real city label until we have a client there (add `location` to the project in `projects.ts` and it switches to the map + "Built right here").
 - Index pages (locations, showcase, work cards) link every card to the single example
   page that exists; update the links as pages are added.
-- Journal: #01 Jax Auto Lab (/journal/jax-auto-lab), #02 Bunny's (its review block appears once a "Bunny’s Donut Shop" review is added to reviews.ts). The index lists entries newest first.
+- Journal: #01 Jax Auto Lab (/journal/jax-auto-lab), #02 Bunny's, #03 EmpowerHer (/journal/empowerher, remote: looping muted cover video in public/journal/empowerher/story.mp4, poster = src/assets/journal/empowerher/cover.jpg). The index lists entries newest first.
 - Legal pages contain "[Confirm wording: …]" placeholders.
 - `seo.pages.*.description` texts were written from each page's intro copy; review them.
 

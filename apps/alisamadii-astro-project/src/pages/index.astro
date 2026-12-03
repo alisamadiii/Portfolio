@@ -216,7 +216,7 @@ const faq5 = [
       </a>
     </div>
     <div class="flex-[2_1_520px] grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
-      {journal.slice(0, 2).map((e) => (
+      {journal.filter((e) => e.num === "#01" || e.num === "#02").map((e) => (
         <a class="group [transition:transform_.35s_cubic-bezier(.2,.7,.2,1)] flex flex-col no-underline text-ink bg-white rounded-[24px] overflow-hidden hover:[transform:translateY(-4px)]" href={e.href}>
           <span class="relative block aspect-[16/10] overflow-hidden bg-shade">
             <Image class="[transition:transform_.8s_cubic-bezier(.2,.7,.2,1)] block w-full h-full object-cover group-hover:[transform:scale(1.04)]" src={e.photo} alt={e.alt} widths={[400, 640, 900]} sizes="(min-width: 1200px) 420px, (min-width: 700px) 45vw, 90vw" loading="lazy" />

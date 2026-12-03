@@ -139,6 +139,11 @@
         "description": "A custom website for a family-owned Jacksonville donut shop, built around the Wix ordering they already used, plus a box builder for dozens.",
         "path": "/journal/bunnys-donut-shop"
       },
+      "journal-empowerher": {
+        "title": "#03 EmpowerHer Initiative · Journal | Ali Samadi Agency",
+        "description": "How a website for EmpowerHer Initiative, a nonprofit for Afghan girls and women, grew into a dashboard, automatic emails, a newsletter and an AI editor.",
+        "path": "/journal/empowerher"
+      },
       "terms": {
         "title": "Terms of Service | Ali Samadi Agency",
         "description": "The terms for working with Ali Samadi Agency and using this website.",
@@ -221,7 +226,7 @@
     ],
     "rating": {
       "value": "5.0",
-      "count": 3,
+      "count": 4,
       "source": "Google"
     },
     "links": {

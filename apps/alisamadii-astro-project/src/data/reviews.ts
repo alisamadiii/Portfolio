@@ -4,6 +4,12 @@ export type Review = { name: string; org: string; href: string; text: string };
 
 export const reviews: Review[] = [
   {
+    name: "Bunny’s Donut Shop",
+    org: "Khai, owner, Jacksonville",
+    href: "https://share.google/KDErojPIDB9PjWiL0",
+    text: "Excellent experience hiring this web developer. They delivered clean, responsive code on time, communicated clearly throughout the project, and were proactive about suggesting improvements. Professional, reliable, and easy to work with — highly recommended.",
+  },
+  {
     name: "Jax Auto Lab",
     org: "Auto repair shop, Jacksonville",
     href: "https://www.google.com/maps/contrib/100500259846707946552/place/ChIJT5scynmXKyIRlwFotSc8Yqc/@27.698638,-83.8071759,17z/data=!4m6!1m5!8m4!1e1!2s100500259846707946552!3m1!1e1?hl=en",

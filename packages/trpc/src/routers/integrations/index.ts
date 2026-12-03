@@ -3,12 +3,14 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { readAccountToken } from "@workspace/auth/tokens";
 import { db } from "@workspace/drizzle/index";
-import { account } from "@workspace/drizzle/schema";
+import { account, hubProject, hubReviewAi } from "@workspace/drizzle/schema";
 
 import z from "zod";
 
 import { authenticatedProcedure, createTRPCRouter } from "../../init";
 import {
+  GA_SCOPE,
+  GBP_SCOPE,
   getIntegrationAccessToken,
   INTEGRATIONS,
   scopeSatisfied,
@@ -18,6 +20,23 @@ import {
 // User-level app connections for the hub Integrations tab. Connect/disconnect
 // happen through Better Auth directly (linkSocial / oauth2.link /
 // unlinkAccount) — this router only reports status.
+
+const SIGN_IN_SCOPES = new Set([
+  "openid",
+  "email",
+  "profile",
+  "https://www.googleapis.com/auth/userinfo.email",
+  "https://www.googleapis.com/auth/userinfo.profile",
+]);
+
+/** True when a grant holds only `required` (plus sign-in scopes). */
+const onlyScope = (scope: string | null, required?: string | string[]) => {
+  const wanted = new Set(required ? (Array.isArray(required) ? required : [required]) : []);
+  return (scope ?? "")
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .every((entry) => SIGN_IN_SCOPES.has(entry) || wanted.has(entry));
+};
 
 export const integrationsRouter = createTRPCRouter({
   // One account-table query answering "is each app connected?" for the caller.
@@ -109,9 +128,42 @@ export const integrationsRouter = createTRPCRouter({
         });
       }
 
+      // One Google account row carries EVERY Google scope the user granted
+      // (Better Auth links with include_granted_scopes), so deleting it for
+      // one integration drops the others too. Refuse while another project
+      // feature still runs on this account's token.
+      if (integration.providerId === "google") {
+        const inUse: string[] = [];
+        if (input.id !== "google-analytics" && scopeSatisfied(target.scope, GA_SCOPE)) {
+          const [ga] = await db
+            .select({ id: hubProject.id })
+            .from(hubProject)
+            .where(eq(hubProject.gaConnectedUserId, ctx.session.user.id))
+            .limit(1);
+          if (ga) inUse.push("Google Analytics");
+        }
+        if (scopeSatisfied(target.scope, GBP_SCOPE)) {
+          const [reviews] = await db
+            .select({ id: hubReviewAi.id })
+            .from(hubReviewAi)
+            .where(eq(hubReviewAi.connectedUserId, ctx.session.user.id))
+            .limit(1);
+          if (reviews) inUse.push("Reviews AI");
+        }
+        if (inUse.length) {
+          throw new TRPCError({
+            code: "PRECONDITION_FAILED",
+            message: `This Google account also runs ${inUse.join(" and ")}. Disconnect ${inUse.length > 1 ? "those" : "that"} first.`,
+          });
+        }
+      }
+
       // Best-effort revoke at Google so the grant disappears from the user's
       // Google account permissions too; the row delete is what matters.
-      if (integration.providerId === "google") {
+      // Google revokes the WHOLE grant (every scope, every client in the Cloud
+      // project, e.g. the agency Google Ads token), so only revoke when the
+      // grant holds nothing but this integration's scope + sign-in basics.
+      if (integration.providerId === "google" && onlyScope(target.scope, integration.requiredScope)) {
         const token =
           (await readAccountToken(target.refreshToken)) ??
           (await readAccountToken(target.accessToken));

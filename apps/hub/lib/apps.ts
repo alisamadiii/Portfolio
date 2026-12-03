@@ -20,6 +20,7 @@ import {
   LayoutGrid,
   MapPinned,
   Megaphone,
+  MessageSquareReply,
   MonitorSmartphone,
   Plug,
   ReceiptText,
@@ -116,6 +117,15 @@ export const APPS: AppDef[] = [
     icon: Star,
     logo: GoogleLogo,
     path: "google-reviews",
+  },
+  {
+    id: "reviews-ai",
+    name: "Reviews AI",
+    description:
+      "AI replies to your new Google reviews in your voice. Good ones post on their own, the rest wait for your OK.",
+    icon: MessageSquareReply,
+    logo: GoogleLogo,
+    path: "reviews-ai",
   },
   {
     id: "uber-eats",

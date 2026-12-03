@@ -377,6 +377,80 @@ export const hubReview = pgTable(
   })
 );
 
+// ─── Reviews AI app ─────────────────────────────────────────────
+// AI replies to Google reviews through the Google Business Profile API
+// (business.manage, the connecting user's Google token). One settings row per
+// project; apps/api /api/cron/reviews-ai polls every 10 minutes. Only reviews
+// created after enabled_at are answered, so connecting never mass-replies old
+// reviews. auto mode posts replies for ratings >= auto_min_rating after the
+// wait; everything else waits as a draft for the owner (emailed once).
+export const REVIEW_AI_MODES = ["off", "suggest", "auto"] as const;
+export type ReviewAiMode = (typeof REVIEW_AI_MODES)[number];
+
+export const REVIEW_AI_REPLY_STATUSES = ["pending", "awaiting", "posted", "skipped", "failed"] as const;
+export type ReviewAiReplyStatus = (typeof REVIEW_AI_REPLY_STATUSES)[number];
+
+/** A past review + the owner's reply, fed to the AI as a tone example. */
+export type ReviewAiToneExample = { rating: number; review: string; reply: string };
+
+export const hubReviewAi = pgTable("hub_review_ai", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id").notNull().unique(),
+  // Whose Google token the cron uses (like hub_project.ga_connected_user_id).
+  connectedUserId: text("connected_user_id"),
+  // GBP resource names: "accounts/123" and "locations/456".
+  gbpAccount: text("gbp_account"),
+  gbpLocation: text("gbp_location"),
+  locationTitle: text("location_title"),
+  mode: text("mode").$type<ReviewAiMode>().notNull().default("auto"),
+  autoMinRating: smallint("auto_min_rating").notNull().default(4),
+  waitMinutes: integer("wait_minutes").notNull().default(30),
+  footer: text("footer"),
+  styleNote: text("style_note"),
+  toneExamples: jsonb("tone_examples").$type<ReviewAiToneExample[]>().notNull().default([]),
+  // Reviews created before this are never answered.
+  enabledAt: timestamp("enabled_at"),
+  lastPolledAt: timestamp("last_polled_at"),
+  lastError: text("last_error"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const hubReviewAiReply = pgTable(
+  "hub_review_ai_reply",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id").notNull(),
+    // GBP review resource name: accounts/…/locations/…/reviews/….
+    reviewName: text("review_name").notNull(),
+    reviewerName: text("reviewer_name").notNull(),
+    rating: smallint("rating").notNull(),
+    comment: text("comment"),
+    reviewCreatedAt: timestamp("review_created_at").notNull(),
+    status: text("status").$type<ReviewAiReplyStatus>().notNull().default("pending"),
+    draft: text("draft"),
+    // AI drafts written for this review (first one + regenerations), capped.
+    generations: smallint("generations").notNull().default(0),
+    dueAt: timestamp("due_at").notNull(),
+    postedAt: timestamp("posted_at"),
+    // "ai", "owner" (answered outside the hub) or the hub user id who sent it.
+    postedBy: text("posted_by"),
+    notifiedAt: timestamp("notified_at"),
+    error: text("error"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    uqProjectReview: uniqueIndex("uq_hub_review_ai_reply_project_review").on(
+      table.projectId,
+      table.reviewName
+    ),
+    idxProjectStatus: index("hub_review_ai_reply_project_status_idx").on(
+      table.projectId,
+      table.status
+    ),
+  })
+);
+
 // ─── Local Rank app ─────────────────────────────────────────────
 // Geo-grid Google Maps rank tracking (Local Falcon style). One config per
 // project: the grid is centered on the Google listing from Settings. Every

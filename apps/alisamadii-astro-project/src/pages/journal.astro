@@ -11,8 +11,8 @@ const shows = [
 ];
 
 const next = [
-  { num: "#03 · In progress", title: "Next build", text: "Photos and the full story go up after launch." },
-  { num: "#04 · Coming up", title: "Your business?", text: "Want your shop in the journal? Start with a free call." },
+  { num: "#04 · In progress", title: "Next build", text: "Photos and the full story go up after launch." },
+  { num: "#05 · Coming up", title: "Your business?", text: "Want your shop in the journal? Start with a free call." },
 ];
 
 const btn =
@@ -77,7 +77,7 @@ const field =
       <div class="p-[clamp(28px,4vw,48px)] flex flex-col gap-5 justify-center">
         <div class="flex gap-2 flex-wrap">
           <span class:list={["py-1.5 px-3 rounded-full text-[13px] font-medium", e.tagClass]}>{e.tag}</span>
-          <span class="py-1.5 px-3 rounded-full bg-chip text-body text-[13px]">Jacksonville</span>
+          <span class="py-1.5 px-3 rounded-full bg-chip text-body text-[13px]">{e.place}</span>
           {e.date && <span class="py-1.5 px-3 rounded-full bg-chip text-body text-[13px]">{e.date}</span>}
           {e.note && <span class="py-1.5 px-3 rounded-full border border-dashed border-ink/20 text-muted text-[13px]">{e.note}</span>}
         </div>

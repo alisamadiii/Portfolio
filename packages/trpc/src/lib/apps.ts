@@ -10,6 +10,7 @@ export const APP_IDS = [
   "neon",
   "wix",
   "google-reviews",
+  "reviews-ai",
   "uber-eats",
   "doordash",
   "grubhub",

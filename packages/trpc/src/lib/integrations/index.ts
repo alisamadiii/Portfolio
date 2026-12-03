@@ -21,9 +21,12 @@ export const GA_SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
 // Event CRUD on the user's calendars (we only touch `primary`) — narrower
 // than the full calendar scope, no calendar-list access needed.
 export const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events";
+// Reviews AI: read reviews + post owner replies on the client's Google Business Profile.
+export const GBP_SCOPE = "https://www.googleapis.com/auth/business.manage";
 export type IntegrationId =
   | "google-analytics"
   | "google-calendar"
+  | "google-business"
   | "resend";
 
 type IntegrationProvider = {
@@ -37,6 +40,7 @@ type IntegrationProvider = {
 export const INTEGRATIONS: IntegrationProvider[] = [
   { id: "google-analytics", providerId: "google", requiredScope: GA_SCOPE },
   { id: "google-calendar", providerId: "google", requiredScope: CALENDAR_SCOPE },
+  { id: "google-business", providerId: "google", requiredScope: GBP_SCOPE },
   // Client's Resend account: domains, recent emails, API keys (lib/resend).
   { id: "resend", providerId: "resend" },
 ];

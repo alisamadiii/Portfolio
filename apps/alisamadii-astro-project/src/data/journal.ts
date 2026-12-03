@@ -3,6 +3,7 @@
 // Photos live in src/assets/journal/<slug>/.
 import bunnysPhoto from "../assets/journal/bunnys-donut-shop/cover.jpg";
 import jaxPhoto from "../assets/journal/jax-auto-lab/cover.jpg";
+import empowerPhoto from "../assets/journal/empowerher/cover.jpg";
 
 export const entries = [
   {
@@ -18,6 +19,7 @@ export const entries = [
     cta: "Read the story",
     external: false,
     note: "",
+    place: "Jacksonville",
   },
   {
     num: "#02",
@@ -32,5 +34,21 @@ export const entries = [
     cta: "Read the story",
     external: false,
     note: "",
+    place: "Jacksonville",
+  },
+  {
+    num: "#03",
+    title: "EmpowerHer Initiative",
+    text: "A website for a nonprofit that grew into a full system: a staff and student dashboard, automatic emails, a newsletter and an AI editor.",
+    tag: "Nonprofit · Women’s empowerment",
+    tagClass: "bg-empower text-empower-ink",
+    date: "Dec 2, 2026",
+    photo: empowerPhoto,
+    alt: "Title card from the EmpowerHer Initiative build tour: the EmpowerHer logo above the name",
+    href: "/journal/empowerher",
+    cta: "Read the story",
+    external: false,
+    note: "",
+    place: "Remote",
   },
 ].sort((a, b) => b.num.localeCompare(a.num));
