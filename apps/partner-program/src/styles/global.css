@@ -51,6 +51,8 @@ body {
 img, svg { display: block; }
 a { color: var(--coral-ink); text-underline-offset: 3px; }
 a:hover { color: var(--coral-ink-hover); }
+.hint-link { font: inherit; color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; cursor: pointer; }
+.hint-link:hover { color: var(--coral-ink-hover); }
 :focus-visible { outline: 2px solid var(--coral-ink); outline-offset: 3px; border-radius: 4px; }
 h1, h2, h3, h4, p { margin: 0; }
 ol, ul { margin: 0; padding: 0; list-style: none; }

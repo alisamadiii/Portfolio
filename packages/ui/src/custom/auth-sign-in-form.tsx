@@ -200,6 +200,7 @@ export function SignInForm({
             it to log in.
           </>
         }
+        notice="Our emails have been landing in spam lately. Please check your spam folder too."
         preview={
           <EmailPreview
             to={email}

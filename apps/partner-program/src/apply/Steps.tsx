@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ChangeEvent } from 'react';
 import { contact, program } from '../config';
+import { switchAccount } from '../lib/api';
 import { AgreementText } from './AgreementText';
 import { TextAreaField, TextField } from './Field';
 import type { Errors, FieldName, FormValues } from './form';
@@ -34,7 +35,7 @@ export function StepAbout(props: StepProps) {
       <StepHeading title="About you" sub="How we'll reach you. These go on your agreement." />
       <TextField id="fullName" label="Full name" type="text" autoComplete="name" required {...text(props, 'fullName')} />
       <div className="grid-fields">
-        <TextField id="email" label="Email" type="email" autoComplete="email" inputMode="email" required readOnly hint="From your Client Hub account." {...text(props, 'email')} />
+        <TextField id="email" label="Email" type="email" autoComplete="email" inputMode="email" required readOnly hint={<>From your Client Hub account. <button type="button" className="hint-link" onClick={switchAccount}>Switch account</button></>} {...text(props, 'email')} />
         <TextField id="phone" label={<>Phone <span className="label__opt">(optional)</span></>} type="tel" autoComplete="tel" inputMode="tel" {...text(props, 'phone')} />
       </div>
       <TextField id="address" label="Mailing address" type="text" autoComplete="street-address" required placeholder="Street, city, state and ZIP" {...text(props, 'address')} />

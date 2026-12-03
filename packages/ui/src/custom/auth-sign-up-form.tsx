@@ -245,6 +245,7 @@ export function SignUpForm({
             it to finish creating your account.
           </>
         }
+        notice="Our emails have been landing in spam lately. Please check your spam folder too."
         preview={
           <EmailPreview
             to={email}

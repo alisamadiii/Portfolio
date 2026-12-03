@@ -1,4 +1,4 @@
-import { api, program } from '../config';
+import { api, hub, program } from '../config';
 
 export type ApplicationPayload = {
   fullName: string;
@@ -59,6 +59,17 @@ export async function getMe(): Promise<Me> {
   const res = await fetch(api.me, { credentials: 'include' });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()) as Me;
+}
+
+/** Signs out of Client Hub, then sends them to sign up and come back here. */
+export async function switchAccount() {
+  await fetch(api.signOut, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}',
+  }).catch(() => null);
+  window.location.assign(hub.signUp(window.location.href));
 }
 
 export const AGREEMENT_VERSION = program.agreementVersion;

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
+import { TriangleAlert } from "lucide-react";
 
 import { logos } from "../lib/company";
 
@@ -26,6 +27,8 @@ type AuthSentScreenProps = {
   /** Mock of the message that was just sent (see MessagePreview below). */
   preview: ReactNode;
   steps: [Step, Step, Step];
+  /** Yellow warning card under the description. */
+  notice?: ReactNode;
   /** Code input, resend and "use a different …" links. */
   children: ReactNode;
 };
@@ -36,6 +39,7 @@ export function AuthSentScreen({
   description,
   preview,
   steps,
+  notice,
   children,
 }: AuthSentScreenProps) {
   return (
@@ -46,6 +50,16 @@ export function AuthSentScreen({
           {description}
         </p>
       </div>
+
+      {notice && (
+        <div
+          role="note"
+          className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-sm leading-snug text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+        >
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <span>{notice}</span>
+        </div>
+      )}
 
       {preview}
 

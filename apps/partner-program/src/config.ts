@@ -50,4 +50,6 @@ export const api = {
   apply: `${import.meta.env.VITE_API_BASE ?? ''}/api/partners/apply`,
   // The signed-in Client Hub account and whether it already applied.
   me: `${import.meta.env.VITE_API_BASE ?? ''}/api/partners/me`,
+  // Better Auth sign-out: clears the Client Hub session cookie.
+  signOut: `${import.meta.env.VITE_API_BASE ?? ''}/api/auth/sign-out`,
 };
