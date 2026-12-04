@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -9,6 +10,7 @@ import {
   Ban,
   Copy,
   CreditCard,
+  Handshake,
   Loader,
   MonitorSmartphone,
   OctagonAlert,
@@ -56,6 +58,7 @@ import { Content } from "@/components/content-admin";
 import { SectionNav } from "@/components/section-nav";
 import { StatTile } from "@/components/stat-tile";
 import { StatusBadge } from "@/components/status-badge";
+import { SetPartnerDialog } from "@/components/users/set-partner-dialog";
 
 import { Payments } from "./payments";
 import { Profile } from "./profile";
@@ -184,6 +187,18 @@ export default function UserDetailPage() {
                 Joined {format(new Date(user.createdAt), "MMM d, yyyy")}
               </span>
             )}
+            {user?.referredBy && (
+              <span>
+                Referred by{" "}
+                <Link
+                  href={`/partners/${user.referredBy.id}`}
+                  className="text-foreground font-medium hover:underline"
+                >
+                  {user.referredBy.fullName}
+                </Link>
+                {user.referredBy.code && ` (${user.referredBy.code})`}
+              </span>
+            )}
           </div>
         </div>
         {user && <UserActions user={user} />}
@@ -258,9 +273,15 @@ export default function UserDetailPage() {
 const UserActions = ({
   user,
 }: {
-  user: { id: string; name: string | null; banned: boolean | null };
+  user: {
+    id: string;
+    name: string | null;
+    banned: boolean | null;
+    referredBy: { id: string } | null;
+  };
 }) => {
   const router = useRouter();
+  const [partnerOpen, setPartnerOpen] = useState(false);
   const [banOpen, setBanOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const updateAdminUser = useUpdateAdminUser();
@@ -298,6 +319,9 @@ const UserActions = ({
 
   return (
     <div className="ml-auto flex items-center gap-2">
+      <Button variant="outline" size="sm" onClick={() => setPartnerOpen(true)}>
+        <Handshake /> {user.referredBy ? "Change partner" : "Set partner"}
+      </Button>
       {!isSelf && (
         <Button variant="outline" size="sm" onClick={handleImpersonate}>
           <VenetianMask /> Impersonate
@@ -384,6 +408,14 @@ const UserActions = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <SetPartnerDialog
+        open={partnerOpen}
+        onOpenChange={setPartnerOpen}
+        userId={user.id}
+        userName={user.name}
+        currentPartnerId={user.referredBy?.id ?? null}
+      />
 
       <ReadyConfirmDialog
         isOpen={deleteOpen}

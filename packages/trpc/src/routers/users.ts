@@ -1,11 +1,11 @@
 import { cookies, headers } from "next/headers";
 import { TRPCError } from "@trpc/server";
-import { and, count, desc, eq, ilike, or } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import z from "zod";
 
 import { auth } from "@workspace/auth/auth";
 import { db } from "@workspace/drizzle/index";
-import { user } from "@workspace/drizzle/schema";
+import { partner, user } from "@workspace/drizzle/schema";
 
 import {
   adminProcedure,
@@ -13,6 +13,10 @@ import {
   createTRPCRouter,
 } from "../init";
 import { isAdminUser } from "../lib/authz-shared";
+
+// user.metadata.referral.partnerId (set by the ?ref cookie at sign-up or by an
+// admin) joined to the partner row.
+const referralPartnerJoin = sql`${partner.id}::text = ${user.metadata} -> 'referral' ->> 'partnerId'`;
 
 export const usersRouter = createTRPCRouter({
   // ─── Authenticated ─────────────────────────────────────────────
@@ -91,13 +95,25 @@ export const usersRouter = createTRPCRouter({
 
   get: adminProcedure.input(z.string()).query(async ({ input }) => {
     try {
-      const userResult = await db
-        .select()
+      const row = await db
+        .select({
+          user,
+          partnerId: partner.id,
+          partnerName: partner.fullName,
+          partnerCode: partner.code,
+        })
         .from(user)
+        .leftJoin(partner, referralPartnerJoin)
         .where(eq(user.id, input))
         .limit(1)
         .then((result) => result[0]);
-      return userResult;
+      if (!row) return undefined;
+      return {
+        ...row.user,
+        referredBy: row.partnerId
+          ? { id: row.partnerId, fullName: row.partnerName!, code: row.partnerCode }
+          : null,
+      };
     } catch (error) {
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
@@ -154,8 +170,12 @@ export const usersRouter = createTRPCRouter({
             banned: user.banned,
             banReason: user.banReason,
             banExpires: user.banExpires,
+            partnerId: partner.id,
+            partnerName: partner.fullName,
+            partnerCode: partner.code,
           })
           .from(user)
+          .leftJoin(partner, referralPartnerJoin)
           .limit(limit)
           .offset(offset)
           .orderBy(
@@ -208,6 +228,43 @@ export const usersRouter = createTRPCRouter({
           cause: error,
         });
       }
+    }),
+
+  // Link (or unlink with partnerId null) the partner a user came from.
+  // Overwrites any ?ref referral: the admin's call is final.
+  setReferral: adminProcedure
+    .input(z.object({ userId: z.string(), partnerId: z.uuid().nullable() }))
+    .mutation(async ({ input }) => {
+      if (!input.partnerId) {
+        await db
+          .update(user)
+          .set({ metadata: sql`coalesce(${user.metadata}, '{}'::jsonb) - 'referral'` })
+          .where(eq(user.id, input.userId));
+        return { partnerId: null };
+      }
+
+      const [p] = await db
+        .select({ id: partner.id, code: partner.code })
+        .from(partner)
+        .where(and(eq(partner.id, input.partnerId), eq(partner.status, "approved")))
+        .limit(1);
+      if (!p) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Approved partner not found" });
+      }
+
+      const referral = {
+        code: p.code,
+        partnerId: p.id,
+        at: new Date().toISOString(),
+        source: "admin",
+      };
+      await db
+        .update(user)
+        .set({
+          metadata: sql`coalesce(${user.metadata}, '{}'::jsonb) || jsonb_build_object('referral', ${JSON.stringify(referral)}::jsonb)`,
+        })
+        .where(eq(user.id, input.userId));
+      return { partnerId: p.id };
     }),
 
   adminUpdate: adminProcedure

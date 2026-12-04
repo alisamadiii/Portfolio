@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronUp,
   CircleUserRound,
+  Handshake,
   MoreHorizontal,
   Trash,
   VenetianMask,
@@ -53,6 +54,7 @@ import {
 import { useCurrentUser } from "@workspace/auth/hooks/use-user";
 
 import { StatusBadge } from "@/components/status-badge";
+import { SetPartnerDialog } from "@/components/users/set-partner-dialog";
 
 type UserFromAPI = RouterOutputs["users"]["list"][number];
 
@@ -94,6 +96,10 @@ export const columnsLoading: ColumnDef<UserFromAPI>[] = [
   {
     header: "User",
     cell: () => <div className="flex items-center gap-2"></div>,
+  },
+  {
+    header: "Referred by",
+    cell: () => <div></div>,
   },
   {
     header: "Joined",
@@ -138,6 +144,20 @@ export const columns: ColumnDef<UserFromAPI>[] = [
     ),
   },
   {
+    header: "Referred by",
+    cell: ({ row }) =>
+      row.original.partnerId ? (
+        <div className="flex items-center gap-2 text-sm">
+          <span className="font-medium">{row.original.partnerName}</span>
+          {row.original.partnerCode && (
+            <StatusBadge tone="teal">{row.original.partnerCode}</StatusBadge>
+          )}
+        </div>
+      ) : (
+        <span className="text-muted-foreground text-xs">—</span>
+      ),
+  },
+  {
     header: "Status",
     cell: ({ row }) =>
       row.original.banned ? (
@@ -179,6 +199,7 @@ export const columns: ColumnDef<UserFromAPI>[] = [
       const [isOpen, setIsOpen] = useState(false);
       const [banOpen, setBanOpen] = useState(false);
       const [deleteOpen, setDeleteOpen] = useState(false);
+      const [partnerOpen, setPartnerOpen] = useState(false);
       const updateAdminUser = useUpdateAdminUser();
       const impersonate = useImpersonateUser();
       const { data: currentUser } = useCurrentUser();
@@ -256,6 +277,14 @@ export const columns: ColumnDef<UserFromAPI>[] = [
               onClick={(e) => e.stopPropagation()}
             >
               <DropdownMenuGroup>
+                <DropdownMenuItem
+                  onClick={() => {
+                    setIsOpen(false);
+                    setTimeout(() => setPartnerOpen(true), 100);
+                  }}
+                >
+                  <Handshake /> {row.original.partnerId ? "Change partner" : "Set partner"}
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   variant="destructive"
                   onClick={() => {
@@ -350,6 +379,14 @@ export const columns: ColumnDef<UserFromAPI>[] = [
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
+
+          <SetPartnerDialog
+            open={partnerOpen}
+            onOpenChange={setPartnerOpen}
+            userId={row.original.id}
+            userName={row.original.name}
+            currentPartnerId={row.original.partnerId}
+          />
 
           <ReadyConfirmDialog
             isOpen={deleteOpen}

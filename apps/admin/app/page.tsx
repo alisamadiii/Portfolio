@@ -78,7 +78,7 @@ export default function OverviewPage() {
           tone="green"
           label="Subscriptions"
           value={stats?.subscriptions.active ?? 0}
-          sub="active"
+          sub={`${stats?.subscriptions.clients ?? 0} clients · ${stats?.subscriptions.products ?? 0} products`}
           isLoading={statsPending}
         />
         <StatTile

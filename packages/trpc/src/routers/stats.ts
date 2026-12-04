@@ -1,41 +1,63 @@
-import { and, count, desc, eq, gte, isNull, sql, sum } from "drizzle-orm";
+import type Stripe from "stripe";
+import { count, gte, inArray, sql } from "drizzle-orm";
 import z from "zod";
 
 import { db } from "@workspace/drizzle/index";
-import {
-  orders,
-  products,
-  source,
-  subscriptions,
-  user,
-} from "@workspace/drizzle/schema";
+import { source, subscriptions, user } from "@workspace/drizzle/schema";
 
 import { adminProcedure, createTRPCRouter } from "../init";
+import { stripe } from "../lib/payment/stripe";
+
+// Revenue comes straight from Stripe: the order table only mirrors product
+// invoices (client project invoices are skipped by the webhook), so it can't
+// tell the whole story. One Stripe account covers products and clients.
+let paidCache: { at: number; invoices: Stripe.Invoice[] } | null = null;
+const listPaidInvoices = async () => {
+  if (paidCache && Date.now() - paidCache.at < 60_000) return paidCache.invoices;
+  const invoices: Stripe.Invoice[] = [];
+  for await (const invoice of stripe.invoices.list({ status: "paid", limit: 100 })) {
+    if (invoice.amount_paid > 0) invoices.push(invoice);
+  }
+  paidCache = { at: Date.now(), invoices };
+  return invoices;
+};
+
+const paidAt = (invoice: Stripe.Invoice) =>
+  new Date((invoice.status_transitions?.paid_at ?? invoice.created) * 1000);
+
+// Client project subs carry a name in metadata; products fall back to the line.
+const invoiceLabel = (invoice: Stripe.Invoice) =>
+  invoice.parent?.subscription_details?.metadata?.name ||
+  invoice.metadata?.name ||
+  invoice.lines?.data?.[0]?.description ||
+  null;
 
 export const statsRouter = createTRPCRouter({
   overview: adminProcedure.query(async () => {
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const live = inArray(subscriptions.status, ["active", "trialing"]);
 
-    const [usersTotal, usersRecent, ordersAgg, subsActive, sourcesTotal] =
+    const [usersTotal, usersRecent, paid, subsLive, sourcesTotal] =
       await Promise.all([
         db.select({ count: count() }).from(user),
         db
           .select({ count: count() })
           .from(user)
           .where(gte(user.createdAt, thirtyDaysAgo)),
+        listPaidInvoices(),
         db
-          .select({ count: count(), revenue: sum(orders.totalAmount) })
-          .from(orders)
-          .where(eq(orders.status, "paid")),
-        db
-          .select({ count: count() })
+          .select({
+            total: count(),
+            // Client website rows have metadata.projectId set.
+            clients: sql<number>`count(*) filter (where ${subscriptions.metadata} ->> 'projectId' is not null)`.mapWith(Number),
+          })
           .from(subscriptions)
-          // Product subscriptions only — CMS website rows have projectId set.
-          .where(
-            and(eq(subscriptions.status, "active"), sql`${subscriptions.metadata} ->> 'projectId' is null`)
-          ),
+          .where(live),
         db.select({ count: count() }).from(source),
       ]);
+
+    const total = subsLive[0]?.total ?? 0;
+    const clients = subsLive[0]?.clients ?? 0;
 
     return {
       users: {
@@ -43,11 +65,13 @@ export const statsRouter = createTRPCRouter({
         last30d: usersRecent[0]?.count ?? 0,
       },
       orders: {
-        paidCount: ordersAgg[0]?.count ?? 0,
-        paidRevenue: Number(ordersAgg[0]?.revenue ?? 0),
+        paidCount: paid.length,
+        paidRevenue: paid.reduce((sum, i) => sum + i.amount_paid, 0),
       },
       subscriptions: {
-        active: subsActive[0]?.count ?? 0,
+        active: total,
+        clients,
+        products: total - clients,
       },
       sources: {
         total: sourcesTotal[0]?.count ?? 0,
@@ -62,16 +86,13 @@ export const statsRouter = createTRPCRouter({
     start.setUTCHours(0, 0, 0, 0);
     start.setUTCMonth(start.getUTCMonth() - 11);
 
-    const month = sql<string>`date_trunc('month', ${orders.createdAt})`;
-    const rows = await db
-      .select({ month, revenue: sum(orders.totalAmount) })
-      .from(orders)
-      .where(and(eq(orders.status, "paid"), gte(orders.createdAt, start)))
-      .groupBy(month);
-
-    const byMonth = new Map(
-      rows.map((r) => [new Date(r.month).toISOString().slice(0, 7), Number(r.revenue ?? 0)])
-    );
+    const byMonth = new Map<string, number>();
+    for (const invoice of await listPaidInvoices()) {
+      const at = paidAt(invoice);
+      if (at < start) continue;
+      const key = at.toISOString().slice(0, 7);
+      byMonth.set(key, (byMonth.get(key) ?? 0) + invoice.amount_paid);
+    }
 
     return Array.from({ length: 12 }, (_, i) => {
       const d = new Date(start);
@@ -81,6 +102,7 @@ export const statsRouter = createTRPCRouter({
     });
   }),
 
+  /** Latest Stripe invoices (products and client projects), drafts and $0 skipped. */
   recentOrders: adminProcedure
     .input(
       z
@@ -89,33 +111,19 @@ export const statsRouter = createTRPCRouter({
     )
     .query(async ({ input }) => {
       const limit = input?.limit ?? 8;
+      const page = await stripe.invoices.list({ limit: 50 });
 
-      const rows = await db
-        .select({
-          id: orders.id,
-          email: orders.email,
-          billingName: orders.billingName,
-          productId: orders.productId,
-          totalAmount: orders.totalAmount,
-          status: orders.status,
-          createdAt: orders.createdAt,
-        })
-        .from(orders)
-        .orderBy(desc(orders.createdAt))
-        .limit(limit);
-
-      if (rows.length === 0) return [];
-
-      // orders.productId is text while products.id is uuid, so resolve
-      // names in JS instead of a cast-heavy join.
-      const productRows = await db
-        .select({ id: products.id, name: products.name })
-        .from(products);
-      const nameById = new Map(productRows.map((p) => [p.id, p.name]));
-
-      return rows.map((row) => ({
-        ...row,
-        productName: nameById.get(row.productId) ?? null,
-      }));
+      return page.data
+        .filter((i) => i.status !== "draft" && i.status !== "void" && i.total > 0)
+        .slice(0, limit)
+        .map((i) => ({
+          id: i.id ?? "",
+          email: i.customer_email ?? "",
+          billingName: i.customer_name,
+          productName: invoiceLabel(i),
+          totalAmount: i.status === "paid" ? i.amount_paid : i.amount_due,
+          status: i.status ?? "open",
+          createdAt: new Date(i.created * 1000),
+        }));
     }),
 });
