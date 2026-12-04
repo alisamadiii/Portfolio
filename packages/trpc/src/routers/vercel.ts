@@ -29,7 +29,7 @@ import {
 // hub_project, so a project only ever reads or changes its own.
 
 /** The linked Vercel project, or null when there's none. */
-const linkedProject = async (projectId: string) => {
+export const linkedProject = async (projectId: string) => {
   if (!isVercelConfigured()) return null;
   const row = await db.query.hubProject.findFirst({
     where: eq(hubProject.id, projectId),

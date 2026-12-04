@@ -260,14 +260,16 @@ export async function getProject(id: string): Promise<VercelProjectSummary | nul
   }
 }
 
-/** Newest first. `until` = the previous page's `next` cursor. */
+/** Newest first. `until` = the previous page's `next` cursor; `since` = only deploys created after it (epoch ms). */
 export async function listDeployments(
   projectId: string,
-  opts: { limit?: number; until?: number | null; target?: "production" } = {}
+  opts: { limit?: number; until?: number | null; since?: number; target?: "production"; state?: "READY" } = {}
 ): Promise<{ deployments: VercelDeployment[]; next: number | null }> {
   const params = new URLSearchParams({ projectId, limit: String(opts.limit ?? 20) });
   if (opts.until) params.set("until", String(opts.until));
+  if (opts.since) params.set("since", String(opts.since));
   if (opts.target) params.set("target", opts.target);
+  if (opts.state) params.set("state", opts.state);
   const data = await call(() =>
     vercel<{ deployments?: RawDeployment[]; pagination?: { next?: number | null } }>(`/v7/deployments?${params}`)
   );

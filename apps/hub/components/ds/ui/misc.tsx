@@ -110,7 +110,7 @@ export function KpiGrid({
   dim,
   bare,
 }: {
-  items: { label: string; value: string; sub?: string }[];
+  items: { label: string; value: string; sub?: ReactNode }[];
   dim?: boolean;
   /** No card border (when nested inside another card). */
   bare?: boolean;

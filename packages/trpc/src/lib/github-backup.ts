@@ -86,6 +86,21 @@ export async function hasWebsiteSetup(projectId: string): Promise<boolean> {
   return Boolean(row);
 }
 
+/**
+ * Token + REST path for the project's agency-org repo (uploads), or null when
+ * backups aren't set up or none is linked. Used for read-only commit history.
+ */
+export async function backupRepoAccess(projectId: string): Promise<{ token: string; repoPath: string } | null> {
+  if (!isBackupConfigured()) return null;
+  const { token } = config();
+  const [project] = await db
+    .select({ backupRepoId: hubProject.backupRepoId })
+    .from(hubProject)
+    .where(eq(hubProject.id, projectId))
+    .limit(1);
+  return project?.backupRepoId ? { token, repoPath: `/repositories/${project.backupRepoId}` } : null;
+}
+
 /** The project's agency-org repo, or null when none is linked. */
 export async function linkedBackupRepo(projectId: string): Promise<BackupRepo | null> {
   const { token } = config();

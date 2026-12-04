@@ -11,6 +11,7 @@ import { authenticatedProcedure, createTRPCRouter } from "../../init";
 import {
   GA_SCOPE,
   GBP_SCOPE,
+  GSC_SCOPE,
   getIntegrationAccessToken,
   INTEGRATIONS,
   scopeSatisfied,
@@ -141,6 +142,14 @@ export const integrationsRouter = createTRPCRouter({
             .where(eq(hubProject.gaConnectedUserId, ctx.session.user.id))
             .limit(1);
           if (ga) inUse.push("Google Analytics");
+        }
+        if (scopeSatisfied(target.scope, GSC_SCOPE)) {
+          const [gsc] = await db
+            .select({ id: hubProject.id })
+            .from(hubProject)
+            .where(eq(hubProject.gscConnectedUserId, ctx.session.user.id))
+            .limit(1);
+          if (gsc) inUse.push("Search Console");
         }
         if (scopeSatisfied(target.scope, GBP_SCOPE)) {
           const [reviews] = await db

@@ -146,6 +146,11 @@ export const hubProject = pgTable(
     // set via the Analytics tab.
     gaPropertyId: text("ga_property_id"),
     gaConnectedUserId: text("ga_connected_user_id"),
+    // Per-client Google Search Console, same shape as the GA pair: the verified
+    // property ("sc-domain:acme.com" or "https://acme.com/") the Analytics
+    // Search tab reads, and the user.id whose Google token calls the API.
+    gscSiteUrl: text("gsc_site_url"),
+    gscConnectedUserId: text("gsc_connected_user_id"),
     // The client's live website URL, e.g. "https://acme.com" (Vercel for
     // agency-hosted projects, the client's own host otherwise). Shown across the
     // hub (thumbnail preview, PageSpeed, suggested sending domain), used as the
@@ -609,6 +614,26 @@ export const hubClientUpdate = pgTable(
       table.projectId,
       table.createdAt
     ),
+  })
+);
+
+// ─── Analytics notes ────────────────────────────────────────────
+// Manual "what changed on the site" markers drawn on the Analytics charts
+// next to the production deploys. `date` is a site-local day (YYYY-MM-DD),
+// the same day strings Google Analytics reports in.
+export const hubAnalyticsNote = pgTable(
+  "hub_analytics_note",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id").notNull(),
+    date: text("date").notNull(),
+    title: text("title").notNull(),
+    detail: text("detail").notNull().default(""),
+    createdBy: text("created_by"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    idxProjectDate: index("hub_analytics_note_project_date_idx").on(table.projectId, table.date),
   })
 );
 

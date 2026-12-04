@@ -8,9 +8,13 @@ export default function ProjectAnalyticsPage() {
   return (
     <>
       <DocumentTitle title="Analytics" />
-      <ProjectFeatureGate feature="analytics">
-        <AnalyticsPage />
-      </ProjectFeatureGate>
+      {/* The layout is edge to edge and one viewport tall here: the paywall and
+          the spinner scroll in this box, the page itself scrolls inside. */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-auto">
+        <ProjectFeatureGate feature="analytics">
+          <AnalyticsPage />
+        </ProjectFeatureGate>
+      </div>
     </>
   );
 }

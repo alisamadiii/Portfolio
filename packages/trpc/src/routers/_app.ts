@@ -3,6 +3,7 @@ import { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import { createTRPCRouter } from "../init";
 import { agencyRouter } from "./agency";
 import { analyticsRouter } from "./integrations/analytics";
+import { searchConsoleRouter } from "./integrations/search-console";
 import { authRouter } from "./auth";
 import { clientUpdatesRouter } from "./client-updates";
 import { clientWebsitesRouter } from "./client-websites";
@@ -51,6 +52,7 @@ export const appRouter = createTRPCRouter({
   contact: contactRouter,
   emails: emailsRouter,
   analytics: analyticsRouter,
+  searchConsole: searchConsoleRouter,
   integrations: integrationsRouter,
   deploy: deployRouter,
   cms: cmsRouter,

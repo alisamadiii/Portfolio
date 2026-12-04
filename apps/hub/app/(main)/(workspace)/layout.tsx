@@ -10,12 +10,14 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
   // Dashboards (Home, Orders) and the Business info steps use the full width.
   const wide = pathname === "/" || pathname === "/orders" || pathname.includes("/business-info/");
   // Edge to edge, scrolling inside: the Source Code browser, a client
-  // website preview, the Local Rank map and the Hosting pages (own nav column).
+  // website preview, the Local Rank map, Analytics (full-height charts) and the
+  // Hosting pages (own nav column).
   const bleed =
     pathname.endsWith("/source-code") ||
     pathname === "/hosting" ||
     pathname.startsWith("/hosting/") ||
     pathname === "/local-rank" ||
+    pathname === "/analytics" ||
     /^\/client-websites\/[^/]+/.test(pathname);
   return (
     <WorkspaceShell wide={wide} bleed={bleed}>
