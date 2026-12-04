@@ -25,6 +25,7 @@ import {
   Plug,
   ReceiptText,
   Send,
+  Server,
   Settings,
   ShoppingBag,
   Star,
@@ -50,7 +51,6 @@ import {
   ResendLogo,
   ShopifyLogo,
   UberEatsLogo,
-  VercelLogo,
   WixLogo,
 } from "@/components/ds/brand-logos";
 
@@ -287,29 +287,29 @@ export const ORDERS_NAV: NavItem = {
   path: "orders",
 };
 
-/** Deploys and domains of the Vercel project linked to the project's repo. */
-export const VERCEL_NAV: NavItem = {
-  id: "vercel",
-  label: "Vercel",
-  logo: VercelLogo,
-  path: "vercel",
-  addedAt: "2026-12-03",
+/** The website's hosting: deploys and domains, or how to publish it. Always shown. */
+export const HOSTING_NAV: NavItem = {
+  id: "hosting",
+  label: "Hosting",
+  icon: Server,
+  path: "hosting",
 };
 
-/** Top sidebar group: core, Members (managers only), MCP Servers, Vercel (linked repo), Orders (orders apps). */
+/** Top sidebar group: core (Website only when one is attached), Members (managers only), MCP Servers, Hosting, Orders (orders apps). */
 export const projectCoreNav = ({
   members,
   orders = false,
-  vercel = false,
+  website = true,
 }: {
   members: boolean;
   orders?: boolean;
-  vercel?: boolean;
+  /** False for a workspace with no website yet (source "none"). */
+  website?: boolean;
 }): NavItem[] => [
-  ...PROJECT_CORE,
+  ...(website ? PROJECT_CORE : PROJECT_CORE.filter((i) => i.id !== "website")),
   ...(members ? [MEMBERS_NAV] : []),
   MCP_SERVERS_NAV,
-  ...(vercel ? [VERCEL_NAV] : []),
+  HOSTING_NAV,
   ...(orders ? [ORDERS_NAV] : []),
 ];
 

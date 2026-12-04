@@ -30,8 +30,10 @@ function Content() {
   const { isOpen, setIsOpen, setEmail } = useNugsVerifyEmail();
   const { data: user } = useCurrentUser();
 
-  // Never trust the raw params — they can point anywhere and reach callbackURL
-  const destination = resolveAuthTarget(rawRedirectUrl, rawRedirect);
+  // Never trust the raw params — they can point anywhere and reach callbackURL.
+  // A plain sign-up (no redirect asked for) starts the /create wizard.
+  const target = resolveAuthTarget(rawRedirectUrl, rawRedirect);
+  const destination = target === "/" ? "/create?welcome=1" : target;
 
   const appName = resolveAppName(destination);
   const hasApp = Boolean(appName) && appName !== "Client Hub";
@@ -81,7 +83,6 @@ function Content() {
             setIsOpen(true);
             setEmail(email);
           }}
-          onPhoneSuccess={goToDestination}
           onSignIn={() => {
             router.push(`/sign-in${carriedQuery ? `?${carriedQuery}` : ""}`);
           }}

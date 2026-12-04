@@ -28,7 +28,7 @@ export function WorkspaceSidebar({
   hasProject,
   installed,
   orders = false,
-  vercel = false,
+  website = true,
   counts,
   showSettings = true,
   showProjectSettings = false,
@@ -38,8 +38,8 @@ export function WorkspaceSidebar({
   installed: readonly AppId[];
   /** A delivery app is installed: the Orders page. */
   orders?: boolean;
-  /** A Vercel project is linked to the repo: the Vercel pages. */
-  vercel?: boolean;
+  /** The project has a website (source isn't "none"): the Website editor. */
+  website?: boolean;
   /** Things left to do per nav id (useAttention). */
   counts?: Record<string, number>;
   showSettings?: boolean;
@@ -55,7 +55,7 @@ export function WorkspaceSidebar({
     <Sidebar label="Workspace">
       {hasProject && (
         <>
-          {projectCoreNav({ members: showSettings, orders, vercel }).map((i) => (
+          {projectCoreNav({ members: showSettings, orders, website }).map((i) => (
             <SidebarLink
               key={i.id}
               item={i}

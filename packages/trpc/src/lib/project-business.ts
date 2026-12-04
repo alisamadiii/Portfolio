@@ -1,10 +1,12 @@
 import "server-only";
 
+import { TRPCError } from "@trpc/server";
 import { eq, sql } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/pool";
 import { hubProject } from "@workspace/drizzle/schema";
 
+import { isAddressResult, searchPlacesLite } from "./places";
 import {
   BUSINESS_FIELD_KEYS,
   BUSINESS_LIMITS,
@@ -83,4 +85,23 @@ export async function setProjectBusiness(
   }
   if (Object.keys(set).length === 0) return;
   await db.update(hubProject).set(set).where(eq(hubProject.id, projectId));
+}
+
+/** Google Maps text search, businesses only (a street address has no Google reviews). */
+export async function searchBusinessListings(query: string) {
+  const result = await searchPlacesLite(query);
+  if (result.error) {
+    console.error("[project-business] places search failed", result.error);
+    throw new TRPCError({
+      code: "BAD_GATEWAY",
+      message: "Google Maps search failed. Try again in a moment.",
+    });
+  }
+  return result.places
+    .filter((p) => !isAddressResult(p.types))
+    .map((p) => ({
+      placeId: p.id,
+      name: p.displayName?.text ?? "",
+      address: p.formattedAddress ?? null,
+    }));
 }

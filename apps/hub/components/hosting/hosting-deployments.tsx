@@ -18,7 +18,7 @@ import { handleCmsError } from "@/lib/trpc-errors";
 import { ago, CommitCell, type Deployment, DeployStatus, duration, Environment } from "./shared";
 
 /** Every deploy, newest first; a row opens its build log. */
-export function VercelDeployments() {
+export function HostingDeployments() {
   const trpc = useTRPC();
   const projectId = useProjectId();
   const [open, setOpen] = useState<Deployment | null>(null);
@@ -41,7 +41,7 @@ export function VercelDeployments() {
         <Skeleton className="h-[420px] rounded-card" />
       ) : list.isError ? (
         <Card className="px-6 py-6 text-[13px] text-dim">
-          {handleCmsError(list.error, "Couldn't load deployments from Vercel.")}
+          {handleCmsError(list.error, "Couldn't load the deployments.")}
         </Card>
       ) : (
         <Card>

@@ -10,10 +10,8 @@ import { z } from "zod";
 import { authClient } from "@workspace/auth/auth-client";
 import {
   useMagicLink,
-  usePhoneSendOtp,
   useSignInWithProvider,
 } from "@workspace/auth/hooks/use-functions";
-import { parseIdentifier } from "@workspace/auth/phone";
 
 import { Button } from "../components/button";
 import {
@@ -23,7 +21,6 @@ import {
   FieldLabel,
 } from "../components/field";
 import { Input } from "../components/input";
-import { AuthPhoneCodeStep } from "./auth-phone-code-step";
 import {
   AuthSentScreen,
   EmailPreview,
@@ -32,32 +29,13 @@ import {
 } from "./auth-sent-screen";
 import { GitHubIcon, GoogleIcon } from "./provider-icons";
 
-// One input takes an email or a phone number. A phone sign-up verifies an
-// SMS code instead of setting a password (the account is created on verify).
-const identifierSchema = z
-  .string()
-  .refine((value) => parseIdentifier(value) !== null, {
-    message: "Enter your email or phone number",
-  });
+const identifierSchema = z.string().trim().pipe(z.email("Enter your email"));
 
-const signupSchema = z
-  .object({
-    name: z.string().min(1),
-    identifier: identifierSchema,
-    password: z.string(),
-  })
-  .superRefine((values, ctx) => {
-    if (
-      parseIdentifier(values.identifier)?.kind === "email" &&
-      values.password.length < 8
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["password"],
-        message: "Password must be at least 8 characters",
-      });
-    }
-  });
+const signupSchema = z.object({
+  name: z.string().min(1),
+  identifier: identifierSchema,
+  password: z.string().min(8, "Password must be at least 8 characters"),
+});
 
 const magicSchema = z.object({
   identifier: identifierSchema,
@@ -68,8 +46,6 @@ const inputClassName = "bg-background h-12 rounded-full px-5 text-base";
 type SignUpFormProps = {
   /** Email sign-up: the account exists, verify-email dialog comes next. */
   onSuccess: (email: string) => void;
-  /** Phone sign-up: the code was verified, the user is signed in. */
-  onPhoneSuccess: () => void;
   onSignIn: () => void;
   socialRedirectUrl: string;
   onMagicSentChange?: (sent: boolean) => void;
@@ -78,7 +54,6 @@ type SignUpFormProps = {
 
 export function SignUpForm({
   onSuccess,
-  onPhoneSuccess,
   onSignIn,
   socialRedirectUrl,
   onMagicSentChange,
@@ -87,8 +62,6 @@ export function SignUpForm({
   const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<"magic" | "password">("password");
   const [magicSent, setMagicSent] = useState(false);
-  // E.164 number a code was just texted to; shows the code step.
-  const [phoneStep, setPhoneStep] = useState<string | null>(null);
   const magicCooldown = useResendCooldown();
 
   const form = useForm<z.infer<typeof signupSchema>>({
@@ -102,40 +75,10 @@ export function SignUpForm({
   });
 
   const magicLink = useMagicLink();
-  const phoneSend = usePhoneSendOtp();
   const onSignInWithGoogle = useSignInWithProvider("google");
   const onSignInWithGitHub = useSignInWithProvider("github");
 
-  const typedIsPhone =
-    parseIdentifier(form.watch("identifier"))?.kind === "phone";
-  const magicTypedIsPhone =
-    parseIdentifier(magicForm.watch("identifier"))?.kind === "phone";
-
-  const sendPhoneCode = (e164: string, setError: (message: string) => void) => {
-    phoneSend.mutate(e164, {
-      onSuccess: () => {
-        setPhoneStep(e164);
-        onMagicSentChange?.(true);
-      },
-      onError: (error) => setError(error.message),
-    });
-  };
-
-  // The plugin names a phone sign-up after its number; apply the typed name.
-  const finishPhoneSignUp = async () => {
-    const name = form.getValues("name").trim();
-    if (name) await authClient.updateUser({ name });
-    onPhoneSuccess();
-  };
-
   const handleMagicLink = (values: z.infer<typeof magicSchema>) => {
-    const parsed = parseIdentifier(values.identifier);
-    if (parsed?.kind === "phone") {
-      sendPhoneCode(parsed.e164, (message) =>
-        magicForm.setError("root", { message })
-      );
-      return;
-    }
     magicLink.mutate(
       { email: values.identifier.trim(), callbackURL: socialRedirectUrl },
       {
@@ -183,13 +126,6 @@ export function SignUpForm({
   });
 
   const handleSubmit = (values: z.infer<typeof signupSchema>) => {
-    const parsed = parseIdentifier(values.identifier);
-    if (parsed?.kind === "phone") {
-      sendPhoneCode(parsed.e164, (message) =>
-        form.setError("root", { message })
-      );
-      return;
-    }
     const email = values.identifier.trim();
     signup.mutate(
       { email, name: values.name, password: values.password },
@@ -214,19 +150,6 @@ export function SignUpForm({
       }
     );
   };
-
-  if (phoneStep) {
-    return (
-      <AuthPhoneCodeStep
-        phoneNumber={phoneStep}
-        onVerified={finishPhoneSignUp}
-        onChangeNumber={() => {
-          setPhoneStep(null);
-          onMagicSentChange?.(false);
-        }}
-      />
-    );
-  }
 
   if (magicSent) {
     const email = magicForm.getValues("identifier").trim();
@@ -301,16 +224,13 @@ export function SignUpForm({
             name="identifier"
             render={({ field, fieldState }) => (
               <Field aria-invalid={fieldState.invalid}>
-                <FieldLabel className="sr-only">
-                  Email or phone number
-                </FieldLabel>
+                <FieldLabel className="sr-only">Email</FieldLabel>
                 <FieldContent>
                   <Input
                     {...field}
-                    type="text"
-                    inputMode="email"
-                    autoComplete="username"
-                    placeholder="Email or phone number"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="Email"
                     aria-invalid={fieldState.invalid}
                     size="lg"
                     className={inputClassName}
@@ -335,9 +255,9 @@ export function SignUpForm({
             type="submit"
             size="lg"
             className="mt-1 h-12 w-full rounded-full"
-            isLoading={magicLink.isPending || phoneSend.isPending}
+            isLoading={magicLink.isPending}
           >
-            {magicTypedIsPhone ? "Send code" : "Continue with magic link"}
+            Continue with magic link
           </Button>
         </form>
 
@@ -429,14 +349,13 @@ export function SignUpForm({
           name="identifier"
           render={({ field, fieldState }) => (
             <Field aria-invalid={fieldState.invalid}>
-              <FieldLabel className="sr-only">Email or phone number</FieldLabel>
+              <FieldLabel className="sr-only">Email</FieldLabel>
               <FieldContent>
                 <Input
                   {...field}
-                  type="text"
-                  inputMode="email"
-                  autoComplete="username"
-                  placeholder="Email or phone number"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="Email"
                   aria-invalid={fieldState.invalid}
                   size="lg"
                   className={inputClassName}
@@ -449,44 +368,40 @@ export function SignUpForm({
           )}
         />
 
-        {!typedIsPhone && (
-          <Controller
-            control={form.control}
-            name="password"
-            render={({ field, fieldState }) => (
-              <Field aria-invalid={fieldState.invalid}>
-                <FieldLabel className="sr-only">Password</FieldLabel>
-                <FieldContent className="relative">
-                  <Input
-                    {...field}
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Password"
-                    aria-invalid={fieldState.invalid}
-                    size="lg"
-                    className={`${inputClassName} pr-12`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
-                    className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-4 flex items-center transition-colors"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="size-4" />
-                    ) : (
-                      <Eye className="size-4" />
-                    )}
-                  </button>
-                </FieldContent>
-                <FieldError
-                  errors={fieldState.error ? [fieldState.error] : undefined}
+        <Controller
+          control={form.control}
+          name="password"
+          render={({ field, fieldState }) => (
+            <Field aria-invalid={fieldState.invalid}>
+              <FieldLabel className="sr-only">Password</FieldLabel>
+              <FieldContent className="relative">
+                <Input
+                  {...field}
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  aria-invalid={fieldState.invalid}
+                  size="lg"
+                  className={`${inputClassName} pr-12`}
                 />
-              </Field>
-            )}
-          />
-        )}
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-4 flex items-center transition-colors"
+                >
+                  {showPassword ? (
+                    <EyeOff className="size-4" />
+                  ) : (
+                    <Eye className="size-4" />
+                  )}
+                </button>
+              </FieldContent>
+              <FieldError
+                errors={fieldState.error ? [fieldState.error] : undefined}
+              />
+            </Field>
+          )}
+        />
 
         <FieldError
           errors={
@@ -500,9 +415,9 @@ export function SignUpForm({
           type="submit"
           size="lg"
           className="mt-1 h-12 w-full rounded-full"
-          isLoading={signup.isPending || phoneSend.isPending}
+          isLoading={signup.isPending}
         >
-          {typedIsPhone ? "Send code" : "Create account"}
+          Create account
         </Button>
       </form>
 

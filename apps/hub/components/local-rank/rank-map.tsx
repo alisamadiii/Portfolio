@@ -17,7 +17,7 @@ type Point = Scan["points"][number];
 export type MapPadding = { top: number; right: number; bottom: number; left: number };
 
 // Free vector tiles, no key. One place to swap the provider.
-const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+export const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 
 // Google Maps' default palette (sampled from a Maps screenshot), painted over
 // Liberty's layers so the map reads like the one clients know. Map paint
@@ -45,7 +45,7 @@ const GOOGLE_LOOK = {
   placeText: "#3c4043",
 };
 
-function applyGoogleLook(m: maplibregl.Map) {
+export function applyGoogleLook(m: maplibregl.Map) {
   const G = GOOGLE_LOOK;
   const set = (id: string, prop: string, value: string) => {
     if (m.getLayer(id)) m.setPaintProperty(id, prop, value);

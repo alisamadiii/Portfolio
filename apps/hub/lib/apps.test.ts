@@ -224,9 +224,10 @@ describe("Orders in the core nav (2026-11-19)", () => {
     const ids = (nav: { id: string }[]) => nav.map((i) => i.id);
     // DELIBERATE CHANGE (2026-11-30): MCP Servers moved into the project group after Members.
     // DELIBERATE CHANGE (2026-12-02): Netlify removed (uploads host on Vercel).
+    // DELIBERATE CHANGE (2026-12-04): Hosting (always shown) sits between MCP Servers and Orders.
     expect(ids(projectCoreNav({ members: true, orders: true })).slice(-3)).toEqual([
-      "members",
       "mcp-servers",
+      "hosting",
       "orders",
     ]);
     expect(ids(projectCoreNav({ members: false, orders: true })).at(-1)).toBe("orders");
@@ -243,7 +244,8 @@ describe("MCP Servers in the project nav (2026-11-30)", () => {
     expect(managers.indexOf("mcp-servers")).toBe(managers.indexOf("members") + 1);
     const editors = ids(projectCoreNav({ members: false }));
     expect(editors).not.toContain("members");
-    expect(editors.at(-1)).toBe("mcp-servers");
+    // DELIBERATE CHANGE (2026-12-04): Hosting now follows MCP Servers for everyone.
+    expect(editors.at(-2)).toBe("mcp-servers");
   });
 
   it("is a project page (relative path), no longer in the account group", () => {
@@ -306,5 +308,19 @@ describe("Local Rank core page (2026-11-30)", () => {
     const item = projectCoreNav({ members: false }).find((i) => i.id === "seo")!;
     expect(item.label).toBe("Local Rank");
     expect(item.path).toBe("local-rank");
+  });
+});
+
+describe("Hosting in the core nav (2026-12-04)", () => {
+  it("is always shown, labelled Hosting at /hosting, with no brand logo", () => {
+    for (const members of [true, false]) {
+      for (const website of [true, false]) {
+        const hosting = projectCoreNav({ members, website }).find((i) => i.id === "hosting");
+        expect(hosting?.label).toBe("Hosting");
+        expect(hosting?.path).toBe("hosting");
+        expect(hosting?.logo).toBeUndefined();
+      }
+    }
+    expect(projectCoreNav({ members: false }).some((i) => i.id === "vercel")).toBe(false);
   });
 });

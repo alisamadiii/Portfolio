@@ -10,8 +10,8 @@ import { isProjectOwnerOrAdmin } from "../lib/cms/authz";
 import { resolveProjectRole } from "../lib/cms/project-access";
 import { rebindGoogleSourceIfConnected } from "../lib/google-reviews";
 import { recenterIfConfigured } from "../lib/local-rank";
-import { getPlaceDetails, isAddressResult, searchPlacesLite } from "../lib/places";
-import { getProjectBusiness, setProjectBusiness } from "../lib/project-business";
+import { getPlaceDetails, isAddressResult } from "../lib/places";
+import { getProjectBusiness, searchBusinessListings, setProjectBusiness } from "../lib/project-business";
 import {
   BUSINESS_LIMITS,
   PLACE_ID_RE,
@@ -112,22 +112,7 @@ export const projectBusinessRouter = createTRPCRouter({
     .input(z.object({ query: z.string().trim().min(2).max(200) }))
     .mutation(async ({ ctx, input }) => {
       await rateLimit(PLACES_LIMIT.max, PLACES_LIMIT.windowMs, PLACES_LIMIT.scope);
-      const result = await searchPlacesLite(input.query);
-      if (result.error) {
-        console.error("[project-business] places search failed", result.error);
-        throw new TRPCError({
-          code: "BAD_GATEWAY",
-          message: "Google Maps search failed. Try again in a moment.",
-        });
-      }
-      // Only businesses: a street address has no Google reviews.
-      return result.places
-        .filter((p) => !isAddressResult(p.types))
-        .map((p) => ({
-          placeId: p.id,
-          name: p.displayName?.text ?? "",
-          address: p.formattedAddress ?? null,
-        }));
+      return searchBusinessListings(input.query);
     }),
 
   /**

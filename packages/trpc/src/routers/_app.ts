@@ -23,6 +23,7 @@ import { plansRouter } from "./plans";
 import { productsRouter } from "./products";
 import { projectRouter } from "./project";
 import { neonRouter } from "./neon";
+import { workspaceRouter } from "./workspace";
 import { resendRouter } from "./resend";
 import { shopifyRouter } from "./shopify";
 import { siteMonitorRouter } from "./site-monitor";
@@ -54,6 +55,7 @@ export const appRouter = createTRPCRouter({
   deploy: deployRouter,
   cms: cmsRouter,
   project: projectRouter,
+  workspace: workspaceRouter,
   websites: websitesRouter,
   leads: leadsRouter,
   agency: agencyRouter,

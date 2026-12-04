@@ -13,11 +13,15 @@ import {
 import { isAdminUser } from "../lib/authz-shared";
 import { signImportToken } from "../lib/cms/edit-token";
 import { ensureHosted, isAgencyProject } from "../lib/cms/hosted-project";
+import { isProjectOwnerOrAdmin } from "../lib/cms/authz";
 import {
+  attachPlaceholderToProject,
   cancelUploadProject,
+  claimProjectForUpload,
   finalizeUploadProject,
   importSecret,
   reserveUploadProject,
+  revertProjectToNone,
 } from "../lib/cms/upload-project";
 import { checkGithubRepoFramework } from "../lib/detect-framework";
 import { normalizeWebsiteUrl } from "../lib/website-url";
@@ -53,28 +57,36 @@ const splitRepo = (fullName: string) => {
  * repo can back several projects (e.g. a test copy). repoId is stored only for
  * GitHub get/push; project identity is the row's uuid id.
  */
+type GhRepo = {
+  id: number;
+  owner: string;
+  repo: string;
+  private: boolean;
+  defaultBranch: string;
+  updatedAt: string | null;
+};
+
+/** hub_project repo columns for a GitHub repo (new import or attach). */
+const githubRow = (ghRepo: GhRepo) => ({
+  source: "github",
+  repoId: ghRepo.id,
+  owner: ghRepo.owner,
+  repo: ghRepo.repo,
+  private: ghRepo.private,
+  defaultBranch: ghRepo.defaultBranch,
+  githubUpdatedAt: new Date(ghRepo.updatedAt ?? Date.now()),
+  syncedAt: new Date(),
+});
+
 async function insertGithubProject(
   userId: string,
-  ghRepo: {
-    id: number;
-    owner: string;
-    repo: string;
-    private: boolean;
-    defaultBranch: string;
-    updatedAt: string | null;
-  },
+  ghRepo: GhRepo,
   websiteUrl?: string | null
 ): Promise<string> {
   const [row] = await db
     .insert(hubProject)
     .values({
-      repoId: ghRepo.id,
-      owner: ghRepo.owner,
-      repo: ghRepo.repo,
-      private: ghRepo.private,
-      defaultBranch: ghRepo.defaultBranch,
-      githubUpdatedAt: new Date(ghRepo.updatedAt ?? Date.now()),
-      syncedAt: new Date(),
+      ...githubRow(ghRepo),
       // The importing user owns this project (access filtering + full-access role).
       githubConnectedUserId: userId,
       ...(websiteUrl ? { websiteUrl } : {}),
@@ -332,40 +344,63 @@ export const deployRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
-      // Only an installation the caller linked grants the import — installing
-      // a GitHub App requires repo admin, so coverage is the ownership proof.
-      const ghRepo = await resolveRepoViaInstallation(
-        userId,
-        isAdminUser(ctx.session.user),
-        input.repoFullName
-      );
-      if (!ghRepo) {
-        throw new TRPCError({
-          code: "PRECONDITION_FAILED",
-          message:
-            "Install the GitHub App on this repository (and link the installation) to import it.",
-        });
-      }
-      const check = await checkGithubRepoFramework(ghRepo.octokit, {
-        owner: ghRepo.owner,
-        repo: ghRepo.repo,
-        ref: ghRepo.defaultBranch,
-      });
-      if (!check.ok) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: check.message });
-      }
-      let websiteUrl: string | null = null;
-      if (input.websiteUrl) {
-        websiteUrl = normalizeWebsiteUrl(input.websiteUrl);
-        if (!websiteUrl) {
-          throw new TRPCError({
-            code: "BAD_REQUEST",
-            message: "Enter the live website, e.g. www.example.com",
-          });
-        }
-      }
+      const { ghRepo, websiteUrl } = await checkGithubImport(ctx.session.user, input);
       const projectId = await insertGithubProject(userId, ghRepo, websiteUrl);
       return { repo: ghRepo.repo, projectId };
+    }),
+
+  // ─── Attach a website to a workspace that has none (source "none") ──
+  // Same project id throughout, so business info, apps and billing stay put.
+
+  attachGithub: authenticatedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        repoFullName: z.string().min(1),
+        websiteUrl: z.string().trim().max(255).optional(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      await requireOwnNoneRow(ctx.session.user, input.projectId);
+      const { ghRepo, websiteUrl } = await checkGithubImport(ctx.session.user, input);
+      const updated = await db
+        .update(hubProject)
+        .set({ ...githubRow(ghRepo), ...(websiteUrl ? { websiteUrl } : {}) })
+        .where(and(eq(hubProject.id, input.projectId), eq(hubProject.source, "none")))
+        .returning({ id: hubProject.id });
+      if (!updated.length) {
+        throw new TRPCError({ code: "CONFLICT", message: "This workspace already has a website." });
+      }
+      return { projectId: input.projectId };
+    }),
+
+  // Browser zip upload into the workspace: step 1 switches the row to an
+  // upload (still visible) and mints the import token; the browser posts the
+  // zip to the pilot, then finalizeUpload({ projectId, background: true }).
+  attachUpload: authenticatedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await requireOwnNoneRow(ctx.session.user, input.projectId);
+      return claimProjectForUpload(input.projectId);
+    }),
+
+  // Error/cancel path of attachUpload: back to "none", never deleted.
+  detachUpload: authenticatedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await requireOwnUploadRow(ctx.session.user, input.projectId);
+      await revertProjectToNone(input.projectId);
+      return { ok: true };
+    }),
+
+  // "Coming soon" placeholder site, hosted in the background. ok:false means
+  // the push failed and the workspace stays without a website.
+  attachPlaceholder: authenticatedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const project = await requireOwnNoneRow(ctx.session.user, input.projectId);
+      const ok = await attachPlaceholderToProject(input.projectId, project.name?.trim() || "Coming soon");
+      return { ok };
     }),
 
   // ─── Upload source (no GitHub) ────────────────────────────────────
@@ -381,11 +416,12 @@ export const deployRouter = createTRPCRouter({
 
   // Step 2 (after the browser's zip upload): verify the workspace landed on
   // content-pilot, host it (org repo + Vercel), then reveal the row.
+  // `background` (attached uploads): reveal now, host after.
   finalizeUpload: authenticatedProcedure
-    .input(z.object({ projectId: z.string().uuid() }))
+    .input(z.object({ projectId: z.string().uuid(), background: z.boolean().optional() }))
     .mutation(async ({ ctx, input }) => {
       const project = await requireOwnUploadRow(ctx.session.user, input.projectId);
-      await finalizeUploadProject(input.projectId);
+      await finalizeUploadProject(input.projectId, { hostInBackground: input.background });
       return { projectId: input.projectId, name: project.repo };
     }),
 
@@ -432,6 +468,65 @@ export const deployRouter = createTRPCRouter({
     return { ok: true };
   }),
 });
+
+/**
+ * Shared checks of importGithub/attachGithub: the caller's linked installation
+ * covers the repo, it's a supported static site, and the URL is usable.
+ */
+async function checkGithubImport(
+  user: { id: string; email: string; role?: string | null },
+  input: { repoFullName: string; websiteUrl?: string }
+) {
+  // Only an installation the caller linked grants the import — installing
+  // a GitHub App requires repo admin, so coverage is the ownership proof.
+  const ghRepo = await resolveRepoViaInstallation(user.id, isAdminUser(user), input.repoFullName);
+  if (!ghRepo) {
+    throw new TRPCError({
+      code: "PRECONDITION_FAILED",
+      message:
+        "Install the GitHub App on this repository (and link the installation) to import it.",
+    });
+  }
+  const check = await checkGithubRepoFramework(ghRepo.octokit, {
+    owner: ghRepo.owner,
+    repo: ghRepo.repo,
+    ref: ghRepo.defaultBranch,
+  });
+  if (!check.ok) {
+    throw new TRPCError({ code: "BAD_REQUEST", message: check.message });
+  }
+  let websiteUrl: string | null = null;
+  if (input.websiteUrl) {
+    websiteUrl = normalizeWebsiteUrl(input.websiteUrl);
+    if (!websiteUrl) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "Enter the live website, e.g. www.example.com",
+      });
+    }
+  }
+  return { ghRepo, websiteUrl };
+}
+
+/** A "none" (no website) row the caller owns (or admin), or a clear error. */
+async function requireOwnNoneRow(
+  user: { id: string; email: string; role?: string | null },
+  projectId: string
+) {
+  const [project] = await db
+    .select({ source: hubProject.source, name: hubProject.name })
+    .from(hubProject)
+    .where(eq(hubProject.id, projectId))
+    .limit(1);
+  if (!project) throw new TRPCError({ code: "NOT_FOUND", message: "Project not found." });
+  if (!(await isProjectOwnerOrAdmin(user, projectId))) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Only the owner can add a website." });
+  }
+  if (project.source !== "none") {
+    throw new TRPCError({ code: "CONFLICT", message: "This workspace already has a website." });
+  }
+  return project;
+}
 
 /** The caller's own upload-sourced row (admins pass), or a clear error. */
 async function requireOwnUploadRow(

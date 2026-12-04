@@ -52,10 +52,13 @@ export const framePolicyFromHeaders = (
 };
 
 const CACHE_TTL_MS = 30 * 60 * 1000;
+// A site that didn't answer is often a first deploy still building; the hub
+// re-checks it every 3 s right after a publish, so don't pin that for 30 min.
+const UNREACHABLE_TTL_MS = 2_000;
 const CACHE_MAX = 500;
 const cache = new Map<string, { value: FramePolicy; expiresAt: number }>();
 
-/** Fetches `url` (redirects followed) and reads its framing headers. Cached 30 min. */
+/** Fetches `url` (redirects followed) and reads its framing headers. Cached 30 min (unreachable: 2 s). */
 export const fetchFramePolicy = async (
   url: string,
   hubOrigin: string
@@ -81,6 +84,9 @@ export const fetchFramePolicy = async (
   // Bounded: keys come from user-set URLs. Map keeps insertion order, so the
   // first key is the oldest.
   if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);
-  cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
+  cache.set(key, {
+    value,
+    expiresAt: Date.now() + (value === "unreachable" ? UNREACHABLE_TTL_MS : CACHE_TTL_MS),
+  });
   return value;
 };

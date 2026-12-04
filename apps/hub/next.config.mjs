@@ -42,6 +42,9 @@ const nextConfig = {
       { source: "/p/:projectId/reports", destination: "/p/:projectId", permanent: false },
       { source: "/p/:projectId/settings/danger", destination: "/p/:projectId/billing", permanent: false },
       { source: "/p/:projectId/settings/:section(billing|domain|speed)", destination: "/p/:projectId/:section", permanent: false },
+      // Hosting (2026-12-04): the Vercel pages were renamed.
+      { source: "/vercel", destination: "/hosting", permanent: false },
+      { source: "/vercel/:path*", destination: "/hosting/:path*", permanent: false },
       { source: "/billing/support", destination: "/account/billing/support", permanent: false },
       {
         source: "/billing",

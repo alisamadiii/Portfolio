@@ -7,6 +7,12 @@ import type { CollaboratorRole } from "@workspace/drizzle/schema";
 
 import { useProjectId } from "@/hooks/use-repo";
 
+export type ProjectSource = "github" | "upload" | "none";
+
+/** listMine's raw source string → the hub's union (anything else is GitHub). */
+export const toProjectSource = (source: string): ProjectSource =>
+  source === "upload" || source === "none" ? source : "github";
+
 export type Project = {
   projectId: string;
   /** Lowercased, as used for cache keys and visit tracking. */
@@ -17,7 +23,8 @@ export type Project = {
   websiteUrl: string | null;
   /** Display name from project Settings, if set. */
   name: string | null;
-  source: "github" | "upload";
+  /** "none" = business-only workspace with no website yet. */
+  source: ProjectSource;
   /** The caller's role on the project (nav gating); null when unknown. */
   role: CollaboratorRole | null;
   /** Owner or admin: may open project Settings. */
@@ -56,7 +63,7 @@ export const useProject = (): Project | null => {
       branch: repo.defaultBranch ?? "",
       websiteUrl: repo.websiteUrl ?? null,
       name: repo.name ?? row?.name ?? null,
-      source: repo.source,
+      source: toProjectSource(repo.source ?? "github"),
       role: repo.myRole ?? row?.role ?? null,
       ownerOrAdmin: row?.ownerOrAdmin || repo.isOwner || false,
     };
@@ -70,7 +77,7 @@ export const useProject = (): Project | null => {
       branch: row.defaultBranch,
       websiteUrl: row.websiteUrl,
       name: row.name,
-      source: row.source === "upload" ? "upload" : "github",
+      source: toProjectSource(row.source),
       role: row.role,
       ownerOrAdmin: row.ownerOrAdmin,
     };

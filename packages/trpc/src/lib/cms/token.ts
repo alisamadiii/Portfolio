@@ -77,6 +77,10 @@ const getToken = cache(
     if (project.source === "upload") {
       return { token: null, source: "upload" as const, role, owner, repo };
     }
+    // No website yet (business-only workspace): nothing on GitHub or pilot.
+    if (project.source === "none") {
+      return { token: null, source: "none" as const, role, owner, repo };
+    }
 
     // Token second: always the installation token.
     if (!isGithubAppConfigured()) {

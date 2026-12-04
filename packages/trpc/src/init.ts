@@ -65,7 +65,7 @@ export const cmsProcedure = authenticatedProcedure
       user,
       input.projectId
     );
-    if (!token && source !== "upload") {
+    if (!token && source === "installation") {
       throw new TRPCError({ code: "UNAUTHORIZED", message: "Token not found" });
     }
 
@@ -81,12 +81,15 @@ export const cmsProcedure = authenticatedProcedure
  */
 export const requireGithubToken = (ctx: {
   token: string | null;
-  source: "installation" | "upload";
+  source: "installation" | "upload" | "none";
 }): string => {
   if (!ctx.token) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
-      message: "This feature is not available for uploaded projects.",
+      message:
+        ctx.source === "none"
+          ? "This workspace has no website yet."
+          : "This feature is not available for uploaded projects.",
     });
   }
   return ctx.token;

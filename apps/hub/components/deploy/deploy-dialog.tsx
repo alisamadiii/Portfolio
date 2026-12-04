@@ -29,7 +29,7 @@ import { FolderUp, LockKeyhole, Plus } from "@/components/icon";
 import { selectProject } from "@/app/actions/workspace";
 import { UploadImport } from "@/components/deploy/upload-import";
 
-type Repo = RouterOutputs["deploy"]["installationRepos"][number];
+export type Repo = RouterOutputs["deploy"]["installationRepos"][number];
 
 /**
  * Opens the import wizard. `trigger` renders the opening control (the Welcome
@@ -139,7 +139,7 @@ const ImportWizard = ({ onClose }: { onClose: () => void }) => {
   );
 };
 
-const ConnectGate = () => {
+export const ConnectGate = () => {
   const trpc = useTRPC();
   const { data: install } = useQuery(trpc.deploy.appInstallUrl.queryOptions());
   return (
@@ -173,7 +173,7 @@ const ConnectGate = () => {
 
 // ─── Repo picker ─────────────────────────────────────────────────
 
-const RepoPicker = ({
+export const RepoPicker = ({
   title,
   onPick,
 }: {

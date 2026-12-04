@@ -41,6 +41,7 @@ export default async function Layout({
     getServerProjects(),
     getWorkspaceProject(),
   ]);
+
   const agency = project
     ? await caller.agency.project.query({ projectId: project.projectId }).catch(() => null)
     : null;

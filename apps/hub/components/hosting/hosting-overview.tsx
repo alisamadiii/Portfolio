@@ -19,7 +19,7 @@ import { ago, CommitCell, DeployStatus, duration, Environment } from "./shared";
 const FRAMEWORKS: Record<string, string> = { astro: "Astro", vite: "Vite", nextjs: "Next.js" };
 
 /** Production deployment, project facts and the latest deploys. */
-export function VercelOverview() {
+export function HostingOverview() {
   const trpc = useTRPC();
   const projectId = useProjectId();
   const overview = useQuery(
@@ -43,7 +43,7 @@ export function VercelOverview() {
       <>
         <PageHeader title="Overview" />
         <Card className="px-6 py-6 text-[13px] text-dim">
-          {handleCmsError(overview.error, "Couldn't load the project from Vercel.")}
+          {handleCmsError(overview.error, "Couldn't load your hosting.")}
         </Card>
       </>
     );
@@ -55,7 +55,7 @@ export function VercelOverview() {
     <>
       <PageHeader
         title="Overview"
-        description="Your website's hosting on Vercel. Every change you publish deploys here automatically."
+        description="Your website's hosting. Every change you publish deploys here automatically."
         actions={
           primary && (
             <ButtonAnchor href={`https://${primary}`} target="_blank" rel="noreferrer">
@@ -133,7 +133,7 @@ export function VercelOverview() {
       />
 
       <Card>
-        <CardHeader title="Recent deployments" action={<TextLink href="/vercel/deployments">View all</TextLink>} divided />
+        <CardHeader title="Recent deployments" action={<TextLink href="/hosting/deployments">View all</TextLink>} divided />
         <DataTable
           columns={[
             { key: "status", header: "Status", width: "120px", cell: (d) => <DeployStatus state={d.state} /> },

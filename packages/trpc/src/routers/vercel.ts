@@ -6,6 +6,8 @@ import { db } from "@workspace/drizzle/pool";
 import { hubProject } from "@workspace/drizzle/schema";
 
 import { cmsFullAccessProcedure, cmsProcedure, createTRPCRouter } from "../init";
+import { isProjectOwnerOrAdmin } from "../lib/cms/authz";
+import { ensureHosted } from "../lib/cms/hosted-project";
 import { isApexDomain, normalizeDomain, subdomainOf } from "../lib/domain-shared";
 import {
   addDomain,
@@ -72,6 +74,29 @@ export const vercelRouter = createTRPCRouter({
   project: cmsProcedure.query(async ({ ctx }) => {
     const project = await linkedProject(ctx.projectId);
     return project ? { id: project.id, name: project.name } : null;
+  }),
+
+  /**
+   * Hosting page "Publish it": host an uploaded site that never made it onto
+   * hosting (org repo + Vercel). Owner or admin only.
+   */
+  publish: cmsFullAccessProcedure.mutation(async ({ ctx }) => {
+    if (!(await isProjectOwnerOrAdmin(ctx.user, ctx.projectId))) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Only the project owner or an admin can publish the site.",
+      });
+    }
+    const [row] = await db
+      .select({ source: hubProject.source })
+      .from(hubProject)
+      .where(eq(hubProject.id, ctx.projectId))
+      .limit(1);
+    if (row?.source !== "upload") {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "Only an uploaded site can be published here." });
+    }
+    await ensureHosted(ctx.projectId);
+    return { ok: true };
   }),
 
   /** Production deploy, project facts, domains and the latest deploys. */

@@ -64,7 +64,7 @@ export type PublishCtx = {
   user: PublishUser;
   projectId: string;
   token: string | null;
-  source: "installation" | "upload";
+  source: "installation" | "upload" | "none";
   owner: string;
   repo: string;
 };
@@ -83,6 +83,9 @@ export type PublishResult = {
  * intact. The caller must already hold full access on the project.
  */
 export async function publishSession(ctx: PublishCtx, sessionId: string): Promise<PublishResult> {
+  if (ctx.source === "none") {
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: "This workspace has no website yet." });
+  }
   await requireFeature(ctx.user, ctx.projectId, "ai-chat");
   const session = await sessionForRepo(ctx.projectId, sessionId);
 
@@ -117,7 +120,7 @@ export async function publishSessionAs(input: {
   if (role !== "full-access") {
     throw new TRPCError({ code: "FORBIDDEN", message: "Full access required." });
   }
-  if (!token && source !== "upload") {
+  if (!token && source === "installation") {
     throw new TRPCError({ code: "UNAUTHORIZED", message: "Token not found" });
   }
   return publishSession(

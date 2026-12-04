@@ -29,7 +29,6 @@ import { FREE_PLAN } from "@workspace/trpc/lib/payment/plans";
 import { useCurrentUser } from "@workspace/auth/hooks/use-user";
 
 import { selectProject } from "@/app/actions/workspace";
-import { DeployButton } from "@/components/deploy/deploy-dialog";
 import { Badge, StatusText } from "@/components/ds/ui/badge";
 import { Button, ButtonLink, IconButton } from "@/components/ds/ui/button";
 import { Card } from "@/components/ds/ui/card";
@@ -41,6 +40,7 @@ import { PageHeader } from "@/components/ds/layout/page-header";
 import { hostOf } from "@/components/project/site-preview";
 import { ReferralDialog } from "@/components/sites/referral-dialog";
 import { usePlans } from "@/hooks/use-plans";
+import { toProjectSource, type ProjectSource } from "@/hooks/use-project";
 import { handleCmsError } from "@/lib/trpc-errors";
 
 type Filter = "all" | "paid" | "free";
@@ -50,7 +50,7 @@ type Row = {
   name: string;
   repo: string;
   isPrivate: boolean;
-  source: "github" | "upload";
+  source: ProjectSource;
   websiteUrl: string | null;
   logoUrl: string | null;
   planLabel: string;
@@ -105,7 +105,7 @@ export function SitesPage() {
         name: p.name?.trim() || (p.websiteUrl ? hostOf(p.websiteUrl) : p.repo),
         repo: p.repo,
         isPrivate: p.private,
-        source: p.source === "upload" ? "upload" : "github",
+        source: toProjectSource(p.source),
         websiteUrl: p.websiteUrl,
         logoUrl: p.logoUrl,
         planLabel: entitlement.label,
@@ -189,7 +189,7 @@ export function SitesPage() {
       cell: (r) => (
         <span className="inline-flex items-center gap-1.5">
           <GitBranch className="size-3.5" aria-hidden />
-          {r.source === "github" ? "GitHub" : "Uploaded"}
+          {r.source === "github" ? "GitHub" : r.source === "upload" ? "Uploaded" : "No website"}
         </span>
       ),
     },
@@ -261,13 +261,9 @@ export function SitesPage() {
             <ButtonLink href="/integrations" icon={<GitBranch className="size-[15px]" />}>
               GitHub access
             </ButtonLink>
-            <DeployButton
-              trigger={(open) => (
-                <Button variant="primary" icon={<Plus className="size-4" />} onClick={open}>
-                  Import site
-                </Button>
-              )}
-            />
+            <ButtonLink href="/create" variant="primary" icon={<Plus className="size-4" />}>
+              New workspace
+            </ButtonLink>
           </>
         }
       />

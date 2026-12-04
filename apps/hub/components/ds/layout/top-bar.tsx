@@ -20,7 +20,6 @@ import { useTRPC } from "@workspace/trpc/client";
 import { cn } from "@workspace/ui/lib/utils";
 
 import { selectProject } from "@/app/actions/workspace";
-import { DeployButton } from "@/components/deploy/deploy-dialog";
 import { User } from "@/components/user";
 
 import { buttonClass, IconButton } from "../ui/button";
@@ -97,7 +96,6 @@ function ProjectSwitcher({
   const currentLogo =
     projects.data?.find((p) => p.projectId === current.projectId)?.logoUrl ?? null;
   const [pending, startTransition] = useTransition();
-  const [importOpen, setImportOpen] = useState(false);
   const [filter, setFilter] = useState("");
   const all = projects.data ?? [];
   const showFilter = all.length > 8;
@@ -109,7 +107,6 @@ function ProjectSwitcher({
     startTransition(() => selectProject(projectId, switchDestination(pathname)));
   return (
     <>
-    <DeployButton open={importOpen} onOpenChange={setImportOpen} />
     <DropdownMenu onOpenChange={(open) => !open && setFilter("")}>
       <DropdownMenuTrigger
         render={
@@ -169,10 +166,9 @@ function ProjectSwitcher({
           <GitBranch className="size-4" />
           GitHub access
         </DropdownMenuItem>
-        {/* The menu must close before the dialog takes focus. */}
-        <DropdownMenuItem onClick={() => setTimeout(() => setImportOpen(true), 100)} className="gap-2.5">
+        <DropdownMenuItem render={<Link href="/create" />} className="gap-2.5">
           <Plus className="size-4" />
-          Import site
+          New workspace
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -69,65 +69,7 @@ const useSignin = () => {
   });
 };
 
-/**
- * Phone sign-in / sign-up (Better Auth phoneNumber plugin): texts a 6-digit
- * code to the number. Server rate limit: 3 sends per minute.
- */
-const usePhoneSendOtp = () => {
-  return useMutation({
-    mutationFn: async (phoneNumber: string) => {
-      const { data, error } = await authClient.phoneNumber.sendOtp({
-        phoneNumber,
-      });
-      if (error) {
-        throw new Error(error.message || error.statusText);
-      }
-      return data;
-    },
-  });
-};
-
-/**
- * Verifies the texted code. Without a session this signs the user in (or
- * creates the account on a new number). With `updatePhoneNumber` it sets the
- * number on the signed-in user instead (account page).
- */
-const usePhoneVerify = () => {
-  const router = useRouter();
-  const trpc = useTRPC();
-
-  return useMutation({
-    mutationFn: async (values: {
-      phoneNumber: string;
-      code: string;
-      updatePhoneNumber?: boolean;
-    }) => {
-      const { error } = await authClient.phoneNumber.verify({
-        phoneNumber: values.phoneNumber,
-        code: values.code,
-        updatePhoneNumber: values.updatePhoneNumber,
-      });
-      if (error) {
-        throw new Error(error.message || error.statusText);
-      }
-      const session = await authClient.getSession();
-      if (session.error) {
-        throw new Error(session.error.message || session.error.statusText);
-      }
-      return session.data;
-    },
-    onSuccess: () => {
-      router.refresh();
-      // A fresh session (or a changed number) invalidates whatever the app
-      // cached, including the UNAUTHORIZED entry from before sign-in.
-      queryClient.invalidateQueries({
-        queryKey: trpc.users.getCurrent.queryKey(),
-      });
-    },
-  });
-};
-
-/** Account page: texts nothing, emails a code to the NEW address (emailOTP changeEmail). */
+/** Account page: emails a code to the NEW address (emailOTP changeEmail). */
 const useRequestEmailChange = () => {
   return useMutation({
     mutationFn: async (newEmail: string) => {
@@ -156,24 +98,6 @@ const useChangeEmailWithOtp = () => {
     },
     onSuccess: () => {
       router.refresh();
-      queryClient.invalidateQueries({
-        queryKey: trpc.users.getCurrent.queryKey(),
-      });
-    },
-  });
-};
-
-/** Clears the sign-in phone number (frees it for another account). */
-const usePhoneRemove = () => {
-  const trpc = useTRPC();
-  return useMutation({
-    mutationFn: async () => {
-      const { error } = await authClient.updateUser({ phoneNumber: null });
-      if (error) {
-        throw new Error(error.message || error.statusText);
-      }
-    },
-    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: trpc.users.getCurrent.queryKey(),
       });
@@ -383,9 +307,6 @@ export {
   useResetPassword,
   useVerifyEmail,
   useResendEmailVerification,
-  usePhoneSendOtp,
-  usePhoneVerify,
-  usePhoneRemove,
   useRequestEmailChange,
   useChangeEmailWithOtp,
 };

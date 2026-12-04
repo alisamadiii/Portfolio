@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -32,14 +33,15 @@ import { IconTile, InfoStrip } from "@/components/ds/ui/misc";
 import { installedDeliveryApps } from "@/components/orders/providers";
 import { UptimeSummary } from "@/components/site-monitor/uptime-cards";
 
+import { AddWebsiteCard } from "./add-website";
 import { GithubRepoDialog } from "./github-repo-dialog";
 import { AnalyticsSection } from "./home/analytics-section";
-import { LeadsSection } from "./home/leads-section";
-import { McpPromo } from "./home/mcp-promo";
 import { AttentionCard } from "./home/attention-card";
+import { LeadsSection } from "./home/leads-section";
+import { LocalRankSection } from "./home/local-rank-section";
+import { McpPromo } from "./home/mcp-promo";
 import { OrdersSection } from "./home/orders-section";
 import { RangeMenu } from "./home/range-menu";
-import { LocalRankSection } from "./home/local-rank-section";
 import { ReviewsSection } from "./home/reviews-section";
 import { useHomeRange } from "./home/use-home-range";
 import { ReplaceSourceDialog } from "./replace-source-dialog";
@@ -59,14 +61,33 @@ export function HomePage() {
   const { entitlement } = useEntitlement(projectId || undefined);
   const { installed, install, isPending } = useInstalledApps(projectId);
   const router = useRouter();
+  // A just-created upload or placeholder site is hosted in the background
+  // (org repo + Vercel). Until the row says hosted, re-read it every 3 s so
+  // the preview appears without a refresh; polling stops on its own after.
   const projects = useQuery(
-    trpc.cms.repos.listMine.queryOptions(undefined, { enabled: !!projectId })
+    trpc.cms.repos.listMine.queryOptions(undefined, {
+      enabled: !!projectId,
+      refetchInterval: (query) => {
+        const row = query.state.data?.find((p) => p.projectId === projectId);
+        return row?.source === "upload" && !row.hosted ? 3000 : false;
+      },
+    })
   );
+  const row = projects.data?.find((p) => p.projectId === projectId);
+  const publishing = row?.source === "upload" && !row.hosted;
+  // Remember that this visit watched a publish: the first deploy can still be
+  // building after hosting is set up, so the preview keeps waiting for it.
+  const [sawPublishing, setSawPublishing] = useState(false);
+  useEffect(() => {
+    if (publishing) setSawPublishing(true);
+  }, [publishing]);
   // Agency-hosted (our GitHub org + Vercel), or an upload not moved there yet:
   // Import a new version and the GitHub dialog.
+  // Workspace without a site yet (source "none"): Home asks for one.
+  const noWebsite = project?.source === "none";
   const agencyHosted =
     project?.source === "upload" ||
-    (projects.data?.find((p) => p.projectId === projectId)?.hosted ?? false);
+    (row?.hosted ?? false);
 
   const websiteUrl = project?.websiteUrl ?? null;
   // Site Monitor status inside the website card, once the site is monitored.
@@ -81,7 +102,10 @@ export function HomePage() {
   );
   // Local Rank is a core page: its Home section shows once a grid is set up.
   const localRank = useQuery(
-    trpc.localRank.get.queryOptions({ projectId }, { retry: false, staleTime: 5 * 60_000 })
+    trpc.localRank.get.queryOptions(
+      { projectId },
+      { retry: false, staleTime: 5 * 60_000 }
+    )
   );
   const site = sites.data?.find(
     (s) =>
@@ -118,7 +142,7 @@ export function HomePage() {
       id: "live",
       title: "Your website is live",
       state: live ? "done" : "todo",
-      href: domainSet ? undefined : `${base}/settings`,
+      href: noWebsite ? undefined : domainSet ? undefined : `${base}/settings`,
       meta:
         domainSet && !live
           ? sites.isPending
@@ -192,7 +216,11 @@ export function HomePage() {
   const showReviews = has("google-reviews");
   const showLocalRank = Boolean(localRank.data?.config);
   const hasDashboard =
-    showLeads || has("analytics") || deliveryApps.length > 0 || showReviews || showLocalRank;
+    showLeads ||
+    has("analytics") ||
+    deliveryApps.length > 0 ||
+    showReviews ||
+    showLocalRank;
   const allDone = items.every((i) => i.state === "done");
 
   const recommended = APPS.filter((a) => !installed.includes(a.id));
@@ -227,8 +255,14 @@ export function HomePage() {
             ),
           },
           {
-            label: websiteUrl ? hostOf(websiteUrl) : "No domain yet",
-            value: !websiteUrl ? (
+            label: websiteUrl
+              ? hostOf(websiteUrl)
+              : publishing
+                ? "Publishing…"
+                : "No domain yet",
+            value: publishing && !websiteUrl ? (
+              <span className="text-faint">—</span>
+            ) : !websiteUrl ? (
               <Link
                 href={`${base}/settings`}
                 className="text-coral-text font-medium"
@@ -279,54 +313,62 @@ export function HomePage() {
 
       <McpPromo />
 
-      <Card className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
-        <SitePreview projectId={projectId} websiteUrl={websiteUrl} />
-        <div className="flex flex-col gap-3">
-          <span className="text-dim text-[13px]">Your website</span>
-          <h2 className="text-xl font-semibold tracking-[-0.01em]">
-            Change your site by describing it
-          </h2>
-          <p className="text-dim text-sm leading-relaxed">
-            Tell the AI what to update, like new photos, prices or a new
-            section, and see it on your site before you publish.
-          </p>
-          <div className="mt-1 flex flex-wrap gap-2">
-            <ButtonLink
-              variant="primary"
-              href={`${base}/website`}
-              icon={<Sparkles className="size-[15px]" />}
-            >
-              Edit with AI
-            </ButtonLink>
-            {websiteUrl && (
-              <ButtonAnchor
-                href={websiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                trailingIcon={<ArrowUpRight className="size-3.5" />}
+      {noWebsite ? (
+        <AddWebsiteCard projectId={projectId} />
+      ) : (
+        <Card className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
+          <SitePreview
+            projectId={projectId}
+            websiteUrl={websiteUrl}
+            publishing={publishing}
+            waitForSite={sawPublishing}
+          />
+          <div className="flex flex-col gap-3">
+            <span className="text-dim text-[13px]">Your website</span>
+            <h2 className="text-xl font-semibold tracking-[-0.01em]">
+              Change your site by describing it
+            </h2>
+            <p className="text-dim text-sm leading-relaxed">
+              Tell the AI what to update, like new photos, prices or a new
+              section, and see it on your site before you publish.
+            </p>
+            <div className="mt-1 flex flex-wrap gap-2">
+              <ButtonLink
+                variant="primary"
+                href={`${base}/website`}
+                icon={<Sparkles className="size-[15px]" />}
               >
-                View site
-              </ButtonAnchor>
-            )}
-            {agencyHosted &&
-              (project?.role == null || project.role === "full-access") && (
-                <ReplaceSourceDialog projectId={projectId} />
+                Edit with AI
+              </ButtonLink>
+              {websiteUrl && (
+                <ButtonAnchor
+                  href={websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  trailingIcon={<ArrowUpRight className="size-3.5" />}
+                >
+                  View site
+                </ButtonAnchor>
               )}
-            {agencyHosted &&
-              (isAdminUser(user) || project?.ownerOrAdmin) && (
+              {agencyHosted &&
+                (project?.role == null || project.role === "full-access") && (
+                  <ReplaceSourceDialog projectId={projectId} />
+                )}
+              {agencyHosted && (isAdminUser(user) || project?.ownerOrAdmin) && (
                 <GithubRepoDialog projectId={projectId} />
               )}
-          </div>
-          {monitor.data?.state === "ok" && (
-            <div className="mt-2">
-              <UptimeSummary
-                site={monitor.data.site}
-                uptime={monitor.data.uptime}
-              />
             </div>
-          )}
-        </div>
-      </Card>
+            {monitor.data?.state === "ok" && (
+              <div className="mt-2">
+                <UptimeSummary
+                  site={monitor.data.site}
+                  uptime={monitor.data.uptime}
+                />
+              </div>
+            )}
+          </div>
+        </Card>
+      )}
 
       {hasDashboard && (
         <div className="grid gap-5 xl:grid-cols-2">

@@ -32,14 +32,24 @@ import {
  * with a one-time import token from deploy.importUpload, then
  * deploy.finalizeUpload hosts it (private repo in the agency org + Vercel)
  * and reveals the project.
+ *
+ * With `projectId` the files go into that existing workspace (source "none")
+ * instead of a new project: deploy.attachUpload / detachUpload, hosted in the
+ * background. `onDone` replaces the default "focus the new project" redirect.
  */
 
 export const UploadImport = ({
   onBack,
   onClose,
+  projectId: attachTo,
+  onDone,
 }: {
   onBack: () => void;
   onClose: () => void;
+  /** Attach the upload to this existing workspace instead of creating one. */
+  projectId?: string;
+  /** Called with the project id after a successful upload (skips selectProject). */
+  onDone?: (projectId: string) => void;
 }) => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -54,6 +64,8 @@ export const UploadImport = ({
     trpc.deploy.finalizeUpload.mutationOptions()
   );
   const cancelMutation = useMutation(trpc.deploy.cancelUpload.mutationOptions());
+  const attachMutation = useMutation(trpc.deploy.attachUpload.mutationOptions());
+  const detachMutation = useMutation(trpc.deploy.detachUpload.mutationOptions());
 
   const pick = useCallback((next: Picked) => {
     setPicked(next);
@@ -68,9 +80,9 @@ export const UploadImport = ({
     try {
       const blob = await zipForUpload(picked);
 
-      const reserved = await importMutation.mutateAsync({
-        name: name.trim() || picked.name,
-      });
+      const reserved = attachTo
+        ? await attachMutation.mutateAsync({ projectId: attachTo })
+        : await importMutation.mutateAsync({ name: name.trim() || picked.name });
       projectId = reserved.projectId;
 
       const result = await uploadZip(
@@ -83,10 +95,14 @@ export const UploadImport = ({
         throw new Error(result.error ?? `Upload failed (${result.status}).`);
       }
 
-      await finalizeMutation.mutateAsync({ projectId: reserved.projectId });
+      await finalizeMutation.mutateAsync({
+        projectId: reserved.projectId,
+        background: Boolean(attachTo),
+      });
     } catch (error) {
       if (projectId !== null) {
-        cancelMutation.mutate({ projectId });
+        if (attachTo) detachMutation.mutate({ projectId });
+        else cancelMutation.mutate({ projectId });
       }
       toast.error(
         error instanceof Error ? error.message : "Import failed. Try again."
@@ -95,9 +111,15 @@ export const UploadImport = ({
       setProgress(null);
       return;
     }
-    toast.success("Project imported. Your site is deploying now.");
+    toast.success(
+      attachTo ? "Website added. It's deploying now." : "Project imported. Your site is deploying now."
+    );
     await queryClient.invalidateQueries();
     onClose();
+    if (projectId && onDone) {
+      onDone(projectId);
+      return;
+    }
     // Outside the try: redirect() throws NEXT_REDIRECT, which must reach Next.
     if (projectId) void selectProject(projectId);
   };
@@ -108,20 +130,22 @@ export const UploadImport = ({
         <DialogTitle>Upload a folder or zip</DialogTitle>
         <DialogDescription>
           Uploaded projects get the same AI editing canvas for previewing
-          changes. Each one gets its own GitHub repository and goes live on Vercel.
+          changes. Each one gets its own GitHub repository and goes live on our hosting.
         </DialogDescription>
       </DialogHeader>
 
       <UploadDropzone picked={picked} onPick={pick} />
 
-      <div className="mt-4 space-y-1.5">
-        <Label>Project name</Label>
-        <Input
-          value={name}
-          placeholder="my-site"
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
+      {!attachTo && (
+        <div className="mt-4 space-y-1.5">
+          <Label>Project name</Label>
+          <Input
+            value={name}
+            placeholder="my-site"
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+      )}
 
       {progress !== null && (
         <div className="bg-muted mt-4 h-1.5 overflow-hidden rounded-full">
@@ -137,7 +161,7 @@ export const UploadImport = ({
           Back
         </Button>
         <Button
-          disabled={!picked || !name.trim() || busy || !pilotUrl}
+          disabled={!picked || (!attachTo && !name.trim()) || busy || !pilotUrl}
           isLoading={busy}
           onClick={start}
         >

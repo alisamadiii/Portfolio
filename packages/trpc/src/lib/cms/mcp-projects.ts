@@ -95,7 +95,10 @@ export async function listMcpProjectsDetailed(
       : (collaborations?.find((c) => c.projectId === row.id)?.role ??
         "view-only");
 
-  const withRole = rows.map((row) => ({ row, role: roleFor(row) }));
+  // A workspace with no website has nothing for pilot to open.
+  const withRole = rows
+    .filter((row) => row.source !== "none")
+    .map((row) => ({ row, role: roleFor(row) }));
   const editable = withRole.filter(({ role }) =>
     roleAtLeast(role, "content-editor")
   );

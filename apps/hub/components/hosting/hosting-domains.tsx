@@ -47,8 +47,8 @@ function CopyButton({ value }: { value: string }) {
   );
 }
 
-/** The project's domains on Vercel: add, remove, and the DNS records to set. */
-export function VercelDomains() {
+/** The project's domains on its hosting: add, remove, and the DNS records to set. */
+export function HostingDomains() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const projectId = useProjectId();
@@ -104,7 +104,7 @@ export function VercelDomains() {
       <>
         {header}
         <Card className="px-6 py-6 text-[13px] text-dim">
-          {handleCmsError(domains.error, "Couldn't load domains from Vercel.")}
+          {handleCmsError(domains.error, "Couldn't load the domains.")}
         </Card>
       </>
     );
@@ -139,7 +139,7 @@ export function VercelDomains() {
                       ? `Redirects to ${d.redirect}`
                       : d.gitBranch
                         ? `Branch ${d.gitBranch}`
-                        : "Default Vercel address"}
+                        : "Default address"}
                   </span>
                 )}
               </div>
@@ -239,7 +239,7 @@ export function VercelDomains() {
         description={
           pending?.kind === "remove"
             ? "That domain stops showing your website."
-            : "Then point it at Vercel with the DNS records shown on this page."
+            : "Then point it at your hosting with the DNS records shown on this page."
         }
         confirmLabel={pending?.kind === "remove" ? "Remove domain" : "Add domain"}
         danger={pending?.kind === "remove"}

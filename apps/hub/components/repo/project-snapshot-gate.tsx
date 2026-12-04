@@ -12,6 +12,7 @@ import {
 
 import { createHttpCaller } from "@workspace/trpc/http-caller";
 
+import { AddWebsiteCard } from "@/components/project/add-website";
 import { ProjectSeed } from "@/components/query-seeds";
 import { RepoLayout } from "@/components/repo/repo-layout";
 import { InstallAppOverlay } from "@/components/repo/install-app-overlay";
@@ -135,6 +136,17 @@ export async function ProjectSnapshotGate({
       default:
         throw error;
     }
+  }
+
+  // A workspace with no website yet: nothing to edit, offer to add one.
+  if (repoInfo.source === "none") {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-canvas p-6">
+        <div className="w-full max-w-xl">
+          <AddWebsiteCard projectId={projectId} />
+        </div>
+      </div>
+    );
   }
 
   const branchNames = repoInfo.branches ?? [];

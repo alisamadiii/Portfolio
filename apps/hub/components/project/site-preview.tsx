@@ -25,8 +25,21 @@ export const hostOf = (url: string) =>
  * Unknown (check failed, or a URL the server skipped) falls back to "frameable"
  * rather than a skeleton that never resolves.
  */
-export function useFramePolicy(projectId: string, websiteUrl: string | null | undefined) {
+export function useFramePolicy(
+  projectId: string,
+  websiteUrl: string | null | undefined,
+  /** A site that was just published: re-check every 3 s for up to 2 min while unreachable (first deploy building). */
+  waitForSite = false
+) {
   const trpc = useTRPC();
+  // The wait window: 2 min, then an unreachable site shows its notice.
+  const [waiting, setWaiting] = useState(waitForSite);
+  useEffect(() => {
+    if (!waitForSite) return;
+    setWaiting(true);
+    const t = setTimeout(() => setWaiting(false), 2 * 60_000);
+    return () => clearTimeout(t);
+  }, [waitForSite]);
   const query = useQuery(
     trpc.cms.repos.framePolicies.queryOptions(
       {
@@ -35,10 +48,17 @@ export function useFramePolicy(projectId: string, websiteUrl: string | null | un
             ? "https://app.alisamadii.com"
             : window.location.origin,
       },
-      { enabled: !!websiteUrl, staleTime: 30 * 60 * 1000 }
+      {
+        enabled: !!websiteUrl,
+        staleTime: 30 * 60 * 1000,
+        refetchInterval: (q) =>
+          waiting && q.state.data?.[projectId] === "unreachable" ? 3000 : false,
+      }
     )
   );
   if (!websiteUrl) return undefined;
+  // Still inside the wait window: an unreachable fresh site reads as loading.
+  if (waiting && query.data?.[projectId] === "unreachable") return undefined;
   if (query.isError) return "frameable" as const;
   if (!query.data) return undefined;
   return query.data[projectId] ?? ("frameable" as const);
@@ -68,11 +88,17 @@ function PreviewNotice({ url, policy }: { url: string; policy: "blocked" | "unre
 export function SitePreview({
   projectId,
   websiteUrl,
+  publishing = false,
+  waitForSite = false,
 }: {
   projectId: string;
   websiteUrl: string | null | undefined;
+  /** Hosting is being set up in the background: show a loading frame. */
+  publishing?: boolean;
+  /** This visit watched a publish: wait for the first deploy to respond. */
+  waitForSite?: boolean;
 }) {
-  const policy = useFramePolicy(projectId, websiteUrl);
+  const policy = useFramePolicy(projectId, websiteUrl, waitForSite);
   const boxRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
 
@@ -95,10 +121,14 @@ export function SitePreview({
           <span className="size-2 rounded-full bg-line-strong" />
           <span className="size-2 rounded-full bg-line-strong" />
         </span>
-        <span className="truncate text-xs text-dim">{url ? hostOf(url) : "No domain yet"}</span>
+        <span className="truncate text-xs text-dim">
+          {url ? hostOf(url) : publishing ? "Publishing your site…" : "No domain yet"}
+        </span>
       </div>
       <div ref={boxRef} className="pointer-events-none relative aspect-[16/10] overflow-hidden bg-subtle">
-        {url && (policy === "blocked" || policy === "unreachable") ? (
+        {publishing && !url ? (
+          <Skeleton className="h-full w-full rounded-none" />
+        ) : url && (policy === "blocked" || policy === "unreachable") ? (
           <PreviewNotice url={url} policy={policy} />
         ) : url && policy === "frameable" && scale > 0 ? (
           <iframe

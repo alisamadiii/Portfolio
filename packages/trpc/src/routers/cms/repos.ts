@@ -155,7 +155,7 @@ export const reposRouter = createTRPCRouter({
         // Uploaded projects have no GitHub repo: synthesize the snapshot from
         // the project row. One branch ('main'), always private, no cache
         // revalidation — the files live in content-pilot's workspace.
-        if (project.source === "upload") {
+        if (project.source === "upload" || project.source === "none") {
           return {
             id: 0,
             owner,
@@ -170,7 +170,8 @@ export const reposRouter = createTRPCRouter({
             websiteUrl: project.websiteUrl ?? null,
             name: project.name ?? null,
             apps: (project.apps ?? []) as AppId[],
-            source: "upload" as const,
+            // "none" = business-only workspace, no website attached yet.
+            source: project.source as "upload" | "none",
           };
         }
 
@@ -239,7 +240,7 @@ export const reposRouter = createTRPCRouter({
         const project = await resolveProjectByProjectId(input.projectId);
         if (!project) return { status: "ok" as const };
         // Uploaded projects have no GitHub repo to install anything on.
-        if (project.source === "upload") return { status: "ok" as const };
+        if (project.source === "upload" || project.source === "none") return { status: "ok" as const };
         const { owner, repo } = project;
 
         if (isGithubAppConfigured()) {

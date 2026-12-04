@@ -8,7 +8,6 @@ import {
   emailOTP,
   genericOAuth,
   magicLink,
-  phoneNumber,
 } from "better-auth/plugins";
 import { and, eq, sql } from "drizzle-orm";
 
@@ -26,9 +25,6 @@ import { email as emailService } from "@workspace/email";
 import MagicLink from "@workspace/email/emails/magic-link";
 import ResetPassword from "@workspace/email/emails/reset-password";
 import VerifyEmail from "@workspace/email/emails/verify-email";
-
-import { formatPhone, parseIdentifier, phonePlaceholderEmail } from "./phone";
-import { sendSms } from "./sms";
 
 /** JWT payload without verification (the token came straight from the issuer). */
 const decodeJwtPayload = (
@@ -218,12 +214,6 @@ export const auth = betterAuth({
       maxAge: 5 * 60, // Cache duration in seconds (5 minutes)
     },
   },
-  rateLimit: {
-    customRules: {
-      // Every code is a paid SMS: 3 sends per number/IP per minute.
-      "/phone-number/send-otp": { window: 60, max: 3 },
-    },
-  },
   plugins: [
     expo(),
     admin(),
@@ -260,30 +250,6 @@ export const auth = betterAuth({
         } else {
           // Send the OTP for password reset
         }
-      },
-    }),
-    // Phone sign-in / sign-up: "Email or phone number" on the hub auth forms.
-    // A phone user gets a 6-digit SMS code (no password). A new number creates
-    // the account on first verify with a placeholder email (no inbox;
-    // @workspace/email skips it). Numbers are only ever set through the code.
-    phoneNumber({
-      otpLength: 6,
-      expiresIn: 5 * 60,
-      allowedAttempts: 3,
-      phoneNumberValidator: (number) =>
-        parseIdentifier(number)?.kind === "phone",
-      async sendOTP({ phoneNumber: to, code }) {
-        const { error } = await sendSms({
-          to,
-          text: `${code} is your Ali Samadii Client Hub code. It expires in 5 minutes.`,
-        });
-        if (error) {
-          throw new APIError(403, { message: error });
-        }
-      },
-      signUpOnVerification: {
-        getTempEmail: phonePlaceholderEmail,
-        getTempName: formatPhone,
       },
     }),
     genericOAuth({

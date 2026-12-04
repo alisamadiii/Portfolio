@@ -38,12 +38,9 @@ export function WorkspaceShell({
     trpc.project.sourceCode.queryOptions({ projectId }, { enabled: Boolean(projectId && project?.ownerOrAdmin), staleTime: 60_000 })
   );
 
-  const vercel = useQuery(
-    trpc.vercel.project.queryOptions({ projectId }, { enabled: Boolean(projectId), staleTime: 5 * 60_000, retry: false })
-  );
-
   const { counts } = useAttention();
 
+  const hasWebsite = project?.source !== "none";
   const name = project?.name?.trim() || siteName(project?.websiteUrl) || project?.repo || "Site";
   return (
     <AppShell
@@ -52,7 +49,7 @@ export function WorkspaceShell({
       topBar={
         <TopBar
           project={projectId ? { projectId, name, plan: mounted ? entitlement?.label : undefined } : undefined}
-          editorHref={projectId ? "/website" : undefined}
+          editorHref={projectId && hasWebsite ? "/website" : undefined}
         />
       }
       sidebar={
@@ -60,7 +57,7 @@ export function WorkspaceShell({
           hasProject={Boolean(projectId)}
           installed={installed}
           orders={hasDeliveryApp(installed)}
-          vercel={Boolean(vercel.data)}
+          website={hasWebsite}
           counts={counts}
           showSettings={project?.role == null || project.role === "full-access"}
           showProjectSettings={project?.ownerOrAdmin ?? false}
