@@ -14,10 +14,6 @@ export const DOCS_RESOURCES = [
     href: docsUrl("client-hub/ai-editing"),
   },
   {
-    title: "Apps for your site",
-    href: docsUrl("client-hub/apps"),
-  },
-  {
     title: "How we work, step by step",
     href: docsUrl("how-we-work/process"),
   },

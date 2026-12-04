@@ -8,13 +8,12 @@ import { GoogleAdsPage } from "@/components/google-ads/google-ads-page";
 export default function ProjectGoogleAdsPage() {
   return (
     <>
-      <DocumentTitle title="Google Ads" />
+      <DocumentTitle title="Ads" />
       <AgencyBoundary
-        feature="ads"
-        title="Google Ads isn't set up for your site yet"
+        title="Ads isn't set up for your site yet"
         header={
           <PageHeader
-            title="Google Ads"
+            title="Ads"
             description="What your ads cost, what they bring in, and where the budget goes."
           />
         }

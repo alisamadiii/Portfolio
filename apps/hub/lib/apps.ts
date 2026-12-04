@@ -36,47 +36,34 @@ import {
 
 import { urls } from "@workspace/ui/lib/company";
 
-import { planAllowsApp, type AppId } from "@workspace/trpc/lib/apps";
-import type { Entitlement, Feature } from "@workspace/trpc/lib/payment/plans";
+import type { AppId } from "@workspace/trpc/lib/apps";
+import type { Feature } from "@workspace/trpc/lib/payment/plans";
 
 import { docsUrl } from "@/lib/docs-links";
-
-import {
-  DoorDashLogo,
-  GoogleAdsLogo,
-  GoogleAnalyticsLogo,
-  GoogleLogo,
-  GrubhubLogo,
-  NeonLogo,
-  ResendLogo,
-  ShopifyLogo,
-  UberEatsLogo,
-  WixLogo,
-} from "@/components/ds/brand-logos";
 
 export type { AppId };
 
 /**
- * ONE registry drives the project sidebar, the Apps page and Home's widgets.
- * Adding an app later = one entry here (+ its id in @workspace/trpc/lib/apps).
+ * Every paid tool a project gets with a monthly plan. Nothing is installed:
+ * each one is always in the sidebar (projectNav) and its page shows the
+ * "needs an active plan" card until the project subscribes. Names stay
+ * neutral, like Hosting for Vercel: no third-party brand logos. Shopify and
+ * Wix keep their names because the client connects their own account there.
  *
  * Chat, calls, ad campaigns and reports live in GoHighLevel, not here.
- * Don't add pages for them. (Google Calendar is a read-only dashboard of the
- * client's own calendars, not a booking system.)
+ * Don't add pages for them.
  */
 export type AppDef = {
   id: AppId;
   name: string;
-  /** One line, shown on the app card. */
+  /** One line: the plan card and the "needs an active plan" page. */
   description: string;
   icon: LucideIcon;
-  /** Brand mark for third-party apps (shown on a white tile instead of `icon`). */
-  logo?: ComponentType<{ className?: string }>;
-  /** Route segment under the project, e.g. /leads */
+  /** Route under the project, e.g. leads, orders/uber-eats */
   path: string;
-  /** Plan feature that unlocks the app's data. Unset = free on every plan. */
+  /** Plan feature that unlocks the app's data. Unset = any monthly plan. */
   feature?: Feature;
-  /** Still waiting on the platform's partner approval: the card shows a "Coming soon" badge. */
+  /** Still waiting on the platform's partner approval: a "Coming soon" badge. */
   comingSoon?: boolean;
 };
 
@@ -84,8 +71,7 @@ export const APPS: AppDef[] = [
   {
     id: "leads",
     name: "Leads",
-    description:
-      "Every form and manual lead in one list, with where each lead came from.",
+    description: "Every form and manual lead in one list, with where each lead came from.",
     icon: Inbox,
     path: "leads",
     feature: "leads",
@@ -93,121 +79,87 @@ export const APPS: AppDef[] = [
   {
     id: "analytics",
     name: "Analytics",
-    description:
-      "Visitors, sessions and your most-viewed pages from Google Analytics.",
+    description: "Visitors, sessions and your most-viewed pages, with what changed on your website.",
     icon: BarChart3,
-    logo: GoogleAnalyticsLogo,
     path: "analytics",
     feature: "analytics",
   },
   {
     id: "google-ads",
-    name: "Google Ads",
-    description:
-      "Spend, campaigns, budget pacing, search terms and conversion tracking for your ads.",
+    name: "Ads",
+    description: "Spend, campaigns, budget pacing, search terms and conversion tracking for your ads.",
     icon: Megaphone,
-    logo: GoogleAdsLogo,
     path: "google-ads",
     feature: "ads",
   },
   {
     id: "google-reviews",
-    name: "Google Reviews",
-    description:
-      "Save your Google reviews every day and show the 5-star ones on your website.",
+    name: "Reviews",
+    description: "Save your Google reviews every day and show the 5-star ones on your website.",
     icon: Star,
-    logo: GoogleLogo,
     path: "google-reviews",
   },
   {
     id: "reviews-ai",
-    name: "Reviews AI",
-    description:
-      "AI replies to your new Google reviews in your voice. Good ones post on their own, the rest wait for your OK.",
+    name: "Review replies",
+    description: "AI replies to your new Google reviews in your voice. Good ones post on their own, the rest wait for your OK.",
     icon: MessageSquareReply,
-    logo: GoogleLogo,
     path: "reviews-ai",
   },
   {
     id: "uber-eats",
     name: "Uber Eats",
-    description:
-      "Your Uber Eats orders and sales in one place, and a Pause button for busy nights.",
+    description: "Your Uber Eats orders and sales in one place, and a Pause button for busy nights.",
     icon: UtensilsCrossed,
-    logo: UberEatsLogo,
-    path: "uber-eats",
+    path: "orders/uber-eats",
   },
   {
     id: "doordash",
     name: "DoorDash",
-    description:
-      "Connect your DoorDash store to Client Hub and follow the integration from sign-in to live.",
+    description: "Connect your DoorDash store to Client Hub and follow the integration from sign-in to live.",
     icon: UtensilsCrossed,
-    logo: DoorDashLogo,
-    path: "doordash",
+    path: "orders/doordash",
     comingSoon: true,
   },
   {
     id: "grubhub",
     name: "Grubhub",
-    description:
-      "Grubhub orders in one place: confirm, reject, mark ready, and pause the store on busy nights.",
+    description: "Grubhub orders in one place: confirm, reject, mark ready, and pause the store on busy nights.",
     icon: UtensilsCrossed,
-    logo: GrubhubLogo,
-    path: "grubhub",
+    path: "orders/grubhub",
     comingSoon: true,
   },
   {
     id: "shopify",
     name: "Shopify",
-    description:
-      "Your Shopify orders and products in one place: ship, cancel, refund, and change prices and stock.",
+    description: "Your Shopify orders and products in one place: ship, cancel, refund, and change prices and stock.",
     icon: ShoppingBag,
-    logo: ShopifyLogo,
     path: "shopify",
   },
   {
     id: "resend",
-    name: "Resend",
-    description: "Connect the Resend account your website sends email from.",
+    name: "Email",
+    description: "Connect the email account your website sends from and see every message it sent.",
     icon: Send,
-    logo: ResendLogo,
     path: "resend",
   },
   {
     id: "neon",
-    name: "Neon",
-    description:
-      "Your Postgres database on Neon: projects, branches and connection strings.",
+    name: "Database",
+    description: "Your website's database: projects, branches and connection strings.",
     icon: Database,
-    logo: NeonLogo,
     path: "neon",
   },
   {
     id: "wix",
     name: "Wix",
-    description:
-      "Manage your Wix site's blog, form leads, contacts, orders and bookings.",
+    description: "Manage your Wix site's blog, form leads, contacts, orders and bookings.",
     icon: Globe,
-    logo: WixLogo,
     path: "wix",
   },
 ];
 
 export const appById = (id: string) => APPS.find((a) => a.id === id);
-
-export type AppState = "installed" | "included" | "locked";
-
-export const appState = (
-  app: AppDef,
-  installed: readonly string[],
-  entitlement: Pick<Entitlement, "plan" | "features">
-): AppState =>
-  installed.includes(app.id)
-    ? "installed"
-    : planAllowsApp(app.id, entitlement)
-      ? "included"
-      : "locked";
 
 export type NavItem = {
   id: string;
@@ -215,9 +167,13 @@ export type NavItem = {
   icon?: LucideIcon;
   /** Full-color brand mark, rendered instead of `icon`. */
   logo?: ComponentType<{ className?: string }>;
-  /** Our own apps: the icon sits white on a small coral tile, like the Apps page. */
+  /** The icon sits white on a small coral tile. */
   tile?: boolean;
   path: string;
+  /** Needs a monthly plan: the page shows the "needs an active plan" card on free projects. */
+  paid?: boolean;
+  /** One line about the page, used by that card. */
+  description?: string;
   external?: boolean;
   /** Admin-only page: the sidebar shows a lock on it. */
   adminOnly?: boolean;
@@ -237,7 +193,7 @@ export const isNewNav = (addedAt: string | undefined, now: Date = new Date()) =>
   return age >= 0 && age < NEW_NAV_DAYS * 24 * 60 * 60 * 1000;
 };
 
-/** Project sidebar, top group. Always shown for every client. */
+/** Project sidebar, top group (no label). Always shown for every client. */
 export const PROJECT_CORE: NavItem[] = [
   { id: "home", label: "Home", icon: Home, path: "" },
   // Opens the AI Canvas editor (unchanged).
@@ -260,9 +216,24 @@ export const PROJECT_CORE: NavItem[] = [
   { id: "updates", label: "Updates", icon: ClipboardList, path: "updates", addedAt: "2026-12-02" },
   // Appointment templates + "/" snippets with [[placeholders]].
   { id: "templates", label: "Templates", icon: FileText, path: "templates" },
-  // Geo-grid Google Maps rank tracking; the SEO guide opens in a sheet from it.
-  { id: "seo", label: "Local Rank", icon: MapPinned, path: "local-rank", addedAt: "2026-11-30" },
 ];
+
+/** A paid tool as a sidebar row. */
+const appNav = (id: AppId, extra?: Partial<NavItem>): NavItem => {
+  const app = appById(id)!;
+  return { id, label: app.name, icon: app.icon, path: app.path, paid: true, description: app.description, ...extra };
+};
+
+/** Geo-grid Google Maps rank tracking; the SEO guide opens in a sheet from it. */
+export const LOCAL_RANK_NAV: NavItem = {
+  id: "seo",
+  label: "Local Rank",
+  icon: MapPinned,
+  path: "local-rank",
+  addedAt: "2026-11-30",
+  paid: true,
+  description: "Where your business shows up on Google Maps, block by block around you.",
+};
 
 /** Who has access to the project. Full-access only (the server 403s anyone else). */
 export const MEMBERS_NAV: NavItem = {
@@ -279,12 +250,14 @@ export const MCP_SERVERS_NAV: NavItem = {
   path: "mcp-servers",
   addedAt: "2026-11-29",
 };
-/** Every order in one list; shown once an orders app (Uber Eats, DoorDash, Grubhub, Shopify) is installed. */
+/** Every order from Uber Eats, DoorDash, Grubhub and Shopify in one list, plus where each one is connected. */
 export const ORDERS_NAV: NavItem = {
   id: "orders",
   label: "Orders",
   icon: ReceiptText,
   path: "orders",
+  paid: true,
+  description: "Every Uber Eats, DoorDash, Grubhub and Shopify order in one list, with a Pause button for busy nights.",
 };
 
 /** The website's hosting: deploys and domains, or how to publish it. Always shown. */
@@ -295,29 +268,15 @@ export const HOSTING_NAV: NavItem = {
   path: "hosting",
 };
 
-/** Top sidebar group: core (Website only when one is attached), Members (managers only), MCP Servers, Hosting, Orders (orders apps). */
-export const projectCoreNav = ({
-  members,
-  orders = false,
-  website = true,
-}: {
-  members: boolean;
-  orders?: boolean;
-  /** False for a workspace with no website yet (source "none"). */
-  website?: boolean;
-}): NavItem[] => [
-  ...(website ? PROJECT_CORE : PROJECT_CORE.filter((i) => i.id !== "website")),
-  ...(members ? [MEMBERS_NAV] : []),
-  MCP_SERVERS_NAV,
-  HOSTING_NAV,
-  ...(orders ? [ORDERS_NAV] : []),
-];
-
-/** Project sidebar, bottom group. Full-access collaborators only. */
-export const PROJECT_SETTINGS: NavItem[] = [
-  { id: "speed", label: "Speed", icon: Gauge, path: "speed" },
-  { id: "billing", label: "Billing", icon: CreditCard, path: "billing" },
-];
+export const SPEED_NAV: NavItem = {
+  id: "speed",
+  label: "Speed",
+  icon: Gauge,
+  path: "speed",
+  paid: true,
+  description: "Real performance scores for your website, with clear fixes so visitors never wait.",
+};
+export const BILLING_NAV: NavItem = { id: "billing", label: "Billing", icon: CreditCard, path: "billing" };
 
 /** Download the site's code. Owner and admins, once Website Setup is paid (admins always). */
 export const SOURCE_CODE_NAV: NavItem = {
@@ -333,6 +292,84 @@ export const SETTINGS_NAV: NavItem = {
   label: "Settings",
   icon: Settings,
   path: "settings",
+};
+
+/** Top sidebar group: the core pages (Website only when one is attached). */
+export const projectCoreNav = ({ website = true }: { website?: boolean } = {}): NavItem[] =>
+  website ? PROJECT_CORE : PROJECT_CORE.filter((i) => i.id !== "website");
+
+export type NavGroup = { id: "core" | "grow" | "sell" | "tools" | "settings"; label?: string; items: NavItem[] };
+
+/**
+ * The whole project sidebar, grouped. Every tool is always listed (paid ones
+ * show the plan card on free projects); only roles hide rows. A group left
+ * with no rows is dropped.
+ */
+export const projectNav = ({
+  members,
+  website = true,
+  projectSettings = false,
+  sourceCode = false,
+}: {
+  /** Full access: Members, Speed and Billing. */
+  members: boolean;
+  /** False for a workspace with no website yet (source "none"). */
+  website?: boolean;
+  /** Owner or admin: the project Settings page. */
+  projectSettings?: boolean;
+  /** Agency-hosted project with Website Setup paid (or admin). */
+  sourceCode?: boolean;
+}): NavGroup[] =>
+  (
+    [
+      { id: "core", items: projectCoreNav({ website }) },
+      {
+        id: "grow",
+        label: "Grow",
+        items: [
+          appNav("leads"),
+          appNav("analytics"),
+          LOCAL_RANK_NAV,
+          appNav("google-ads"),
+          appNav("google-reviews"),
+          appNav("reviews-ai"),
+        ],
+      },
+      { id: "sell", label: "Sell", items: [ORDERS_NAV, appNav("shopify"), appNav("wix")] },
+      {
+        id: "tools",
+        label: "Tools",
+        items: [
+          HOSTING_NAV,
+          appNav("resend"),
+          appNav("neon"),
+          MCP_SERVERS_NAV,
+          ...(sourceCode ? [SOURCE_CODE_NAV] : []),
+        ],
+      },
+      {
+        id: "settings",
+        label: "Settings",
+        items: [
+          ...(members ? [MEMBERS_NAV, SPEED_NAV, BILLING_NAV] : []),
+          ...(projectSettings ? [SETTINGS_NAV] : []),
+        ],
+      },
+    ] satisfies NavGroup[]
+  ).filter((g) => g.items.length > 0);
+
+/** Every row that needs a monthly plan, from any role's sidebar. */
+export const PAID_NAV: NavItem[] = projectNav({ members: true, projectSettings: true, sourceCode: true })
+  .flatMap((g) => g.items)
+  .filter((i) => i.paid);
+
+/**
+ * The paid page a project path belongs to (first segment wins: /orders/uber-eats
+ * is Orders, /leads/12 is Leads), or undefined for a free page.
+ */
+export const paidNavFor = (pathname: string): NavItem | undefined => {
+  const first = pathname.replace(/^\/+/, "").split("/")[0] ?? "";
+  return PAID_NAV.find((i) => i.path.split("/")[0] === first);
 };
 
 /** Account group of the workspace sidebar (below the project pages). Client websites, Inspirations: admins only. */

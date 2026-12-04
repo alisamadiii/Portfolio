@@ -3,7 +3,25 @@ import { describe, expect, it } from "vitest";
 import { APP_IDS, planAllowsApp } from "@workspace/trpc/lib/apps";
 import { entitlementFor } from "@workspace/trpc/lib/payment/plans";
 
-import { ACCOUNT_PRODUCTS, accountNav, APPS, appById, appState, isNewNav, projectCoreNav } from "./apps";
+import {
+  ACCOUNT_PRODUCTS,
+  accountNav,
+  APPS,
+  appById,
+  isNewNav,
+  PAID_NAV,
+  paidNavFor,
+  projectCoreNav,
+  projectNav,
+  type AppDef,
+} from "./apps";
+
+// DELIBERATE CHANGE (2026-12-04, apps are no longer installed): appState
+// ("installed" | "included" | "locked") left the registry with the Apps page.
+// The old assertions now go through this stand-in, which keeps the plan half
+// (planAllowsApp) and treats a listed id as "installed" exactly like before.
+const appState = (app: AppDef, installed: readonly string[], entitlement: Parameters<typeof planAllowsApp>[1]) =>
+  installed.includes(app.id) ? "installed" : planAllowsApp(app.id, entitlement) ? "included" : "locked";
 
 // DELIBERATE CHANGE (2026-11-15, plans priced per client): free projects can
 // add NO app, feature-less ones (Resend, Calendar, Neon, Wix) included, and
@@ -164,9 +182,10 @@ describe("legacy Website plan", () => {
 describe("Uber Eats app", () => {
   it("needs a paid plan, no feature, and opens /uber-eats", () => {
     const app = appById("uber-eats")!;
-    expect(app.path).toBe("uber-eats");
+    // DELIBERATE CHANGE (2026-12-04): delivery apps moved under Orders and
+    // lost their brand logo in the registry (neutral sidebar, no logos).
+    expect(app.path).toBe("orders/uber-eats");
     expect(app.feature).toBeUndefined();
-    expect(app.logo).toBeDefined();
     expect(appState(app, [], FREE)).toBe("locked");
     expect(appState(app, [], WEBSITE)).toBe("included");
     expect(appState(app, ["uber-eats"], WEBSITE)).toBe("installed");
@@ -177,9 +196,10 @@ describe("Uber Eats app", () => {
 describe("DoorDash app", () => {
   it("needs a paid plan, no feature, and opens /doordash", () => {
     const app = appById("doordash")!;
-    expect(app.path).toBe("doordash");
+    // DELIBERATE CHANGE (2026-12-04): delivery apps moved under Orders and
+    // lost their brand logo in the registry (neutral sidebar, no logos).
+    expect(app.path).toBe("orders/doordash");
     expect(app.feature).toBeUndefined();
-    expect(app.logo).toBeDefined();
     expect(appState(app, [], FREE)).toBe("locked");
     expect(appState(app, [], WEBSITE)).toBe("included");
     expect(appState(app, ["doordash"], WEBSITE)).toBe("installed");
@@ -190,9 +210,10 @@ describe("DoorDash app", () => {
 describe("Grubhub app (2026-11-19)", () => {
   it("needs a paid plan, no feature, and opens /grubhub", () => {
     const app = appById("grubhub")!;
-    expect(app.path).toBe("grubhub");
+    // DELIBERATE CHANGE (2026-12-04): delivery apps moved under Orders and
+    // lost their brand logo in the registry (neutral sidebar, no logos).
+    expect(app.path).toBe("orders/grubhub");
     expect(app.feature).toBeUndefined();
-    expect(app.logo).toBeDefined();
     expect(appState(app, [], FREE)).toBe("locked");
     expect(appState(app, [], WEBSITE)).toBe("included");
     expect(appState(app, ["grubhub"], WEBSITE)).toBe("installed");
@@ -220,36 +241,32 @@ describe("workspace sidebar account group (2026-11-19)", () => {
 });
 
 describe("Orders in the core nav (2026-11-19)", () => {
-  it("sits right after MCP Servers when a delivery app is installed, else absent", () => {
-    const ids = (nav: { id: string }[]) => nav.map((i) => i.id);
-    // DELIBERATE CHANGE (2026-11-30): MCP Servers moved into the project group after Members.
-    // DELIBERATE CHANGE (2026-12-02): Netlify removed (uploads host on Vercel).
-    // DELIBERATE CHANGE (2026-12-04): Hosting (always shown) sits between MCP Servers and Orders.
-    expect(ids(projectCoreNav({ members: true, orders: true })).slice(-3)).toEqual([
-      "mcp-servers",
-      "hosting",
-      "orders",
-    ]);
-    expect(ids(projectCoreNav({ members: false, orders: true })).at(-1)).toBe("orders");
-    expect(ids(projectCoreNav({ members: true }))).not.toContain("orders");
-    expect(projectCoreNav({ members: false, orders: true }).at(-1)?.path).toBe("orders");
+  // DELIBERATE CHANGE (2026-12-04): nothing is installed any more. Orders is
+  // always listed, first in the Sell group, instead of trailing the core nav
+  // only when a delivery app was installed.
+  it("is always listed, first in the Sell group, at /orders", () => {
+    const sell = projectNav({ members: false }).find((g) => g.id === "sell")!;
+    expect(sell.items[0]).toMatchObject({ id: "orders", path: "orders" });
+    expect(projectCoreNav().some((i) => i.id === "orders")).toBe(false);
   });
 });
 
 describe("MCP Servers in the project nav (2026-11-30)", () => {
-  const ids = (nav: { id: string }[]) => nav.map((i) => i.id);
+  const ids = (members: boolean) => projectNav({ members }).flatMap((g) => g.items.map((i) => i.id));
 
-  it("sits right after Members for managers and right after the core pages for everyone else", () => {
-    const managers = ids(projectCoreNav({ members: true }));
-    expect(managers.indexOf("mcp-servers")).toBe(managers.indexOf("members") + 1);
-    const editors = ids(projectCoreNav({ members: false }));
-    expect(editors).not.toContain("members");
-    // DELIBERATE CHANGE (2026-12-04): Hosting now follows MCP Servers for everyone.
-    expect(editors.at(-2)).toBe("mcp-servers");
+  // DELIBERATE CHANGE (2026-12-04): MCP Servers moved from after Members into
+  // the Tools group (Members now lives in Settings), for every role.
+  it("sits in the Tools group for managers and everyone else", () => {
+    for (const members of [true, false]) {
+      const tools = projectNav({ members }).find((g) => g.id === "tools")!;
+      expect(tools.items.map((i) => i.id)).toContain("mcp-servers");
+    }
+    expect(ids(false)).not.toContain("members");
   });
 
   it("is a project page (relative path), no longer in the account group", () => {
-    expect(projectCoreNav({ members: false }).find((i) => i.id === "mcp-servers")?.path).toBe("mcp-servers");
+    const item = projectNav({ members: false }).flatMap((g) => g.items).find((i) => i.id === "mcp-servers");
+    expect(item?.path).toBe("mcp-servers");
     expect(accountNav({ isAdmin: true }).some((i) => i.id === "mcp-servers")).toBe(false);
   });
 });
@@ -270,9 +287,10 @@ describe("Coming soon badge (2026-11-19)", () => {
 
 describe("Site Monitor in the core nav (2026-11-20)", () => {
   it("shows for every project, right after Website", () => {
-    const ids = projectCoreNav({ members: false }).map((i) => i.id);
+    // DELIBERATE CHANGE (2026-12-04): projectCoreNav lost its members option (Members moved to Settings).
+    const ids = projectCoreNav().map((i) => i.id);
     expect(ids.slice(0, 3)).toEqual(["home", "website", "site-monitor"]);
-    expect(projectCoreNav({ members: false }).find((i) => i.id === "site-monitor")?.path).toBe("site-monitor");
+    expect(projectCoreNav().find((i) => i.id === "site-monitor")?.path).toBe("site-monitor");
   });
 });
 
@@ -285,7 +303,8 @@ describe("removed apps (2026-11-28)", () => {
   it.each(["gcal", "newsletter", "feedback", "automations", "local-rank"])("%s is gone from the registry", (id) => {
     expect(appById(id)).toBeUndefined();
     expect((APP_IDS as readonly string[]).includes(id)).toBe(false);
-    expect(projectCoreNav({ members: false }).find((i) => i.id === id)).toBeUndefined();
+    // DELIBERATE CHANGE (2026-12-04): checked across the whole grouped nav.
+    expect(projectNav({ members: true }).flatMap((g) => g.items).find((i) => i.id === id)).toBeUndefined();
   });
 });
 
@@ -305,7 +324,8 @@ describe("isNewNav (sidebar New badge, 2026-11-28)", () => {
 
 describe("Local Rank core page (2026-11-30)", () => {
   it("replaces the SEO entry: same id, new label and path", () => {
-    const item = projectCoreNav({ members: false }).find((i) => i.id === "seo")!;
+    // DELIBERATE CHANGE (2026-12-04): Local Rank moved from the core pages into the Grow group.
+    const item = projectNav({ members: false }).flatMap((g) => g.items).find((i) => i.id === "seo")!;
     expect(item.label).toBe("Local Rank");
     expect(item.path).toBe("local-rank");
   });
@@ -315,12 +335,103 @@ describe("Hosting in the core nav (2026-12-04)", () => {
   it("is always shown, labelled Hosting at /hosting, with no brand logo", () => {
     for (const members of [true, false]) {
       for (const website of [true, false]) {
-        const hosting = projectCoreNav({ members, website }).find((i) => i.id === "hosting");
+        // DELIBERATE CHANGE (2026-12-04): Hosting moved into the Tools group.
+        const hosting = projectNav({ members, website }).flatMap((g) => g.items).find((i) => i.id === "hosting");
         expect(hosting?.label).toBe("Hosting");
         expect(hosting?.path).toBe("hosting");
         expect(hosting?.logo).toBeUndefined();
       }
     }
-    expect(projectCoreNav({ members: false }).some((i) => i.id === "vercel")).toBe(false);
+    expect(projectNav({ members: false }).flatMap((g) => g.items).some((i) => i.id === "vercel")).toBe(false);
+  });
+});
+
+describe("grouped sidebar, no installs (2026-12-04)", () => {
+  const all = (opts: Parameters<typeof projectNav>[0]) => projectNav(opts).flatMap((g) => g.items);
+
+  it("renders the core pages, then Grow, Sell, Tools, Settings", () => {
+    expect(projectNav({ members: true, projectSettings: true }).map((g) => g.id)).toEqual([
+      "core",
+      "grow",
+      "sell",
+      "tools",
+      "settings",
+    ]);
+    expect(projectNav({ members: true }).map((g) => g.label)).toEqual([undefined, "Grow", "Sell", "Tools", "Settings"]);
+  });
+
+  it("puts every tool in its group, always listed", () => {
+    const groups = Object.fromEntries(projectNav({ members: true, projectSettings: true, sourceCode: true }).map((g) => [g.id, g.items.map((i) => i.id)]));
+    expect(groups.grow).toEqual(["leads", "analytics", "seo", "google-ads", "google-reviews", "reviews-ai"]);
+    expect(groups.sell).toEqual(["orders", "shopify", "wix"]);
+    expect(groups.tools).toEqual(["hosting", "resend", "neon", "mcp-servers", "source-code"]);
+    expect(groups.settings).toEqual(["members", "speed", "billing", "settings"]);
+  });
+
+  it("no nav item carries a third-party logo", () => {
+    for (const item of all({ members: true, projectSettings: true, sourceCode: true })) {
+      expect(item.logo, item.id).toBeUndefined();
+    }
+    for (const app of APPS) expect("logo" in app, app.id).toBe(false);
+  });
+
+  it("uses neutral names for the Google, Resend and Neon tools", () => {
+    const label = (id: string) => all({ members: false }).find((i) => i.id === id)?.label;
+    expect(label("google-ads")).toBe("Ads");
+    expect(label("google-reviews")).toBe("Reviews");
+    expect(label("reviews-ai")).toBe("Review replies");
+    expect(label("resend")).toBe("Email");
+    expect(label("neon")).toBe("Database");
+    expect(label("shopify")).toBe("Shopify");
+    expect(label("wix")).toBe("Wix");
+  });
+
+  it("hides Members, Speed and Billing without full access", () => {
+    const ids = all({ members: false }).map((i) => i.id);
+    for (const id of ["members", "speed", "billing"]) expect(ids).not.toContain(id);
+  });
+
+  it("drops a group left with no rows", () => {
+    expect(projectNav({ members: false }).some((g) => g.id === "settings")).toBe(false);
+    expect(projectNav({ members: false, projectSettings: true }).find((g) => g.id === "settings")?.items.map((i) => i.id)).toEqual(["settings"]);
+  });
+
+  it("maps every paid route (and its sub-pages) to its nav item for the plan card", () => {
+    for (const item of PAID_NAV) {
+      expect(paidNavFor(`/${item.path}`)?.id, item.path).toBe(item.id === "uber-eats" ? "orders" : item.id);
+      expect(item.description, item.id).toBeTruthy();
+    }
+    expect(paidNavFor("/orders/uber-eats")?.id).toBe("orders");
+    expect(paidNavFor("/leads/12")?.id).toBe("leads");
+    expect(paidNavFor("/resend/abc")?.id).toBe("resend");
+  });
+
+  it("leaves free pages without a plan card", () => {
+    for (const path of ["/", "/website", "/business-info", "/updates", "/hosting", "/mcp-servers", "/members", "/billing", "/settings", "/source-code"]) {
+      expect(paidNavFor(path), path).toBeUndefined();
+    }
+  });
+
+  it("the paid pages are the tools plus Local Rank, Orders and Speed", () => {
+    expect(PAID_NAV.map((i) => i.id).sort()).toEqual(
+      ["leads", "analytics", "seo", "google-ads", "google-reviews", "reviews-ai", "orders", "shopify", "wix", "resend", "neon", "speed"].sort()
+    );
+  });
+});
+
+describe("group New count (2026-12-04)", () => {
+  const newIn = (group: string, now: Date) =>
+    projectNav({ members: true }).find((g) => g.id === group)!.items.filter((i) => isNewNav(i.addedAt, now)).length;
+
+  it("counts the group's pages still inside their New window", () => {
+    const now = new Date("2026-12-04T12:00:00");
+    expect(newIn("grow", now)).toBe(1); // Local Rank, 2026-11-30
+    expect(newIn("tools", now)).toBe(1); // MCP Servers, 2026-11-29
+    expect(newIn("sell", now)).toBe(0);
+  });
+
+  it("drops to zero once every page is older than NEW_NAV_DAYS", () => {
+    const later = new Date("2027-01-15T12:00:00");
+    for (const group of ["grow", "sell", "tools", "settings"]) expect(newIn(group, later)).toBe(0);
   });
 });

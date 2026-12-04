@@ -1,7 +1,7 @@
 import { FREE_PLAN, type Entitlement, type Feature } from "./payment/plans";
 
-// The apps a client can add to a site from /p/[projectId]/apps. Stored on
-// hub_project.apps; each app page still gates itself by plan feature.
+// The paid tools every project lists in the hub sidebar (nothing is
+// installed). requireApp gates each one's procedures by plan with this list.
 export const APP_IDS = [
   "leads",
   "analytics",
@@ -26,9 +26,9 @@ export const APP_FEATURES: Partial<Record<AppId, Feature>> = {
 };
 
 /**
- * Whether a project's plan lets it add an app. Every app needs a paid
- * (monthly) plan; free projects add nothing. No admin bypass, on purpose:
- * the hub Apps page and project.setApps both use this.
+ * Whether a project's plan opens an app. Every app needs a paid (monthly)
+ * plan; free projects get none. No admin bypass here: requireApp adds it for
+ * signed-in admins, crons and public feeds (projectsAllowingApp) never get it.
  */
 export const planAllowsApp = (
   appId: AppId,

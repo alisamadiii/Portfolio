@@ -25,7 +25,7 @@ export function ReviewsSection({ projectId }: { projectId: string }) {
       title="Reviews"
       icon={<Star className="size-4" strokeWidth={1.8} />}
       href="/google-reviews"
-      linkLabel="Open Google Reviews"
+      linkLabel="Open Reviews"
       loading={reviews.isPending}
       className="xl:col-span-2"
     >

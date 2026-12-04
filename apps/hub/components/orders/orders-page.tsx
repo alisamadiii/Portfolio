@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
-import { Check, ReceiptText } from "lucide-react";
+import { ArrowRight, Check, ReceiptText } from "lucide-react";
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
 import { toast } from "sonner";
 
@@ -16,7 +16,7 @@ import { Badge } from "@/components/ds/ui/badge";
 import { Button, ButtonLink } from "@/components/ds/ui/button";
 import { Card } from "@/components/ds/ui/card";
 import { DataTable, type Column } from "@/components/ds/ui/data-table";
-import { EmptyState, KpiGrid } from "@/components/ds/ui/misc";
+import { EmptyState, IconTile, KpiGrid } from "@/components/ds/ui/misc";
 import { SegmentedTabs } from "@/components/ds/ui/tabs";
 import { OrderDialog as GrubhubOrderDialog } from "@/components/grubhub/order-dialog";
 import { RangeMenu } from "@/components/project/home/range-menu";
@@ -24,8 +24,8 @@ import { OrderDialog as ShopifyOrderDialog } from "@/components/shopify/order-di
 import { useHomeRange } from "@/components/project/home/use-home-range";
 import { localTime, money } from "@/components/uber-eats/format";
 import { OrderDialog as UberOrderDialog } from "@/components/uber-eats/order-dialog";
-import { useInstalledApps } from "@/hooks/use-installed-apps";
 import { useProject } from "@/hooks/use-project";
+import { appById } from "@/lib/apps";
 import { useProjectId } from "@/hooks/use-repo";
 import { handleCmsError } from "@/lib/trpc-errors";
 
@@ -35,6 +35,7 @@ import {
   fromShopifyOrder,
   fromUberOrder,
   installedDeliveryApps,
+  MARKETPLACE_IDS,
   orderKey,
   orderProviders,
   parseOrderKey,
@@ -42,35 +43,85 @@ import {
   type DeliveryAppId,
   type DeliveryOrderRow,
 } from "./providers";
+import { useConnectedStores } from "./use-connected-stores";
 
 const STATUSES = ["all", "open", "completed", "canceled"] as const;
 type StatusFilter = (typeof STATUSES)[number];
 const STATUS_LABELS: Record<StatusFilter, string> = { all: "All", open: "Open", completed: "Completed", canceled: "Canceled" };
 type Days = 7 | 28 | 90;
 
-/** Every order from every connected orders app, newest first, with each app's own detail dialog on click. */
+const MARKETPLACE_COPY: Record<(typeof MARKETPLACE_IDS)[number], string> = {
+  "uber-eats": "Orders, sales and a Pause button for busy nights.",
+  doordash: "Connect your store and follow it from sign-in to live.",
+  grubhub: "Confirm, reject, mark ready and pause the store.",
+};
+
+/**
+ * The one delivery page: every order from every connected orders app, newest
+ * first, with each app's own detail dialog on click. Below, the marketplaces to
+ * connect or manage (each opens its own page under /orders).
+ */
 export function OrdersPage() {
   const projectId = useProjectId();
-  const { installed, isLoaded } = useInstalledApps(projectId);
-  const providers = installedDeliveryApps(installed);
-  const withOrders = orderProviders(installed);
+  const { connected, isConnected, isLoaded } = useConnectedStores(projectId);
+  const providers = installedDeliveryApps(connected);
+  const withOrders = orderProviders(connected);
   const { range, setRange, days } = useHomeRange();
   const [provider, setProvider] = useQueryState("provider", parseAsStringLiteral(["all", ...providers] as const).withDefault("all"));
   const [status, setStatus] = useQueryState("status", parseAsStringLiteral(STATUSES).withDefault("all"));
   const [openKey, setOpenKey] = useQueryState("order", parseAsString);
 
+  const stores = (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-base font-semibold text-ink">Delivery apps</h2>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {MARKETPLACE_IDS.map((id) => {
+          const { Logo, name } = DELIVERY_PROVIDERS[id];
+          const on = isConnected(id);
+          return (
+            <Card key={id} className="flex flex-col gap-3 p-5">
+              <div className="flex items-center gap-3">
+                <IconTile tone="brand" size={40}>
+                  <Logo className="size-5" />
+                </IconTile>
+                <div className="flex min-w-0 flex-col">
+                  <span className="font-semibold text-ink">{name}</span>
+                  <span className="text-[13px] text-dim">{!isLoaded ? "—" : on ? "Connected" : "Not connected"}</span>
+                </div>
+                {appById(id)?.comingSoon && !on && (
+                  <Badge tone="info" className="ml-auto">
+                    Coming soon
+                  </Badge>
+                )}
+              </div>
+              <p className="flex-1 text-sm text-dim">{MARKETPLACE_COPY[id]}</p>
+              <ButtonLink
+                href={`/orders/${id}`}
+                variant={on ? "outline" : "primary"}
+                size="sm"
+                trailingIcon={<ArrowRight className="size-4" />}
+              >
+                {on ? "Manage" : "Connect"}
+              </ButtonLink>
+            </Card>
+          );
+        })}
+      </div>
+    </section>
+  );
+
   if (isLoaded && providers.length === 0) {
     return (
       <>
-        <PageHeader title="Orders" description="Every order from your connected apps, in one list." docs="client-hub/orders" />
+        <PageHeader title="Orders" description="Every order from your delivery apps and online store, in one list." docs="client-hub/orders" />
         <Card>
           <EmptyState
             icon={<ReceiptText className="size-5" />}
-            title="No orders app yet"
-            text="Add Shopify, Uber Eats, DoorDash or Grubhub and their orders show up here, with every detail."
-            action={<ButtonLink variant="primary" size="sm" href="/apps">Browse apps</ButtonLink>}
+            title="No store connected yet"
+            text="Connect Uber Eats, DoorDash, Grubhub or Shopify and their orders show up here, with every detail."
           />
         </Card>
+        {stores}
       </>
     );
   }
@@ -91,11 +142,13 @@ export function OrdersPage() {
     <>
       <PageHeader
         title="Orders"
-        description="Every order from your connected apps, in one list."
+        description="Every order from your delivery apps and online store, in one list."
         docs="client-hub/orders"
         actions={<RangeMenu range={range} onChange={setRange} />}
       />
-      {active.length > 0 ? (
+      {!isLoaded ? (
+        <Skeleton className="h-[240px] rounded-card" />
+      ) : active.length > 0 ? (
         <Feed
           projectId={projectId}
           providers={active}
@@ -122,6 +175,7 @@ export function OrdersPage() {
           </Card>
         </>
       )}
+      {stores}
     </>
   );
 }

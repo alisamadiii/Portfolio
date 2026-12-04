@@ -5,6 +5,7 @@ import { db } from "@workspace/drizzle/pool";
 import { hubProject, hubReview, hubReviewsSource } from "@workspace/drizzle/schema";
 import { cleanReviewText } from "@workspace/trpc/lib/google-reviews-shared";
 import { reviewTargetUrl } from "@workspace/trpc/lib/project-business-shared";
+import { projectsAllowingApp } from "@workspace/trpc/lib/payment/entitlements";
 
 import { corsHeaders, isAllowedOrigin, parseProjectIdParam } from "@/lib/agency-public";
 
@@ -42,7 +43,6 @@ export async function GET(
     .select({
       origins: hubProject.origins,
       websiteUrl: hubProject.websiteUrl,
-      apps: hubProject.apps,
       name: hubProject.name,
       googlePlaceId: hubProject.googlePlaceId,
       googleReviewUrl: hubProject.googleReviewUrl,
@@ -50,7 +50,9 @@ export async function GET(
     .from(hubProject)
     .where(eq(hubProject.id, projectId))
     .limit(1);
-  if (!project || !project.apps.includes("google-reviews")) return notFound();
+  if (!project) return notFound();
+  // Shown on the client's website while the project is on a monthly plan.
+  if (!(await projectsAllowingApp([projectId], "google-reviews")).has(projectId)) return notFound();
   if (!isAllowedOrigin(origin, project)) {
     return NextResponse.json({ error: "Origin not allowed" }, { status: 403, headers });
   }

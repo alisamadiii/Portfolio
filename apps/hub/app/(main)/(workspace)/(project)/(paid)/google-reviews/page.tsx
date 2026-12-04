@@ -6,7 +6,7 @@ import { GoogleReviewsPage } from "@/components/google-reviews/google-reviews-pa
 export default function ProjectGoogleReviewsPage() {
   return (
     <>
-      <DocumentTitle title="Google Reviews" />
+      <DocumentTitle title="Reviews" />
       <GoogleReviewsPage />
     </>
   );

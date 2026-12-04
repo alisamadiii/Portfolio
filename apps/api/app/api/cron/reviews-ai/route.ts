@@ -1,18 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { and, eq, isNotNull, ne, sql } from "drizzle-orm";
+import { and, eq, isNotNull, ne } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/pool";
 import { hubProject, hubReviewAi } from "@workspace/drizzle/schema";
 import { isLlmConfigured } from "@workspace/trpc/lib/llm";
 import { mapLimit } from "@workspace/trpc/lib/places";
+import { projectsAllowingApp } from "@workspace/trpc/lib/payment/entitlements";
 import { runReviewsAi } from "@workspace/trpc/lib/reviews-ai";
 
 export const maxDuration = 300;
 
 /**
- * Reviews AI tick: for every project with the Reviews AI app installed and a
- * Google Business Profile connected, queue new reviews and reply to the ones
+ * Reviews AI tick: for every project on a monthly plan with a Google Business
+ * Profile connected, queue new reviews and reply to the ones
  * whose wait is over (auto) or email the owner a draft (needs approval).
  * Coolify scheduled task on the api service, every 10 minutes:
  *   node -e "require('http').get({host:'localhost',port:3000,path:'/api/cron/reviews-ai',headers:{authorization:'Bearer '+process.env.INTERNAL_API_SECRET}})"
@@ -39,12 +40,12 @@ export async function GET(request: NextRequest) {
         isNotNull(hubReviewAi.connectedUserId),
         isNotNull(hubReviewAi.gbpLocation),
         ne(hubReviewAi.mode, "off"),
-        sql`'reviews-ai' = any(${hubProject.apps})`,
         only ? eq(hubReviewAi.projectId, only) : undefined
       )
     );
 
-  const results = await mapLimit(projects, 3, async ({ projectId }) => ({
+  const allowed = await projectsAllowingApp(projects.map((p) => p.projectId), "reviews-ai");
+  const results = await mapLimit(projects.filter((p) => allowed.has(p.projectId)), 3, async ({ projectId }) => ({
     projectId,
     result: await runReviewsAi(projectId),
   }));

@@ -34,7 +34,7 @@ const PROVISION_TTL_MS = 30 * 60_000;
 
 const back = (projectId: string | null, result: Result) =>
   NextResponse.redirect(
-    projectId ? `${urls.cms}/p/${projectId}/doordash?doordash=${result}` : `${urls.cms}/`,
+    projectId ? `${urls.cms}/p/${projectId}/orders/doordash?doordash=${result}` : `${urls.cms}/`,
     { status: 302 }
   );
 

@@ -21,8 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
 });
 const appUrl = getBaseUrl();
-const socialImage = "/images/social-card.png";
-const description = "Manage your website, content, billing and requests in one place.";
+const description = "Your website, hosting, leads and reviews in one place.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
@@ -40,20 +39,12 @@ export const metadata: Metadata = {
     siteName: "Client Hub",
     title: "Client Hub",
     description,
-    images: [
-      {
-        url: socialImage,
-        width: 1200,
-        height: 630,
-        alt: "Client Hub social card",
-      },
-    ],
+    // Image: app/opengraph-image.tsx (one card for every page).
   },
   twitter: {
     card: "summary_large_image",
     title: "Client Hub",
     description,
-    images: [socialImage],
   },
 };
 

@@ -65,7 +65,7 @@ export function ReviewsAiPage() {
 
   const header = (
     <PageHeader
-      title="Reviews AI"
+      title="Review replies"
       description="Replies to your new Google reviews in your own voice. Good reviews get answered on their own, the rest wait for your OK."
     />
   );

@@ -5,7 +5,6 @@ import { BarChart3 } from "lucide-react";
 
 import { useTRPC } from "@workspace/trpc/client";
 
-import { GoogleAnalyticsLogo } from "@/components/ds/brand-logos";
 import { ButtonLink } from "@/components/ds/ui/button";
 import { EmptyState, KpiGrid } from "@/components/ds/ui/misc";
 
@@ -45,8 +44,7 @@ export function AnalyticsSection({ projectId, range }: { projectId: string; rang
   return (
     <SectionCard
       title="Analytics"
-      icon={<GoogleAnalyticsLogo className="size-4" />}
-      brand
+      icon={<BarChart3 className="size-4" strokeWidth={1.8} />}
       href="/analytics"
       linkLabel="Open Analytics"
       loading={status.isPending || (connected && report.isPending)}

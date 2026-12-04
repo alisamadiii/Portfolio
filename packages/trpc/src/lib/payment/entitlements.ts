@@ -90,9 +90,8 @@ const requireFeature = async (
 
 /**
  * The app gate for procedures: same 402 as requireFeature unless the
- * project's plan allows `appId` (planAllowsApp, the rule the Apps page and
- * project.setApps use). Admins pass. Without this an app page's lock would
- * only be UI.
+ * project's plan allows `appId` (planAllowsApp). Admins pass. Without this
+ * the hub's "needs an active plan" card (PlanGate) would only be UI.
  */
 const requireApp = async (
   user: { email: string; role?: string | null },
@@ -144,4 +143,14 @@ const requirePaidPlan = async (
   }
 };
 
-export { getEntitlement, getEntitlements, requireApp, requireFeature, requirePaidPlan };
+/**
+ * Of these projects, the ones whose plan includes the app. For crons and
+ * public feeds (no user, so no admin bypass): a connected store or reviews
+ * source only syncs while the project pays.
+ */
+const projectsAllowingApp = async (projectIds: string[], appId: AppId): Promise<Set<string>> => {
+  const entitlements = await getEntitlements([...new Set(projectIds)]);
+  return new Set(entitlements.filter((e) => planAllowsApp(appId, e)).map((e) => e.projectId));
+};
+
+export { getEntitlement, getEntitlements, projectsAllowingApp, requireApp, requireFeature, requirePaidPlan };

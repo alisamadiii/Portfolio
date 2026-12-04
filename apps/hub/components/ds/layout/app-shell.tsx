@@ -47,7 +47,7 @@ export function AppShell({
       >
         {topBar}
         <div className={cn("flex flex-1", bleed && "min-h-0")}>
-          <div className="hidden w-[232px] shrink-0 md:flex">{sidebar}</div>
+          <div className="hidden w-[264px] shrink-0 md:flex">{sidebar}</div>
           {bleed ? (
             <main className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</main>
           ) : (

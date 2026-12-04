@@ -31,6 +31,7 @@ import { ConfirmDialog } from "@/components/ds/ui/confirm-dialog";
 import { DataTable, type Column } from "@/components/ds/ui/data-table";
 import { Field, Input, Select } from "@/components/ds/ui/field";
 import { EmptyState, KpiGrid } from "@/components/ds/ui/misc";
+import { BackToOrders } from "@/components/orders/back-to-orders";
 import { useProject } from "@/hooks/use-project";
 import { useProjectId } from "@/hooks/use-repo";
 import { isAdminUser } from "@/lib/authz-shared";
@@ -80,6 +81,7 @@ export function UberEatsPage() {
 
   const header = (
     <PageHeader
+      eyebrow={<BackToOrders />}
       title="Uber Eats"
       description="Orders and sales from your Uber Eats store, and a Pause button for when the kitchen is slammed. Orders are still accepted on your Uber Eats tablet."
       docs="client-hub/uber-eats"

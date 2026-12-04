@@ -32,7 +32,7 @@ const PROVISION_TTL_MS = 30 * 60_000;
 
 const back = (projectId: string | null, result: Result) =>
   NextResponse.redirect(
-    projectId ? `${urls.cms}/p/${projectId}/uber-eats?uber=${result}` : `${urls.cms}/`,
+    projectId ? `${urls.cms}/p/${projectId}/orders/uber-eats?uber=${result}` : `${urls.cms}/`,
     { status: 302 }
   );
 

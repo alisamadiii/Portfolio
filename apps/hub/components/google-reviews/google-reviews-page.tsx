@@ -64,7 +64,7 @@ export function GoogleReviewsPage() {
 
   const header = (
     <PageHeader
-      title="Google Reviews"
+      title="Reviews"
       description="Your Google reviews, checked every day. The 5-star ones with a written review show on your website."
       docs="client-hub/google-reviews"
     />

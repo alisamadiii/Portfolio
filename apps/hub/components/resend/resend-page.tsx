@@ -146,9 +146,8 @@ export function ResendPage() {
 
   const header = (
     <PageHeader
-      title="Resend"
+      title="Email"
       description="The email account your website sends from: domains, recent emails and API keys."
-      docs="client-hub/apps#resend"
       actions={
         connected ? (
           <div className="flex gap-2">

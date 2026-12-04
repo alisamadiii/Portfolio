@@ -12,22 +12,26 @@ import { itemsSummary, STATE_LABELS, TYPE_LABELS } from "@/components/uber-eats/
 import type { AppId } from "@/lib/apps";
 
 // Orders apps (delivery marketplaces + Shopify) share one Orders page and one
-// Home section. Each provider maps its own rows into DeliveryOrderRow; the UI
+// Home section. Which ones show is decided by what the project connected
+// (useConnectedStores), not by installing anything. Each provider maps its own rows into DeliveryOrderRow; the UI
 // never looks at a provider's raw shape. Uber Eats and Grubhub store orders,
 // Shopify's are read live; DoorDash is onboarding-only.
 
 export const DELIVERY_APP_IDS = ["uber-eats", "doordash", "grubhub", "shopify"] as const;
 export type DeliveryAppId = (typeof DELIVERY_APP_IDS)[number];
 
-export const hasDeliveryApp = (installed: readonly AppId[]) =>
-  DELIVERY_APP_IDS.some((id) => installed.includes(id));
+/** The marketplaces connected from the Orders page itself (Shopify has its own page). */
+export const MARKETPLACE_IDS = ["uber-eats", "doordash", "grubhub"] as const satisfies readonly DeliveryAppId[];
 
-export const installedDeliveryApps = (installed: readonly AppId[]) =>
-  DELIVERY_APP_IDS.filter((id) => installed.includes(id));
+export const hasDeliveryApp = (connected: readonly AppId[]) =>
+  DELIVERY_APP_IDS.some((id) => connected.includes(id));
 
-/** Installed delivery apps whose orders the hub stores (the ones the Orders page can list). */
-export const orderProviders = (installed: readonly AppId[]) =>
-  installedDeliveryApps(installed).filter((id) => DELIVERY_PROVIDERS[id].hasOrders);
+export const installedDeliveryApps = (connected: readonly AppId[]) =>
+  DELIVERY_APP_IDS.filter((id) => connected.includes(id));
+
+/** Connected orders apps whose orders the hub can list (DoorDash has no feed). */
+export const orderProviders = (connected: readonly AppId[]) =>
+  installedDeliveryApps(connected).filter((id) => DELIVERY_PROVIDERS[id].hasOrders);
 
 export const DELIVERY_PROVIDERS: Record<
   DeliveryAppId,

@@ -6,7 +6,7 @@ import {
   memberStatus,
 } from "@workspace/trpc/lib/cms/members-shared";
 
-import { projectCoreNav } from "./apps";
+import { projectCoreNav, projectNav } from "./apps";
 
 const now = new Date("2026-11-13T12:00:00Z");
 const later = new Date("2026-11-14T12:00:00Z");
@@ -45,7 +45,11 @@ describe("member management rules", () => {
 });
 
 describe("projectCoreNav", () => {
-  const ids = (o: { members: boolean }) => projectCoreNav(o).map((i) => i.id);
+  // DELIBERATE CHANGE (2026-12-04): the sidebar is grouped (projectNav).
+  // Members moved to the Settings group, MCP Servers to Tools, Local Rank to
+  // Grow; the core pages are Home, Website, Site Monitor, Business info,
+  // Updates and Templates. These assertions read the grouped nav.
+  const ids = (o: { members: boolean }) => projectNav(o).flatMap((g) => g.items.map((i) => i.id));
 
   // DELIBERATE CHANGE (2026-11-28): the core nav grew Site Monitor (2026-11-20)
   // and SEO, and lost Automations (removed with the Flows service). Members
@@ -53,16 +57,16 @@ describe("projectCoreNav", () => {
   // DELIBERATE CHANGE (2026-11-30): MCP Servers follows Members (project
   // page now, was in the account group).
   it("Members sits right below Business info for managers", () => {
-    expect(ids({ members: true })).toEqual([
+    expect(projectCoreNav().map((i) => i.id)).toEqual([
       "home",
       "website",
       "site-monitor",
       "business-info",
+      "updates",
       "templates",
-      "seo",
-      "members",
-      "mcp-servers",
     ]);
+    const settings = projectNav({ members: true }).find((g) => g.id === "settings")!;
+    expect(settings.items[0]?.id).toBe("members");
     // DELIBERATE CHANGE (2026-12-02): the Netlify page is gone, so the
     // second (Netlify-linked) assertion was removed.
   });

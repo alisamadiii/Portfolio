@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ArrowUpRight, Building2, Sparkles } from "lucide-react";
@@ -11,9 +10,9 @@ import { useTRPC } from "@workspace/trpc/client";
 import { isAdminUser } from "@workspace/trpc/lib/authz-shared";
 import { useCurrentUser } from "@workspace/auth/hooks/use-user";
 
-import { APPS, appState } from "@/lib/apps";
-import { useInstalledApps } from "@/hooks/use-installed-apps";
-import { useEntitlement } from "@/hooks/use-plans";
+import { FREE_PLAN } from "@workspace/trpc/lib/payment/plans";
+
+import { usePlans } from "@/hooks/use-plans";
 import { useProject } from "@/hooks/use-project";
 import { useProjectId } from "@/hooks/use-repo";
 
@@ -23,14 +22,15 @@ import {
   stepStatuses,
 } from "@/components/agency/business-info/status";
 import { useAgencyOptional } from "@/components/agency/use-agency";
-import { Button, ButtonAnchor, ButtonLink } from "@/components/ds/ui/button";
-import { Card, TextLink } from "@/components/ds/ui/card";
+import { ButtonAnchor, ButtonLink } from "@/components/ds/ui/button";
+import { Card } from "@/components/ds/ui/card";
 import {
   SetupChecklist,
   type ChecklistItem,
 } from "@/components/ds/ui/checklist";
-import { IconTile, InfoStrip } from "@/components/ds/ui/misc";
+import { InfoStrip } from "@/components/ds/ui/misc";
 import { installedDeliveryApps } from "@/components/orders/providers";
+import { useConnectedStores } from "@/components/orders/use-connected-stores";
 import { UptimeSummary } from "@/components/site-monitor/uptime-cards";
 
 import { AddWebsiteCard } from "./add-website";
@@ -58,9 +58,14 @@ export function HomePage() {
   const project = useProject();
   const agency = useAgencyOptional();
   const user = useCurrentUser().data?.user ?? null;
-  const { entitlement } = useEntitlement(projectId || undefined);
-  const { installed, install, isPending } = useInstalledApps(projectId);
-  const router = useRouter();
+  const plans = usePlans();
+  const entitlement = plans.forRepo(projectId);
+  // Every tool is in the sidebar; Home only shows the ones the plan opens.
+  const paid = plans.isAdmin || (!plans.isLoading && entitlement.plan !== FREE_PLAN);
+  const stores = useConnectedStores(paid ? projectId : "");
+  const reviews = useQuery(
+    trpc.googleReviews.get.queryOptions({ projectId }, { enabled: paid && !!projectId, retry: false, staleTime: 5 * 60_000 })
+  );
   // A just-created upload or placeholder site is hosted in the background
   // (org repo + Vercel). Until the row says hosted, re-read it every 3 s so
   // the preview appears without a refresh; polling stops on its own after.
@@ -168,9 +173,9 @@ export function HomePage() {
     {
       id: "leads",
       title: "Start getting leads from your website",
-      state: installed.includes("leads") ? "done" : "todo",
-      linkLabel: "Add Leads app",
-      href: `${base}/apps`,
+      state: agency ? "done" : "todo",
+      linkLabel: "Open Leads",
+      href: `${base}/leads`,
     },
   ];
   if (installation.data?.status === "missing") {
@@ -208,23 +213,20 @@ export function HomePage() {
     }
   }
 
-  // Dashboard sections, one per installed app that has numbers to show.
+  // Dashboard sections, one per tool that has numbers to show.
   const { range, setRange, days, leadsRange } = useHomeRange();
-  const has = (id: (typeof installed)[number]) => installed.includes(id);
-  const deliveryApps = installedDeliveryApps(installed);
-  const showLeads = has("leads") && agency != null;
-  const showReviews = has("google-reviews");
+  const deliveryApps = installedDeliveryApps(stores.connected);
+  const showLeads = agency != null;
+  const showAnalytics = paid;
+  const showReviews = paid && Boolean(reviews.data?.source);
   const showLocalRank = Boolean(localRank.data?.config);
   const hasDashboard =
     showLeads ||
-    has("analytics") ||
+    showAnalytics ||
     deliveryApps.length > 0 ||
     showReviews ||
     showLocalRank;
   const allDone = items.every((i) => i.state === "done");
-
-  const recommended = APPS.filter((a) => !installed.includes(a.id));
-  const appsLabel = `${installed.length} ${installed.length === 1 ? "app" : "apps"} installed`;
 
   return (
     <>
@@ -244,7 +246,7 @@ export function HomePage() {
       <InfoStrip
         items={[
           {
-            label: entitlement?.label ?? "—",
+            label: plans.isLoading ? "—" : entitlement.label,
             value: (
               <Link
                 href={`${base}/billing`}
@@ -283,17 +285,6 @@ export function HomePage() {
                 <span className="bg-danger size-[7px] rounded-full" />
                 Offline
               </span>
-            ),
-          },
-          {
-            label: appsLabel,
-            value: (
-              <Link
-                href={`${base}/apps`}
-                className="text-coral-text font-medium"
-              >
-                Browse apps
-              </Link>
             ),
           },
         ]}
@@ -379,7 +370,7 @@ export function HomePage() {
               leadsRange={leadsRange}
             />
           )}
-          {has("analytics") && (
+          {showAnalytics && (
             <AnalyticsSection projectId={projectId} range={range} />
           )}
           {deliveryApps.length > 0 && (
@@ -396,83 +387,6 @@ export function HomePage() {
 
       {!allDone && <SetupChecklist title="Getting started" items={items} />}
 
-      {recommended.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">
-              Recommended for your business
-            </h2>
-            <TextLink href={`${base}/apps`}>See all apps</TextLink>
-          </div>
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-            {recommended.map((app) => {
-              const state = appState(app, installed, entitlement);
-              const Icon = app.icon;
-              const Logo = app.logo;
-              return (
-                <Card key={app.id} className="flex flex-col gap-3 p-[18px]">
-                  <div className="flex items-center gap-3">
-                    <IconTile
-                      size={36}
-                      tone={
-                        Logo
-                          ? "brand"
-                          : state === "locked"
-                            ? "neutral"
-                            : "solid"
-                      }
-                    >
-                      {Logo ? (
-                        <Logo className="size-[18px]" />
-                      ) : (
-                        <Icon className="size-[18px]" strokeWidth={1.8} />
-                      )}
-                    </IconTile>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-semibold">{app.name}</span>
-                      <span
-                        className={
-                          state === "locked"
-                            ? "text-dim text-xs"
-                            : "text-success-text text-xs"
-                        }
-                      >
-                        {state === "locked"
-                          ? "Not in your plan"
-                          : "Included in your plan"}
-                      </span>
-                    </div>
-                  </div>
-                  <p className="text-dim text-[13px] leading-normal">
-                    {app.description}
-                  </p>
-                  {state === "locked" ? (
-                    <ButtonLink
-                      variant="dark"
-                      size="sm"
-                      href={`${base}/billing`}
-                    >
-                      Upgrade
-                    </ButtonLink>
-                  ) : (
-                    <Button
-                      size="sm"
-                      onClick={() =>
-                        install(app.id, {
-                          onSuccess: () => router.push(`${base}/${app.path}`),
-                        })
-                      }
-                      disabled={isPending}
-                    >
-                      Add
-                    </Button>
-                  )}
-                </Card>
-              );
-            })}
-          </div>
-        </section>
-      )}
     </>
   );
 }

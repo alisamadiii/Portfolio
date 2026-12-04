@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { and, eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/pool";
-import { hubGrubhubStore, hubProject, hubUberStore } from "@workspace/drizzle/schema";
+import { hubGrubhubStore, hubUberStore } from "@workspace/drizzle/schema";
 import { sweepDoorDashProvisions } from "@workspace/trpc/lib/doordash";
 import { isGrubhubConfigured, reconcileGrubhubStore } from "@workspace/trpc/lib/grubhub";
 import { mapLimit } from "@workspace/trpc/lib/places";
+import { projectsAllowingApp } from "@workspace/trpc/lib/payment/entitlements";
 import {
   isUberEatsConfigured,
   reconcileUberStore,
@@ -16,6 +17,7 @@ import {
 export const maxDuration = 300;
 
 /**
+ * Only projects on a monthly plan sync (a connected store is the opt-in).
  * Hourly food-delivery reconcile (the path keeps its Uber Eats name so the
  * Coolify task needn't change). Uber Eats: re-reads every connected store and
  * its still-open orders from the last two days. Grubhub: re-reads every linked
@@ -40,32 +42,38 @@ export async function GET(request: NextRequest) {
 
   const only = request.nextUrl.searchParams.get("projectId");
 
+  const uberStores = uber
+    ? await db
+        .select({ id: hubUberStore.id, projectId: hubUberStore.projectId, storeId: hubUberStore.storeId })
+        .from(hubUberStore)
+        .where(only ? eq(hubUberStore.projectId, only) : undefined)
+    : [];
+  const uberAllowed = await projectsAllowingApp(uberStores.map((s) => s.projectId), "uber-eats");
   const uberResults = uber
     ? await mapLimit(
-        await db
-          .select({ id: hubUberStore.id, projectId: hubUberStore.projectId, storeId: hubUberStore.storeId })
-          .from(hubUberStore)
-          .innerJoin(hubProject, eq(hubProject.id, hubUberStore.projectId))
-          .where(and(sql`'uber-eats' = any(${hubProject.apps})`, only ? eq(hubUberStore.projectId, only) : undefined)),
+        uberStores.filter((s) => uberAllowed.has(s.projectId)),
         3,
         async (store) => ({ projectId: store.projectId, result: await reconcileUberStore(store) })
       )
     : [];
 
+  const grubhubStores = grubhub
+    ? await db
+        .select({
+          id: hubGrubhubStore.id,
+          projectId: hubGrubhubStore.projectId,
+          merchantId: hubGrubhubStore.merchantId,
+          timezone: hubGrubhubStore.timezone,
+          closedToday: hubGrubhubStore.closedToday,
+          closedTodayAt: hubGrubhubStore.closedTodayAt,
+        })
+        .from(hubGrubhubStore)
+        .where(only ? eq(hubGrubhubStore.projectId, only) : undefined)
+    : [];
+  const grubhubAllowed = await projectsAllowingApp(grubhubStores.map((s) => s.projectId), "grubhub");
   const grubhubResults = grubhub
     ? await mapLimit(
-        await db
-          .select({
-            id: hubGrubhubStore.id,
-            projectId: hubGrubhubStore.projectId,
-            merchantId: hubGrubhubStore.merchantId,
-            timezone: hubGrubhubStore.timezone,
-            closedToday: hubGrubhubStore.closedToday,
-            closedTodayAt: hubGrubhubStore.closedTodayAt,
-          })
-          .from(hubGrubhubStore)
-          .innerJoin(hubProject, eq(hubProject.id, hubGrubhubStore.projectId))
-          .where(and(sql`'grubhub' = any(${hubProject.apps})`, only ? eq(hubGrubhubStore.projectId, only) : undefined)),
+        grubhubStores.filter((s) => grubhubAllowed.has(s.projectId)),
         3,
         async (store) => ({ projectId: store.projectId, result: await reconcileGrubhubStore(store) })
       )

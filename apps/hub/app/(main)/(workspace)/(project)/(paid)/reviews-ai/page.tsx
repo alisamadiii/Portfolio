@@ -6,7 +6,7 @@ import { ReviewsAiPage } from "@/components/reviews-ai/reviews-ai-page";
 export default function ProjectReviewsAiPage() {
   return (
     <>
-      <DocumentTitle title="Reviews AI" />
+      <DocumentTitle title="Review replies" />
       <ReviewsAiPage />
     </>
   );

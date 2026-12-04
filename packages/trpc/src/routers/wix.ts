@@ -75,7 +75,6 @@ const projectRow = async (projectId: string) => {
     .select({
       wixInstanceId: hubProject.wixInstanceId,
       wixSiteId: hubProject.wixSiteId,
-      apps: hubProject.apps,
       websiteUrl: hubProject.websiteUrl,
     })
     .from(hubProject)
@@ -252,10 +251,7 @@ const formsRouter = createTRPCRouter({
 
   // Idempotent: each submission becomes at most one lead (external_id).
   syncToLeads: appCmsWriteProcedure.mutation(async ({ ctx }) => {
-    const { row, token } = await siteToken(ctx.projectId);
-    if (!(row.apps ?? []).includes("leads")) {
-      throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Add the Leads app first." });
-    }
+    const { token } = await siteToken(ctx.projectId);
     await requireFeature(ctx.user, ctx.projectId, "leads");
     const [forms, submissions] = await Promise.all([
       listWixForms(token),

@@ -9,6 +9,7 @@ import {
   gaDateRanges,
   groupMarkersByDay,
   gscRange,
+  isWeekend,
   gscTotals,
   markerImpact,
   matchGscSite,
@@ -501,5 +502,16 @@ describe("analyticsForAi", () => {
   });
   it("builds a safe file name", () => {
     expect(exportFileName("Bunny's Donut Shop", range)).toBe("bunny-s-donut-shop-analytics-2026-11-15-to-2026-11-28.md");
+  });
+});
+
+describe("isWeekend", () => {
+  it("is true for Saturday and Sunday only", () => {
+    // 2026-11-28 is a Saturday.
+    expect(daysBetween("2026-11-27", "2026-11-30").map(isWeekend)).toEqual([false, true, true, false]);
+  });
+  it("reads the calendar day, whatever the machine's timezone", () => {
+    expect(isWeekend("2026-11-29")).toBe(true);
+    expect(isWeekend("2026-12-04")).toBe(false);
   });
 });

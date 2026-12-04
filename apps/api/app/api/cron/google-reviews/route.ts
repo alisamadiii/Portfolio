@@ -1,18 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/pool";
 import { hubProject, hubReviewsSource } from "@workspace/drizzle/schema";
 import { isApifyConfigured, syncGoogleReviews } from "@workspace/trpc/lib/google-reviews";
 import { mapLimit } from "@workspace/trpc/lib/places";
+import { projectsAllowingApp } from "@workspace/trpc/lib/payment/entitlements";
 
 // Each project's scrape can take a minute or two; keep the request open.
 export const maxDuration = 900;
 
 /**
  * Daily Google Reviews sync: re-scrapes every connected listing whose project
- * still has the Google Reviews app installed and adds new 5-star reviews.
+ * is on a monthly plan and adds new 5-star reviews.
  * Triggered by a Coolify scheduled task on the api service:
  *   curl -fsS -H "Authorization: Bearer $INTERNAL_API_SECRET" http://localhost:3000/api/cron/google-reviews
  * `?projectId=…` limits the run to one project (manual testing).
@@ -38,12 +39,12 @@ export async function GET(request: NextRequest) {
     .where(
       and(
         eq(hubReviewsSource.provider, "google"),
-        sql`'google-reviews' = any(${hubProject.apps})`,
         only ? eq(hubReviewsSource.projectId, only) : undefined
       )
     );
 
-  const results = await mapLimit(sources, 3, async ({ projectId }) => ({
+  const allowed = await projectsAllowingApp(sources.map((s) => s.projectId), "google-reviews");
+  const results = await mapLimit(sources.filter((s) => allowed.has(s.projectId)), 3, async ({ projectId }) => ({
     projectId,
     result: await syncGoogleReviews(projectId),
   }));

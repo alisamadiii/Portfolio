@@ -1,66 +1,67 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2 } from "lucide-react";
 
-import type { Feature } from "@workspace/trpc/lib/payment/plans";
-
+import { useTRPC } from "@workspace/trpc/client";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { RequestDialog } from "@workspace/ui/custom/request-dialog";
 
-import { useEntitlement } from "@/hooks/use-plans";
 import { useProjectId } from "@/hooks/use-repo";
 
 import { buttonClass } from "@/components/ds/ui/button";
 import { Card } from "@/components/ds/ui/card";
 import { EmptyState } from "@/components/ds/ui/misc";
-import { ProjectPaywall } from "@/components/settings/project-paywall";
-
-import { useAgencyOptional } from "./use-agency";
 
 /**
- * Wraps every page that reads agency data (leads, business info). The plan
- * decides first (paywall), then whether the site has an agency row at all
- * (empty state asking us to set it up). Children can call useAgency() safely.
+ * Wraps every page that reads agency data (Leads, Ads). The plan is checked
+ * one level up (PlanGate in the (paid) route group). Here the project's agency
+ * row is created on first visit (agency.setup), since nothing is installed any
+ * more; only when that can't happen (no owner yet) the page asks us to set it
+ * up. Children can call useAgency() safely.
  */
 export function AgencyBoundary({
   children,
   header,
-  feature = "leads",
-  title = "This app isn't set up for your site yet",
+  title = "This page isn't set up for your site yet",
   text = "We switch it on for you. Send us a note and we'll have it ready within a day.",
   frame = (node) => node,
 }: {
   children: ReactNode;
-  /** Rendered above the paywall / empty state (usually the page header). */
+  /** Rendered above the empty state (usually the page header). */
   header?: ReactNode;
-  /** Plan feature the page needs (Leads/Business info: leads, Google Ads: ads). */
-  feature?: Feature;
   title?: string;
   text?: string;
-  /** Wraps the loading / paywall / empty states (full-bleed pages pad them). */
+  /** Wraps the loading / empty states (full-bleed pages pad them). */
   frame?: (node: ReactNode) => ReactNode;
 }) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const projectId = useProjectId();
-  const { can, isLoading } = useEntitlement(projectId || undefined);
-  const agency = useAgencyOptional();
+  const agency = useQuery(trpc.agency.project.queryOptions({ projectId }, { enabled: !!projectId }));
+  const setup = useMutation(
+    trpc.agency.setup.mutationOptions({
+      onSettled: () => queryClient.invalidateQueries({ queryKey: trpc.agency.project.queryKey({ projectId }) }),
+    })
+  );
+  // One automatic attempt per project visit.
+  const tried = useRef<string | null>(null);
+  const missing = agency.isSuccess && agency.data == null;
+  useEffect(() => {
+    if (!missing || !projectId || tried.current === projectId) return;
+    tried.current = projectId;
+    setup.mutate({ projectId });
+  }, [missing, projectId, setup]);
 
-  if (isLoading) {
+  if (agency.isPending || setup.isPending || (missing && tried.current !== projectId)) {
     return frame(
       <div className="flex justify-center py-24">
         <Spinner className="text-dim size-6" />
       </div>
     );
   }
-  if (projectId && !can(feature)) {
-    return frame(
-      <>
-        {header}
-        <ProjectPaywall projectId={projectId} feature={feature} />
-      </>
-    );
-  }
-  if (!agency) {
+  if (!agency.data) {
     return frame(
       <>
         {header}
@@ -70,10 +71,8 @@ export function AgencyBoundary({
             title={title}
             text={text}
             action={
-              <RequestDialog defaultSubject="Set up my site's apps">
-                <span className={buttonClass("primary", "sm")}>
-                  Contact support
-                </span>
+              <RequestDialog defaultSubject="Set up my site's tools">
+                <span className={buttonClass("primary", "sm")}>Contact support</span>
               </RequestDialog>
             }
           />

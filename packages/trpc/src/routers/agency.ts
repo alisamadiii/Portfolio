@@ -183,6 +183,30 @@ const agencyWriteProcedure = agencyProcedure.use(async ({ next, ctx }) => {
 // Business info keys that moved to hub_project; never written again.
 const LEGACY_BUSINESS_KEYS = new Set(["website", "businessPhone", "businessAddress", "businessHours"]);
 
+/**
+ * The project's agency_client row (Leads, Google Ads, Business info live on
+ * it), created when missing. Its owner becomes a project owner, so it is
+ * always the project owner (or the admin asking, when the project has none),
+ * never a collaborator. Null when nobody may own it yet.
+ */
+async function ensureAgencyClient(
+  projectId: string,
+  ownerId: string | null,
+  user: Parameters<typeof isAdminUser>[0] & { id: string }
+) {
+  const userId = ownerId ?? (isAdminUser(user) ? user.id : null);
+  if (!userId) return null;
+  await db
+    .insert(agencyClient)
+    .values({ userId, projectId })
+    .onConflictDoNothing({ target: agencyClient.projectId });
+  return (
+    (await db.query.agencyClient.findFirst({
+      where: eq(agencyClient.projectId, projectId),
+    })) ?? null
+  );
+}
+
 const businessProcedure = authenticatedProcedure
   .input(z.object({ projectId: z.string().uuid() }))
   .use(async ({ next, ctx, input }) => {
@@ -217,23 +241,13 @@ const businessWriteProcedure = businessProcedure.use(async ({ next, ctx }) => {
     throw new TRPCError({ code: "FORBIDDEN", message: "You have view-only access." });
   }
   if (ctx.client) return next({ ctx: { ...ctx, client: ctx.client } });
-  // The row's owner becomes a project owner, so it is always the project
-  // owner (or an admin when the project has none), never a collaborator.
-  const userId =
-    ctx.ownerId ?? (isAdminUser(ctx.session.user) ? ctx.session.user.id : null);
-  if (!userId) {
+  if (!ctx.ownerId && !isAdminUser(ctx.session.user)) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
       message: "Ask the site owner to save business info first.",
     });
   }
-  await db
-    .insert(agencyClient)
-    .values({ userId, projectId: ctx.projectId })
-    .onConflictDoNothing({ target: agencyClient.projectId });
-  const client = await db.query.agencyClient.findFirst({
-    where: eq(agencyClient.projectId, ctx.projectId),
-  });
+  const client = await ensureAgencyClient(ctx.projectId, ctx.ownerId, ctx.session.user);
   if (!client) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
   return next({ ctx: { ...ctx, client } });
 });
@@ -1292,6 +1306,30 @@ export const agencyRouter = createTRPCRouter({
         // on projectId (above), so no separate value is returned here.
         canInstall: role === "full-access",
       };
+    }),
+
+  /**
+   * Leads and Google Ads keep their data on the project's agency row. Nothing
+   * is installed any more, so the Leads / Ads page creates it on first visit
+   * (AgencyBoundary). Any project member may ask; the plan must include Leads
+   * (admins always). Idempotent.
+   */
+  setup: authenticatedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const project = await db.query.hubProject.findFirst({
+        where: eq(hubProject.id, input.projectId),
+        columns: { id: true, githubConnectedUserId: true },
+      });
+      if (!project) throw new TRPCError({ code: "NOT_FOUND" });
+      const role = await resolveProjectRole(ctx.session.user, {
+        projectId: project.id,
+        githubConnectedUserId: project.githubConnectedUserId,
+      });
+      if (!role) throw new TRPCError({ code: "FORBIDDEN", message: "No access to this project." });
+      await requireFeature(ctx.session.user, input.projectId, "leads");
+      const client = await ensureAgencyClient(input.projectId, project.githubConnectedUserId, ctx.session.user);
+      return { created: Boolean(client) };
     }),
 
   leads: leadsRouter,

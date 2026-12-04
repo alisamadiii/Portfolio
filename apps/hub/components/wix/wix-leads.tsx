@@ -15,7 +15,6 @@ import { Button, ButtonLink } from "@/components/ds/ui/button";
 import { Card, CardHeader } from "@/components/ds/ui/card";
 import { ConfirmDialog } from "@/components/ds/ui/confirm-dialog";
 import { DataTable, type Column } from "@/components/ds/ui/data-table";
-import { useInstalledApps } from "@/hooks/use-installed-apps";
 import { useProject } from "@/hooks/use-project";
 import { useProjectId } from "@/hooks/use-repo";
 import { roleAtLeast } from "@/lib/authz-shared";
@@ -59,8 +58,6 @@ export function WixLeads() {
   const projectId = useProjectId();
   const role = useProject()?.role ?? null;
   const canEdit = !!role && roleAtLeast(role, "content-editor");
-  const { isInstalled, install, isPending: installing } = useInstalledApps(projectId);
-  const leadsInstalled = isInstalled("leads");
   const submissions = useQuery(trpc.wix.forms.list.queryOptions({ projectId }, { retry: false }));
   const [confirming, setConfirming] = useState(false);
   const waiting = (submissions.data ?? []).filter((s) => !s.imported).length;
@@ -83,8 +80,7 @@ export function WixLeads() {
         title="Form submissions"
         divided
         action={
-          canEdit &&
-          (leadsInstalled ? (
+          canEdit && (
             <div className="flex gap-2">
               <ButtonLink size="sm" href={appPath("leads")}>
                 Open Leads
@@ -99,24 +95,9 @@ export function WixLeads() {
                 {sync.isPending ? "Importing…" : `Import to Leads${waiting ? ` (${waiting})` : ""}`}
               </Button>
             </div>
-          ) : (
-            <Button
-              size="sm"
-              variant="primary"
-              disabled={installing}
-              onClick={() => install("leads")}
-            >
-              {installing ? "Adding…" : "Add the Leads app"}
-            </Button>
-          ))
+          )
         }
       />
-      {!leadsInstalled && (
-        <p className="border-b border-divider px-6 py-3 text-[13px] text-dim">
-          Add the Leads app to bring these submissions into your leads inbox, with status and
-          follow-ups.
-        </p>
-      )}
       {submissions.isPending ? (
         <Skeleton className="m-6 h-[200px]" />
       ) : submissions.isError ? (

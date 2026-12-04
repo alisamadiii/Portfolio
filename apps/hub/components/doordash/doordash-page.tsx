@@ -30,6 +30,7 @@ import { Card, CardHeader } from "@/components/ds/ui/card";
 import { ConfirmDialog } from "@/components/ds/ui/confirm-dialog";
 import { Field, Input } from "@/components/ds/ui/field";
 import { EmptyState } from "@/components/ds/ui/misc";
+import { BackToOrders } from "@/components/orders/back-to-orders";
 import { useProject } from "@/hooks/use-project";
 import { useProjectId } from "@/hooks/use-repo";
 import { isAdminUser } from "@/lib/authz-shared";
@@ -82,6 +83,7 @@ export function DoorDashPage() {
 
   const header = (
     <PageHeader
+      eyebrow={<BackToOrders />}
       title="DoorDash"
       description="Connect your DoorDash store to Client Hub. Sign in once, pick the store, and follow DoorDash's progress here."
       docs="client-hub/doordash"

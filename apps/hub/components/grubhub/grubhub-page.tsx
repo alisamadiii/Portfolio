@@ -31,6 +31,7 @@ import { DataTable, type Column } from "@/components/ds/ui/data-table";
 import { Field, Input, Select } from "@/components/ds/ui/field";
 import { EmptyState, KpiGrid } from "@/components/ds/ui/misc";
 import { SegmentedTabs } from "@/components/ds/ui/tabs";
+import { BackToOrders } from "@/components/orders/back-to-orders";
 import { useProject } from "@/hooks/use-project";
 import { useProjectId } from "@/hooks/use-repo";
 import { isAdminUser } from "@/lib/authz-shared";
@@ -53,6 +54,7 @@ export function GrubhubPage() {
 
   const header = (
     <PageHeader
+      eyebrow={<BackToOrders />}
       title="Grubhub"
       description="Grubhub orders for your restaurant. Confirm or reject new orders, mark them ready, and pause the store when the kitchen is slammed."
       docs="client-hub/grubhub"

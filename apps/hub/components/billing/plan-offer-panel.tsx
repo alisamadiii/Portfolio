@@ -31,7 +31,7 @@ import { Badge } from "@/components/ds/ui/badge";
 import { Button, ButtonAnchor, buttonClass, IconButton } from "@/components/ds/ui/button";
 import { Card, CardHeader } from "@/components/ds/ui/card";
 import { Field, Input, Select } from "@/components/ds/ui/field";
-import { APPS } from "@/lib/apps";
+import { PAID_NAV } from "@/lib/apps";
 import { isAdminUser } from "@/lib/authz-shared";
 
 /**
@@ -88,24 +88,19 @@ export function PlanOfferPanel({ projectId }: { projectId: string }) {
               <span className="text-sm font-semibold">What&apos;s included</span>
               <ul className="flex flex-col gap-2.5">
                 <Included>Edit your website by chatting with AI, then publish in one click</Included>
-                <Included>Every app for your site: {APPS.map((app) => app.name).join(", ")}</Included>
+                <Included>Every tool for your site: {PAID_NAV.map((item) => item.label).join(", ")}</Included>
                 <Included>Changes and requests handled by our team</Included>
               </ul>
               <div className="mt-1 flex flex-wrap gap-1.5">
-                {APPS.map((app) => {
-                  const Logo = app.logo;
-                  const Icon = app.icon;
+                {PAID_NAV.map((item) => {
+                  const Icon = item.icon;
                   return (
                     <span
-                      key={app.id}
-                      title={app.name}
+                      key={item.id}
+                      title={item.label}
                       className="grid size-8 place-items-center rounded-control border border-line bg-surface"
                     >
-                      {Logo ? (
-                        <Logo className="size-4" />
-                      ) : (
-                        <Icon className="size-4 text-coral-deep" strokeWidth={1.8} />
-                      )}
+                      {Icon && <Icon className="size-4 text-coral-deep" strokeWidth={1.8} />}
                     </span>
                   );
                 })}

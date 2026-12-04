@@ -45,6 +45,10 @@ const nextConfig = {
       // Hosting (2026-12-04): the Vercel pages were renamed.
       { source: "/vercel", destination: "/hosting", permanent: false },
       { source: "/vercel/:path*", destination: "/hosting/:path*", permanent: false },
+      // No more installing apps (2026-12-04): every tool is in the sidebar,
+      // delivery apps live under Orders. Query strings (OAuth results) carry over.
+      { source: "/apps", destination: "/", permanent: false },
+      { source: "/:provider(uber-eats|doordash|grubhub)", destination: "/orders/:provider", permanent: false },
       { source: "/billing/support", destination: "/account/billing/support", permanent: false },
       {
         source: "/billing",

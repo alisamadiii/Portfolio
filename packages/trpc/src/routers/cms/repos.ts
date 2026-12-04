@@ -21,7 +21,6 @@ import {
 } from "@workspace/trpc/lib/github-app";
 import { fetchFramePolicy, type FramePolicy } from "@workspace/trpc/lib/frame-policy";
 import { normalizeWebsiteUrl } from "@workspace/trpc/lib/website-url";
-import type { AppId } from "@workspace/trpc/lib/apps";
 import { publicObjectUrl } from "@workspace/trpc/lib/r2";
 import { db } from "@workspace/drizzle/index";
 import { agencyClient, hubProject, type CollaboratorRole } from "@workspace/drizzle/schema";
@@ -45,7 +44,6 @@ export const reposRouter = createTRPCRouter({
             updatedAt: hubProject.githubUpdatedAt,
             websiteUrl: hubProject.websiteUrl,
             name: hubProject.name,
-            apps: hubProject.apps,
             vercelProjectId: hubProject.vercelProjectId,
             githubConnectedUserId: hubProject.githubConnectedUserId,
             logoKey: hubProject.logoKey,
@@ -78,7 +76,6 @@ export const reposRouter = createTRPCRouter({
           websiteUrl: row.websiteUrl ?? null,
           name: row.name ?? null,
           logoUrl: publicObjectUrl(row.logoKey),
-          apps: (row.apps ?? []) as AppId[],
           // Agency-hosted (org repo + Vercel): Import replace, GitHub dialog,
           // Source Code.
           hosted: !!row.vercelProjectId,
@@ -169,7 +166,6 @@ export const reposRouter = createTRPCRouter({
             isOwner,
             websiteUrl: project.websiteUrl ?? null,
             name: project.name ?? null,
-            apps: (project.apps ?? []) as AppId[],
             // "none" = business-only workspace, no website attached yet.
             source: project.source as "upload" | "none",
           };
@@ -216,7 +212,6 @@ export const reposRouter = createTRPCRouter({
           isOwner,
           websiteUrl: project.websiteUrl ?? null,
           name: project.name ?? null,
-          apps: (project.apps ?? []) as AppId[],
           source: "github" as const,
         };
       } catch (error) {

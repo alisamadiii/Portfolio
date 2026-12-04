@@ -1,7 +1,8 @@
 "use client";
 
-import { CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from "recharts";
+import { Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, XAxis, YAxis } from "recharts";
 
+import { isWeekend } from "@workspace/trpc/lib/analytics-shared";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@workspace/ui/components/chart";
 import { cn } from "@workspace/ui/lib/utils";
 
@@ -39,6 +40,9 @@ export function MarkerChart({
     lines.map((line) => [line.key, { label: line.label, color: line.color }])
   ) satisfies ChartConfig;
   const days = new Set(data.map((row) => row.date));
+  // Weekend days as full-height columns: a 0/1 bar on its own hidden axis.
+  const rows = data.map((row) => ({ ...row, __weekend: isWeekend(row.date) ? 1 : 0 }));
+  const hasWeekend = rows.some((row) => row.__weekend === 1);
   return (
     <div className="flex flex-col gap-3">
       <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
@@ -52,6 +56,12 @@ export function MarkerChart({
             <span className="truncate">{line.label}</span>
           </li>
         ))}
+        {hasWeekend && (
+          <li className="flex items-center gap-2 text-[13px] text-dim">
+            <span className="size-3 rounded-[3px] border border-line bg-subtle" aria-hidden />
+            Weekend
+          </li>
+        )}
         {markers.length > 0 && (
           <li className="flex items-center gap-2 text-[13px] text-dim">
             <span className="h-3.5 border-l border-dashed border-ink" aria-hidden />
@@ -60,7 +70,16 @@ export function MarkerChart({
         )}
       </ul>
       <ChartContainer config={config} className={cn("aspect-auto h-[clamp(260px,45dvh,520px)] w-full", className)}>
-        <LineChart data={data} margin={{ left: 0, right: 12, top: 18, bottom: 0 }}>
+        <ComposedChart data={rows} barCategoryGap={0} margin={{ left: 0, right: 12, top: 18, bottom: 0 }}>
+          <YAxis yAxisId="weekend" hide domain={[0, 1]} />
+          <Bar
+            yAxisId="weekend"
+            dataKey="__weekend"
+            fill="var(--color-subtle)"
+            tooltipType="none"
+            isAnimationActive={false}
+            activeBar={false}
+          />
           <CartesianGrid vertical={false} stroke="var(--color-divider)" />
           <XAxis
             dataKey="date"
@@ -136,7 +155,7 @@ export function MarkerChart({
               isAnimationActive={false}
             />
           ))}
-        </LineChart>
+        </ComposedChart>
       </ChartContainer>
     </div>
   );

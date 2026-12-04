@@ -6,14 +6,11 @@ import {
   adminProcedure,
   authenticatedProcedure,
   cmsFullAccessProcedure,
-  collaboratorManageProcedure,
   createTRPCRouter,
 } from "@workspace/trpc/init";
 import { db } from "@workspace/drizzle/index";
-import { agencyClient, hubProject } from "@workspace/drizzle/schema";
+import { hubProject } from "@workspace/drizzle/schema";
 
-import { APP_IDS, planAllowsApp, type AppId } from "@workspace/trpc/lib/apps";
-import { getEntitlement } from "@workspace/trpc/lib/payment/entitlements";
 import { isAdminUser } from "@workspace/trpc/lib/authz-shared";
 import { assertProjectOwnerOrAdmin, isProjectOwnerOrAdmin } from "@workspace/trpc/lib/cms/authz";
 import { toTRPCError } from "@workspace/trpc/lib/cms/errors";
@@ -35,10 +32,6 @@ import { deleteProjectLogos } from "@workspace/trpc/lib/logo";
 import { settleAndCancel } from "@workspace/trpc/lib/payment/settle-subscription";
 
 import { projectBusinessRouter } from "./project-business";
-
-/** Apps whose data lives on the project's agency_client row. */
-const AGENCY_APPS: readonly AppId[] = ["leads", "google-ads"];
-const isAppId = (id: string): id is AppId => (APP_IDS as readonly string[]).includes(id);
 
 export const projectRouter = createTRPCRouter({
   // Business details (name, phone, address, hours, Google listing).
@@ -115,64 +108,6 @@ export const projectRouter = createTRPCRouter({
    * reports, campaign URLs, the SEO base URL and the embed-script origin
    * auto-allow. Project owner or admin; null clears it.
    */
-  /**
-   * Replace the set of apps shown for a project (Apps page "Add" / "Remove").
-   * DB-only access check (admins + full-access collaborators) on purpose: the
-   * GitHub-backed procedures 412 on projects without the App installed, and
-   * adding an app must never depend on GitHub.
-   */
-  setApps: collaboratorManageProcedure
-    .input(z.object({ apps: z.array(z.string().max(40)).max(32) }))
-    .mutation(async ({ ctx, input }) => {
-      // Ids of apps that no longer exist (removed from APP_IDS) may still sit
-      // on old projects; they are dropped here instead of failing the call.
-      const apps = [...new Set(input.apps)].filter(isAppId);
-      // Adding needs a paid plan that covers the app, for everyone (admins
-      // included). Removing, or keeping what's installed, is always allowed.
-      const [current] = await db
-        .select({ apps: hubProject.apps })
-        .from(hubProject)
-        .where(eq(hubProject.id, input.projectId))
-        .limit(1);
-      const added = apps.filter((id) => !(current?.apps ?? []).includes(id));
-      if (added.length) {
-        const entitlement = await getEntitlement(input.projectId);
-        const blocked = added.filter((id) => !planAllowsApp(id, entitlement));
-        if (blocked.length) {
-          throw new TRPCError({
-            code: "FORBIDDEN",
-            message: "Apps need a monthly plan. Contact us to set one up.",
-          });
-        }
-      }
-      try {
-        const [project] = await db
-          .update(hubProject)
-          .set({ apps })
-          .where(eq(hubProject.id, input.projectId))
-          .returning({ ownerId: hubProject.githubConnectedUserId });
-        // Leads and Google Ads keep their data on the project's agency row:
-        // adding either creates it (idempotent), owned by whoever imported
-        // the project. Reading the data still needs the agency plan.
-        // No owner: only an admin may become it, never a collaborator.
-        const agencyOwner =
-          project?.ownerId ??
-          (isAdminUser(ctx.session.user) ? ctx.session.user.id : null);
-        if (agencyOwner && apps.some((id) => AGENCY_APPS.includes(id))) {
-          await db
-            .insert(agencyClient)
-            .values({
-              userId: agencyOwner,
-              projectId: input.projectId,
-            })
-            .onConflictDoNothing({ target: agencyClient.projectId });
-        }
-      } catch (error) {
-        throw toTRPCError(error);
-      }
-      return { apps };
-    }),
-
   setWebsiteUrl: cmsFullAccessProcedure
     .input(z.object({ websiteUrl: z.string().trim().max(255).nullable() }))
     .mutation(async ({ ctx, input }) => {

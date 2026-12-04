@@ -40,6 +40,12 @@ export const addDays = (day: string, n: number) =>
 export const dayDiff = (a: string, b: string) => Math.round((toMs(b) - toMs(a)) / DAY_MS);
 
 /** Every day from `from` to `to`, inclusive. */
+/** Saturday or Sunday, for a "YYYY-MM-DD" day (calendar day, no timezone shift). */
+export const isWeekend = (day: string) => {
+  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+  return weekday === 0 || weekday === 6;
+};
+
 export function daysBetween(from: string, to: string): string[] {
   const out: string[] = [];
   const n = Math.min(dayDiff(from, to), 2 * MAX_CUSTOM_DAYS);

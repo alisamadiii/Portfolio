@@ -6,7 +6,7 @@ import { ResendEmailPage } from "@/components/resend/resend-email-page";
 export default function ProjectResendEmailPage() {
   return (
     <>
-      <DocumentTitle title="Email · Resend" />
+      <DocumentTitle title="Email" />
       <ResendEmailPage />
     </>
   );
