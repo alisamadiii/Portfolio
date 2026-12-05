@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Consent page for content-pilot's MCP connector (Claude.ai / ChatGPT).
+ * Consent page for content-pilot's MCP connector (Claude.ai / ChatGPT / Gemini).
  * Pilot's OAuth server bounces the browser here with the address to return
  * to and an opaque state; after sign-in and consent the api mints a signed
  * grant (`mcp.approve`) and the browser carries it back to pilot. The return

@@ -13,11 +13,12 @@ import {
   AiMark,
   ChatGptMark,
   ClaudeMark,
+  GeminiMark,
 } from "@/components/mcp/ai-marks";
 
 /**
  * Home card for the MCP servers (new 2026-11-29): edit the website from
- * Claude or ChatGPT. Once an AI app can edit this project it turns into a
+ * Claude, ChatGPT or Gemini. Once an AI app can edit this project it turns into a
  * "Connected" status card linking to MCP Servers. Always shown.
  */
 export function McpPromo() {
@@ -66,6 +67,7 @@ export function McpPromo() {
             <>
               <ClaudeMark className="ring-ink size-12 rounded-xl ring-[3px]" />
               <ChatGptMark className="ring-ink size-12 rounded-xl ring-[3px]" />
+              <GeminiMark className="ring-ink size-12 rounded-xl ring-[3px]" />
             </>
           )}
         </div>
@@ -87,7 +89,7 @@ export function McpPromo() {
           <p className="text-base font-semibold tracking-[-0.01em]">
             {connected
               ? `Edit your website from ${apps.map(([, name]) => name).join(" and ")}`
-              : "Edit your website from Claude or ChatGPT"}
+              : "Edit your website from Claude, ChatGPT or Gemini"}
           </p>
           <p className="text-sm text-white/65">
             {connected

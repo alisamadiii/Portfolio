@@ -242,7 +242,7 @@ export const MEMBERS_NAV: NavItem = {
   icon: Users,
   path: "members",
 };
-/** Connect Claude / ChatGPT to the Content Pilot MCP server for this project; lists the apps that can edit it. */
+/** Connect Claude / ChatGPT / Gemini to the Content Pilot MCP server for this project; lists the apps that can edit it. */
 export const MCP_SERVERS_NAV: NavItem = {
   id: "mcp-servers",
   label: "MCP Servers",

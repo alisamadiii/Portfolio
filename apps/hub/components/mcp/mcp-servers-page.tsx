@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { cn } from "@workspace/ui/lib/utils";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ds/ui/button";
 import { Card, CardHeader } from "@/components/ds/ui/card";
 import { SegmentedTabs } from "@/components/ds/ui/tabs";
 import { Copy, ExternalLink } from "@/components/icon";
-import { ChatGptMark, ClaudeMark } from "@/components/mcp/ai-marks";
+import { ChatGptMark, ClaudeMark, GeminiMark } from "@/components/mcp/ai-marks";
 import { ConnectedApps } from "@/components/mcp/connected-apps";
 
 /**
@@ -25,7 +25,7 @@ const PILOT_URL = (process.env.NEXT_PUBLIC_CONTENT_PILOT_URL ?? "").replace(
 );
 const MCP_URL = `${PILOT_URL}/api/mcp`;
 
-type Client = "claude" | "chatgpt";
+type Client = "claude" | "chatgpt" | "gemini";
 
 const copy = (text: string, what = "Copied.") =>
   navigator.clipboard.writeText(text).then(
@@ -33,7 +33,9 @@ const copy = (text: string, what = "Copied.") =>
     () => toast.error("Could not copy. Select the text and copy it manually.")
   );
 
-const STEPS: Record<Client, { title: string; body: ReactNode }[]> = {
+type Step = { title: string; body: ReactNode };
+
+const STEPS: Record<Client, Step[]> = {
   claude: [
     {
       title: "Open the connectors settings",
@@ -114,6 +116,78 @@ const STEPS: Record<Client, { title: string; body: ReactNode }[]> = {
       ),
     },
   ],
+  gemini: [
+    {
+      title: "Open the connectors settings",
+      body: (
+        <>
+          In a web browser go to <b>gemini.google.com</b> (custom connectors
+          can&apos;t be added from the mobile app yet), open{" "}
+          <b>Customize → Connectors</b> and click <b>+ Custom</b>.
+        </>
+      ),
+    },
+    {
+      title: "Paste the server URL",
+      body: (
+        <>
+          Paste the URL above into <b>MCP Server URL</b>, leave{" "}
+          <b>Additional settings</b> (Client ID and secret) empty and click{" "}
+          <b>Next</b>. Tick the security notice and click <b>Connect</b>.
+        </>
+      ),
+    },
+    {
+      title: "Sign in and choose your websites",
+      body: (
+        <>
+          Google asks to link your account: click <b>Agree and continue</b>.
+          Gemini then opens the Client Hub sign-in. Tick the websites Gemini may
+          edit and click <b>Allow</b>.
+        </>
+      ),
+    },
+    {
+      title: "Save it and use it in a chat",
+      body: (
+        <>
+          Gemini lists the available actions; click <b>Connect</b> to save the
+          connector. In a new chat type <b>@</b>, pick <b>Content Pilot</b> and
+          ask for a change.
+        </>
+      ),
+    },
+  ],
+};
+
+const CLIENTS: Record<
+  Client,
+  {
+    label: string;
+    Mark: ComponentType<{ className?: string }>;
+    tagline: string;
+    settingsUrl: string;
+  }
+> = {
+  claude: {
+    label: "Claude",
+    Mark: ClaudeMark,
+    tagline: "claude.ai, the desktop app and mobile. Free and paid plans.",
+    settingsUrl: "https://claude.ai/customize/connectors",
+  },
+  chatgpt: {
+    label: "ChatGPT",
+    Mark: ChatGptMark,
+    tagline: "chatgpt.com and the desktop app. Free and paid plans.",
+    settingsUrl: "https://chatgpt.com/plugins",
+  },
+  gemini: {
+    label: "Gemini",
+    Mark: GeminiMark,
+    tagline:
+      "gemini.google.com in a web browser. Personal Google accounts; Workspace admins can block custom connectors.",
+    settingsUrl: "https://gemini.google.com/customize/connectors",
+  },
 };
 
 const PROMPTS = [
@@ -150,13 +224,14 @@ function Step({
 
 export function McpServersPage() {
   const [client, setClient] = useState<Client>("claude");
+  const { Mark } = CLIENTS[client];
 
   return (
     <>
       <DocumentTitle title="MCP Servers" />
       <PageHeader
         title="MCP Servers"
-        description="Connect Claude or ChatGPT to your websites for full control: new pages, redesigns, anything. You watch a live preview; nothing goes live until you say publish."
+        description="Connect Claude, ChatGPT or Gemini to your websites for full control: new pages, redesigns, anything. You watch a live preview; nothing goes live until you say publish."
       />
 
       <ConnectedApps />
@@ -194,35 +269,23 @@ export function McpServersPage() {
               label="AI app"
               value={client}
               onChange={(id) => setClient(id as Client)}
-              items={[
-                { id: "claude", label: "Claude" },
-                { id: "chatgpt", label: "ChatGPT" },
-              ]}
+              items={(Object.keys(CLIENTS) as Client[]).map((id) => ({
+                id,
+                label: CLIENTS[id].label,
+              }))}
             />
           }
         />
         <div className="border-divider flex items-center gap-3 border-b px-6 py-4">
-          {client === "claude" ? (
-            <ClaudeMark className="size-9" />
-          ) : (
-            <ChatGptMark className="size-9" />
-          )}
+          <Mark className="size-9" />
           <div className="flex flex-col">
             <p className="text-ink text-sm font-medium">
-              {client === "claude" ? "Claude" : "ChatGPT"}
+              {CLIENTS[client].label}
             </p>
-            <p className="text-dim text-[13px]">
-              {client === "claude"
-                ? "claude.ai, the desktop app and mobile. Free and paid plans."
-                : "chatgpt.com and the desktop app. Free and paid plans."}
-            </p>
+            <p className="text-dim text-[13px]">{CLIENTS[client].tagline}</p>
           </div>
           <a
-            href={
-              client === "claude"
-                ? "https://claude.ai/customize/connectors"
-                : "https://chatgpt.com/plugins"
-            }
+            href={CLIENTS[client].settingsUrl}
             target="_blank"
             rel="noreferrer"
             className={cn(
@@ -289,13 +352,13 @@ export function McpServersPage() {
                 The preview inside the chat.
               </b>{" "}
               ChatGPT shows the live site in the chat. Claude shows it for some
-              workspaces; otherwise the panel gives you a link to open the
-              preview beside the chat.
+              workspaces; otherwise, and in Gemini, the panel gives you a link
+              to open the preview beside the chat.
             </li>
             <li>
               <b className="text-ink font-medium">Everything is logged.</b>{" "}
               Edits made by the AI appear in the website's hub chat as “Edited
-              from Claude” or “Edited from ChatGPT”.
+              from Claude”, “Edited from ChatGPT” or “Edited from Gemini”.
             </li>
           </ul>
         </Card>

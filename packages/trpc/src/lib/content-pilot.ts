@@ -318,7 +318,7 @@ export async function savePreviewEnv(
 }
 
 // ---------------------------------------------------------------------------
-// MCP connections (Claude, ChatGPT, …), stored and enforced by content-pilot
+// MCP connections (Claude, ChatGPT, Gemini, …), stored and enforced by content-pilot
 // ---------------------------------------------------------------------------
 
 export type McpGrant = {

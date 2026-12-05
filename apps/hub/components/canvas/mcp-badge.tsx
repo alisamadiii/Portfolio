@@ -3,11 +3,11 @@
 import Link from "next/link";
 
 import { ArrowRight } from "@/components/icon";
-import { ChatGptMark, ClaudeMark } from "@/components/mcp/ai-marks";
+import { ChatGptMark, ClaudeMark, GeminiMark } from "@/components/mcp/ai-marks";
 
 /**
  * Canvas chat nudge, always shown: this chat edits what's already on the
- * site, while Claude or ChatGPT through the MCP server get full control (new
+ * site, while Claude, ChatGPT or Gemini through the MCP server get full control (new
  * pages, redesigns, anything).
  */
 export function McpBadge() {
@@ -19,10 +19,11 @@ export function McpBadge() {
       <span className="flex shrink-0 items-center -space-x-1">
         <ClaudeMark className="ring-card size-6 rounded-md ring-2" />
         <ChatGptMark className="ring-card size-6 rounded-md ring-2" />
+        <GeminiMark className="ring-card size-6 rounded-md ring-2" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-ink flex items-center gap-1.5 text-[12px] leading-4 font-medium">
-          Full control with Claude or ChatGPT
+          Full control with Claude, ChatGPT or Gemini
           <span className="bg-coral-soft text-coral-deep rounded px-1 text-[10px] leading-4 font-medium">
             Recommended
           </span>

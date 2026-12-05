@@ -97,8 +97,8 @@ export function AiInfoDialog() {
                   <span className="font-medium text-foreground">
                     Add new pages or redesign a page.
                   </span>{" "}
-                  It edits what is already on your site. Use Claude or ChatGPT
-                  for that (below).
+                  It edits what is already on your site. Use Claude, ChatGPT or
+                  Gemini for that (below).
                 </li>
                 <li>
                   <span className="font-medium text-foreground">
@@ -111,13 +111,13 @@ export function AiInfoDialog() {
 
             <section className="space-y-2">
               <h3 className="font-semibold">
-                Need more? Use Claude or ChatGPT (recommended)
+                Need more? Use Claude, ChatGPT or Gemini (recommended)
               </h3>
               <p className="text-muted-foreground">
-                Connect Claude or ChatGPT through our MCP server and you get
-                full control of your website: new pages, redesigns and anything
-                else, with the same live preview and nothing live until you
-                publish.{" "}
+                Connect Claude, ChatGPT or Gemini through our MCP server and
+                you get full control of your website: new pages, redesigns and
+                anything else, with the same live preview and nothing live until
+                you publish.{" "}
                 <Link
                   href="/mcp-servers"
                   className="text-coral-text font-medium hover:underline"

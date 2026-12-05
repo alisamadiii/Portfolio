@@ -38,7 +38,7 @@ const websitesLabel = (connection: Connection) => {
 };
 
 /**
- * The AI apps (Claude, ChatGPT, …) whose MCP access covers the focused
+ * The AI apps (Claude, ChatGPT, Gemini, …) whose MCP access covers the focused
  * project. Each row is one OAuth grant on content-pilot: narrowing its
  * websites or disconnecting applies on the app's next call. Grants scoped to
  * other websites only show up on those projects.
