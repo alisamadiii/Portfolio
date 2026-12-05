@@ -12,8 +12,11 @@ import { cn } from "@workspace/ui/lib/utils";
 import { useTRPC } from "@workspace/trpc/client";
 import type { Feature } from "@workspace/trpc/lib/payment/plans";
 
+import { canPublishRole } from "@/lib/authz-shared";
 import { shrinkImage } from "@/lib/shrink-image";
 import { handleCmsError, SUBSCRIPTION_REQUIRED_EVENT } from "@/lib/trpc-errors";
+import { usePublishSession } from "@/hooks/use-publish-session";
+import { useRepo } from "@/hooks/use-repo";
 import {
   useSessionEvents,
   type CommitActivity,
@@ -81,9 +84,10 @@ const pilotUrl = (process.env.NEXT_PUBLIC_CONTENT_PILOT_URL ?? "").replace(
  * transcript). The viewed page is always attached; a picked element adds its
  * exact source ref so the AI edits the right file without scanning the repo.
  */
-function buildContext(
+export function buildContext(
   page: { path: string; url: string | null } | null,
-  picked: PickedElement | null
+  picked: PickedElement | null,
+  canPublish = true
 ): string | undefined {
   const lines: string[] = [];
   const pageRef = picked?.pageUrl || page?.url || page?.path;
@@ -95,6 +99,14 @@ function buildContext(
       lines.push(`Element content: "${picked.elementText}"`);
     lines.push(
       "Focus the change on that element; do not search the rest of the repo unless needed."
+    );
+  }
+  // Content-editors can chat but not publish (the hub's publish procedure is
+  // full-access only). Told up front so the AI answers instead of calling a
+  // tool the hub would refuse.
+  if (!canPublish) {
+    lines.push(
+      "This account cannot publish; only the site owner can. If asked to publish, say that and do not call publish."
     );
   }
   return lines.length ? lines.join("\n") : undefined;
@@ -253,6 +265,8 @@ export function SessionChatPanel() {
   } = useCanvasEditor();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const { myRole } = useRepo();
+  const canPublish = canPublishRole(myRole);
 
   const sessionQueryKey = trpc.cms.previewSession.get.queryOptions({
     projectId,
@@ -288,6 +302,9 @@ export function SessionChatPanel() {
       onError: (error) => toast.error(error.message),
     })
   );
+  // Same mutation as the header Publish button; run when the AI's publish
+  // tool fires (session-action event below).
+  const publishMutation = usePublishSession();
   // Transcript straight from content-pilot — shared with the header's
   // session actions via the same query key.
   const transcriptQuery = useSessionTranscript(session?.id, editToken);
@@ -305,6 +322,21 @@ export function SessionChatPanel() {
       });
     },
     onSessionChange: invalidateSession,
+    // The AI called publish / end_session (intent only on the pilot side);
+    // the hub's own procedures do the work so role checks, the ai-chat gate
+    // and GitHub branch cleanup stay in one place.
+    onSessionAction: (action) => {
+      if (!session) return;
+      if (action === "publish") {
+        if (!canPublish) {
+          toast.error("Only the site owner can publish. Ask them to click Publish.");
+          return;
+        }
+        publishMutation.mutate({ projectId, sessionId: session.id });
+        return;
+      }
+      closeMutation.mutate({ projectId, sessionId: session.id });
+    },
   });
 
   const cancelMutation = useMutation(
@@ -731,7 +763,7 @@ export function SessionChatPanel() {
     sendMutation.mutate(
       {
         content,
-        context: buildContext(currentPage, pickedElement),
+        context: buildContext(currentPage, pickedElement, canPublish),
         attachments: ready.map((item) => ({
           id: item.id!,
           description: item.description.trim(),

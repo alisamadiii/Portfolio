@@ -75,6 +75,15 @@ export const toolLabel = (name: string, input: Record<string, unknown>) => {
       return typeof input.find === "string"
         ? `Replacing "${input.find}" everywhere`
         : "Replacing text everywhere";
+    // The session tools the chat shares with the MCP connector (2026-12-05).
+    case "mcp__pilot__list_changes":
+      return "Checking what changed";
+    case "mcp__pilot__revert_files":
+      return "Restoring files";
+    case "mcp__pilot__publish":
+      return "Publishing the site";
+    case "mcp__pilot__end_session":
+      return "Ending the session";
     default:
       return name;
   }

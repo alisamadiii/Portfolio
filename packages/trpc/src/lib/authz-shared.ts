@@ -31,5 +31,12 @@ const ROLE_RANK: Record<CollaboratorRole, number> = {
 const roleAtLeast = (role: CollaboratorRole, min: CollaboratorRole): boolean =>
   ROLE_RANK[role] >= ROLE_RANK[min];
 
-export { isAdminUser, assertAdminUser, roleAtLeast };
+// Publishing a preview session is full-access only (the hub's publish
+// procedure enforces it; the client uses this to show the button and to
+// decide whether the chat AI's publish request may run). A missing role means
+// the project owner.
+const canPublishRole = (role: CollaboratorRole | null | undefined): boolean =>
+  (role ?? "full-access") === "full-access";
+
+export { isAdminUser, assertAdminUser, roleAtLeast, canPublishRole };
 export type { CollaboratorRole };

@@ -22,6 +22,14 @@ export type {
 } from "@/lib/session-events";
 
 /**
+ * What the chat AI asked for with its publish / end_session tool. The pilot
+ * emits `session-action` after `message-done` of a successful turn; the hub
+ * performs it here so the role check, feature gate and GitHub branch cleanup
+ * stay in the hub's own publish / close procedures.
+ */
+export type SessionAction = "publish" | "end";
+
+/**
  * Live SSE layer for an AI preview session. Connects straight to
  * content-pilot (`NEXT_PUBLIC_CONTENT_PILOT_URL`) with the repo-scoped edit
  * token — EventSource can't set headers, so the token rides the query string.
@@ -47,6 +55,8 @@ export function useSessionEvents(params: {
   onMessageDone: () => void;
   /** Invalidate the session query (status changed / session ended). */
   onSessionChange: () => void;
+  /** The AI called publish / end_session; run the hub's own mutation. */
+  onSessionAction?: (action: SessionAction) => void;
 }) {
   const {
     sessionId,
@@ -54,6 +64,7 @@ export function useSessionEvents(params: {
     sessionStatus,
     onMessageDone,
     onSessionChange,
+    onSessionAction,
   } = params;
   const [runs, setRuns] = useState<Map<number, MessageRun>>(new Map());
   const [connected, setConnected] = useState(false);
@@ -69,6 +80,8 @@ export function useSessionEvents(params: {
   onMessageDoneRef.current = onMessageDone;
   const onSessionChangeRef = useRef(onSessionChange);
   onSessionChangeRef.current = onSessionChange;
+  const onSessionActionRef = useRef(onSessionAction);
+  onSessionActionRef.current = onSessionAction;
 
   /** Reopen a dormant stream now (call right after sending a message). */
   const reconnect = useCallback(() => {
@@ -175,6 +188,23 @@ export function useSessionEvents(params: {
     source.addEventListener("session-error", (event) => {
       track(event);
       onSessionChangeRef.current();
+    });
+    // The AI's publish / end_session tool, after the turn finished (the
+    // message-done above already refetched the transcript).
+    source.addEventListener("session-action", (event) => {
+      track(event);
+      let action: SessionAction | null = null;
+      try {
+        const data = JSON.parse((event as MessageEvent).data) as {
+          action?: string;
+        };
+        if (data.action === "publish" || data.action === "end") {
+          action = data.action;
+        }
+      } catch {
+        // skip
+      }
+      if (action) onSessionActionRef.current?.(action);
     });
     source.addEventListener("session-idle-warning", track);
     source.addEventListener("reset", track);

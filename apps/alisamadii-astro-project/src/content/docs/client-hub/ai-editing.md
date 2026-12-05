@@ -98,6 +98,9 @@ summary any time.
 - Change colors, spacing and styling on what you point to.
 - Update titles and descriptions for search engines.
 - Place images you upload.
+- Publish when you tell it to ("publish it", "make it live"), or end the
+  session. Publishing from the chat works on owner and full access accounts,
+  like the Publish button.
 
 **It can't:**
 
@@ -149,8 +152,8 @@ exactly as it is live.
   loading="lazy"
 />
 
-Typing "undo" in the chat doesn't work: the AI doesn't remember old content.
-Use **Changes** instead.
+Asking the AI to put something back works too: it reverts those files to the
+live version instead of retyping them from memory.
 
 **Discard** throws away every change from this session and resets the preview
 to your live site.
@@ -175,6 +178,11 @@ owners and full access members see the button.
   height="900"
   loading="lazy"
 />
+
+You can also just tell the AI: "publish it" or "make it live". It publishes
+as soon as it finishes replying, exactly like the button. Say "end the
+session" to throw the preview changes away; if there are unpublished edits
+the AI asks once before it does.
 
 You can't publish while the AI is still working on a request. After
 publishing, a fresh preview starts automatically.

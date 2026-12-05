@@ -19,8 +19,8 @@ import { Button } from "@workspace/ui/components/button";
 
 import { useTRPC } from "@workspace/trpc/client";
 
-import { roleAtLeast } from "@/lib/authz-shared";
-import { handleCmsError } from "@/lib/trpc-errors";
+import { canPublishRole, roleAtLeast } from "@/lib/authz-shared";
+import { usePublishSession } from "@/hooks/use-publish-session";
 import {
   transcriptBusy,
   useSessionTranscript,
@@ -39,11 +39,10 @@ import { Loader2, UploadCloud } from "@/components/icon";
  * the same, stops the AI and restarts the dev server too.
  */
 export function SessionActions() {
-  const { projectId, session, editToken, noteSessionEnded, onDefaultBranch } =
-    useCanvasEditor();
-  const { myRole, source } = useRepo();
+  const { projectId, session, editToken, onDefaultBranch } = useCanvasEditor();
+  const { myRole } = useRepo();
   const canEdit = roleAtLeast(myRole ?? "full-access", "content-editor");
-  const canPublish = (myRole ?? "full-access") === "full-access";
+  const canPublish = canPublishRole(myRole);
   const trpc = useTRPC();
   const queryClient = useQueryClient();
 
@@ -53,27 +52,9 @@ export function SessionActions() {
   const invalidateSession = () =>
     queryClient.invalidateQueries({ queryKey: sessionQueryKey });
 
-  const publishMutation = useMutation(
-    trpc.cms.previewSession.publish.mutationOptions({
-      onSuccess: (result) => {
-        noteSessionEnded(result.merged ? "published" : "closed");
-        invalidateSession();
-        if (source === "upload") {
-          // A leftover upload was just moved to its GitHub repo + Vercel.
-          void queryClient.invalidateQueries({
-            queryKey: trpc.cms.repos.listMine.queryKey(),
-          });
-        }
-        toast.success(
-          result.merged
-            ? "Published! Saved to GitHub, your site is deploying now."
-            : "Nothing to publish. Session closed."
-        );
-      },
-      // PAYMENT_REQUIRED opens the purchase dialog instead of a toast.
-      onError: (error) => toast.error(handleCmsError(error, error.message)),
-    })
-  );
+  // Shared with the chat panel, which publishes when the AI's publish tool
+  // fires (session-action event).
+  const publishMutation = usePublishSession();
   const resetMutation = useMutation(
     trpc.cms.previewSession.reset.mutationOptions({
       onSuccess: () => {

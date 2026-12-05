@@ -65,6 +65,10 @@ export function AiInfoDialog() {
                   Place an image you upload. Click an element in the preview
                   first to tell the AI exactly where to work.
                 </li>
+                <li>
+                  Publish for you when you ask, same as the Publish button, or
+                  end the session when you tell it to.
+                </li>
               </ul>
             </section>
 

@@ -281,3 +281,14 @@ describe("toolLabel", () => {
     ).toBe('Replacing "Old Name" everywhere');
   });
 });
+
+// 2026-12-05: the chat shares the MCP connector's session tools and gained
+// publish / end_session. Unknown names print raw, which read as noise.
+describe("toolLabel: pilot session tools", () => {
+  it("labels list_changes, revert_files, publish and end_session", () => {
+    expect(toolLabel("mcp__pilot__list_changes", {})).toBe("Checking what changed");
+    expect(toolLabel("mcp__pilot__revert_files", { paths: ["."] })).toBe("Restoring files");
+    expect(toolLabel("mcp__pilot__publish", {})).toBe("Publishing the site");
+    expect(toolLabel("mcp__pilot__end_session", {})).toBe("Ending the session");
+  });
+});
