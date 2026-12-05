@@ -3,15 +3,13 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { readAccountToken } from "@workspace/auth/tokens";
 import { db } from "@workspace/drizzle/index";
-import { account, hubProject, hubReviewAi } from "@workspace/drizzle/schema";
+import { account, hubReviewAi } from "@workspace/drizzle/schema";
 
 import z from "zod";
 
 import { authenticatedProcedure, createTRPCRouter } from "../../init";
 import {
-  GA_SCOPE,
   GBP_SCOPE,
-  GSC_SCOPE,
   getIntegrationAccessToken,
   INTEGRATIONS,
   scopeSatisfied,
@@ -90,7 +88,7 @@ export const integrationsRouter = createTRPCRouter({
   disconnect: authenticatedProcedure
     .input(
       z.object({
-        id: z.enum(["google-analytics", "google-calendar", "resend"]),
+        id: z.enum(["google-calendar", "resend"]),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -135,22 +133,6 @@ export const integrationsRouter = createTRPCRouter({
       // feature still runs on this account's token.
       if (integration.providerId === "google") {
         const inUse: string[] = [];
-        if (input.id !== "google-analytics" && scopeSatisfied(target.scope, GA_SCOPE)) {
-          const [ga] = await db
-            .select({ id: hubProject.id })
-            .from(hubProject)
-            .where(eq(hubProject.gaConnectedUserId, ctx.session.user.id))
-            .limit(1);
-          if (ga) inUse.push("Google Analytics");
-        }
-        if (scopeSatisfied(target.scope, GSC_SCOPE)) {
-          const [gsc] = await db
-            .select({ id: hubProject.id })
-            .from(hubProject)
-            .where(eq(hubProject.gscConnectedUserId, ctx.session.user.id))
-            .limit(1);
-          if (gsc) inUse.push("Search Console");
-        }
         if (scopeSatisfied(target.scope, GBP_SCOPE)) {
           const [reviews] = await db
             .select({ id: hubReviewAi.id })
@@ -212,7 +194,7 @@ export const integrationsRouter = createTRPCRouter({
   // Google's userinfo endpoint with the stored token — the sign-in profile
   // on `user` can be a different Google account than the integration one.
   profile: authenticatedProcedure
-    .input(z.object({ id: z.enum(["google-analytics", "google-calendar"]) }))
+    .input(z.object({ id: z.enum(["google-calendar"]) }))
     .query(async ({ ctx, input }) => {
       try {
         const token = await getIntegrationAccessToken(

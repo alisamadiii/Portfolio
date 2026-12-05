@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Download, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
@@ -16,18 +16,17 @@ import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Spinner } from "@workspace/ui/components/spinner";
 
 import { Button } from "@/components/ds/ui/button";
-import { ConfirmDialog } from "@/components/ds/ui/confirm-dialog";
 import { UnderlineTabs } from "@/components/ds/ui/tabs";
-import { useProject } from "@/hooks/use-project";
 import { useProjectId } from "@/hooks/use-repo";
 
 import { CompareTab } from "./compare-tab";
-import { ConnectCard } from "./connect-card";
+import { ConnectCard, PropertyDialog } from "./connect-card";
 import { EventsTab } from "./events-tab";
 import { OverviewTab } from "./overview-tab";
 import { PagesTab } from "./pages-tab";
 import { RangeControl } from "./range-control";
 import { SearchTab } from "./search-tab";
+import { ReportError } from "./shared";
 import { SourcesTab } from "./sources-tab";
 import { useAnalyticsParams, type Tab } from "./use-analytics-params";
 
@@ -38,21 +37,13 @@ import { useAnalyticsParams, type Tab } from "./use-analytics-params";
  */
 export function AnalyticsPage() {
   const trpc = useTRPC();
-  const queryClient = useQueryClient();
   const projectId = useProjectId();
-  const fullAccess = useProject()?.role === "full-access";
   const params = useAnalyticsParams();
   const { tab, setParams } = params;
-  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+  const [propertyOpen, setPropertyOpen] = useState(false);
 
   const status = useQuery(trpc.analytics.status.queryOptions({ projectId }, { enabled: !!projectId }));
   const connected = status.data?.connected === true;
-  const disconnect = useMutation(
-    trpc.analytics.disconnect.mutationOptions({
-      onSuccess: () => void queryClient.invalidateQueries({ queryKey: trpc.analytics.pathKey() }),
-      onError: (error) => toast.error(error.message),
-    })
-  );
   const search = tab === "search";
 
   return (
@@ -63,14 +54,9 @@ export function AnalyticsPage() {
           <div className="flex flex-wrap items-center gap-2">
             <RangeControl params={params} />
             {connected && <ExportMenu params={params} />}
-            {connected && fullAccess && !search && (
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={disconnect.isPending}
-                onClick={() => setConfirmDisconnect(true)}
-              >
-                Disconnect
+            {connected && status.data?.isAdmin && !search && (
+              <Button size="sm" variant="ghost" onClick={() => setPropertyOpen(true)}>
+                Property
               </Button>
             )}
           </div>
@@ -96,9 +82,11 @@ export function AnalyticsPage() {
             <SearchTab params={params} />
           ) : status.isPending ? (
             <Skeleton className="h-40 w-full rounded-card" />
+          ) : status.isError || !status.data ? (
+            <ReportError error={status.error} app="Google Analytics" onRetry={() => void status.refetch()} />
           ) : !connected ? (
             <div className="w-full max-w-[1120px]">
-              <ConnectCard fullAccess={fullAccess} />
+              <ConnectCard status={status.data} />
             </div>
           ) : tab === "overview" ? (
             <OverviewTab params={params} />
@@ -114,15 +102,9 @@ export function AnalyticsPage() {
         </div>
       </div>
 
-      <ConfirmDialog
-        open={confirmDisconnect}
-        onOpenChange={setConfirmDisconnect}
-        title="Disconnect Google Analytics?"
-        description="This project stops showing analytics until a property is connected again. Nothing changes in Google Analytics itself."
-        confirmLabel="Disconnect"
-        danger
-        onConfirm={() => disconnect.mutate({ projectId })}
-      />
+      {status.data && (
+        <PropertyDialog open={propertyOpen} onOpenChange={setPropertyOpen} status={status.data} />
+      )}
     </div>
   );
 }

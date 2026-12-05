@@ -22,7 +22,6 @@ import { MarkerChart, type ChartLine, type ChartRow } from "./marker-chart";
 import { MarkersCard, useChangeMarkers } from "./markers-card";
 import {
   AUTOMATIC_EVENTS,
-  GA_SCOPE,
   LINE_COLORS,
   MAX_LINES,
   REPORT_QUERY,
@@ -56,7 +55,7 @@ export function EventsTab({ params }: { params: AnalyticsParams }) {
   const markers = useChangeMarkers(data?.range, data?.timeZone);
 
   if (report.isError) {
-    return <ReportError error={report.error} app="Google Analytics" scope={GA_SCOPE} onRetry={() => void report.refetch()} />;
+    return <ReportError error={report.error} app="Google Analytics" onRetry={() => void report.refetch()} />;
   }
 
   const events = data?.events ?? [];

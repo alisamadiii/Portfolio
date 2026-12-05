@@ -7,6 +7,7 @@ import { hubProject, user } from "@workspace/drizzle/schema";
 
 import { authenticatedProcedure, createTRPCRouter } from "../init";
 import { createBusinessProject } from "../lib/cms/upload-project";
+import { provisionInBackground } from "../lib/ga-provision";
 import { getPlaceDetails, isAddressResult } from "../lib/places";
 import { searchBusinessListings, setProjectBusiness } from "../lib/project-business";
 import { BUSINESS_LIMITS } from "../lib/project-business-shared";
@@ -109,6 +110,8 @@ export const workspaceRouter = createTRPCRouter({
       });
       if (websiteUrl) {
         await db.update(hubProject).set({ websiteUrl }).where(eq(hubProject.id, projectId));
+        // createBusinessProject already made the property; this adds the web stream.
+        provisionInBackground(projectId);
       }
       // Typed details win; the listing only fills what was left empty.
       if (input.placeId) {

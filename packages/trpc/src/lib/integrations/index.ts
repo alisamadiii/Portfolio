@@ -17,21 +17,14 @@ import { account } from "@workspace/drizzle/schema";
 // if it's a new provider). GitHub repo access is NOT an integration — it runs
 // on the GitHub App's installation tokens (lib/github-app).
 
-export const GA_SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
+// Google Analytics + Search Console are NOT integrations: they run on the
+// agency's own Google account (lib/google-agency), never on a user link.
 // Event CRUD on the user's calendars (we only touch `primary`) — narrower
 // than the full calendar scope, no calendar-list access needed.
 export const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events";
 // Reviews AI: read reviews + post owner replies on the client's Google Business Profile.
 export const GBP_SCOPE = "https://www.googleapis.com/auth/business.manage";
-// Search Console: read search performance + submit sitemaps (the read-only
-// scope can't submit).
-export const GSC_SCOPE = "https://www.googleapis.com/auth/webmasters";
-export type IntegrationId =
-  | "google-analytics"
-  | "google-search-console"
-  | "google-calendar"
-  | "google-business"
-  | "resend";
+export type IntegrationId = "google-calendar" | "google-business" | "resend";
 
 type IntegrationProvider = {
   id: IntegrationId;
@@ -42,8 +35,6 @@ type IntegrationProvider = {
 };
 
 export const INTEGRATIONS: IntegrationProvider[] = [
-  { id: "google-analytics", providerId: "google", requiredScope: GA_SCOPE },
-  { id: "google-search-console", providerId: "google", requiredScope: GSC_SCOPE },
   { id: "google-calendar", providerId: "google", requiredScope: CALENDAR_SCOPE },
   { id: "google-business", providerId: "google", requiredScope: GBP_SCOPE },
   // Client's Resend account: domains, recent emails, API keys (lib/resend).

@@ -7,6 +7,7 @@ import { hubProject } from "@workspace/drizzle/schema";
 
 import { cmsFullAccessProcedure, cmsProcedure, cmsWriteProcedure, createTRPCRouter } from "../init";
 import { isProjectOwnerOrAdmin } from "../lib/cms/authz";
+import { provisionInBackground } from "../lib/ga-provision";
 import { roleAtLeast } from "../lib/authz-shared";
 import {
   createSite,
@@ -133,6 +134,7 @@ export const siteMonitorRouter = createTRPCRouter({
             });
           }
           await db.update(hubProject).set({ websiteUrl: next }).where(eq(hubProject.id, ctx.projectId));
+          provisionInBackground(ctx.projectId, true);
           websiteUrl = next;
         }
       }

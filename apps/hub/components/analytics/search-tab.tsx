@@ -28,14 +28,11 @@ import { Delta } from "./delta";
 import { MarkerChart } from "./marker-chart";
 import { MarkersCard, useChangeMarkers } from "./markers-card";
 import {
-  GSC_SCOPE,
   REPORT_QUERY,
   ReportError,
   dayLabel,
-  errorCode,
   formatNumber,
   formatRate,
-  linkGoogle,
   periodLines,
   periodRows,
   periodTooltip,
@@ -52,25 +49,87 @@ type Metric = (typeof METRICS)[number]["id"];
 
 const formatPosition = (position: number | null) => (position === null ? "—" : position.toFixed(1));
 
+type SearchStatus = RouterOutputs["searchConsole"]["status"];
+
 /**
  * Google Search Console: how the site does in Google Search, plus its
- * sitemaps. It runs on the agency's own Search Console, so only admins connect
- * a site or submit sitemaps; clients see the data once it's set up, and a
- * "contact us" card before that.
+ * sitemaps. It runs on the agency's own Google account: the site is verified
+ * through the project's Analytics tag with one click (owners and admins),
+ * admins can also pick one of the agency's properties by hand, and clients
+ * without that access see a "contact us" card.
  */
 export function SearchTab({ params }: { params: AnalyticsParams }) {
   const trpc = useTRPC();
   const projectId = useProjectId();
   const status = useQuery(trpc.searchConsole.status.queryOptions({ projectId }, { enabled: !!projectId }));
 
-  if (status.isPending) return <Skeleton className="h-40 w-full rounded-card" />;
-  const isAdmin = status.data?.isAdmin === true;
-  if (!status.data?.connected) {
+  if (status.isPending || !status.data) return <Skeleton className="h-40 w-full rounded-card" />;
+  const data = status.data;
+  if (!data.connected) {
     return (
-      <div className="w-full max-w-[1120px]">{isAdmin ? <SearchConnectCard /> : <SearchContactCard />}</div>
+      <div className="flex w-full max-w-[1120px] flex-col gap-5">
+        {data.canManage ? <AutoConnectCard status={data} params={params} /> : <SearchContactCard />}
+        {data.isAdmin && <SearchConnectCard />}
+      </div>
     );
   }
-  return <SearchReport params={params} isAdmin={isAdmin} siteUrl={status.data.siteUrl} />;
+  return <SearchReport params={params} canManage={data.canManage} siteUrl={data.siteUrl} />;
+}
+
+/** One click for owners and admins: Google verifies the site through its Analytics tag. */
+function AutoConnectCard({ status, params }: { status: SearchStatus; params: AnalyticsParams }) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const projectId = useProjectId();
+  const connect = useMutation(
+    trpc.searchConsole.autoConnect.mutationOptions({
+      onSuccess: () => {
+        toast.success("Search Console connected");
+        void queryClient.invalidateQueries({ queryKey: trpc.searchConsole.pathKey() });
+      },
+      onError: (error) => toast.error(handleCmsError(error, "Couldn't connect Search Console.")),
+    })
+  );
+  const blocker = !status.configured
+    ? "Search Console isn't set up on this server yet."
+    : !status.websiteUrl
+      ? "Add this site's website address in Settings first."
+      : !status.hasTag
+        ? "Install the Analytics tag first: Google verifies the site through it."
+        : null;
+
+  return (
+    <Card className="flex gap-4 border-coral p-6 shadow-[0_0_0_3px_var(--color-coral-soft)]">
+      <IconTile size={48}>
+        <Search className="size-5" strokeWidth={1.8} />
+      </IconTile>
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-base font-semibold">See how people find you on Google</h2>
+          <p className="max-w-[560px] text-sm leading-relaxed text-dim">
+            What people search before they land on your site, how often you show up and where you
+            rank. Once the Analytics tag is live on your homepage, Google verifies the site through it
+            and search data starts here.
+          </p>
+        </div>
+        {blocker ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-[13px] text-dim">{blocker}</p>
+            {status.configured && status.websiteUrl && !status.hasTag && (
+              <Button size="sm" onClick={() => void params.setParams({ tab: "overview" })}>
+                Open the tag
+              </Button>
+            )}
+          </div>
+        ) : (
+          <Button variant="primary" disabled={connect.isPending} onClick={() => connect.mutate({ projectId })}>
+            {connect.isPending && <Spinner className="size-3.5" />}
+            Connect Search Console
+          </Button>
+        )}
+      </div>
+    </Card>
+  );
 }
 
 function SearchContactCard() {
@@ -116,38 +175,29 @@ function SearchConnectCard() {
     })
   );
   const siteUrl = picked ?? sites.data?.suggested ?? "";
-  const needsSignIn = sites.isError && errorCode(sites.error) === "PRECONDITION_FAILED";
 
   return (
-    <Card className="flex gap-4 border-coral p-6 shadow-[0_0_0_3px_var(--color-coral-soft)]">
+    <Card className="flex gap-4 p-6">
       <IconTile size={48}>
         <Search className="size-5" strokeWidth={1.8} />
       </IconTile>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h2 className="text-base font-semibold">Connect Google Search Console</h2>
+          <h2 className="text-base font-semibold">Pick a property by hand</h2>
           <p className="max-w-[560px] text-sm leading-relaxed text-dim">
-            Admin only. Pick this site&apos;s property in the agency Search Console. The client sees the
-            search data here; only admins can switch the site or submit sitemaps.
+            Admin only. Any property the agency Google account has in Search Console, for sites verified
+            another way (a domain property, or one a client shared with the agency).
           </p>
         </div>
         {sites.isLoading ? (
           <Skeleton className="h-9 w-72 rounded-control" />
         ) : sites.isError ? (
-          <div>
-            <Button variant="primary" onClick={() => void linkGoogle(GSC_SCOPE, "Search Console")}>
-              Sign in with Google
-            </Button>
-            <p className="mt-2 max-w-[560px] text-[13px] text-dim">
-              {needsSignIn
-                ? "Use the agency Google account that has this website in Search Console. Access covers search data and sitemaps only."
-                : handleCmsError(sites.error, "Couldn't read your Search Console sites. Signing in again usually fixes it.")}
-            </p>
-          </div>
+          <p className="max-w-[560px] text-[13px] text-dim">
+            {handleCmsError(sites.error, "Couldn't read the agency's Search Console sites.")}
+          </p>
         ) : (sites.data?.sites.length ?? 0) === 0 ? (
           <p className="text-[13px] text-dim">
-            Your Google account has no Search Console sites. Sign in with a different account, or add
-            this website in Search Console first.
+            The agency Google account has no Search Console sites yet.
           </p>
         ) : (
           <div className="flex flex-wrap items-end gap-2">
@@ -179,11 +229,11 @@ type SearchRow = RouterOutputs["searchConsole"]["performance"]["queries"][number
 
 function SearchReport({
   params,
-  isAdmin,
+  canManage,
   siteUrl,
 }: {
   params: AnalyticsParams;
-  isAdmin: boolean;
+  canManage: boolean;
   siteUrl: string | null;
 }) {
   const trpc = useTRPC();
@@ -249,7 +299,7 @@ function SearchReport({
           {siteUrl?.replace(/^sc-domain:/, "")}
           {data && `: ${rangeLabel(data.range.from, data.range.to)}. Google Search data runs about three days behind.`}
         </p>
-        {isAdmin && (
+        {canManage && (
           <Button size="sm" variant="ghost" disabled={disconnect.isPending} onClick={() => setConfirmDisconnect(true)}>
             Disconnect
           </Button>
@@ -257,7 +307,7 @@ function SearchReport({
       </div>
 
       {report.isError ? (
-        <ReportError error={report.error} app="Search Console" scope={GSC_SCOPE} onRetry={() => void report.refetch()} />
+        <ReportError error={report.error} app="Search Console" onRetry={() => void report.refetch()} />
       ) : (
         <div className={cn("flex flex-col gap-5", report.isPlaceholderData && "opacity-60")}>
           <KpiGrid
@@ -370,7 +420,7 @@ function SearchReport({
         </div>
       )}
 
-      <SitemapsCard isAdmin={isAdmin} />
+      <SitemapsCard canManage={canManage} />
 
       <ConfirmDialog
         open={confirmDisconnect}
@@ -387,7 +437,7 @@ function SearchReport({
 
 const timeLabel = (iso: string | null) => (iso ? format(parseISO(iso), "MMM d, yyyy") : "—");
 
-function SitemapsCard({ isAdmin }: { isAdmin: boolean }) {
+function SitemapsCard({ canManage }: { canManage: boolean }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const projectId = useProjectId();
@@ -411,7 +461,7 @@ function SitemapsCard({ isAdmin }: { isAdmin: boolean }) {
         title="Sitemaps"
         divided
         action={
-          isAdmin ? (
+          canManage ? (
             <Button
               size="sm"
               variant="primary"
@@ -425,10 +475,10 @@ function SitemapsCard({ isAdmin }: { isAdmin: boolean }) {
         }
       />
       <p className="border-b border-divider px-6 py-3 text-[13px] leading-relaxed text-dim">
-        {isAdmin
+        {canManage
           ? "Added a new page? Submit the sitemap and Google reads it again, so the page gets found sooner."
           : "The pages Google knows about on this site. We send Google your new pages after every update."}
-        {isAdmin && sitemaps.data && !sitemaps.data.canSubmit && " Add the website address in Settings to submit."}
+        {canManage && sitemaps.data && !sitemaps.data.canSubmit && " Add the website address in Settings to submit."}
       </p>
       {sitemaps.isPending ? (
         <div className="p-6">

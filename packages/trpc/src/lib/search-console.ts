@@ -3,25 +3,25 @@ import "server-only";
 import { TRPCError } from "@trpc/server";
 
 import type { GscSite } from "./analytics-shared";
-import { getIntegrationAccessToken, reconnectError } from "./integrations";
 
 // ─── Google Search Console API ───────────────────────────────────
 // Search performance + sitemaps for a client's verified property, read with
-// the OAuth token Better Auth stored when the connecting user granted the
-// webmasters scope. No SDK, raw fetch.
+// the agency Google account's token (lib/google-agency). No SDK, raw fetch.
 
 const BASE = "https://www.googleapis.com/webmasters/v3";
 
-export const GSC_RECONNECT = () => reconnectError("Search Console");
-
-export const getSearchConsoleToken = (userId: string) =>
-  getIntegrationAccessToken(userId, "google-search-console", "Search Console");
+/** The agency refresh token stopped working: an env fix, not a user action. */
+export const GSC_RECONNECT = () =>
+  new TRPCError({
+    code: "PRECONDITION_FAILED",
+    message: "The agency Google sign-in expired. Re-mint GOOGLE_ANALYTICS_REFRESH_TOKEN on the server.",
+  });
 
 const sitePath = (siteUrl: string) => `${BASE}/sites/${encodeURIComponent(siteUrl)}`;
 
 /**
- * 401 = the token is gone (reconnect). 403 is NOT a reconnect here: it means
- * this Google account can't use that property, or the API is switched off.
+ * 401 = the token is gone (env fix). 403 is NOT that: it means the agency
+ * account can't use that property, or the API is switched off.
  * A sitemap submit answers with an empty body, hence the text() read.
  */
 async function gsc<T>(url: string, accessToken: string, init?: RequestInit): Promise<T> {
@@ -56,6 +56,54 @@ export async function listSites(accessToken: string): Promise<GscSite[]> {
   return (data.siteEntry ?? [])
     .filter((site) => site.siteUrl)
     .map((site) => ({ siteUrl: site.siteUrl!, permissionLevel: site.permissionLevel ?? "" }));
+}
+
+/**
+ * The URL-prefix property for a project's website: origin + trailing slash,
+ * the form Site Verification and sites.add both expect. Null when the site
+ * URL can't be parsed.
+ */
+export const gscSiteUrlFor = (websiteUrl: string | null | undefined): string | null => {
+  if (!websiteUrl) return null;
+  try {
+    const url = new URL(/^https?:\/\//i.test(websiteUrl) ? websiteUrl : `https://${websiteUrl}`);
+    return /^https?:$/.test(url.protocol) ? `${url.origin}/` : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Prove the agency account owns the site through the GA tag already on its
+ * homepage (Site Verification method ANALYTICS: the token's account must be
+ * able to edit the GA property that tag belongs to). Google answers 400 with
+ * a readable reason when the tag isn't there yet; that message goes through.
+ */
+export async function verifySiteViaAnalytics(accessToken: string, siteUrl: string): Promise<void> {
+  const res = await fetch("https://www.googleapis.com/siteVerification/v1/webResource?verificationMethod=ANALYTICS", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ site: { type: "SITE", identifier: siteUrl } }),
+  });
+  if (res.status === 401) throw GSC_RECONNECT();
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    let detail = text.slice(0, 300);
+    try {
+      detail = (JSON.parse(text) as { error?: { message?: string } }).error?.message ?? detail;
+    } catch {
+      // Not JSON: keep the raw text.
+    }
+    throw new TRPCError({
+      code: res.status === 400 ? "PRECONDITION_FAILED" : res.status === 403 ? "FORBIDDEN" : "BAD_GATEWAY",
+      message: `Google couldn't verify ${siteUrl}: ${detail}`,
+    });
+  }
+}
+
+/** Add a (verified) site to the token's Search Console. Idempotent. */
+export async function addSite(accessToken: string, siteUrl: string): Promise<void> {
+  await gsc(sitePath(siteUrl), accessToken, { method: "PUT" });
 }
 
 export type GscRow = { keys: string[]; clicks: number; impressions: number; ctr: number; position: number };

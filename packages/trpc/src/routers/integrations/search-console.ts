@@ -10,6 +10,7 @@ import { hubProject } from "@workspace/drizzle/schema";
 
 import { cmsProcedure, createTRPCRouter } from "../../init";
 import { isAdminUser } from "../../lib/authz-shared";
+import { getAgencyGoogleToken, isAgencyGoogleConfigured } from "../../lib/google-agency";
 import {
   dayInZone,
   daysBetween,
@@ -21,27 +22,30 @@ import {
   type RangeInput,
 } from "../../lib/analytics-shared";
 import {
+  addSite,
   findSitemapUrl,
-  getSearchConsoleToken,
   GSC_RECONNECT,
+  gscSiteUrlFor,
   isSitemap,
   listSitemaps,
   listSites,
   query,
   submitSitemap,
+  verifySiteViaAnalytics,
   type GscRow,
 } from "../../lib/search-console";
 
 // ─── Search Console (Analytics › Search tab) ─────────────────────
-// Same connection model as Google Analytics: whoever connects stores their
-// user id + the chosen property on hub_project, and every read runs on THAT
-// user's Google token, so other members see the data without linking Google.
+// Runs on the agency Google account (lib/google-agency), like Analytics: the
+// site is verified through the project's GA tag and added automatically, or
+// an admin picks one of the agency's Search Console properties (a domain
+// property the client shared, say). Every read uses the agency token.
 
 async function resolveProject(projectId: string) {
   const [row] = await db
     .select({
       gscSiteUrl: hubProject.gscSiteUrl,
-      gscConnectedUserId: hubProject.gscConnectedUserId,
+      gaMeasurementId: hubProject.gaMeasurementId,
       websiteUrl: hubProject.websiteUrl,
     })
     .from(hubProject)
@@ -51,13 +55,56 @@ async function resolveProject(projectId: string) {
   return row;
 }
 
-/** Feature gate + the connected user's token + the project's property. */
+/** Feature gate + the agency token + the project's property. */
 async function gscAccess(ctx: { user: Parameters<typeof requireFeature>[0]; projectId: string }) {
   await requireFeature(ctx.user, ctx.projectId, "analytics");
   const project = await resolveProject(ctx.projectId);
-  if (!project.gscSiteUrl || !project.gscConnectedUserId) throw GSC_RECONNECT();
-  const token = await getSearchConsoleToken(project.gscConnectedUserId);
+  if (!project.gscSiteUrl) throw GSC_RECONNECT();
+  const token = await getAgencyGoogleToken();
   return { token, siteUrl: project.gscSiteUrl, websiteUrl: project.websiteUrl };
+}
+
+/** Who may connect, disconnect and submit sitemaps: admins and project owners. */
+const canManage = (ctx: { user: Parameters<typeof isAdminUser>[0]; role: string }) =>
+  isAdminUser(ctx.user) || ctx.role === "full-access";
+
+const gscManageProcedure = cmsProcedure.use(({ ctx, next }) => {
+  if (!canManage(ctx)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Only the project owner or the agency can change Search Console." });
+  }
+  return next();
+});
+
+// The agency's own site list: admin only, clients never browse it.
+const gscAdminProcedure = cmsProcedure.use(({ ctx, next }) => {
+  if (!isAdminUser(ctx.user)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Search Console is set up by the agency. Contact us to connect it." });
+  }
+  return next();
+});
+
+/**
+ * Verify the site through the GA tag on its homepage (the agency account
+ * edits that property) and add it to the agency Search Console. Throws
+ * Google's reason when the tag isn't live yet. Shared with analytics.tag.
+ */
+export async function connectSearchConsole(projectId: string): Promise<{ siteUrl: string }> {
+  if (!isAgencyGoogleConfigured()) {
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: "The agency Google account isn't configured on this server." });
+  }
+  const project = await resolveProject(projectId);
+  const siteUrl = gscSiteUrlFor(project.websiteUrl);
+  if (!siteUrl) {
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Add this site's website address in Settings first." });
+  }
+  if (!project.gaMeasurementId) {
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Install the Analytics tag on the site first." });
+  }
+  const token = await getAgencyGoogleToken();
+  await verifySiteViaAnalytics(token, siteUrl);
+  await addSite(token, siteUrl);
+  await db.update(hubProject).set({ gscSiteUrl: siteUrl }).where(eq(hubProject.id, projectId));
+  return { siteUrl };
 }
 
 const isoDay = z.string().refine(isIsoDay, "Dates must look like 2026-01-31.");
@@ -138,36 +185,39 @@ async function loadSearchPerformance(token: string, siteUrl: string, input: Rang
  */
 export async function searchPerformanceForExport(projectId: string, input: RangeInput) {
   const project = await resolveProject(projectId);
-  if (!project.gscSiteUrl || !project.gscConnectedUserId) return null;
-  const token = await getSearchConsoleToken(project.gscConnectedUserId);
+  if (!project.gscSiteUrl) return null;
+  const token = await getAgencyGoogleToken();
   return { siteUrl: project.gscSiteUrl, ...(await loadSearchPerformance(token, project.gscSiteUrl, input)) };
 }
-
-// Search Console runs on the agency's own Google account: only platform admins
-// connect a site, switch it, or submit sitemaps. Clients read the data once an
-// admin connected it, and ask the agency to set it up otherwise.
-const gscAdminProcedure = cmsProcedure.use(({ ctx, next }) => {
-  if (!isAdminUser(ctx.user)) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Search Console is set up by the agency. Contact us to connect it." });
-  }
-  return next();
-});
 
 export const searchConsoleRouter = createTRPCRouter({
   status: cmsProcedure.query(async ({ ctx }) => {
     const project = await resolveProject(ctx.projectId);
+    const configured = isAgencyGoogleConfigured();
     return {
+      configured,
       isAdmin: isAdminUser(ctx.user),
-      connected: !!(project.gscSiteUrl && project.gscConnectedUserId),
+      canManage: canManage(ctx),
+      connected: !!project.gscSiteUrl,
       siteUrl: project.gscSiteUrl,
+      /** One-click connect is possible: site URL set and a GA tag to verify through. */
+      canAutoConnect: configured && !!gscSiteUrlFor(project.websiteUrl) && !!project.gaMeasurementId,
+      hasTag: !!project.gaMeasurementId,
+      websiteUrl: project.websiteUrl,
     };
   }),
 
-  // Properties the admin's Google account has, for the picker right after
-  // the consent flow. `suggested` = the one that covers this project's website.
+  // One click: verify through the GA tag + add under the agency account.
+  autoConnect: gscManageProcedure.mutation(async ({ ctx }) => {
+    await requireFeature(ctx.user, ctx.projectId, "analytics");
+    return connectSearchConsole(ctx.projectId);
+  }),
+
+  // The agency account's verified properties, for the admin picker.
+  // `suggested` = the one that covers this project's website.
   sites: gscAdminProcedure.query(async ({ ctx }) => {
     await requireFeature(ctx.user, ctx.projectId, "analytics");
-    const token = await getSearchConsoleToken(ctx.user.id);
+    const token = await getAgencyGoogleToken();
     const [sites, project] = await Promise.all([listSites(token), resolveProject(ctx.projectId)]);
     const verified = sites.filter((site) => site.permissionLevel !== "siteUnverifiedUser");
     return { sites: verified, suggested: matchGscSite(project.websiteUrl, verified) };
@@ -177,28 +227,22 @@ export const searchConsoleRouter = createTRPCRouter({
     .input(z.object({ siteUrl: z.string().min(1).max(300) }))
     .mutation(async ({ ctx, input }) => {
       await requireFeature(ctx.user, ctx.projectId, "analytics");
-      // Verify the caller's token really has this property before saving.
-      const token = await getSearchConsoleToken(ctx.user.id);
+      const token = await getAgencyGoogleToken();
       const sites = await listSites(token);
       const site = sites.find((entry) => entry.siteUrl === input.siteUrl);
       if (!site || site.permissionLevel === "siteUnverifiedUser") {
         throw new TRPCError({
           code: "FORBIDDEN",
-          message: "Your Google account has no verified access to that property.",
+          message: "The agency Google account has no verified access to that property.",
         });
       }
-      await db
-        .update(hubProject)
-        .set({ gscSiteUrl: input.siteUrl, gscConnectedUserId: ctx.user.id })
-        .where(eq(hubProject.id, ctx.projectId));
+      await db.update(hubProject).set({ gscSiteUrl: input.siteUrl }).where(eq(hubProject.id, ctx.projectId));
       return { ok: true };
     }),
 
-  disconnect: gscAdminProcedure.mutation(async ({ ctx }) => {
-    await db
-      .update(hubProject)
-      .set({ gscSiteUrl: null, gscConnectedUserId: null })
-      .where(eq(hubProject.id, ctx.projectId));
+  // Unlink only: the site stays verified in Search Console.
+  disconnect: gscManageProcedure.mutation(async ({ ctx }) => {
+    await db.update(hubProject).set({ gscSiteUrl: null }).where(eq(hubProject.id, ctx.projectId));
     return { ok: true };
   }),
 
@@ -212,14 +256,14 @@ export const searchConsoleRouter = createTRPCRouter({
   sitemaps: cmsProcedure.query(async ({ ctx }) => {
     const { token, siteUrl, websiteUrl } = await gscAccess(ctx);
     return {
-      canSubmit: isAdminUser(ctx.user) && !!websiteUrl,
+      canSubmit: canManage(ctx) && !!websiteUrl,
       sitemaps: await listSitemaps(token, siteUrl),
     };
   }),
 
   // Tell Google the sitemap changed (a new page went live). Finds the live
   // sitemap on the project's own website; a custom URL must be on that host.
-  submitSitemap: gscAdminProcedure
+  submitSitemap: gscManageProcedure
     .input(z.object({ url: z.string().url().max(500).optional() }))
     .mutation(async ({ ctx, input }) => {
       const { token, siteUrl, websiteUrl } = await gscAccess(ctx);

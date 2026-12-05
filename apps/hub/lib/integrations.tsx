@@ -1,17 +1,13 @@
 import type { ReactNode } from "react";
 
-import { authClient } from "@workspace/auth/auth-client";
-
-import { GoogleAnalyticsLogo } from "@/components/ds/brand-logos";
-import { connectErrorURL } from "@/lib/connect-errors";
-
 // ─── Integrations registry (client side) ─────────────────────────
 // One entry per installable app on the /integrations page. Adding an app =
 // one entry here + a matching entry in packages/trpc lib/integrations
 // (+ a genericOAuth config in @workspace/auth if it's a new OAuth provider).
 // `id` must match the server registry — status rows are joined on it.
+// Google Analytics and Search Console are not here on purpose: they run on
+// the agency's own Google account for every project (GOOGLE_ANALYTICS_* env).
 
-const GA_SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
 export type IntegrationApp = {
   id: string;
   name: string;
@@ -27,28 +23,4 @@ export type IntegrationApp = {
   unlinkWarning?: string;
 };
 
-// linkSocial / oauth2.link redirect the browser to the consent screen on
-// success, so callers only ever see the error half of the result.
-const toError = (result: { error?: { message?: string } | null }) =>
-  result.error ? { message: result.error.message } : null;
-
-export const INTEGRATION_APPS: IntegrationApp[] = [
-  {
-    id: "google-analytics",
-    name: "Google Analytics",
-    description:
-      "Connect your Google account with Analytics access so your website's traffic can power reports.",
-    logo: <GoogleAnalyticsLogo className="size-6" />,
-    connect: async (callbackURL) =>
-      toError(
-        await authClient.linkSocial({
-          provider: "google",
-          scopes: [GA_SCOPE],
-          callbackURL,
-          errorCallbackURL: connectErrorURL("Google Analytics", callbackURL),
-        })
-      ),
-    unlinkWarning:
-      "This unlinks your whole Google account from sign-in, not just Analytics.",
-  },
-];
+export const INTEGRATION_APPS: IntegrationApp[] = [];

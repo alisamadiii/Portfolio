@@ -95,3 +95,38 @@ When you are done, tell me:
 1. Which files you changed and where the script tag was added.
 2. Which page and section shows the reviews, and which data-review fields the template uses.
 3. Anything you could not do (a page builder that strips <template>, a slider that needs the reviews:render event) and what I should do about it.`;
+
+/** The standard Google tag for a GA4 web stream, exactly as Google prints it. */
+export const gtagSnippet = (measurementId: string) =>
+  `<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=${measurementId}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${measurementId}');
+</script>`;
+
+export const gaPrompt = ({ measurementId }: { measurementId: string }) =>
+  `You are editing my website. Install Google Analytics on it with the tag ID ${measurementId}.
+
+1. Add this snippet inside <head> on every page of the site, as high as possible:
+${gtagSnippet(measurementId)}
+
+2. Put it in the one place every page shares, not page by page:
+- Astro: the shared layout component in src/layouts (inside its <head>), using is:inline on both script tags so Astro does not bundle or move them.
+- Next.js App Router: the root app/layout file, with next/script and strategy="afterInteractive" for the external script, plus an inline next/script with the dataLayer lines.
+- Plain HTML: every .html file's <head>.
+- Any other framework: its root layout or document template.
+
+3. If the site already has a Google tag (a script from googletagmanager.com/gtag/js or a gtag('config', ...) call), do not add a second copy of the loader. Add gtag('config', '${measurementId}'); after the existing config line so both tags receive the data.
+
+Rules:
+- Keep the tag ID exactly ${measurementId}.
+- Do not wrap the tag in a cookie banner or consent check unless the site already has one; if it does, keep the existing consent logic and add this tag the same way the other scripts are added.
+- Do not add any other analytics or tracking.
+
+When you are done, tell me:
+1. Which file you changed and where in it the snippet sits.
+2. Whether a Google tag was already present and how you merged them.
+3. Anything you could not do (a page builder with no head access) and what I should do about it.`;

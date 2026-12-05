@@ -4,22 +4,16 @@ import { useState, type ReactNode } from "react";
 import { keepPreviousData } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { Globe, TriangleAlert } from "lucide-react";
-import { toast } from "sonner";
 
-import { authClient } from "@workspace/auth/auth-client";
 import { alignByIndex, type DayValue } from "@workspace/trpc/lib/analytics-shared";
 import { cn } from "@workspace/ui/lib/utils";
 
 import { Button } from "@/components/ds/ui/button";
 import { Card, CardHeader } from "@/components/ds/ui/card";
 import { EmptyState } from "@/components/ds/ui/misc";
-import { connectErrorURL } from "@/lib/connect-errors";
 
 import { Delta } from "./delta";
 import type { ChartLine, ChartRow } from "./marker-chart";
-
-export const GA_SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
-export const GSC_SCOPE = "https://www.googleapis.com/auth/webmasters";
 
 /** Five tokens that stay readable side by side; a chart never draws more lines than this. */
 export const LINE_COLORS = [
@@ -72,57 +66,29 @@ export const periodTooltip = (row: ChartRow) =>
 
 export const errorCode = (error: unknown) => (error as { data?: { code?: string } } | null)?.data?.code;
 
-/** Google consent for one more scope on the signed-in account, then back to this page. */
-export async function linkGoogle(scope: string, app: string) {
-  const { error } = await authClient.linkSocial({
-    provider: "google",
-    scopes: [scope],
-    callbackURL: window.location.href,
-    errorCallbackURL: connectErrorURL(app),
-  });
-  if (error) toast.error(error.message ?? "Could not start Google sign-in");
-}
-
 /**
- * A report that failed. Only a lost Google grant (PRECONDITION_FAILED) asks
- * for a new sign-in; a rate limit or a Google outage just offers a retry.
+ * A report that failed. Everything runs on the agency Google account, so a
+ * lost credential (PRECONDITION_FAILED) or a property the agency can't read
+ * (FORBIDDEN) shows the server's reason; a rate limit or a Google outage just
+ * offers a retry.
  */
 export function ReportError({
   error,
   app,
-  scope,
   onRetry,
 }: {
   error: unknown;
   app: "Google Analytics" | "Search Console";
-  scope: string;
   onRetry: () => void;
 }) {
-  if (errorCode(error) === "PRECONDITION_FAILED") {
-    return (
-      <Card className="flex flex-col items-start gap-3 p-6">
-        <h2 className="text-base font-semibold">{app} needs to be reconnected</h2>
-        <p className="max-w-[560px] text-sm leading-relaxed text-dim">
-          Access to the connected Google account expired or was revoked. Sign in again to keep the data
-          flowing.
-        </p>
-        <Button variant="primary" onClick={() => void linkGoogle(scope, app)}>
-          Sign in with Google
-        </Button>
-      </Card>
-    );
-  }
-  const refused = errorCode(error) === "FORBIDDEN";
+  const code = errorCode(error);
+  const explained = (code === "PRECONDITION_FAILED" || code === "FORBIDDEN") && error instanceof Error;
   return (
     <Card>
       <EmptyState
         icon={<TriangleAlert className="size-5" />}
-        title={refused ? `${app} refused the request` : `Couldn't load ${app} data`}
-        text={
-          refused && error instanceof Error
-            ? error.message
-            : "Google didn't answer this time. Try again shortly."
-        }
+        title={explained ? `${app} can't load this site` : `Couldn't load ${app} data`}
+        text={explained ? error.message : "Google didn't answer this time. Try again shortly."}
         action={<Button onClick={onRetry}>Try again</Button>}
       />
     </Card>

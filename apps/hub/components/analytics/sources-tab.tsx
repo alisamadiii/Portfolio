@@ -8,7 +8,7 @@ import { cn } from "@workspace/ui/lib/utils";
 
 import { useProjectId } from "@/hooks/use-repo";
 
-import { GA_SCOPE, REPORT_QUERY, RankedList, ReportError, SourceLabel, formatNumber } from "./shared";
+import { REPORT_QUERY, RankedList, ReportError, SourceLabel, formatNumber } from "./shared";
 import type { AnalyticsParams } from "./use-analytics-params";
 
 const keyEvents = (count: number) =>
@@ -24,7 +24,7 @@ export function SourcesTab({ params }: { params: AnalyticsParams }) {
   const data = report.data;
 
   if (report.isError) {
-    return <ReportError error={report.error} app="Google Analytics" scope={GA_SCOPE} onRetry={() => void report.refetch()} />;
+    return <ReportError error={report.error} app="Google Analytics" onRetry={() => void report.refetch()} />;
   }
   if (!data) {
     return (

@@ -2,28 +2,34 @@ import "server-only";
 
 import { TRPCError } from "@trpc/server";
 
-import { getIntegrationAccessToken, reconnectError } from "./integrations";
+import { agencyGaEmail } from "./google-agency";
 
-// ─── Google Analytics Data API ───────────────────────────────────
-// Per-client GA4 reading. Unlike @workspace/google-analytics (send-only
-// Measurement Protocol), this reads a client's GA4 property via the Data API
-// using the OAuth token Better Auth stored when the connecting user granted
-// the analytics.readonly scope. No SDK, raw fetch.
+// ─── Google Analytics Data + Admin API ───────────────────────────
+// Per-client GA4 on the agency's own Google account. Unlike
+// @workspace/google-analytics (send-only Measurement Protocol), this creates
+// client properties via the Admin API and reads them via the Data API with
+// the agency refresh token (lib/google-agency). No SDK, raw fetch.
 
 const ADMIN_BASE = "https://analyticsadmin.googleapis.com/v1beta";
 const DATA_BASE = "https://analyticsdata.googleapis.com/v1beta";
 
-/** The connected Google token is missing/expired/unscoped — the UI must prompt a reconnect. */
-export const RECONNECT = () => reconnectError("Google Analytics");
+/** The agency refresh token stopped working: an env fix, not a user action. */
+export const RECONNECT = () =>
+  new TRPCError({
+    code: "PRECONDITION_FAILED",
+    message: "The agency Google sign-in expired. Re-mint GOOGLE_ANALYTICS_REFRESH_TOKEN on the server.",
+  });
 
-/**
- * Fetch a usable Google access token for a specific user, refreshing it via the
- * stored refresh token when needed. Throws RECONNECT when the user has no linked
- * Google account with the analytics scope or the token can't be refreshed
- * (revoked / never offline).
- */
-export const getGoogleAccessToken = (userId: string) =>
-  getIntegrationAccessToken(userId, "google-analytics", "Google Analytics");
+/** Google let us in but not to this property: it belongs to someone who hasn't shared it. */
+export const NO_ACCESS = () => {
+  const email = agencyGaEmail();
+  return new TRPCError({
+    code: "FORBIDDEN",
+    message: email
+      ? `The agency Google account can't read this property. In Google Analytics add ${email} as Viewer, or link another property.`
+      : "The agency Google account can't read this property. Share it with the agency, or link another property.",
+  });
+};
 
 export async function ga<T>(url: string, accessToken: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -34,7 +40,8 @@ export async function ga<T>(url: string, accessToken: string, init?: RequestInit
       ...(init?.headers ?? {}),
     },
   });
-  if (res.status === 401 || res.status === 403) throw RECONNECT();
+  if (res.status === 401) throw RECONNECT();
+  if (res.status === 403) throw NO_ACCESS();
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     throw new TRPCError({
@@ -53,7 +60,7 @@ export type Ga4Property = {
 };
 
 /**
- * List every GA4 property the token's user can read, for the connect dropdown.
+ * List every GA4 property the agency account can read (its own + ones clients shared), for the admin picker.
  * accountSummaries returns accounts each with their propertySummaries.
  */
 export async function listGa4Properties(accessToken: string): Promise<Ga4Property[]> {
@@ -81,6 +88,101 @@ export async function listGa4Properties(accessToken: string): Promise<Ga4Propert
     }
   }
   return out;
+}
+
+/** "https://www.acme.com/about" → "acme.com" (what a web stream is called). */
+const siteHost = (websiteUrl: string) => {
+  try {
+    return new URL(websiteUrl).hostname.replace(/^www\./, "");
+  } catch {
+    return websiteUrl;
+  }
+};
+
+/**
+ * Create an empty GA4 property under the agency account. Data retention is
+ * raised to 14 months when Google lets us (best effort).
+ */
+export async function createGa4Property(
+  accessToken: string,
+  input: { accountId: string; displayName: string; timeZone: string }
+): Promise<string> {
+  const property = await ga<{ name?: string }>(`${ADMIN_BASE}/properties`, accessToken, {
+    method: "POST",
+    body: JSON.stringify({
+      parent: `accounts/${input.accountId}`,
+      displayName: input.displayName,
+      timeZone: input.timeZone,
+      currencyCode: "USD",
+    }),
+  });
+  const propertyId = (property.name ?? "").split("/").pop() ?? "";
+  if (!propertyId) {
+    throw new TRPCError({ code: "BAD_GATEWAY", message: "Google Analytics created no property." });
+  }
+  await ga(
+    `${ADMIN_BASE}/properties/${propertyId}/dataRetentionSettings?updateMask=eventDataRetention`,
+    accessToken,
+    { method: "PATCH", body: JSON.stringify({ eventDataRetention: "FOURTEEN_MONTHS" }) }
+  ).catch(() => undefined);
+  return propertyId;
+}
+
+/** Trash a property (Google keeps it 35 days). Only used to undo a lost creation race. */
+export const deleteGa4Property = (accessToken: string, propertyId: string) =>
+  ga(`${ADMIN_BASE}/properties/${propertyId}`, accessToken, { method: "DELETE" }).then(() => undefined);
+
+/**
+ * Add the site's web data stream to a property and return its "G-…" tag.
+ * Enhanced measurement is on by default for new web streams.
+ */
+export async function createWebStream(accessToken: string, propertyId: string, websiteUrl: string): Promise<string> {
+  const stream = await ga<{ webStreamData?: { measurementId?: string } }>(
+    `${ADMIN_BASE}/properties/${propertyId}/dataStreams`,
+    accessToken,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        type: "WEB_DATA_STREAM",
+        displayName: siteHost(websiteUrl),
+        webStreamData: { defaultUri: new URL(websiteUrl).origin },
+      }),
+    }
+  );
+  const measurementId = stream.webStreamData?.measurementId ?? "";
+  if (!measurementId) {
+    throw new TRPCError({ code: "BAD_GATEWAY", message: "Google Analytics created no web stream." });
+  }
+  return measurementId;
+}
+
+type DataStream = { name?: string; type?: string; webStreamData?: { measurementId?: string } };
+
+const listWebStreams = async (accessToken: string, propertyId: string) => {
+  const data = await ga<{ dataStreams?: DataStream[] }>(
+    `${ADMIN_BASE}/properties/${propertyId}/dataStreams?pageSize=50`,
+    accessToken
+  );
+  return (data.dataStreams ?? []).filter((stream) => stream.type === "WEB_DATA_STREAM");
+};
+
+/** Point the property's first web stream at the project's current website. */
+export async function updateWebStream(accessToken: string, propertyId: string, websiteUrl: string): Promise<void> {
+  const [stream] = await listWebStreams(accessToken, propertyId);
+  if (!stream?.name) return;
+  await ga(`${ADMIN_BASE}/${stream.name}?updateMask=displayName,webStreamData.defaultUri`, accessToken, {
+    method: "PATCH",
+    body: JSON.stringify({
+      displayName: siteHost(websiteUrl),
+      webStreamData: { defaultUri: new URL(websiteUrl).origin },
+    }),
+  });
+}
+
+/** The "G-…" tags of a property's web streams, first = the main one. */
+export async function listWebMeasurementIds(accessToken: string, propertyId: string): Promise<string[]> {
+  const streams = await listWebStreams(accessToken, propertyId);
+  return streams.map((stream) => stream.webStreamData?.measurementId ?? "").filter(Boolean);
 }
 
 export type Ga4Report = {

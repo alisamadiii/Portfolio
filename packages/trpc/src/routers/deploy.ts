@@ -23,6 +23,7 @@ import {
   reserveUploadProject,
   revertProjectToNone,
 } from "../lib/cms/upload-project";
+import { provisionInBackground } from "../lib/ga-provision";
 import { checkGithubRepoFramework } from "../lib/detect-framework";
 import { normalizeWebsiteUrl } from "../lib/website-url";
 import { createOctokitInstance } from "../lib/cms/octokit";
@@ -93,7 +94,7 @@ async function insertGithubProject(
     })
     .returning({ id: hubProject.id });
 
-  // No useSend workspace here (legacy projects may still have one).
+  provisionInBackground(row!.id);
   return row!.id;
 }
 
@@ -371,6 +372,7 @@ export const deployRouter = createTRPCRouter({
       if (!updated.length) {
         throw new TRPCError({ code: "CONFLICT", message: "This workspace already has a website." });
       }
+      if (websiteUrl) provisionInBackground(input.projectId, true);
       return { projectId: input.projectId };
     }),
 

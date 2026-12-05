@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/ds/ui/misc";
 import { useProjectId } from "@/hooks/use-repo";
 
 import { Delta } from "./delta";
-import { GA_SCOPE, REPORT_QUERY, ReportError, formatDuration, formatNumber, formatRate } from "./shared";
+import { REPORT_QUERY, ReportError, formatDuration, formatNumber, formatRate } from "./shared";
 import type { AnalyticsParams } from "./use-analytics-params";
 
 type Page = RouterOutputs["analytics"]["pages"]["pages"][number];
@@ -29,7 +29,7 @@ export function PagesTab({ params }: { params: AnalyticsParams }) {
   );
 
   if (report.isError) {
-    return <ReportError error={report.error} app="Google Analytics" scope={GA_SCOPE} onRetry={() => void report.refetch()} />;
+    return <ReportError error={report.error} app="Google Analytics" onRetry={() => void report.refetch()} />;
   }
 
   const pageColumns: Column<Page>[] = [

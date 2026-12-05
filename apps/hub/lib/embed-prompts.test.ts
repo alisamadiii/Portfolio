@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { leadsPrompt, reviewsPrompt } from "@/lib/embed-prompts";
+import { gaPrompt, gtagSnippet, leadsPrompt, reviewsPrompt } from "@/lib/embed-prompts";
 
 const args = { apiUrl: "https://api.example.test", projectId: "3f2a1b4c-0000-4000-8000-123456789abc" };
 
@@ -120,11 +120,42 @@ describe("reviewsPrompt", () => {
   });
 });
 
+describe("gtagSnippet", () => {
+  const snippet = gtagSnippet("G-ABC123XYZ");
+
+  it("is Google's standard tag with the id in both places", () => {
+    expect(snippet).toContain('<script async src="https://www.googletagmanager.com/gtag/js?id=G-ABC123XYZ"></script>');
+    expect(snippet).toContain("gtag('config', 'G-ABC123XYZ');");
+    expect(snippet).toContain("window.dataLayer = window.dataLayer || [];");
+  });
+});
+
+describe("gaPrompt", () => {
+  const prompt = gaPrompt({ measurementId: "G-ABC123XYZ" });
+
+  it("includes the snippet verbatim and the id in the instructions", () => {
+    expect(prompt).toContain(gtagSnippet("G-ABC123XYZ"));
+    expect(prompt).toContain("Keep the tag ID exactly G-ABC123XYZ.");
+  });
+
+  it("covers the shared-layout placement per framework and the double-tag case", () => {
+    expect(prompt).toContain("Astro:");
+    expect(prompt).toContain("Next.js App Router:");
+    expect(prompt).toContain("gtag('config', 'G-ABC123XYZ'); after the existing config line");
+  });
+
+  it("tells the AI what to report back and has no em dash", () => {
+    expect(prompt).toContain("When you are done, tell me:");
+    expect(prompt).not.toContain("—");
+  });
+});
+
 // The hub shows the prompt in a 6-line clamp; keep each one short enough to
 // paste comfortably into a chat box.
 describe("prompt length", () => {
   it("stays around 60 lines", () => {
     expect(leadsPrompt(args).split("\n").length).toBeLessThanOrEqual(65);
     expect(reviewsPrompt(args).split("\n").length).toBeLessThanOrEqual(65);
+    expect(gaPrompt({ measurementId: "G-ABC123XYZ" }).split("\n").length).toBeLessThanOrEqual(65);
   });
 });

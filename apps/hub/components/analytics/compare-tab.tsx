@@ -24,7 +24,6 @@ import { MarkerChart, type ChartRow } from "./marker-chart";
 import { MarkersCard, useChangeMarkers } from "./markers-card";
 import { CustomRange } from "./range-control";
 import {
-  GA_SCOPE,
   LINE_COLORS,
   MAX_LINES,
   REPORT_QUERY,
@@ -60,7 +59,7 @@ export function CompareTab({ params }: { params: AnalyticsParams }) {
   );
 
   if (list.isError) {
-    return <ReportError error={list.error} app="Google Analytics" scope={GA_SCOPE} onRetry={() => void list.refetch()} />;
+    return <ReportError error={list.error} app="Google Analytics" onRetry={() => void list.refetch()} />;
   }
   const events = list.data?.events ?? [];
   const event = params.event ?? defaultEvents(events)[0] ?? "";
@@ -116,7 +115,7 @@ function PeriodCompare({ params, event }: { params: AnalyticsParams; event: stri
   const markers = useChangeMarkers(data?.range, data?.timeZone);
 
   if (report.isError) {
-    return <ReportError error={report.error} app="Google Analytics" scope={GA_SCOPE} onRetry={() => void report.refetch()} />;
+    return <ReportError error={report.error} app="Google Analytics" onRetry={() => void report.refetch()} />;
   }
 
   const current = data?.current ?? [];
@@ -256,7 +255,7 @@ function BreakdownCompare({
 
   const failed = breakdown.isError ? breakdown : series.isError ? series : null;
   if (failed) {
-    return <ReportError error={failed.error} app="Google Analytics" scope={GA_SCOPE} onRetry={() => void failed.refetch()} />;
+    return <ReportError error={failed.error} app="Google Analytics" onRetry={() => void failed.refetch()} />;
   }
 
   const toggle = (key: string) =>

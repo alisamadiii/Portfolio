@@ -10,6 +10,7 @@ import { hubProject } from "@workspace/drizzle/schema";
 import { deleteImport, getImport } from "../content-pilot";
 import { deleteOrgRepo } from "../github-backup";
 import { isUniqueViolation } from "../db-errors";
+import { provisionInBackground } from "../ga-provision";
 import { signImportToken } from "./edit-token";
 import { ensureHosted } from "./hosted-project";
 import { uploadSlug } from "./upload-slug";
@@ -126,6 +127,7 @@ export async function createBusinessProject(
     githubConnectedUserId: userId,
     hidden: false,
   });
+  provisionInBackground(id);
   return { projectId: id };
 }
 
@@ -271,6 +273,7 @@ export async function finalizeUploadProject(
       syncedAt: new Date(),
     })
     .where(eq(hubProject.id, projectId));
+  provisionInBackground(projectId);
   if (opts.hostInBackground) {
     void ensureHosted(projectId).catch((error) =>
       console.error("[upload] background hosting failed", projectId, error)

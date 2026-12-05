@@ -8,11 +8,7 @@ import z from "zod";
 import { db } from "@workspace/drizzle/index";
 import { hubAnalyticsNote, hubProject } from "@workspace/drizzle/schema";
 
-import {
-  cmsFullAccessProcedure,
-  cmsProcedure,
-  createTRPCRouter,
-} from "../../init";
+import { cmsFullAccessProcedure, cmsProcedure, createTRPCRouter } from "../../init";
 import {
   addDays,
   dayInZone,
@@ -29,9 +25,9 @@ import {
 } from "../../lib/analytics-shared";
 import {
   batch,
-  getGoogleAccessToken,
   isoDate,
   listGa4Properties,
+  listWebMeasurementIds,
   num,
   RECONNECT,
   runGa4Report,
@@ -39,23 +35,30 @@ import {
   type RunReportResp,
 } from "../../lib/ga4";
 import { analyticsForAi, exportFileName } from "../../lib/analytics-export";
+import { isAdminUser } from "../../lib/authz-shared";
+import { ensureGaProperty } from "../../lib/ga-provision";
 import { backupRepoAccess } from "../../lib/github-backup";
 import { listBranchCommits, repoPath } from "../../lib/github-commits";
+import { agencyGaEmail, getAgencyGoogleToken, isAgencyGoogleConfigured } from "../../lib/google-agency";
+import { inspectSite } from "../../lib/inspect";
+import { gscSiteUrlFor } from "../../lib/search-console";
 import { listDeployments } from "../../lib/vercel";
 import { linkedProject } from "../vercel";
-import { searchPerformanceForExport } from "./search-console";
+import { connectSearchConsole, searchPerformanceForExport } from "./search-console";
 
 // ─── Router ──────────────────────────────────────────────────────
-// Project-level connection: whoever connects stores their user id + the chosen
-// GA4 property on hub_project, and every report call uses THAT user's stored
-// Google token — so any viewer of the tab sees data without linking their own
-// Google account.
+// Every project reports on a GA4 property the agency Google account can read:
+// the one lib/ga-provision created for it at creation time, or one an admin
+// linked (a client's own property shared with the agency). Every call runs on
+// the agency refresh token, so nobody links Google.
 
 async function resolveProject(projectId: string) {
   const [row] = await db
     .select({
       gaPropertyId: hubProject.gaPropertyId,
-      gaConnectedUserId: hubProject.gaConnectedUserId,
+      gaMeasurementId: hubProject.gaMeasurementId,
+      gscSiteUrl: hubProject.gscSiteUrl,
+      websiteUrl: hubProject.websiteUrl,
     })
     .from(hubProject)
     .where(eq(hubProject.id, projectId))
@@ -65,6 +68,15 @@ async function resolveProject(projectId: string) {
   }
   return row;
 }
+
+// Linking / switching a property is the agency's job: the picker lists every
+// property the agency account can see, which clients must never browse.
+const gaAdminProcedure = cmsProcedure.use(({ ctx, next }) => {
+  if (!isAdminUser(ctx.user)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Analytics is linked by the agency. Contact us to link a property." });
+  }
+  return next();
+});
 
 const ownerRepoWhere = (projectId: string) => eq(hubProject.id, projectId);
 
@@ -90,12 +102,14 @@ const gaRanges = (input: RangeInput) => {
 
 type GaAccess = { token: string; propertyId: string };
 
-/** Feature gate + the connected user's token + the project's property. */
+/** Feature gate + the agency token + the project's property. */
 async function gaAccess(ctx: { user: Parameters<typeof requireFeature>[0]; projectId: string }) {
   await requireFeature(ctx.user, ctx.projectId, "analytics");
   const project = await resolveProject(ctx.projectId);
-  if (!project.gaPropertyId || !project.gaConnectedUserId) throw RECONNECT();
-  const token = await getGoogleAccessToken(project.gaConnectedUserId);
+  if (!project.gaPropertyId) {
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: "No Analytics property is linked to this site yet." });
+  }
+  const token = await getAgencyGoogleToken();
   return { token, propertyId: project.gaPropertyId };
 }
 
@@ -416,63 +430,109 @@ async function loadMarkers(ctx: MarkerCtx, input: { from: string; to: string }) 
 }
 
 export const analyticsRouter = createTRPCRouter({
-  // Cheap gate for the Analytics tab — connected → dashboard, else setup card.
+  // Gate for the Analytics tab. A project with no property yet gets one here
+  // (the creation-time provisioning may have run before the credential was
+  // set, or failed); a failure shows as `error` instead of breaking the tab.
   status: cmsProcedure.query(async ({ ctx }) => {
-    const project = await resolveProject(ctx.projectId);
+    let project = await resolveProject(ctx.projectId);
+    let error: string | null = null;
+    const configured = isAgencyGoogleConfigured();
+    if (configured && !project.gaPropertyId) {
+      try {
+        await ensureGaProperty(ctx.projectId);
+        project = await resolveProject(ctx.projectId);
+      } catch (err) {
+        error = err instanceof Error ? err.message : "Couldn't create the Analytics property.";
+      }
+    }
     return {
-      connected: !!(project.gaPropertyId && project.gaConnectedUserId),
+      configured,
+      connected: !!project.gaPropertyId,
       propertyId: project.gaPropertyId,
+      measurementId: project.gaMeasurementId,
+      websiteUrl: project.websiteUrl,
+      isAdmin: isAdminUser(ctx.user),
+      agencyEmail: agencyGaEmail(),
+      error,
     };
   }),
 
-  // GA4 properties the CALLER's freshly-linked Google account can read —
-  // powers the property dropdown right after the consent flow.
-  properties: cmsFullAccessProcedure.query(async ({ ctx }) => {
+  // Admin retry of the automatic provisioning (server unconfigured at creation, Google hiccup).
+  provision: gaAdminProcedure.mutation(async ({ ctx }) => {
     await requireFeature(ctx.user, ctx.projectId, "analytics");
-    const token = await getGoogleAccessToken(ctx.user.id);
-    return listGa4Properties(token);
+    if (!isAgencyGoogleConfigured()) {
+      throw new TRPCError({ code: "PRECONDITION_FAILED", message: "The agency Google account isn't configured on this server." });
+    }
+    return ensureGaProperty(ctx.projectId);
   }),
 
-  // Bind a property to the project. The caller becomes the connected user
-  // whose token future reports run under.
-  connect: cmsFullAccessProcedure
+  // Every GA4 property the agency account can read: its own accounts plus
+  // properties clients shared with it. Powers the admin picker.
+  properties: gaAdminProcedure.query(async ({ ctx }) => {
+    await requireFeature(ctx.user, ctx.projectId, "analytics");
+    return listGa4Properties(await getAgencyGoogleToken());
+  }),
+
+  // Point the project at a property (a client's own, or back to the one the
+  // hub created). The tag follows the property's first web stream.
+  connect: gaAdminProcedure
     .input(z.object({ propertyId: z.string().regex(/^\d+$/) }))
     .mutation(async ({ ctx, input }) => {
       await requireFeature(ctx.user, ctx.projectId, "analytics");
-      // Verify the caller's token can actually see this property before saving.
-      const token = await getGoogleAccessToken(ctx.user.id);
+      const token = await getAgencyGoogleToken();
       const properties = await listGa4Properties(token);
       if (!properties.some((p) => p.propertyId === input.propertyId)) {
         throw new TRPCError({
           code: "FORBIDDEN",
-          message: "Your Google account has no access to that property.",
+          message: "The agency Google account has no access to that property.",
         });
       }
+      const [measurementId] = await listWebMeasurementIds(token, input.propertyId).catch(() => []);
       await db
         .update(hubProject)
-        .set({ gaPropertyId: input.propertyId, gaConnectedUserId: ctx.user.id })
+        .set({ gaPropertyId: input.propertyId, gaMeasurementId: measurementId ?? null })
         .where(ownerRepoWhere(ctx.projectId));
       return { ok: true };
     }),
 
-  disconnect: cmsFullAccessProcedure.mutation(async ({ ctx }) => {
-    await db
-      .update(hubProject)
-      .set({ gaPropertyId: null, gaConnectedUserId: null })
-      .where(ownerRepoWhere(ctx.projectId));
-    return { ok: true };
+  // The install snippet's tag + whether the live site already carries it.
+  // A tag found on the site also unlocks Search Console (verification runs
+  // through the GA tag), so the first detection connects it on the spot.
+  tag: cmsProcedure.query(async ({ ctx }) => {
+    await requireFeature(ctx.user, ctx.projectId, "analytics");
+    const project = await resolveProject(ctx.projectId);
+    if (!project.gaPropertyId) throw RECONNECT();
+
+    let measurementId = project.gaMeasurementId;
+    if (!measurementId) {
+      const [first] = await listWebMeasurementIds(await getAgencyGoogleToken(), project.gaPropertyId);
+      measurementId = first ?? null;
+      if (measurementId) {
+        await db.update(hubProject).set({ gaMeasurementId: measurementId }).where(ownerRepoWhere(ctx.projectId));
+      }
+    }
+
+    let detected: boolean | null = null;
+    if (measurementId && project.websiteUrl) {
+      const id = measurementId;
+      detected = await inspectSite(project.websiteUrl)
+        .then((result) => result.findings.some((finding) => finding.ids.includes(id)))
+        .catch(() => false);
+    }
+    let searchConsole: "connected" | "failed" | null = project.gscSiteUrl ? "connected" : null;
+    if (detected && !project.gscSiteUrl && gscSiteUrlFor(project.websiteUrl)) {
+      searchConsole = await connectSearchConsole(ctx.projectId)
+        .then(() => "connected" as const)
+        .catch(() => "failed" as const);
+    }
+    return { measurementId, websiteUrl: project.websiteUrl, detected, searchConsole };
   }),
 
   report: cmsProcedure
     .input(z.object({ range: z.enum(["7d", "28d", "90d"]).default("28d") }))
     .query(async ({ ctx, input }) => {
-      await requireFeature(ctx.user, ctx.projectId, "analytics");
-      const project = await resolveProject(ctx.projectId);
-      if (!project.gaPropertyId || !project.gaConnectedUserId) {
-        throw RECONNECT();
-      }
-      const token = await getGoogleAccessToken(project.gaConnectedUserId);
-      return runGa4Report(token, project.gaPropertyId, {
+      const { token, propertyId } = await gaAccess(ctx);
+      return runGa4Report(token, propertyId, {
         startDate: `${RANGES[input.range]}daysAgo`,
         endDate: "today",
       });

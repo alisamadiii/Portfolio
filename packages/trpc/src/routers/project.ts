@@ -27,6 +27,7 @@ import {
 import { isAgencyProject } from "@workspace/trpc/lib/cms/hosted-project";
 import { deleteVercelProject } from "@workspace/trpc/lib/vercel";
 import { normalizeWebsiteUrl } from "@workspace/trpc/lib/website-url";
+import { provisionInBackground } from "@workspace/trpc/lib/ga-provision";
 import { deleteProjectChildRows } from "@workspace/trpc/lib/cms/org-repos";
 import { deleteProjectLogos } from "@workspace/trpc/lib/logo";
 import { settleAndCancel } from "@workspace/trpc/lib/payment/settle-subscription";
@@ -136,6 +137,7 @@ export const projectRouter = createTRPCRouter({
           .update(hubProject)
           .set({ websiteUrl })
           .where(eq(hubProject.id, ctx.projectId));
+        if (websiteUrl) provisionInBackground(ctx.projectId, true);
         return { websiteUrl };
       } catch (error) {
         if (error instanceof TRPCError) throw error;

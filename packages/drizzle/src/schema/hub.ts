@@ -139,18 +139,17 @@ export const hubProject = pgTable(
     // (Team.externalId). Only the team id is stored: every call uses the
     // instance admin key + X-Team-Id, scoped to this team.
     usesendTeamId: integer("usesend_team_id"),
-    // Per-client Google Analytics. gaPropertyId is the numeric GA4 property id
-    // (e.g. "123456789") the project's Analytics tab reports on; gaConnectedUserId
-    // is the Better Auth user.id whose stored Google token (account table) we use
-    // to call the GA4 Data API — project-level, so any viewer sees the data. Both
-    // set via the Analytics tab.
+    // Google Analytics, always on the agency GA account (GOOGLE_ANALYTICS_*
+    // env): gaPropertyId is the numeric GA4 property id the project's
+    // Analytics tab reports on (auto-created at project creation, or one an
+    // admin linked), gaMeasurementId the "G-…" tag of its web stream (null
+    // until the project has a website URL to create the stream for).
     gaPropertyId: text("ga_property_id"),
-    gaConnectedUserId: text("ga_connected_user_id"),
-    // Per-client Google Search Console, same shape as the GA pair: the verified
-    // property ("sc-domain:acme.com" or "https://acme.com/") the Analytics
-    // Search tab reads, and the user.id whose Google token calls the API.
+    gaMeasurementId: text("ga_measurement_id"),
+    // Google Search Console, same agency account: the verified property
+    // ("https://acme.com/", or "sc-domain:acme.com" when an admin picked one)
+    // the Analytics Search tab reads.
     gscSiteUrl: text("gsc_site_url"),
-    gscConnectedUserId: text("gsc_connected_user_id"),
     // The client's live website URL, e.g. "https://acme.com" (Vercel for
     // agency-hosted projects, the client's own host otherwise). Shown across the
     // hub (thumbnail preview, PageSpeed, suggested sending domain), used as the

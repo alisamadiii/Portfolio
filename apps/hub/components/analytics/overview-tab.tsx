@@ -14,8 +14,8 @@ import { useProjectId } from "@/hooks/use-repo";
 import { Delta } from "./delta";
 import { MarkerChart } from "./marker-chart";
 import { MarkersCard, useChangeMarkers } from "./markers-card";
+import { TagCard, useTagQuery } from "./tag-card";
 import {
-  GA_SCOPE,
   REPORT_QUERY,
   RankedList,
   ReportError,
@@ -45,9 +45,12 @@ export function OverviewTab({ params }: { params: AnalyticsParams }) {
   );
   const data = report.data;
   const markers = useChangeMarkers(data?.range, data?.timeZone);
+  const tag = useTagQuery();
+  // Until the homepage carries the tag, installing it is the whole story: the card leads.
+  const tagFirst = tag.data?.detected !== true;
 
   if (report.isError) {
-    return <ReportError error={report.error} app="Google Analytics" scope={GA_SCOPE} onRetry={() => void report.refetch()} />;
+    return <ReportError error={report.error} app="Google Analytics" onRetry={() => void report.refetch()} />;
   }
 
   const kpis = data?.kpis;
@@ -60,6 +63,7 @@ export function OverviewTab({ params }: { params: AnalyticsParams }) {
 
   return (
     <div className={cn("flex flex-col gap-5", report.isPlaceholderData && "opacity-60")}>
+      {tagFirst && <TagCard tag={tag} />}
       <KpiGrid
         dim={!kpis}
         items={[
@@ -149,6 +153,7 @@ export function OverviewTab({ params }: { params: AnalyticsParams }) {
           }))}
         />
       </div>
+      {!tagFirst && <TagCard tag={tag} />}
     </div>
   );
 }
