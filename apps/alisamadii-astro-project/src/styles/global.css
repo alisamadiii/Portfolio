@@ -227,6 +227,7 @@
 @keyframes stepform-sfConf {0%{opacity:1;transform:translate(-50%,0) rotate(0) scale(.4)}30%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}100%{opacity:0;transform:translate(var(--x2),var(--y2)) rotate(var(--r2)) scale(.9)}}
 @keyframes stepform-sfLit {to{opacity:1}}
 @keyframes home-pulse {0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--color-coral) 55%, transparent)}100%{box-shadow:0 0 0 10px color-mix(in srgb, var(--color-coral) 0%, transparent)}}
+@keyframes home-drift {from{transform:translate3d(0,0,0)}to{transform:translate3d(-136px,-85px,0)}}
 @keyframes pricing-pop {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes contact-inR {from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes contact-inL {from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}

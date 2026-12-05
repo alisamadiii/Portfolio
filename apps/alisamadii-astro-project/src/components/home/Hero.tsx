@@ -223,17 +223,39 @@ function startStreaks(cv: HTMLCanvasElement, mouse: Mouse, pulses: { list: Pulse
   return () => { io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); };
 }
 
+/* ---------- Safari / iOS fallback ---------- */
+
+/** WebKit engines (Safari, every iOS browser) upscale the small canvas with plain bilinear filtering and
+ *  apply ctx.filter in device pixels, so the streaks come out blocky or smeared there. They get a
+ *  CSS-gradient version of the same diagonal bands instead (static stripes, slow drift). */
+const isWebKit = () => /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|OPR|SamsungBrowser/.test(navigator.userAgent);
+
+function CssStreaks() {
+  return (
+    <div class="absolute inset-0 overflow-hidden pointer-events-none opacity-30 [mask-image:linear-gradient(100deg,transparent_22%,var(--color-black)_60%)]" aria-hidden="true">
+      {/* bands rising to the right (122deg gradient = 58deg stripes), oversized so the drift never shows an edge */}
+      <div class="absolute -inset-40 motion-reduce:animate-none animate-[home-drift_36s_linear_infinite] [background-image:repeating-linear-gradient(122deg,transparent_0,transparent_8px,var(--color-art-red-400)_20px,var(--color-art-red-400)_52px,transparent_64px,transparent_88px,var(--color-art-orange-400)_100px,var(--color-art-orange-400)_132px,transparent_144px,transparent_160px),repeating-linear-gradient(122deg,transparent_0,transparent_62px,var(--color-art-amber-100)_62px,var(--color-art-amber-100)_64px,transparent_64px,transparent_80px)]"></div>
+      {/* bands fade out toward the bottom-left, like the canvas gradients */}
+      <div class="absolute inset-0 [background:linear-gradient(32deg,var(--color-paper)_18%,color-mix(in_srgb,var(--color-paper)_0%,transparent)_72%)]"></div>
+    </div>
+  );
+}
+
 /* ---------- component ---------- */
 
 export default function Hero() {
   const [ti, setTi] = useState(0);
   const [auto, setAuto] = useState(true);
+  const [webkit, setWebkit] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const mouse = useRef<Mouse>({ x: 0, y: 0, tx: 0, ty: 0, f: 0, tf: 0 });
   const pulses = useRef<{ list: Pulse[]; now: number }>({ list: [], now: 0 });
   const th = THEMES[ti];
 
-  useEffect(() => (canvas.current ? startStreaks(canvas.current, mouse.current, pulses.current) : undefined), []);
+  useEffect(() => {
+    if (isWebKit()) { setWebkit(true); return; }
+    return canvas.current ? startStreaks(canvas.current, mouse.current, pulses.current) : undefined;
+  }, []);
 
   useEffect(() => {
     if (!auto) return;
@@ -259,7 +281,7 @@ export default function Hero() {
 
   return (
     <section class="relative overflow-hidden pb-18" onPointerMove={onMove} onPointerLeave={onLeave} onPointerDown={onDown}>
-      <canvas ref={canvas} class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+      {webkit ? <CssStreaks /> : <canvas ref={canvas} class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>}
       <div class="absolute left-0 right-0 bottom-0 h-40 [background:linear-gradient(180deg,color-mix(in_srgb,var(--color-paper)_0%,transparent),var(--color-paper))] pointer-events-none" aria-hidden="true"></div>
 
       {/* hero body */}

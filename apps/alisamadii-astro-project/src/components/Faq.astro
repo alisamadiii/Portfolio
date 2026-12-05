@@ -17,7 +17,10 @@ const schema = ldJson(faqSchema(items));
       <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">{eyebrow}</span>
       <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">{title}</h2>
       <p class="m-0 text-[17px] leading-[1.55] text-body max-w-[360px]">Still unsure? A 20-minute call usually clears it up.</p>
-      <a class="inline-flex items-center min-h-12 px-5.5 rounded-full border border-ink/16 no-underline text-ink text-[15px] font-medium" href={site.tel}>Call {site.phone}</a>
+      <div class="flex gap-2.5 flex-wrap">
+        <a class="inline-flex items-center min-h-12 px-5.5 rounded-full border border-ink/16 no-underline text-ink text-[15px] font-medium" href={site.tel}>Call {site.phone}</a>
+        <a class="inline-flex items-center min-h-12 px-5.5 rounded-full border border-ink/16 no-underline text-ink text-[15px] font-medium" href={site.links.booking} target="_blank" rel="noopener">Book a call</a>
+      </div>
     </div>
     <div class="flex-[999_1_560px] flex flex-col">
       {items.map((f, i) => (
