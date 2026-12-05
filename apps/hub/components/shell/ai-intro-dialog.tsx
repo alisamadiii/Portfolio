@@ -119,10 +119,9 @@ export function AiIntroDialog() {
               live on your site shortly after.
             </Step>
             <Step n={4} title="Adding something new? Use the chat button">
-              An event, a blog post, a whole section — click the round chat
-              button in the bottom-right corner and describe it. You can paste
-              image links right in. Full redesigns are still your
-              developer&apos;s job.
+              An event, a blog post, a whole section, a new page: click the
+              round chat button in the bottom-right corner and describe it. You
+              can paste image links right in.
             </Step>
           </ol>
 

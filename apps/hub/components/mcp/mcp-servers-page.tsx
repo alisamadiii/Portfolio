@@ -336,10 +336,10 @@ export function McpServersPage() {
               here does.
             </li>
             <li>
-              <b className="text-ink font-medium">Full control.</b> Unlike the
-              hub chat, it can add new pages, redesign pages and change anything
-              on your site. It learns your site from its AGENTS.md and can run
-              your site&apos;s skills. It never touches secrets and config.
+              <b className="text-ink font-medium">Full control.</b> It can add
+              new pages, redesign pages and change anything on your site, just
+              like the hub chat. It learns your site from its AGENTS.md and can
+              run your site&apos;s skills. It never touches secrets and config.
             </li>
             <li>
               <b className="text-ink font-medium">You stay in control.</b>{" "}

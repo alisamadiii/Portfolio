@@ -92,6 +92,7 @@ summary any time.
 **It can:**
 
 - Change text, headings, buttons and labels anywhere.
+- Add a new page, or redesign one.
 - Add, remove or reorder sections and list items on a page.
 - Add new entries, like a team member, an FAQ, a project or an event.
 - Change colors, spacing and styling on what you point to.
@@ -100,15 +101,16 @@ summary any time.
 
 **It can't:**
 
-- Undo from memory. Use **Changes** to revert (see below).
-- Crop or reposition inside a photo. Crop it first, then upload it.
-- Redesign a whole page, or create and delete pages, unless your site has a
-  skill for it (see below).
-- Wire up payments, logins or new form behavior. It can add a link to a
-  checkout or booking page you give it.
+- See your photos. It cannot crop or reposition inside an image. Crop it
+  first, then upload it.
+- Wire up payments, logins or anything that needs a server or an account. It
+  can add a link to a checkout or booking page you give it.
 - Change site settings or billing.
 
-For bigger projects like a redesign or a new feature, [contact us](/contact).
+Want something undone? Ask it to put the page or section back and it reverts
+those files to the live version. **Changes** (see below) does the same by hand.
+
+For a new feature that needs a developer, [contact us](/contact).
 
 ## Adding images
 
@@ -128,8 +130,8 @@ Some sites come with **skills**, ready-made tasks we set up for your site,
 like "add a page", "update business info", "manage FAQs" or "add an event".
 Type **/** in the message box to see them, or click a skill chip above the
 box. If you pick a skill without details, the AI asks one short question
-first, then does the work. Skills can do things normal chat can't, like
-creating a new page wired into your menu and sitemap.
+first, then does the work. A skill is the fastest way to do something the
+same way every time, like adding a page wired into your menu and sitemap.
 
 Want a skill for something you do often? Ask us.
 

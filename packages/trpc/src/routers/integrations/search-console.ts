@@ -30,9 +30,11 @@ import {
   listSitemaps,
   listSites,
   query,
+  getVerificationTokens,
   submitSitemap,
-  verifySiteViaAnalytics,
+  verifySite,
   type GscRow,
+  type VerificationMethod,
 } from "../../lib/search-console";
 
 // ─── Search Console (Analytics › Search tab) ─────────────────────
@@ -83,12 +85,8 @@ const gscAdminProcedure = cmsProcedure.use(({ ctx, next }) => {
   return next();
 });
 
-/**
- * Verify the site through the GA tag on its homepage (the agency account
- * edits that property) and add it to the agency Search Console. Throws
- * Google's reason when the tag isn't live yet. Shared with analytics.tag.
- */
-export async function connectSearchConsole(projectId: string): Promise<{ siteUrl: string }> {
+/** The site's verification prerequisites: agency credential + a usable site URL. */
+async function verifiableSite(projectId: string) {
   if (!isAgencyGoogleConfigured()) {
     throw new TRPCError({ code: "PRECONDITION_FAILED", message: "The agency Google account isn't configured on this server." });
   }
@@ -97,14 +95,34 @@ export async function connectSearchConsole(projectId: string): Promise<{ siteUrl
   if (!siteUrl) {
     throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Add this site's website address in Settings first." });
   }
-  if (!project.gaMeasurementId) {
-    throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Install the Analytics tag on the site first." });
-  }
+  return { project, siteUrl };
+}
+
+/**
+ * Verify the site with whatever Google can see (the GA tag when the project
+ * has one, then the meta tag, then the HTML file) and add it to the agency
+ * Search Console. Throws the last of Google's reasons when nothing matched.
+ * Shared with analytics.tag, which calls it the first time the tag is found.
+ */
+export async function connectSearchConsole(projectId: string): Promise<{ siteUrl: string; method: VerificationMethod }> {
+  const { project, siteUrl } = await verifiableSite(projectId);
   const token = await getAgencyGoogleToken();
-  await verifySiteViaAnalytics(token, siteUrl);
+  const methods: VerificationMethod[] = [...(project.gaMeasurementId ? (["ANALYTICS"] as const) : []), "META", "FILE"];
+  let lastError: unknown = null;
+  let method: VerificationMethod | null = null;
+  for (const candidate of methods) {
+    try {
+      await verifySite(token, siteUrl, candidate);
+      method = candidate;
+      break;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  if (!method) throw lastError;
   await addSite(token, siteUrl);
   await db.update(hubProject).set({ gscSiteUrl: siteUrl }).where(eq(hubProject.id, projectId));
-  return { siteUrl };
+  return { siteUrl, method };
 }
 
 const isoDay = z.string().refine(isIsoDay, "Dates must look like 2026-01-31.");
@@ -200,17 +218,26 @@ export const searchConsoleRouter = createTRPCRouter({
       canManage: canManage(ctx),
       connected: !!project.gscSiteUrl,
       siteUrl: project.gscSiteUrl,
-      /** One-click connect is possible: site URL set and a GA tag to verify through. */
-      canAutoConnect: configured && !!gscSiteUrlFor(project.websiteUrl) && !!project.gaMeasurementId,
+      /** One-click connect is possible: the site has a URL Google can verify. */
+      canAutoConnect: configured && !!gscSiteUrlFor(project.websiteUrl),
       hasTag: !!project.gaMeasurementId,
       websiteUrl: project.websiteUrl,
     };
   }),
 
-  // One click: verify through the GA tag + add under the agency account.
+  // One click: verify (GA tag, meta tag or file) + add under the agency account.
   autoConnect: gscManageProcedure.mutation(async ({ ctx }) => {
     await requireFeature(ctx.user, ctx.projectId, "analytics");
     return connectSearchConsole(ctx.projectId);
+  }),
+
+  // The meta tag and HTML file Google accepts for this site, for installing
+  // verification by hand when the Analytics tag isn't enough.
+  verificationTokens: gscManageProcedure.query(async ({ ctx }) => {
+    await requireFeature(ctx.user, ctx.projectId, "analytics");
+    const { siteUrl } = await verifiableSite(ctx.projectId);
+    const tokens = await getVerificationTokens(await getAgencyGoogleToken(), siteUrl);
+    return { siteUrl, ...tokens };
   }),
 
   // The agency account's verified properties, for the admin picker.

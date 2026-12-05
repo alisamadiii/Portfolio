@@ -18,8 +18,9 @@ import { DocsLink } from "@/components/ds/ui/docs-link";
 /**
  * "Learn about AI" button in the chat header. Opens a plain-language guide to
  * what the editing AI can and cannot do, so clients know how to phrase
- * requests and why some things (reverting, repositioning an image) are manual.
- * Every limit here is a real guard in content-pilot, not a disclaimer.
+ * requests. The chat has the same control as the MCP connector (2026-12-05);
+ * the only real limits left are the content-pilot denylist (secrets, config)
+ * and that the AI cannot see images.
  */
 export function AiInfoDialog() {
   const [open, setOpen] = useState(false);
@@ -56,6 +57,7 @@ export function AiInfoDialog() {
               </h3>
               <ul className="space-y-1.5 text-muted-foreground">
                 <li>Change text, headings, buttons and labels anywhere.</li>
+                <li>Add new pages, redesign a page, or restyle the whole site.</li>
                 <li>Add, remove or reorder sections and list items.</li>
                 <li>Add new entries: a team member, a writing, a resource.</li>
                 <li>Swap colors, spacing and styling on what you point to.</li>
@@ -74,50 +76,34 @@ export function AiInfoDialog() {
               <ul className="space-y-1.5 text-muted-foreground">
                 <li>
                   <span className="font-medium text-foreground">
-                    Revert to earlier content.
+                    See your photos.
                   </span>{" "}
-                  The AI does not remember your old text, so it will not undo a
-                  change from memory. Use the Changes button in the header, then
-                  revert each file you want back.
-                </li>
-                <li>
-                  <span className="font-medium text-foreground">
-                    Reposition inside an image.
-                  </span>{" "}
-                  It cannot see the photo, so it cannot nudge a face into frame
-                  or crop it. Upload an already-cropped image instead.
-                </li>
-                <li>
-                  <span className="font-medium text-foreground">
-                    Act on a vague wish.
-                  </span>{" "}
-                  "Make it pop" is not enough. Say what to change and where.
-                </li>
-                <li>
-                  <span className="font-medium text-foreground">
-                    Add new pages or redesign a page.
-                  </span>{" "}
-                  It edits what is already on your site. Use Claude, ChatGPT or
-                  Gemini for that (below).
+                  It cannot look at an image, so it cannot crop one or nudge a
+                  face into frame. Upload an already-cropped image instead.
                 </li>
                 <li>
                   <span className="font-medium text-foreground">
                     Change site settings or billing.
                   </span>{" "}
-                  It edits page content only, never your configuration.
+                  It edits your website, never your hub account, secrets or
+                  server configuration.
                 </li>
               </ul>
+              <p className="text-muted-foreground">
+                Changed your mind? Ask it to put something back and it reverts
+                those files to the live version, or use the Changes button in
+                the header.
+              </p>
             </section>
 
             <section className="space-y-2">
               <h3 className="font-semibold">
-                Need more? Use Claude, ChatGPT or Gemini (recommended)
+                Prefer Claude, ChatGPT or Gemini? (recommended)
               </h3>
               <p className="text-muted-foreground">
-                Connect Claude, ChatGPT or Gemini through our MCP server and
-                you get full control of your website: new pages, redesigns and
-                anything else, with the same live preview and nothing live until
-                you publish.{" "}
+                Connect the AI you already use through our MCP server. Same
+                website, same live preview, same control, with a stronger model
+                doing the work. Nothing goes live until you publish.{" "}
                 <Link
                   href="/mcp-servers"
                   className="text-coral-text font-medium hover:underline"

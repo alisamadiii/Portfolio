@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
-import { Search, Send } from "lucide-react";
+import { Download, Search, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import type { RouterOutputs } from "@workspace/trpc/routers/_app";
@@ -13,6 +13,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { cn } from "@workspace/ui/lib/utils";
 
+import { CopyBlock } from "@/components/agency/install-snippet";
 import { Badge } from "@/components/ds/ui/badge";
 import { Button, buttonClass } from "@/components/ds/ui/button";
 import { Card, CardHeader } from "@/components/ds/ui/card";
@@ -46,6 +47,16 @@ const METRICS = [
   { id: "position", label: "Position" },
 ] as const;
 type Metric = (typeof METRICS)[number]["id"];
+
+/** Hand the browser a small text file to save, e.g. Google's verification file. */
+const downloadFile = (name: string, content: string) => {
+  const url = URL.createObjectURL(new Blob([content], { type: "text/html" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+};
 
 const formatPosition = (position: number | null) => (position === null ? "—" : position.toFixed(1));
 
@@ -94,38 +105,97 @@ function AutoConnectCard({ status, params }: { status: SearchStatus; params: Ana
     ? "Search Console isn't set up on this server yet."
     : !status.websiteUrl
       ? "Add this site's website address in Settings first."
-      : !status.hasTag
-        ? "Install the Analytics tag first: Google verifies the site through it."
-        : null;
+      : null;
+  // Google's meta tag + HTML file for this site: stable per site, so fetched up front.
+  const tokens = useQuery(
+    trpc.searchConsole.verificationTokens.queryOptions(
+      { projectId },
+      { enabled: !!projectId && !blocker, retry: false, staleTime: 60 * 60_000 }
+    )
+  );
 
   return (
     <Card className="flex gap-4 border-coral p-6 shadow-[0_0_0_3px_var(--color-coral-soft)]">
       <IconTile size={48}>
         <Search className="size-5" strokeWidth={1.8} />
       </IconTile>
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
         <div className="flex flex-col gap-1">
           <h2 className="text-base font-semibold">See how people find you on Google</h2>
           <p className="max-w-[560px] text-sm leading-relaxed text-dim">
             What people search before they land on your site, how often you show up and where you
-            rank. Once the Analytics tag is live on your homepage, Google verifies the site through it
-            and search data starts here.
+            rank. Google first checks that the site is yours: through the Analytics tag on your
+            homepage, or through one of the two markers below.
           </p>
         </div>
         {blocker ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-[13px] text-dim">{blocker}</p>
-            {status.configured && status.websiteUrl && !status.hasTag && (
-              <Button size="sm" onClick={() => void params.setParams({ tab: "overview" })}>
-                Open the tag
-              </Button>
-            )}
-          </div>
+          <p className="text-[13px] text-dim">{blocker}</p>
         ) : (
           <Button variant="primary" disabled={connect.isPending} onClick={() => connect.mutate({ projectId })}>
             {connect.isPending && <Spinner className="size-3.5" />}
             Connect Search Console
           </Button>
+        )}
+        {!blocker && (
+          <div className="flex w-full flex-col gap-4 border-t border-divider pt-4 text-sm">
+            <p className="text-dim">
+              <span className="font-medium text-ink">If Google can&apos;t verify the site, add one of these and connect again.</span>{" "}
+              Any one is enough; keep it on the site afterwards or the verification lapses.
+            </p>
+            <div className="flex flex-col gap-2">
+              <p className="text-dim">
+                <span className="font-medium text-ink">1. The Analytics tag</span> on every page.{" "}
+                {status.hasTag ? (
+                  <button
+                    type="button"
+                    className="font-medium text-coral-text"
+                    onClick={() => void params.setParams({ tab: "overview" })}
+                  >
+                    Open the tag
+                  </button>
+                ) : (
+                  "This site has no tag yet."
+                )}
+              </p>
+            </div>
+            {tokens.isLoading ? (
+              <Skeleton className="h-16 w-full rounded-inner" />
+            ) : tokens.isError ? (
+              <p className="text-[13px] text-dim">
+                {handleCmsError(tokens.error, "Couldn't fetch Google's verification markers.")}
+              </p>
+            ) : tokens.data ? (
+              <>
+                <div className="flex flex-col gap-2">
+                  <p className="text-dim">
+                    <span className="font-medium text-ink">2. A meta tag</span> inside &lt;head&gt; on the homepage.
+                  </p>
+                  <CopyBlock code={tokens.data.metaTag} />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <p className="text-dim">
+                    <span className="font-medium text-ink">3. An HTML file</span> at the site root: create{" "}
+                    <code className="text-ink">{tokens.data.fileName}</code> in the public folder so it opens at{" "}
+                    <code className="text-ink">
+                      {tokens.data.siteUrl}
+                      {tokens.data.fileName}
+                    </code>
+                    , with exactly this content.
+                  </p>
+                  <CopyBlock code={tokens.data.fileContent} lang="text" />
+                  <Button
+                    size="sm"
+                    variant="dark"
+                    className="self-start"
+                    icon={<Download className="size-3.5" />}
+                    onClick={() => downloadFile(tokens.data.fileName, tokens.data.fileContent)}
+                  >
+                    Download {tokens.data.fileName}
+                  </Button>
+                </div>
+              </>
+            ) : null}
+          </div>
         )}
       </div>
     </Card>

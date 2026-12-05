@@ -73,21 +73,25 @@ export const gscSiteUrlFor = (websiteUrl: string | null | undefined): string | n
   }
 };
 
-/**
- * Prove the agency account owns the site through the GA tag already on its
- * homepage (Site Verification method ANALYTICS: the token's account must be
- * able to edit the GA property that tag belongs to). Google answers 400 with
- * a readable reason when the tag isn't there yet; that message goes through.
- */
-export async function verifySiteViaAnalytics(accessToken: string, siteUrl: string): Promise<void> {
-  const res = await fetch("https://www.googleapis.com/siteVerification/v1/webResource?verificationMethod=ANALYTICS", {
+// ─── Site Verification API ───────────────────────────────────────
+// Proves the agency account owns a site before sites.add. Three methods:
+// ANALYTICS (the GA tag already on the homepage, for a property the account
+// edits), META (a <meta> tag in <head>) and FILE (an HTML file at the root).
+// Tokens are stable per site + method, so the UI can show them any time.
+
+export type VerificationMethod = "ANALYTICS" | "META" | "FILE";
+
+const SITE_VERIFICATION = "https://www.googleapis.com/siteVerification/v1";
+
+async function siteVerification<T>(path: string, accessToken: string, body: unknown, siteUrl: string): Promise<T> {
+  const res = await fetch(`${SITE_VERIFICATION}${path}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ site: { type: "SITE", identifier: siteUrl } }),
+    body: JSON.stringify(body),
   });
   if (res.status === 401) throw GSC_RECONNECT();
+  const text = await res.text().catch(() => "");
   if (!res.ok) {
-    const text = await res.text().catch(() => "");
     let detail = text.slice(0, 300);
     try {
       detail = (JSON.parse(text) as { error?: { message?: string } }).error?.message ?? detail;
@@ -99,6 +103,39 @@ export async function verifySiteViaAnalytics(accessToken: string, siteUrl: strin
       message: `Google couldn't verify ${siteUrl}: ${detail}`,
     });
   }
+  return (text ? JSON.parse(text) : {}) as T;
+}
+
+/** Ask Google to check the site with one method. 400 = the token isn't on the site yet (message goes through). */
+export async function verifySite(accessToken: string, siteUrl: string, method: VerificationMethod): Promise<void> {
+  await siteVerification(
+    `/webResource?verificationMethod=${method}`,
+    accessToken,
+    { site: { type: "SITE", identifier: siteUrl } },
+    siteUrl
+  );
+}
+
+export type VerificationTokens = {
+  /** Full tag to paste in <head>: <meta name="google-site-verification" content="…" /> */
+  metaTag: string;
+  /** e.g. "google1234abcd.html", served at the site root. */
+  fileName: string;
+  /** The file's exact body: "google-site-verification: google1234abcd.html" */
+  fileContent: string;
+};
+
+/** The meta tag and the HTML file Google accepts for this site, for people who install it by hand. */
+export async function getVerificationTokens(accessToken: string, siteUrl: string): Promise<VerificationTokens> {
+  const ask = (method: "META" | "FILE") =>
+    siteVerification<{ token?: string }>(
+      "/token",
+      accessToken,
+      { site: { type: "SITE", identifier: siteUrl }, verificationMethod: method },
+      siteUrl
+    ).then((r) => r.token ?? "");
+  const [metaTag, fileName] = await Promise.all([ask("META"), ask("FILE")]);
+  return { metaTag, fileName, fileContent: `google-site-verification: ${fileName}` };
 }
 
 /** Add a (verified) site to the token's Search Console. Idempotent. */
