@@ -6,7 +6,7 @@ import { DocumentTitle } from "@/components/document-title";
 export default function BillingPage() {
   return (
     <>
-      <DocumentTitle title="Billing" />
+      <DocumentTitle title="Website plan" />
       <AgencyBillingPage />
     </>
   );

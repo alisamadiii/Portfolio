@@ -33,12 +33,12 @@ export function PlanRequired({ item }: { item: NavItem }) {
           </h1>
           {item.description && <p className="text-sm leading-relaxed text-pretty text-dim">{item.description}</p>}
           <p className="text-sm leading-relaxed text-pretty text-dim">
-            Every tool in the sidebar comes with your site&apos;s monthly plan. Start one on the Billing page and this
+            Every tool in the sidebar comes with your site&apos;s monthly plan. Start one on the Plan page and this
             page opens right away.
           </p>
         </div>
         <ButtonLink variant="primary" href="/billing" trailingIcon={<ArrowRight className="size-4" />}>
-          Go to billing
+          View plan
         </ButtonLink>
       </Card>
     </div>

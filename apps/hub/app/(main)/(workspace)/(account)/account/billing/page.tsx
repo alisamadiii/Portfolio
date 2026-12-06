@@ -34,14 +34,14 @@ const BillingTabs = () => {
       <DocumentTitle title="Billing" />
       <PageHeader
         title="Billing"
-        description="Your plans, invoices and one-time purchases."
+        description="Your subscriptions, invoices and one-time purchases."
         actions={
           <SegmentedTabs
             label="Billing section"
             value={tab}
             onChange={setTab}
             items={[
-              { id: "plan", label: "Plan" },
+              { id: "plan", label: "Subscriptions" },
               { id: "purchases", label: "Purchases" },
             ]}
           />

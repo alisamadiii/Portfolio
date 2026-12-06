@@ -445,3 +445,19 @@ describe("sidebar group rows", () => {
     }
   });
 });
+
+describe("hidden sidebar rows (2026-12-06)", () => {
+  const full = projectNav({ members: true, projectSettings: true, sourceCode: true });
+  it("Local Rank, Ads, Review replies and Database keep their page but get no row", () => {
+    const hidden = full.flatMap((g) => g.items).filter((i) => i.hidden).map((i) => i.id).sort();
+    expect(hidden).toEqual(["google-ads", "neon", "reviews-ai", "seo"]);
+  });
+  it("hidden pages stay plan-gated", () => {
+    for (const path of ["/local-rank", "/google-ads", "/reviews-ai", "/neon"]) expect(paidNavFor(path), path).toBeDefined();
+  });
+  it("Grow and Tools still have visible rows", () => {
+    const visible = (id: string) => full.find((g) => g.id === id)!.items.filter((i) => !i.hidden).map((i) => i.id);
+    expect(visible("grow")).toEqual(["leads", "analytics", "google-reviews"]);
+    expect(visible("tools")).toEqual(["hosting", "resend", "mcp-servers", "source-code"]);
+  });
+});

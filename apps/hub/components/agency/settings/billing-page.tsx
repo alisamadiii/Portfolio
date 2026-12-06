@@ -19,7 +19,7 @@ import { PageHeader } from "@/components/ds/layout/page-header";
 import { PanelError } from "@/components/settings/panel-error";
 
 /**
- * Billing: this site's plan and invoices (reusing the picker / manage
+ * Plan: this site's plan (reusing the picker / manage
  * blocks), with the delete-site zone at the bottom since deleting settles the
  * subscription first.
  */
@@ -54,8 +54,8 @@ export function AgencyBillingPage() {
   return (
     <>
       <PageHeader
-        title="Billing"
-        description="Your plan and invoices for this site."
+        title="Website plan"
+        description="What this website is on and what it includes. Invoices live on account Billing."
         docs="client-hub/settings#billing-your-site"
       />
       <div className="max-w-screen-md">

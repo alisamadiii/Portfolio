@@ -182,6 +182,8 @@ export type NavItem = {
   adminOnly?: boolean;
   /** Day the page shipped (YYYY-MM-DD). The sidebar shows "New" for NEW_NAV_DAYS. */
   addedAt?: string;
+  /** Page stays routable and plan-gated, but gets no sidebar row (Ali, 2026-12-06). */
+  hidden?: boolean;
 };
 
 /** How long a page keeps its "New" badge. */
@@ -279,7 +281,8 @@ export const SPEED_NAV: NavItem = {
   paid: true,
   description: "Real performance scores for your website, with clear fixes so visitors never wait.",
 };
-export const BILLING_NAV: NavItem = { id: "billing", label: "Billing", icon: CreditCard, path: "billing" };
+/** This website's plan + upgrade. Invoices and purchases live on account Billing (renamed 2026-12-06). */
+export const BILLING_NAV: NavItem = { id: "billing", label: "Plan", icon: CreditCard, path: "billing" };
 
 /** Download the site's code. Owner and admins, once Website Setup is paid (admins always). */
 export const SOURCE_CODE_NAV: NavItem = {
@@ -339,10 +342,10 @@ export const projectNav = ({
         items: [
           appNav("leads"),
           appNav("analytics"),
-          LOCAL_RANK_NAV,
-          appNav("google-ads"),
+          { ...LOCAL_RANK_NAV, hidden: true },
+          appNav("google-ads", { hidden: true }),
           appNav("google-reviews"),
-          appNav("reviews-ai"),
+          appNav("reviews-ai", { hidden: true }),
         ],
       },
       { id: "sell", label: "Sell", icon: ShoppingBag, items: [ORDERS_NAV, appNav("shopify"), appNav("wix")] },
@@ -353,7 +356,7 @@ export const projectNav = ({
         items: [
           HOSTING_NAV,
           appNav("resend"),
-          appNav("neon"),
+          appNav("neon", { hidden: true }),
           MCP_SERVERS_NAV,
           ...(sourceCode ? [SOURCE_CODE_NAV] : []),
         ],

@@ -63,11 +63,13 @@ export function WorkspaceSidebar({
         sourceCode: showSourceCode,
       })
     : [];
+  // Hidden rows keep their page and plan gate; they just don't render here.
+  const visible = (g: NavGroup) => g.items.filter((i) => !i.hidden);
   const core = groups.find((g) => !g.label);
-  const labelled = groups.filter((g) => g.label);
+  const labelled = groups.filter((g) => g.label && visible(g).length > 0);
   // The labelled group holding the current page, if any.
   const activeGroup = labelled.find((g) =>
-    g.items.some((i) => isActive(url(i.path), i.path === ""))
+    visible(g).some((i) => isActive(url(i.path), i.path === ""))
   )?.id;
 
   // Which panel shows: null = root, else a group's pages. Follows the page
@@ -82,7 +84,7 @@ export function WorkspaceSidebar({
   const open = panel ? labelled.find((g) => g.id === panel) : undefined;
 
   const sumCounts = (g: NavGroup) =>
-    g.items.reduce((n, i) => n + (counts?.[i.id] ?? 0), 0);
+    visible(g).reduce((n, i) => n + (counts?.[i.id] ?? 0), 0);
 
   return (
     <Sidebar label="Workspace">
@@ -93,7 +95,7 @@ export function WorkspaceSidebar({
               label={open.label ?? ""}
               onBack={() => setPanel(null)}
             />
-            {open.items.map((i) => (
+            {visible(open).map((i) => (
               <SidebarLink
                 key={i.id}
                 item={i}
@@ -107,7 +109,7 @@ export function WorkspaceSidebar({
           <>
             {hasProject && (
               <>
-                {core?.items.map((i) => (
+                {core && visible(core).map((i) => (
                   <SidebarLink
                     key={i.id}
                     item={i}
@@ -124,7 +126,7 @@ export function WorkspaceSidebar({
                     active={group.id === activeGroup}
                     count={sumCounts(group)}
                     newCount={
-                      group.items.filter((i) => isNewNav(i.addedAt)).length
+                      visible(group).filter((i) => isNewNav(i.addedAt)).length
                     }
                     onOpen={() => setPanel(group.id)}
                   />

@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import Link from "next/link";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
 
 import { Button } from "@workspace/ui/components/button";
-import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Spinner } from "@workspace/ui/components/spinner";
-import { DataTable } from "@workspace/ui/custom/data-table";
 import { RequestDialog } from "@workspace/ui/custom/request-dialog";
 
 import { useTRPC } from "@workspace/trpc/client";
@@ -21,18 +20,8 @@ import {
   AdminOfferCard,
   PlanOfferPanel,
 } from "@/components/billing/plan-offer-panel";
-import {
-  formatCurrency,
-  SectionHeading,
-  StatusPill,
-} from "@/components/billing/shared";
-import {
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  FileDown,
-  Globe,
-} from "@/components/icon";
+import { StatusPill } from "@/components/billing/shared";
+import { Globe } from "@/components/icon";
 import { PanelError } from "@/components/settings/panel-error";
 
 type ProjectSubscription = NonNullable<
@@ -79,9 +68,9 @@ export const ProjectBillingPanel = () => {
   return (
     <div className="mx-auto w-full max-w-screen-md p-6">
       <div className="mb-6">
-        <h2 className="text-[22px] font-extrabold tracking-tight">Billing</h2>
+        <h2 className="text-[22px] font-extrabold tracking-tight">Website plan</h2>
         <p className="text-muted-foreground mt-1 text-[14px]">
-          Subscription and invoices for this project.
+          What this website is on and what it includes.
         </p>
       </div>
 
@@ -124,9 +113,6 @@ export const ProjectPlans = ({ projectId }: { projectId: string }) => (
 
 // ─── Manage view (paid subscription) ────────────────────────────
 
-type ProjectInvoice =
-  RouterOutputs["cms"]["subscription"]["getInvoices"][number];
-
 export const ProjectManage = ({
   projectId,
   subscription,
@@ -138,20 +124,6 @@ export const ProjectManage = ({
 }) => {
   const trpc = useTRPC();
   const { entitlement } = useEntitlement(projectId);
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
-
-  const {
-    data: invoices,
-    isFetching: invoicesLoading,
-    error: invoicesError,
-    refetch: refetchInvoices,
-  } = useQuery(
-    trpc.cms.subscription.getInvoices.queryOptions(
-      { projectId },
-      { enabled: canManage }
-    )
-  );
-
   const portalMutation = useMutation(
     trpc.cms.subscription.createPortalSession.mutationOptions()
   );
@@ -166,14 +138,6 @@ export const ProjectManage = ({
         onError: (error) => toast.error(error.message),
       }
     );
-
-  const toggle = (rowId: string) =>
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(rowId)) next.delete(rowId);
-      else next.add(rowId);
-      return next;
-    });
 
   // Only the scheduled state — fully canceled subs never reach this panel
   // (the billing branch sends them back to the plan picker).
@@ -233,135 +197,13 @@ export const ProjectManage = ({
       </div>
 
       {canManage && (
-        <section className="space-y-4 pt-2">
-          <SectionHeading>Invoices</SectionHeading>
-          {invoicesError ? (
-            <PanelError
-              title="Failed to load invoices"
-              message={invoicesError.message}
-              onRetry={() => void refetchInvoices()}
-              retrying={invoicesLoading}
-            />
-          ) : invoicesLoading ? (
-            <Skeleton className="h-24 w-full rounded-lg" />
-          ) : (invoices?.length ?? 0) === 0 ? (
-            <div className="rounded-lg border border-dashed px-6 py-10 text-center">
-              <h3 className="text-[19px] font-extrabold tracking-tight">
-                No invoices yet
-              </h3>
-              <p className="text-muted-foreground mx-auto mt-2 max-w-[380px] text-[14.5px]">
-                Your first invoice appears here after your first billing cycle.
-              </p>
-            </div>
-          ) : (
-            <DataTable
-              className="table-card"
-              columns={[
-                {
-                  id: "number",
-                  header: "Invoice",
-                  cell: ({ row }) => (
-                    <span className="font-mono text-sm">
-                      {row.original.number || "—"}
-                    </span>
-                  ),
-                },
-                {
-                  id: "amount",
-                  header: "Amount",
-                  cell: ({ row }) => (
-                    <span className="text-sm font-bold">
-                      {formatCurrency(
-                        row.original.amountPaid,
-                        row.original.currency
-                      )}
-                    </span>
-                  ),
-                },
-                {
-                  id: "status",
-                  header: "Status",
-                  cell: ({ row }) => (
-                    <StatusPill status={row.original.status ?? "draft"} />
-                  ),
-                },
-                {
-                  id: "date",
-                  header: "Date",
-                  cell: ({ row }) => (
-                    <span className="text-muted-foreground text-sm">
-                      {format(
-                        new Date(row.original.created * 1000),
-                        "MMM d, yyyy"
-                      )}
-                    </span>
-                  ),
-                },
-                {
-                  id: "actions",
-                  header: "",
-                  cell: ({ row }) => {
-                    const { hostedInvoiceUrl, invoicePdf } = row.original;
-                    const isExpanded = expanded.has(row.id);
-                    return (
-                      <div className="flex justify-end gap-1">
-                        {hostedInvoiceUrl && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            render={
-                              <a
-                                href={hostedInvoiceUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              />
-                            }
-                          >
-                            <ExternalLink className="size-4" />
-                          </Button>
-                        )}
-                        {invoicePdf && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            render={
-                              <a
-                                href={invoicePdf}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              />
-                            }
-                          >
-                            <FileDown className="size-4" />
-                          </Button>
-                        )}
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggle(row.id);
-                          }}
-                        >
-                          {isExpanded ? (
-                            <ChevronDown className="size-4" />
-                          ) : (
-                            <ChevronRight className="size-4" />
-                          )}
-                        </Button>
-                      </div>
-                    );
-                  },
-                },
-              ]}
-              data={invoices ?? []}
-              expandedRows={expanded}
-              renderExpandedRow={(row) => (
-                <InvoiceDetailsPanel invoice={row.original} />
-              )}
-            />
-          )}
-        </section>
+        <p className="text-muted-foreground text-[13.5px]">
+          Invoices and receipts for every site are on{" "}
+          <Link href="/account/billing" className="text-primary font-medium hover:underline">
+            account Billing
+          </Link>
+          .
+        </p>
       )}
     </div>
   );
@@ -373,39 +215,5 @@ const Stat = ({ label, value }: { label: string; value: string }) => (
       {label}
     </p>
     <p className="mt-1 text-[15px] font-bold">{value}</p>
-  </div>
-);
-
-const InvoiceDetailsPanel = ({ invoice }: { invoice: ProjectInvoice }) => (
-  <div className="bg-muted/40 space-y-3 px-5.5 py-4.5">
-    <p className="text-muted-foreground text-xs font-semibold uppercase">
-      Line Items
-    </p>
-    {invoice.lineItems.length === 0 ? (
-      <p className="text-muted-foreground text-sm">No line items</p>
-    ) : (
-      <div className="space-y-2">
-        {invoice.lineItems.map((item) => (
-          <div
-            key={item.id}
-            className="bg-card flex items-center justify-between rounded-[12px] border px-3.5 py-2.5"
-          >
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">
-                {item.description ?? "—"}
-              </p>
-              {item.quantity && item.quantity > 1 && (
-                <p className="text-muted-foreground text-xs">
-                  Qty: {item.quantity}
-                </p>
-              )}
-            </div>
-            <span className="ml-4 shrink-0 text-sm font-bold tabular-nums">
-              {formatCurrency(item.amount, item.currency)}
-            </span>
-          </div>
-        ))}
-      </div>
-    )}
   </div>
 );
