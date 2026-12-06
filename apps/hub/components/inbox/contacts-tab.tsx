@@ -154,7 +154,7 @@ function Board({ rows, onMove, onOpen }: { rows: Contact[]; onMove: (c: Contact,
   const byId = new Map(rows.map((r) => [r.id, r]));
   return (
     <div className="-mx-4 overflow-x-auto px-4 sm:-mx-7 sm:px-7">
-      <div className="grid min-w-[1100px] grid-cols-5 gap-4">
+      <div className="grid min-w-[1100px] grid-cols-5 gap-4 p-1">
         {STAGES.map((s) => {
           const cards = rows.filter((r) => r.status === s.value);
           const total = s.value === "won" ? cards.reduce((n, c) => n + (c.valueCents ?? 0), 0) : null;

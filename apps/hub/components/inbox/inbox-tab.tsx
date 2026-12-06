@@ -114,9 +114,11 @@ export function InboxTab() {
           })}
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" role="list">
-        {list.isPending ? (
-          <div className="px-4 py-10 text-center text-[13px] text-dim">Loading…</div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" role="list" aria-busy={list.isPending || list.isPlaceholderData}>
+        {list.isPending || list.isPlaceholderData ? (
+          // A new filter or search: skeleton rows until its own data lands (the 5 s
+          // poll of the same filter is not placeholder data and swaps in silently).
+          <RowSkeletons />
         ) : list.isError ? (
           <div className="px-4 py-10 text-center text-[13px] text-dim">{handleCmsError(list.error, "Couldn't load the Inbox.")}</div>
         ) : !items.length ? (
@@ -182,6 +184,26 @@ export function InboxTab() {
 /** 1px divider that widens to a coral bar while dragging; the hit area is 8px. */
 function PaneHandle() {
   return <ResizableHandle className="w-px bg-divider after:w-2 hover:bg-coral/60 data-[resize-handle-active]:bg-coral data-[resize-handle-state=drag]:bg-coral" />;
+}
+
+function RowSkeletons() {
+  return (
+    <div aria-label="Loading people" className="flex flex-col">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="flex items-start gap-3 border-b border-divider px-4 py-3.5">
+          <span className="size-9 shrink-0 animate-pulse rounded-full bg-subtle" />
+          <span className="flex min-w-0 flex-1 flex-col gap-2 pt-0.5">
+            <span className="flex justify-between">
+              <span className="h-3.5 w-[40%] animate-pulse rounded bg-subtle" />
+              <span className="h-3 w-8 animate-pulse rounded bg-subtle" />
+            </span>
+            <span className="h-3 w-[85%] animate-pulse rounded bg-subtle" />
+            <span className="mt-0.5 h-[22px] w-20 animate-pulse rounded bg-subtle" />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function InboxRow({ item, selected, onSelect }: { item: InboxItem; selected: boolean; onSelect: () => void }) {
