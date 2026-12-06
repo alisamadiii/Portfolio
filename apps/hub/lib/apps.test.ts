@@ -51,10 +51,12 @@ describe("appState", () => {
   // includes every feature (any monthly subscription unlocks every app), so
   // Leads is included on it; the "WEBSITE stays locked" assertion was flipped.
   it("a gated app stays locked on free, included on any monthly plan", () => {
-    const leads = appById("leads")!;
-    expect(appState(leads, [], FREE)).toBe("locked");
-    expect(appState(leads, [], WEBSITE)).toBe("included");
-    expect(appState(leads, [], CUSTOM)).toBe("included");
+    // Inbox (2026-12-06) replaced Leads + AI chat; it keeps the Leads plan feature.
+    const inbox = appById("inbox")!;
+    expect(inbox.feature).toBe("leads");
+    expect(appState(inbox, [], FREE)).toBe("locked");
+    expect(appState(inbox, [], WEBSITE)).toBe("included");
+    expect(appState(inbox, [], CUSTOM)).toBe("included");
   });
 });
 
@@ -288,8 +290,9 @@ describe("Coming soon badge (2026-11-19)", () => {
 describe("Site Monitor in the core nav (2026-11-20)", () => {
   it("shows for every project, right after Website", () => {
     // DELIBERATE CHANGE (2026-12-04): projectCoreNav lost its members option (Members moved to Settings).
+    // DELIBERATE CHANGE (2026-12-06): Inbox sits between Home and Website.
     const ids = projectCoreNav().map((i) => i.id);
-    expect(ids.slice(0, 3)).toEqual(["home", "website", "site-monitor"]);
+    expect(ids.slice(0, 4)).toEqual(["home", "inbox", "website", "site-monitor"]);
     expect(projectCoreNav().find((i) => i.id === "site-monitor")?.path).toBe("site-monitor");
   });
 });
@@ -362,7 +365,7 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
 
   it("puts every tool in its group, always listed", () => {
     const groups = Object.fromEntries(projectNav({ members: true, projectSettings: true, sourceCode: true }).map((g) => [g.id, g.items.map((i) => i.id)]));
-    expect(groups.grow).toEqual(["leads", "ai-chat", "analytics", "seo", "google-ads", "google-reviews", "reviews-ai"]);
+    expect(groups.grow).toEqual(["analytics", "seo", "google-ads", "google-reviews", "reviews-ai"]);
     expect(groups.sell).toEqual(["orders", "shopify", "wix"]);
     expect(groups.tools).toEqual(["hosting", "resend", "neon", "mcp-servers", "source-code"]);
     expect(groups.settings).toEqual(["members", "speed", "billing", "settings"]);
@@ -402,7 +405,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
       expect(item.description, item.id).toBeTruthy();
     }
     expect(paidNavFor("/orders/uber-eats")?.id).toBe("orders");
-    expect(paidNavFor("/leads/12")?.id).toBe("leads");
+    expect(paidNavFor("/inbox/contacts")?.id).toBe("inbox");
+    expect(paidNavFor("/inbox/setup/knowledge")?.id).toBe("inbox");
     expect(paidNavFor("/resend/abc")?.id).toBe("resend");
   });
 
@@ -414,7 +418,7 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
 
   it("the paid pages are the tools plus Local Rank, Orders and Speed", () => {
     expect(PAID_NAV.map((i) => i.id).sort()).toEqual(
-      ["leads", "ai-chat", "analytics", "seo", "google-ads", "google-reviews", "reviews-ai", "orders", "shopify", "wix", "resend", "neon", "speed"].sort()
+      ["inbox", "analytics", "seo", "google-ads", "google-reviews", "reviews-ai", "orders", "shopify", "wix", "resend", "neon", "speed"].sort()
     );
   });
 });
@@ -457,21 +461,25 @@ describe("hidden sidebar rows (2026-12-06)", () => {
   });
   it("Grow and Tools still have visible rows", () => {
     const visible = (id: string) => full.find((g) => g.id === id)!.items.filter((i) => !i.hidden).map((i) => i.id);
-    expect(visible("grow")).toEqual(["leads", "ai-chat", "analytics", "google-reviews"]);
+    expect(visible("grow")).toEqual(["analytics", "google-reviews"]);
     expect(visible("tools")).toEqual(["hosting", "resend", "mcp-servers", "source-code"]);
   });
 });
 
-// Stale assertions above (Grow list, PAID_NAV, visible Grow rows) were updated on
-// purpose when the AI chat app joined the Grow group.
-describe("AI chat app (2026-12-06)", () => {
-  it("is a paid tool in Grow right after Leads, marked New", () => {
-    const grow = projectNav({ members: true }).find((g) => g.id === "grow")!.items;
-    const idx = grow.findIndex((i) => i.id === "ai-chat");
-    expect(idx).toBe(1);
-    expect(grow[idx]!.paid).toBe(true);
-    expect(grow[idx]!.hidden).toBeFalsy();
-    expect(isNewNav(grow[idx]!.addedAt, new Date("2026-12-10T12:00:00"))).toBe(true);
-    expect(appById("ai-chat")?.path).toBe("ai-chat");
+// Stale assertions above (Grow list, PAID_NAV, visible Grow rows, Leads plan
+// state) were updated on purpose when Inbox replaced Leads + AI chat (2026-12-06).
+describe("Inbox app (2026-12-06)", () => {
+  it("is a core row right after Home (not under Grow), paid, marked New, gated by the Leads feature", () => {
+    const core = projectNav({ members: true }).find((g) => g.id === "core")!.items;
+    expect(core.findIndex((i) => i.id === "inbox")).toBe(1);
+    const row = core.find((i) => i.id === "inbox")!;
+    expect(row.paid).toBe(true);
+    expect(row.hidden).toBeFalsy();
+    expect(isNewNav(row.addedAt, new Date("2026-12-10T12:00:00"))).toBe(true);
+    expect(projectNav({ members: true }).find((g) => g.id === "grow")!.items.some((i) => i.id === "inbox")).toBe(false);
+    expect(paidNavFor("/inbox")?.id).toBe("inbox");
+    expect(appById("inbox")?.path).toBe("inbox");
+    expect(appById("leads")).toBeUndefined();
+    expect(appById("ai-chat")).toBeUndefined();
   });
 });

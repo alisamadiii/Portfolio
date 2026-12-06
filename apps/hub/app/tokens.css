@@ -35,6 +35,11 @@
   --color-coral-text: #c2502f; /* links on white (4.7:1) */
   --color-coral-deep: #9a3a1e; /* text/icons on coral-soft */
 
+  /* AI (Inbox summaries, assistant replies): warm ivory + the dark sparkle
+     mark. No gradients, no purple. Anything on these surfaces came from the AI. */
+  --color-ai-soft: #f8f1e8;
+  --color-ai-line: #ecdfd2;
+
   /* Status */
   --color-success: #1f9d55;
   --color-success-text: #1e7a45;

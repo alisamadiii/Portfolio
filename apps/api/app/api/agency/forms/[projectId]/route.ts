@@ -1,5 +1,5 @@
 import { after, NextResponse } from "next/server";
-import { and, count, eq, gte } from "drizzle-orm";
+import { and, count, eq, gte, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@workspace/drizzle/pool";
@@ -15,6 +15,8 @@ import {
 } from "@workspace/trpc/lib/agency/lead-capture";
 import { CHANNEL_LABELS, classifyLead } from "@workspace/trpc/lib/agency/lead-channel";
 import { reportLeadStage } from "@workspace/trpc/lib/agency/conversion-uploads";
+import { classifyFormSpam } from "@workspace/trpc/lib/inbox/ai";
+import { addEvent, matchContact } from "@workspace/trpc/lib/inbox/contacts";
 import { urls } from "@workspace/ui/lib/company";
 
 import {
@@ -191,12 +193,71 @@ export async function POST(
         }
       : null;
 
+  const siteName =
+    client.name?.trim() || hostOf(client.websiteUrl) || client.repo || client.origins?.[0] || "your site";
+  const emailOwner = async (leadId: number) => {
+    const lines: [string, string][] = [
+      ...(name ? [["Name", name] as [string, string]] : []),
+      ...(email ? [["Email", email] as [string, string]] : []),
+      ...(phone ? [["Phone", phone] as [string, string]] : []),
+      ...(message ? [["Message", message] as [string, string]] : []),
+      ...Object.entries(rest),
+      ["Source", CHANNEL_LABELS[channel]],
+    ];
+    try {
+      await sendEmail({
+        from: "New Lead <noreply@alisamadii.com>",
+        to: client.notifyEmail ?? client.ownerEmail,
+        ...(email ? { replyTo: email } : {}),
+        subject: `New lead from ${name ?? email ?? phone ?? siteName}`,
+        ...(await leadEmail(lines, `${urls.cms}/p/${client.projectId}/inbox?c=lead-${leadId}`, siteName, {
+          logoKey: client.logoKey,
+        })),
+      });
+    } catch (error) {
+      // The lead is saved; a failed notification must not fail the visitor's submit.
+      console.error("Agency lead notification failed", error);
+    }
+  };
+
+  // One person = one contact: a known phone / email joins that contact's
+  // timeline instead of making a second row.
+  const existing = isSpam ? null : await matchContact(client.projectId, { phone, email });
+  if (existing) {
+    await db
+      .update(agencyLead)
+      .set({
+        name: sql`coalesce(${agencyLead.name}, ${name ?? null})`,
+        email: sql`coalesce(${agencyLead.email}, ${email ?? null})`,
+        phone: sql`coalesce(${agencyLead.phone}, ${phone ?? null})`,
+      })
+      .where(eq(agencyLead.id, existing.id));
+    await addEvent({
+      projectId: client.projectId,
+      leadId: existing.id,
+      type: "form",
+      data: {
+        formName: data.formName || null,
+        page: stripUrl(data.pageUrl),
+        fields: Object.keys(rest).length ? rest : null,
+        name: name ?? null,
+        email: email ?? null,
+        phone: phone ?? null,
+        message: message ?? null,
+        channel,
+      },
+    });
+    after(() => emailOwner(existing.id));
+    return NextResponse.json({ ok: true }, { headers });
+  }
+
   const [lead] = await db
     .insert(agencyLead)
     .values({
       projectId: client.projectId,
       source: "form",
       status: isSpam ? "spam" : "new",
+      spamReason: isSpam ? "Blocked by the form checks" : null,
       name: name ?? null,
       email: email ?? null,
       phone: phone ?? null,
@@ -219,38 +280,21 @@ export async function POST(
           ? { campaignId: utm!.id, campaignName: utm?.campaign }
           : null,
       channel,
+      lastActivityAt: new Date(),
     })
     .returning();
 
-  // Report the new lead to Google Ads after responding; failures are retried
-  // when the client next opens their leads.
-  if (!isSpam) after(() => reportLeadStage(client, lead!, "lead"));
-
+  // After responding: a sales pitch to the business is parked as spam (no
+  // email, no Google Ads report); a real lead is reported and emailed.
   if (!isSpam) {
-    const lines: [string, string][] = [
-      ...(name ? [["Name", name] as [string, string]] : []),
-      ...(email ? [["Email", email] as [string, string]] : []),
-      ...(phone ? [["Phone", phone] as [string, string]] : []),
-      ...(message ? [["Message", message] as [string, string]] : []),
-      ...Object.entries(rest),
-      ["Source", CHANNEL_LABELS[channel]],
-    ];
-    const siteName =
-      client.name?.trim() || hostOf(client.websiteUrl) || client.repo || client.origins?.[0] || "your site";
-    try {
-      await sendEmail({
-        from: "New Lead <noreply@alisamadii.com>",
-        to: client.notifyEmail ?? client.ownerEmail,
-        ...(email ? { replyTo: email } : {}),
-        subject: `New lead from ${name ?? email ?? phone ?? siteName}`,
-        ...(await leadEmail(lines, `${urls.cms}/p/${client.projectId}/agency/${lead!.id}`, siteName, {
-          logoKey: client.logoKey,
-        })),
-      });
-    } catch (error) {
-      // The lead is saved; a failed notification must not fail the visitor's submit.
-      console.error("Agency lead notification failed", error);
-    }
+    after(async () => {
+      const verdict = await classifyFormSpam({ name, email, phone, message, formName: data.formName, fields: rest });
+      if (verdict.spam) {
+        await db.update(agencyLead).set({ status: "spam", spamReason: verdict.reason }).where(eq(agencyLead.id, lead!.id));
+        return;
+      }
+      await Promise.all([reportLeadStage(client, lead!, "lead"), emailOwner(lead!.id)]);
+    });
   }
 
   return NextResponse.json({ ok: true }, { headers });

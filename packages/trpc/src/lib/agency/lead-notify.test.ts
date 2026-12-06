@@ -8,14 +8,14 @@ describe("leadEmailLines", () => {
   it("lists only the fields the visitor gave, then the source and the chat link", () => {
     const lines = leadEmailLines(
       { ...base, name: "Maria Gonzalez", phone: "(904) 555-0182", message: "Brake quote (quote)" },
-      { conversationUrl: "https://app.alisamadii.com/p/p1/ai-chat?tab=conversations&c=c1" }
+      { conversationUrl: "https://app.alisamadii.com/p/p1/inbox?c=lead-1" }
     );
     expect(lines).toEqual([
       ["Name", "Maria Gonzalez"],
       ["Phone", "(904) 555-0182"],
       ["Message", "Brake quote (quote)"],
       ["Source", "Direct via AI chat"],
-      ["Conversation", "https://app.alisamadii.com/p/p1/ai-chat?tab=conversations&c=c1"],
+      ["Conversation", "https://app.alisamadii.com/p/p1/inbox?c=lead-1"],
     ]);
   });
   it("keeps extra form fields and labels a form lead by its channel", () => {

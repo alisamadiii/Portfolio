@@ -35,8 +35,35 @@ const nextConfig = {
       // project links are normalized here, then app/p/[projectId]/[[...rest]]
       // focuses the workspace and strips the prefix. Account billing moved
       // under /account so the project's /billing keeps its Stripe return URL.
-      { source: "/p/:projectId/agency", destination: "/p/:projectId/leads", permanent: false },
-      { source: "/p/:projectId/agency/:leadId(\\d+)", destination: "/p/:projectId/leads/:leadId", permanent: false },
+      { source: "/p/:projectId/agency", destination: "/p/:projectId/inbox/contacts", permanent: false },
+      { source: "/p/:projectId/agency/:leadId(\\d+)", destination: "/p/:projectId/inbox?c=lead-:leadId", permanent: false },
+      // Inbox (2026-12-06): Leads and the AI chat Conversations tab merged into
+      // /inbox; the AI chat settings tabs live under /inbox/setup. Old lead and
+      // hand-off emails carry ?c=<conversation uuid>.
+      { source: "/leads", destination: "/inbox/contacts", permanent: false },
+      { source: "/leads/:leadId(\\d+)", destination: "/inbox?c=lead-:leadId", permanent: false },
+      { source: "/p/:projectId/leads", destination: "/p/:projectId/inbox/contacts", permanent: false },
+      { source: "/p/:projectId/leads/:leadId(\\d+)", destination: "/p/:projectId/inbox?c=lead-:leadId", permanent: false },
+      {
+        source: "/ai-chat",
+        has: [{ type: "query", key: "tab", value: "(?<tab>knowledge|skills|design|install)" }],
+        destination: "/inbox/setup/:tab",
+        permanent: false,
+      },
+      {
+        source: "/ai-chat",
+        has: [{ type: "query", key: "c", value: "(?<c>[0-9a-f-]{36})" }],
+        destination: "/inbox?c=chat-:c",
+        permanent: false,
+      },
+      { source: "/ai-chat", destination: "/inbox", permanent: false },
+      {
+        source: "/p/:projectId/ai-chat",
+        has: [{ type: "query", key: "c", value: "(?<c>[0-9a-f-]{36})" }],
+        destination: "/p/:projectId/inbox?c=chat-:c",
+        permanent: false,
+      },
+      { source: "/p/:projectId/ai-chat", destination: "/p/:projectId/inbox", permanent: false },
       { source: "/p/:projectId/agency/:path*", destination: "/p/:projectId", permanent: false },
       { source: "/p/:projectId/marketing/:path*", destination: "/p/:projectId", permanent: false },
       { source: "/p/:projectId/reports", destination: "/p/:projectId", permanent: false },

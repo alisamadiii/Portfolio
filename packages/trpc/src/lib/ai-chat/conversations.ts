@@ -9,6 +9,7 @@ import {
   type ChatMessageRole,
 } from "@workspace/drizzle/schema";
 
+import { attachConversationIdentity } from "../inbox/contacts";
 import { sanitizeParts, type Part } from "./types";
 
 // Conversations + messages: the store both the widget routes and the hub
@@ -47,7 +48,13 @@ export async function startConversation(input: {
     orderBy: [desc(hubChatConversation.lastMessageAt)],
   });
   if (open && !input.sandbox) {
-    if (input.identify) await applyIdentify(open.id, input.identify);
+    if (input.identify) {
+      await applyIdentify(open.id, input.identify);
+      const fresh = (await db.query.hubChatConversation.findFirst({ where: eq(hubChatConversation.id, open.id) })) ?? open;
+      // A known phone / email makes this chat part of that person's contact.
+      await attachConversationIdentity(fresh);
+      return (await db.query.hubChatConversation.findFirst({ where: eq(hubChatConversation.id, open.id) })) ?? fresh;
+    }
     return open;
   }
   const [row] = await db
@@ -62,6 +69,10 @@ export async function startConversation(input: {
       contactEmail: input.identify?.email?.trim() || null,
     })
     .returning();
+  if (input.identify && !input.sandbox) {
+    await attachConversationIdentity(row!);
+    return (await db.query.hubChatConversation.findFirst({ where: eq(hubChatConversation.id, row!.id) })) ?? row!;
+  }
   return row!;
 }
 

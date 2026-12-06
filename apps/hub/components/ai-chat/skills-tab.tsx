@@ -156,7 +156,7 @@ function ScriptEditor({ skill, connections, onBack }: { skill: Skill; connection
             {STEP_TYPES.map((t) => (
               <div key={t} className="flex items-start gap-3 text-[13px]">
                 <span className={cn("inline-flex h-[22px] w-[52px] shrink-0 items-center justify-center rounded text-xs font-medium", STEP_STYLE[t].badge)}>{cap(t)}</span>
-                <span className="text-dim">{{ when: "What makes the skill start.", ask: "A question. Can offer buttons.", do: "An action in a connected tool: catalog, links, Leads.", show: "Rich reply: links, products, a card.", say: "A message. Use {curly} words for answers." }[t]}</span>
+                <span className="text-dim">{{ when: "What makes the skill start.", ask: "A question. Can offer buttons.", do: "An action in a connected tool: catalog, links, contacts.", show: "Rich reply: links, products, a card.", say: "A message. Use {curly} words for answers." }[t]}</span>
               </div>
             ))}
           </Card>
@@ -263,11 +263,11 @@ function ConnectedCard({ skill, connections }: { skill: Skill; connections: Rout
           </div>
         </Field>
       )}
-      {skill.type === "products" && row("Product catalog", connections.catalog.length ? <Badge tone="success">{connections.catalog.map(cap).join(", ")}</Badge> : <Link href="/ai-chat?tab=knowledge" className="font-medium text-coral-text hover:text-coral-deep">Connect in Knowledge</Link>)}
-      {skill.type === "leads" && row("Leads", <Link href="/leads" className="font-medium text-coral-text hover:text-coral-deep">Open Leads</Link>)}
+      {skill.type === "products" && row("Product catalog", connections.catalog.length ? <Badge tone="success">{connections.catalog.map(cap).join(", ")}</Badge> : <Link href="/inbox/setup/knowledge" className="font-medium text-coral-text hover:text-coral-deep">Connect in Knowledge</Link>)}
+      {skill.type === "leads" && row("Inbox", <Link href="/inbox/contacts" className="font-medium text-coral-text hover:text-coral-deep">Open Contacts</Link>)}
       {skill.type === "handoff" && row("Email", connections.notifyEmail ? <Link href="/settings" className="font-medium text-coral-text hover:text-coral-deep">{connections.notifyEmail}</Link> : <Link href="/settings" className="font-medium text-coral-text hover:text-coral-deep">Set in Settings</Link>)}
-      {skill.type === "answer" && row("Knowledge", <Link href="/ai-chat?tab=knowledge" className="font-medium text-coral-text hover:text-coral-deep">Open Knowledge</Link>)}
-      {skill.type === "custom" && <span className="text-[13px] text-dim">Uses the same tools as the built-in skills: links, buttons, products, Leads, handoff.</span>}
+      {skill.type === "answer" && row("Knowledge", <Link href="/inbox/setup/knowledge" className="font-medium text-coral-text hover:text-coral-deep">Open Knowledge</Link>)}
+      {skill.type === "custom" && <span className="text-[13px] text-dim">Uses the same tools as the built-in skills: links, buttons, products, contacts, handoff.</span>}
     </Card>
   );
 }

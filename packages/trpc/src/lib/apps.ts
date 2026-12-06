@@ -3,7 +3,6 @@ import { FREE_PLAN, type Entitlement, type Feature } from "./payment/plans";
 // The paid tools every project lists in the hub sidebar (nothing is
 // installed). requireApp gates each one's procedures by plan with this list.
 export const APP_IDS = [
-  "leads",
   "analytics",
   "google-ads",
   "resend",
@@ -15,13 +14,14 @@ export const APP_IDS = [
   "doordash",
   "grubhub",
   "shopify",
-  "ai-chat",
+  "inbox",
 ] as const;
 export type AppId = (typeof APP_IDS)[number];
 
 /** Plan feature an app's data needs; absent = any paid plan. */
 export const APP_FEATURES: Partial<Record<AppId, Feature>> = {
-  leads: "leads",
+  // Inbox (Leads + AI chat, 2026-12-06) keeps the Leads plan feature.
+  inbox: "leads",
   analytics: "analytics",
   "google-ads": "ads",
 };

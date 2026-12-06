@@ -871,8 +871,8 @@ function LsaTab({ range }: { range: { from: string; to: string } }) {
       </Card>
       <p className="text-xs text-faint">
         Local Services leads stay in Google.{" "}
-        <Link href={appPath("leads")} className="text-coral-text">
-          Leads
+        <Link href={appPath("inbox", "contacts")} className="text-coral-text">
+          Inbox
         </Link>{" "}
         covers your website form leads.
       </p>

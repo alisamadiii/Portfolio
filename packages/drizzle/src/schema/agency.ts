@@ -28,7 +28,7 @@ export const AGENCY_LEAD_STATUS_VALUES = [
   "spam",
 ] as const;
 export type AgencyLeadStatus = (typeof AGENCY_LEAD_STATUS_VALUES)[number];
-export type AgencyLeadSource = "form" | "booking" | "manual" | "wix" | "sms" | "chat";
+export type AgencyLeadSource = "form" | "booking" | "manual" | "wix" | "chat";
 
 // Where the lead came from, computed at capture (lib/agency/lead-channel.ts).
 export const AGENCY_LEAD_CHANNEL_VALUES = [
@@ -214,6 +214,20 @@ export const agencyLead = pgTable(
     qualifiedAt: timestamp("qualified_at"),
     lostAt: timestamp("lost_at"),
     lostReason: text("lost_reason"),
+
+    // Inbox (2026-12-06): one lead row = one contact. Chats link here via
+    // hub_chat_conversation.lead_id; forms/notes/calls land in hub_contact_event.
+    tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
+    // Why the spam classifier flagged a form lead (status = "spam").
+    spamReason: text("spam_reason"),
+    // Lazy AI summary of the timeline, regenerated when lastActivityAt moves past aiSummaryAt.
+    aiSummary: text("ai_summary"),
+    aiNextStep: text("ai_next_step"),
+    aiSummaryAt: timestamp("ai_summary_at"),
+    // Newest message / form / event; null = created_at.
+    lastActivityAt: timestamp("last_activity_at"),
+    // First outbound action by the team (reply, call, text, Mark replied, stage past New).
+    repliedAt: timestamp("replied_at"),
 
     // Offline conversion upload to Google Ads (closed deal).
     conversionUploadedAt: timestamp("conversion_uploaded_at"),

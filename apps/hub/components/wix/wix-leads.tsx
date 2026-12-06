@@ -82,8 +82,8 @@ export function WixLeads() {
         action={
           canEdit && (
             <div className="flex gap-2">
-              <ButtonLink size="sm" href={appPath("leads")}>
-                Open Leads
+              <ButtonLink size="sm" href={appPath("inbox", "contacts")}>
+                Open Inbox
               </ButtonLink>
               <Button
                 size="sm"

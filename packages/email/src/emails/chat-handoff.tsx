@@ -75,6 +75,6 @@ ChatHandoffEmail.PreviewProps = {
     ["Visitor", "Can I talk to someone about my warranty?"],
     ["Assistant", "Of course. I've let the team know and someone will join in a moment."],
   ],
-  conversationUrl: "https://app.alisamadii.com/p/00000000-0000-0000-0000-000000000000/ai-chat?tab=conversations",
+  conversationUrl: "https://app.alisamadii.com/p/00000000-0000-0000-0000-000000000000/inbox?c=lead-1",
   logoUrl: "https://cdn.alisamadii.com/company/business-logo-soft-rounded.png",
 } satisfies ChatHandoffEmailProps;

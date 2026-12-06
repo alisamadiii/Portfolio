@@ -6,7 +6,7 @@ export const isProjectId = (value: unknown): value is string =>
   typeof value === "string" && PROJECT_ID_RE.test(value);
 
 /**
- * A hub page of the focused project: appPath("leads", id) → "/leads/<id>",
+ * A hub page of the focused project: appPath("inbox", "contacts") → "/inbox/contacts",
  * appPath() → "/". The project never appears in the URL; the workspace cookie
  * (lib/workspace.ts) says which one every page is about.
  */

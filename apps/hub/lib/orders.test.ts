@@ -23,7 +23,7 @@ const order = {
 
 describe("delivery providers (2026-11-19)", () => {
   it("Orders shows up for any installed delivery app", () => {
-    expect(hasDeliveryApp(["leads", "analytics"])).toBe(false);
+    expect(hasDeliveryApp(["inbox", "analytics"])).toBe(false);
     expect(hasDeliveryApp(["doordash"])).toBe(true);
     expect(installedDeliveryApps(["doordash", "uber-eats", "wix"])).toEqual(["uber-eats", "doordash"]);
     for (const id of DELIVERY_APP_IDS) expect(DELIVERY_PROVIDERS[id].name.length).toBeGreaterThan(0);

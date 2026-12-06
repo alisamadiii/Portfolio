@@ -59,7 +59,7 @@ export async function notifyNewLead(
     });
     const to = await projectNotifyEmail(lead.projectId);
     const siteName = project?.name?.trim() || hostOf(project?.websiteUrl) || "your site";
-    const conversationUrl = opts.conversationId ? `${urls.cms}/p/${lead.projectId}/ai-chat?tab=conversations&c=${opts.conversationId}` : null;
+    const conversationUrl = opts.conversationId ? `${urls.cms}/p/${lead.projectId}/inbox?c=lead-${lead.id}` : null;
     const lines = leadEmailLines(lead, { conversationUrl });
     const subject = leadEmailSubject(lead, siteName);
     if (emailDryRun()) {
@@ -75,7 +75,7 @@ export async function notifyNewLead(
       react: createElement(AgencyLeadEmail, {
         siteName,
         lines,
-        leadUrl: `${urls.cms}/p/${lead.projectId}/leads/${lead.id}`,
+        leadUrl: `${urls.cms}/p/${lead.projectId}/inbox?c=lead-${lead.id}`,
         logoUrl: publicObjectUrl(project?.logoKey),
       }),
     });

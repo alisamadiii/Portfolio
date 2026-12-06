@@ -32,7 +32,8 @@ export async function replyAsHuman(conversation: ConversationRow, user: { id: st
     authorUserId: user.id,
     authorName: current.humanName ?? user.name ?? "The team",
   });
-  await db.update(hubChatConversation).set({ humanSince: new Date(), outcome: conversation.outcome === "needs_reply" ? "answered" : conversation.outcome }).where(eq(hubChatConversation.id, conversation.id));
+  // A reply always clears "needs reply", even when the same person already held the chat.
+  await db.update(hubChatConversation).set({ humanSince: new Date(), needsReplyAt: null, outcome: conversation.outcome === "needs_reply" ? "answered" : conversation.outcome }).where(eq(hubChatConversation.id, conversation.id));
   return row;
 }
 
@@ -60,5 +61,5 @@ export async function autoReturnStale(projectId?: string) {
 }
 
 export async function closeConversation(conversation: ConversationRow) {
-  await db.update(hubChatConversation).set({ status: "closed" }).where(eq(hubChatConversation.id, conversation.id));
+  await db.update(hubChatConversation).set({ status: "closed", needsReplyAt: null }).where(eq(hubChatConversation.id, conversation.id));
 }

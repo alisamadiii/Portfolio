@@ -1,12 +1,13 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@workspace/drizzle/pool";
 import { agencyLead, hubChatUnanswered } from "@workspace/drizzle/schema";
 
 import { classifyLead } from "../agency/lead-channel";
+import { addEvent, linkConversation, matchContact, matchedBy } from "../inbox/contacts";
 import { productById, productSpecs, searchProducts, toCard } from "./catalog";
 import { isEmail, normalizePhone, sanitizeText } from "./shared";
 import type { ChatTool, Part } from "./types";
@@ -95,6 +96,8 @@ export type ToolOutcome = {
   outcome?: "lead" | "needs_reply";
   contact?: Partial<ToolContext["contact"]>;
   leadId?: number;
+  /** save_lead made a new contact this turn (not an update or a match). */
+  leadCreated?: boolean;
   handoff?: boolean;
   unknownQuestion?: string;
   skill?: string;
@@ -220,16 +223,34 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext)
       const need = sanitizeText(input.need, 1000);
       const contact = { name, phone, email };
       if (ctx.sandbox) {
-        return { result: { saved: true, sandbox: true, contact }, parts: [{ type: "meta", text: "Saved to Leads (test, not stored)" }], outcome: "lead", contact, skill: "Capture leads" };
+        return { result: { saved: true, sandbox: true, contact }, parts: [{ type: "meta", text: "Saved to your Inbox (test, not stored)" }], outcome: "lead", contact, skill: "Capture leads" };
       }
       const message = `${need}${input.reason !== "other" ? ` (${input.reason.replace("_", " ")})` : ""}`;
+      const chat = { id: ctx.conversationId, projectId: ctx.projectId, leadId: ctx.leadId, contactName: name, contactPhone: phone, contactEmail: email };
       let leadId = ctx.leadId;
+      let created = false;
+      if (!leadId) {
+        // The same person may already be a contact (a form, an earlier chat).
+        const match = await matchContact(ctx.projectId, { phone, email });
+        if (match) {
+          leadId = match.id;
+          await linkConversation(chat, match, matchedBy(match, { phone, email }));
+        }
+      }
       if (leadId) {
+        // Never overwrite what a form or the owner recorded; only fill gaps.
         await db
           .update(agencyLead)
-          .set({ name: name ?? undefined, phone: phone ?? undefined, email: email ?? undefined, message })
+          .set({
+            name: sql`coalesce(${agencyLead.name}, ${name})`,
+            phone: sql`coalesce(${agencyLead.phone}, ${phone})`,
+            email: sql`coalesce(${agencyLead.email}, ${email})`,
+            message: sql`coalesce(${agencyLead.message}, ${message})`,
+          })
           .where(eq(agencyLead.id, leadId));
+        await addEvent({ projectId: ctx.projectId, leadId, conversationId: ctx.conversationId, type: "chat_need", data: { need, why: input.reason } });
       } else {
+        const externalId = `chat:${ctx.conversationId}`;
         const [row] = await db
           .insert(agencyLead)
           .values({
@@ -242,18 +263,27 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext)
             source: "chat",
             pageUrl: ctx.startPage,
             channel: classifyLead({ source: "chat", siteHost: ctx.websiteHost }),
-            externalId: `chat:${ctx.conversationId}`,
+            externalId,
+            lastActivityAt: new Date(),
           })
           .onConflictDoNothing()
           .returning({ id: agencyLead.id });
-        leadId = row?.id ?? null;
+        if (row) {
+          leadId = row.id;
+          created = true;
+        } else {
+          // Already saved by an earlier turn whose link was lost: reuse that row.
+          const existing = await db.query.agencyLead.findFirst({ where: and(eq(agencyLead.projectId, ctx.projectId), eq(agencyLead.externalId, externalId)), columns: { id: true } });
+          leadId = existing?.id ?? null;
+        }
       }
       return {
         result: { saved: true, contact },
-        parts: [{ type: "meta", text: "Saved to Leads" }],
+        parts: [{ type: "meta", text: "Saved to your Inbox" }],
         outcome: "lead",
         contact,
         leadId: leadId ?? undefined,
+        leadCreated: created,
         skill: "Capture leads",
       };
     }

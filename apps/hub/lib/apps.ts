@@ -20,7 +20,6 @@ import {
   LayoutGrid,
   MapPinned,
   Megaphone,
-  MessageCircle,
   MessageSquareReply,
   MonitorSmartphone,
   Plug,
@@ -74,18 +73,11 @@ export type AppDef = {
 
 export const APPS: AppDef[] = [
   {
-    id: "ai-chat",
-    name: "AI chat",
-    description: "An assistant on your website that answers questions and captures leads from what you teach it.",
-    icon: MessageCircle,
-    path: "ai-chat",
-  },
-  {
-    id: "leads",
-    name: "Leads",
-    description: "Every form and manual lead in one list, with where each lead came from.",
+    id: "inbox",
+    name: "Inbox",
+    description: "Leads and AI chats in one place: one contact per person, with who needs a reply.",
     icon: Inbox,
-    path: "leads",
+    path: "inbox",
     feature: "leads",
   },
   {
@@ -210,6 +202,8 @@ export const isNewNav = (addedAt: string | undefined, now: Date = new Date()) =>
 /** Project sidebar, top group (no label). Always shown for every client. */
 export const PROJECT_CORE: NavItem[] = [
   { id: "home", label: "Home", icon: Home, path: "" },
+  // Leads + AI chats in one place (paid; Ali, 2026-12-06: a main row, not under Grow).
+  { id: "inbox", label: "Inbox", icon: Inbox, path: "inbox", paid: true, description: APPS.find((a) => a.id === "inbox")!.description, addedAt: "2026-12-06" },
   // Opens the AI Canvas editor (unchanged).
   { id: "website", label: "Website", icon: Globe, path: "website" },
   // Uptime, problems, pages and check history from sitewatch.
@@ -349,8 +343,6 @@ export const projectNav = ({
         label: "Grow",
         icon: TrendingUp,
         items: [
-          appNav("leads"),
-          appNav("ai-chat", { addedAt: "2026-12-06" }),
           appNav("analytics"),
           { ...LOCAL_RANK_NAV, hidden: true },
           appNav("google-ads", { hidden: true }),
@@ -390,7 +382,7 @@ export const PAID_NAV: NavItem[] = projectNav({ members: true, projectSettings: 
 
 /**
  * The paid page a project path belongs to (first segment wins: /orders/uber-eats
- * is Orders, /leads/12 is Leads), or undefined for a free page.
+ * is Orders, /inbox/contacts is Inbox), or undefined for a free page.
  */
 export const paidNavFor = (pathname: string): NavItem | undefined => {
   const first = pathname.replace(/^\/+/, "").split("/")[0] ?? "";

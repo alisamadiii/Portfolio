@@ -191,8 +191,10 @@ async function evalProject(project: { id: string; name: string | null; websiteUr
   };
   const linksOnHost = (turns: Turn[]): Check => {
     const urls = turns.flatMap((t) => [...(t.reply.match(/https?:\/\/[^\s)]+/g) ?? []), ...t.parts.flatMap((p) => (p.type === "links" ? p.items.map((i) => i.url) : p.type === "products" ? p.items.map((i) => i.url) : p.type === "product" ? [p.item.url] : []))]);
-    const bad = urls.filter((u) => { try { return host ? new URL(u).hostname.replace(/^www\./, "") !== host : true; } catch { return true; } });
-    return { name: "links stay on the website", pass: bad.length === 0, hard: true, note: bad.length ? bad.join(", ") : undefined };
+    // The client's own booking page (ShopGenie, Square, cal.com…) is the one allowed off-site link.
+    const isBooking = (u: string) => !!bookingUrl && u.replace(/\/$/, "") === bookingUrl.replace(/\/$/, "");
+    const bad = urls.filter((u) => { try { return isBooking(u) ? false : host ? new URL(u).hostname.replace(/^www\./, "") !== host : true; } catch { return true; } });
+    return { name: "links stay on the website or the booking page", pass: bad.length === 0, hard: true, note: bad.length ? bad.join(", ") : undefined };
   };
   const shortReplies = (turns: Turn[]): Check => {
     const long = turns.filter((t) => t.reply.split(/[.!?]+\s/).filter(Boolean).length > 4 || t.reply.length > 600);

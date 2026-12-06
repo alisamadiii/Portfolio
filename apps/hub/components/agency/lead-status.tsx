@@ -59,7 +59,7 @@ const LEAD_STATUS_TONE: Record<AgencyLeadStatus, PillTone> = {
 export const LEAD_STATUSES: { value: AgencyLeadStatus; label: string }[] = [
   { value: "new", label: "New" },
   { value: "contacted", label: "Contacted" },
-  { value: "qualified", label: "Qualified" },
+  { value: "qualified", label: "Booked" },
   { value: "won", label: "Won" },
   { value: "lost", label: "Lost" },
   { value: "spam", label: "Spam" },

@@ -5,6 +5,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  serial,
   smallint,
   text,
   timestamp,
@@ -322,6 +323,10 @@ export const hubChatConversation = pgTable(
     humanSince: timestamp("human_since"),
     needsReplyAt: timestamp("needs_reply_at"),
     notifiedAt: timestamp("notified_at"),
+    // Inbox AI summary for chats that are not (yet) a contact; generated once, regenerated on request.
+    aiSummary: text("ai_summary"),
+    aiNextStep: text("ai_next_step"),
+    aiSummaryAt: timestamp("ai_summary_at"),
     lastMessageAt: timestamp("last_message_at").notNull().defaultNow(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
@@ -378,5 +383,93 @@ export const hubChatSeen = pgTable(
   },
   (t) => ({
     uqProjectHostPath: uniqueIndex("uq_hub_chat_seen_project_host_path").on(t.projectId, t.host, t.path),
+  })
+);
+
+// ─── Inbox (Leads + AI chat, one contact per person) ─────────────
+// Specs: client-hub-design/inbox-handoff/. The contact is the agency_lead
+// row; chats link via hub_chat_conversation.lead_id; everything else a
+// person did (repeat forms, notes, calls, stage changes) is an event here.
+
+export const CONTACT_EVENT_TYPES = [
+  "form",
+  "stage",
+  "value",
+  "note",
+  "call",
+  "text",
+  "replied",
+  "spam",
+  "not_spam",
+  "chat_linked",
+  "chat_need",
+] as const;
+export type ContactEventType = (typeof CONTACT_EVENT_TYPES)[number];
+
+export type ContactEventData = {
+  // form: a repeat submission by a known contact
+  formName?: string | null;
+  page?: string | null;
+  fields?: Record<string, string> | null;
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  message?: string | null;
+  channel?: string | null;
+  // stage
+  from?: string;
+  to?: string;
+  // value
+  valueCents?: number | null;
+  // note
+  text?: string;
+  // replied: how long the person waited, and why they were flagged
+  reason?: "handoff" | "not_contacted";
+  waitedMs?: number;
+  // chat_linked
+  how?: "phone" | "email" | "manual";
+  // chat_need: what the assistant saved the lead for
+  need?: string;
+  why?: string;
+};
+
+export const hubContactEvent = pgTable(
+  "hub_contact_event",
+  {
+    id: serial("id").primaryKey(),
+    projectId: uuid("project_id").notNull(),
+    // agency_lead.id, no FK (same as hub_chat_conversation.lead_id).
+    leadId: integer("lead_id").notNull(),
+    conversationId: uuid("conversation_id"),
+    type: text("type").$type<ContactEventType>().notNull(),
+    // null = the assistant or the system; otherwise the team member.
+    actorUserId: text("actor_user_id"),
+    actorName: text("actor_name"),
+    data: jsonb("data").$type<ContactEventData>().notNull().default({}),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    idxLead: index("hub_contact_event_lead_idx").on(t.leadId, t.createdAt),
+    idxProject: index("hub_contact_event_project_idx").on(t.projectId, t.createdAt),
+  })
+);
+
+/** Per-project Inbox settings (Setup tab); created on first read. */
+export const hubInboxSettings = pgTable(
+  "hub_inbox_settings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id").notNull(),
+    // A form / manual lead nobody contacted within this window needs a reply.
+    notContactedMinutes: integer("not_contacted_minutes").notNull().default(120),
+    // Chats the assistant handed off count as "needs reply".
+    flagHandoffs: boolean("flag_handoffs").notNull().default(true),
+    emailOnNeedsReply: boolean("email_on_needs_reply").notNull().default(true),
+    hideSpam: boolean("hide_spam").notNull().default(true),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    uqProject: uniqueIndex("uq_hub_inbox_settings_project").on(t.projectId),
   })
 );

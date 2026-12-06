@@ -68,7 +68,7 @@ export async function resolveWidgetSite(
   if (!project) return refuse(404, "Unknown site");
 
   if (!sandbox) {
-    if (!(await projectsAllowingApp([project.id], "ai-chat")).has(project.id)) return refuse(404, "Unknown site");
+    if (!(await projectsAllowingApp([project.id], "inbox")).has(project.id)) return refuse(404, "Unknown site");
     const origin = req.headers.get("origin");
     const extra = isOriginAllowed(settings.allowedDomains, hostOf(origin));
     if (!extra && !isAllowedOrigin(origin, project)) return refuse(403, "Origin not allowed");

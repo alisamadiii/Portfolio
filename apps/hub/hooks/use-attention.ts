@@ -53,9 +53,9 @@ export function useAttention() {
   const subscription = useQuery(
     trpc.cms.subscription.getProject.queryOptions({ projectId }, { enabled: on && canBill })
   );
-  // Website chats waiting for a person (AI chat › Conversations).
-  const chat = useQuery(
-    trpc.aiChat.attention.queryOptions({ projectId }, { enabled: on && canAnswer, retry: false, refetchInterval: 60_000 })
+  // Inbox: contacts and website chats waiting for a person.
+  const inbox = useQuery(
+    trpc.inbox.attention.queryOptions({ projectId }, { enabled: on && canAnswer, retry: false, refetchInterval: 60_000 })
   );
 
   const items: AttentionItem[] = [];
@@ -117,7 +117,7 @@ export function useAttention() {
     }
   }
 
-  if (chat.data?.needsReply) counts["ai-chat"] = chat.data.needsReply;
+  if (inbox.data?.needsReply) counts.inbox = inbox.data.needsReply;
 
   return { items, counts };
 }

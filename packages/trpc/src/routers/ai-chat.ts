@@ -66,7 +66,7 @@ import { rateLimit } from "../middleware/rate-limit";
 
 // AI chat app: settings (Design tab), knowledge, catalog, skills,
 // conversations and install status for the hub. DB-only project access (no
-// GitHub token) plus the "ai-chat" plan gate. Reads need any role, writes
+// GitHub token) plus the "inbox" plan gate (the AI chat lives under Inbox). Reads need any role, writes
 // need full access (owner, admin or a full-access collaborator).
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "https://api.alisamadii.com").replace(/\/$/, "");
@@ -85,7 +85,7 @@ const projectProcedure = authenticatedProcedure
       githubConnectedUserId: project.githubConnectedUserId,
     });
     if (!role) throw new TRPCError({ code: "FORBIDDEN", message: "No access to this project." });
-    await requireApp(ctx.session.user, input.projectId, "ai-chat");
+    await requireApp(ctx.session.user, input.projectId, "inbox");
     return next({ ctx: { ...ctx, user: ctx.session.user, role, projectId: input.projectId, project } });
   });
 

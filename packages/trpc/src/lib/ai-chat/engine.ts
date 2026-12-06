@@ -1,12 +1,14 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/pool";
 import { hubChatConversation, hubProject } from "@workspace/drizzle/schema";
 
 import { notifyNewLead } from "../agency/lead-notify";
 import { hostOf } from "../agency/origins";
+import { touch } from "../inbox/contacts";
+import { ensureInboxSettings } from "../inbox/settings";
 import { catalogsFor } from "./catalog";
 import { appendMessage, messagesFor, type ConversationRow } from "./conversations";
 import { handBack } from "./human";
@@ -64,7 +66,15 @@ export async function runTurn(input: {
     const visitorRow = await appendMessage(conversation, { role: "visitor", text });
 
     if (conversation.status === "human") {
-      // A person is in the chat: store only, the hub shows it.
+      // A person is in the chat: store only, the hub shows it. Until they
+      // answer, the chat needs a reply (spec rule 1b).
+      if (!conversation.sandbox) {
+        await db
+          .update(hubChatConversation)
+          .set({ needsReplyAt: sql`coalesce(${hubChatConversation.needsReplyAt}, now())` })
+          .where(eq(hubChatConversation.id, conversation.id));
+        if (conversation.leadId) await touch(conversation.leadId);
+      }
       emit({ type: "done", messageId: visitorRow.id, text: "", parts: [] });
       return { ok: false, code: "human", message: "A team member is replying." };
     }
@@ -137,6 +147,7 @@ export async function runTurn(input: {
       outcome: conversation.outcome,
       contact: { ...toolCtx.contact },
       leadId: conversation.leadId,
+      leadCreated: false,
       smart: conversation.smart,
       invalid: conversation.invalidToolCalls,
       skills: new Set(conversation.skillsUsed),
@@ -180,6 +191,7 @@ export async function runTurn(input: {
           if (out.outcome) state.outcome = higherOutcome(state.outcome, out.outcome);
           if (out.contact) state.contact = { ...state.contact, ...out.contact };
           if (out.leadId) state.leadId = out.leadId;
+          if (out.leadCreated) state.leadCreated = true;
           if (out.skill) state.skills.add(out.skill);
           if (out.handoff) state.handoffReason = String((rawInput as { reason?: string })?.reason ?? "asked for a person");
           return { result: out.result, isError: out.isError };
@@ -245,12 +257,15 @@ export async function runTurn(input: {
 
     if (state.handoffReason) {
       const fresh = await db.query.hubChatConversation.findFirst({ where: eq(hubChatConversation.id, conversation.id) });
-      if (fresh) void notifyHandoff(fresh, state.handoffReason).catch((e) => console.error("[ai-chat] notify failed", e));
+      const inbox = conversation.sandbox ? null : await ensureInboxSettings(conversation.projectId);
+      if (fresh && (inbox?.emailOnNeedsReply ?? true)) void notifyHandoff(fresh, state.handoffReason).catch((e) => console.error("[ai-chat] notify failed", e));
     }
-    // A lead created in this turn (not an update to an earlier one) emails the business.
-    if (!conversation.sandbox && state.leadId && state.leadId !== conversation.leadId) {
+    // A contact created in this turn (not an update, not a match to an existing one) emails the business.
+    if (!conversation.sandbox && state.leadId && state.leadCreated) {
       void notifyNewLead(state.leadId, { conversationId: conversation.id });
     }
+    // Any visitor turn on a linked chat is activity on the contact (list order, summary staleness).
+    if (!conversation.sandbox && state.leadId) await touch(state.leadId);
 
     emit({ type: "done", messageId: assistantRow.id, text: replyText, parts: state.parts });
     return { ok: true, messageId: assistantRow.id, text: replyText, parts: state.parts, model: state.usage.model ?? model, toolCalls: state.toolCalls };

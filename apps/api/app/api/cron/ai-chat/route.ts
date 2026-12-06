@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
   const catalogs = await db.query.hubChatCatalog.findMany({
     where: only ? eq(hubChatCatalog.projectId, only) : undefined,
   });
-  const allowed = await projectsAllowingApp([...new Set(catalogs.map((c) => c.projectId))], "ai-chat");
+  const allowed = await projectsAllowingApp([...new Set(catalogs.map((c) => c.projectId))], "inbox");
   const synced: string[] = [];
   const failed: string[] = [];
   for (const c of catalogs) {
@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
     .innerJoin(hubProject, eq(hubProject.id, hubChatKnowledgeSource.projectId))
     .where(and(eq(hubChatKnowledgeSource.type, "website"), lt(hubChatKnowledgeSource.updatedAt, weekAgo), only ? eq(hubChatKnowledgeSource.projectId, only) : undefined))
     .limit(5);
-  const relearnAllowed = await projectsAllowingApp(stale.map((s) => s.projectId), "ai-chat");
+  const relearnAllowed = await projectsAllowingApp(stale.map((s) => s.projectId), "inbox");
   const relearned: string[] = [];
   for (const s of stale) {
     if (!relearnAllowed.has(s.projectId)) continue;

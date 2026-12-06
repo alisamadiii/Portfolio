@@ -174,8 +174,8 @@ export function HomePage() {
       id: "leads",
       title: "Start getting leads from your website",
       state: agency ? "done" : "todo",
-      linkLabel: "Open Leads",
-      href: `${base}/leads`,
+      linkLabel: "Open Inbox",
+      href: `${base}/inbox/contacts`,
     },
   ];
   if (installation.data?.status === "missing") {

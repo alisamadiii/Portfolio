@@ -81,9 +81,16 @@ export function TopBar({
   );
 }
 
-/** Detail pages (/leads/12) don't exist on another project: switching from one lands on Home. */
-const switchDestination = (pathname: string) =>
-  pathname.split("/").filter(Boolean).length > 1 ? "/" : pathname || "/";
+/**
+ * Detail pages (/updates/12) don't exist on another project: switching from one
+ * lands on Home. Inbox section pages (/inbox/contacts, /inbox/setup/knowledge)
+ * exist on every project and stay.
+ */
+const switchDestination = (pathname: string) => {
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts.length <= 1) return pathname || "/";
+  return parts[0] === "inbox" && parts.every((p) => /^[a-z][a-z-]*$/.test(p)) ? pathname : "/";
+};
 
 function ProjectSwitcher({
   current,

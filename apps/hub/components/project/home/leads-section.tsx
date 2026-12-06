@@ -11,7 +11,7 @@ import { ChannelBadge } from "@/components/agency/lead-channel";
 import { formatMoney, LeadStatusBadge } from "@/components/agency/lead-status";
 import { DataTable, type Column } from "@/components/ds/ui/data-table";
 import { EmptyState, KpiGrid } from "@/components/ds/ui/misc";
-import { LeadNameCell } from "@/components/leads/leads-table";
+import { LeadNameCell } from "@/components/inbox/lead-cells";
 
 import { SectionCard } from "./section-card";
 import { fillDays, TrendChart } from "./trend-chart";
@@ -21,7 +21,7 @@ type Lead = RouterOutputs["agency"]["leads"]["list"]["rows"][number];
 
 const SERIES = [{ key: "leads", label: "Leads", color: "var(--chart-3)" }] as const;
 
-/** Leads app on Home: how many came in, how many are waiting, what was won, and the latest five. */
+/** Inbox on Home: how many leads came in, who needs a reply, what was won, and the latest five. */
 export function LeadsSection({
   projectId,
   days,
@@ -43,6 +43,7 @@ export function LeadsSection({
   const latest = useQuery(
     trpc.agency.leads.list.queryOptions({ projectId, page: 1, pageSize: 5 }, { retry: false, staleTime: 60_000 })
   );
+  const attention = useQuery(trpc.inbox.attention.queryOptions({ projectId }, { retry: false, staleTime: 60_000 }));
   const s = stats.data;
   const none = !s;
   const chart = fillDays(days, (s?.byDay ?? []).map((d) => ({ date: d.date, leads: d.count })), ["leads"]);
@@ -66,8 +67,8 @@ export function LeadsSection({
     <SectionCard
       title="Leads"
       icon={<Inbox className="size-4" strokeWidth={1.8} />}
-      href="/leads"
-      linkLabel="Open Leads"
+      href="/inbox"
+      linkLabel="Open Inbox"
       loading={stats.isPending && latest.isPending}
       stale={stats.isPlaceholderData}
       className="xl:col-span-2"
@@ -79,7 +80,7 @@ export function LeadsSection({
             dim={none}
             items={[
               { label: "Leads", value: none ? "—" : String(s.leads) },
-              { label: "Waiting for a reply", value: none ? "—" : String(s.counts.new ?? 0) },
+              { label: "Need a reply", value: attention.data ? String(attention.data.needsReply) : "—" },
               { label: "Won", value: none ? "—" : String(s.won) },
               { label: "Won revenue", value: none ? "—" : formatMoney(s.wonValueCents) },
             ]}
@@ -97,7 +98,7 @@ export function LeadsSection({
             columns={columns}
             rows={latest.data?.rows ?? []}
             rowKey={(lead) => String(lead.id)}
-            rowHref={(lead) => `/leads/${lead.id}`}
+            rowHref={(lead) => `/inbox?c=lead-${lead.id}`}
             minWidth={520}
             empty={
               <EmptyState

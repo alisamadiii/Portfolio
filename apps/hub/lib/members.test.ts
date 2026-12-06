@@ -57,8 +57,10 @@ describe("projectCoreNav", () => {
   // DELIBERATE CHANGE (2026-11-30): MCP Servers follows Members (project
   // page now, was in the account group).
   it("Members sits right below Business info for managers", () => {
+    // DELIBERATE CHANGE (2026-12-06): Inbox sits between Home and Website.
     expect(projectCoreNav().map((i) => i.id)).toEqual([
       "home",
+      "inbox",
       "website",
       "site-monitor",
       "business-info",

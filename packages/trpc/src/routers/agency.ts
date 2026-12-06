@@ -58,11 +58,7 @@ import {
   MANAGED_TYPES,
   planPreset,
 } from "../lib/agency/conversion-presets";
-import {
-  reportLeadStage,
-  reportLeadStages,
-  syncConversionUploads,
-} from "../lib/agency/conversion-uploads";
+import { syncConversionUploads } from "../lib/agency/conversion-uploads";
 import { enrichAdClicks } from "../lib/agency/enrich-ad-clicks";
 import { classifyLead } from "../lib/agency/lead-channel";
 import {
@@ -104,7 +100,6 @@ import {
   removeConversionAction,
   setCampaignBudget,
   updateConversionAction,
-  uploadConversion,
 } from "../lib/google-ads";
 import { getEntitlement, requireFeature } from "../lib/payment/entitlements";
 import { placeholderValues, resolveTemplate } from "../lib/templates-shared";
@@ -189,7 +184,7 @@ const LEGACY_BUSINESS_KEYS = new Set(["website", "businessPhone", "businessAddre
  * always the project owner (or the admin asking, when the project has none),
  * never a collaborator. Null when nobody may own it yet.
  */
-async function ensureAgencyClient(
+export async function ensureAgencyClient(
   projectId: string,
   ownerId: string | null,
   user: Parameters<typeof isAdminUser>[0] & { id: string }
@@ -266,62 +261,6 @@ const errorMessage = (error: unknown) =>
     ? error.message
     : "Upload failed.";
 
-/**
- * Upload a won lead as a closed-deal conversion and record the outcome on the
- * row. Never throws: a failed upload is shown on the lead with a retry button.
- */
-async function reportWonLead(
-  client: typeof agencyClient.$inferSelect,
-  lead: typeof agencyLead.$inferSelect
-) {
-  // valueCents == null (old rows): skipped until a value is entered; 0 uploads.
-  if (
-    lead.status !== "won" ||
-    lead.valueCents == null ||
-    lead.conversionUploadedAt
-  )
-    return;
-  if (!client.googleAdsCustomerId || !client.googleAdsConversionAction) return;
-  if (!isGoogleAdsConfigured()) return;
-
-  try {
-    const { requestId } = await uploadConversion({
-      customerId: client.googleAdsCustomerId,
-      conversionAction: client.googleAdsConversionAction,
-      valueCents: lead.valueCents,
-      currency: lead.currency,
-      convertedAt: lead.wonAt ?? new Date(),
-      transactionId: `lead-${lead.id}-won`,
-      gclid: lead.gclid,
-      gbraid: lead.gbraid,
-      wbraid: lead.wbraid,
-      email: lead.email,
-      phone: lead.phone,
-    });
-    await db
-      .update(agencyLead)
-      .set({
-        conversionUploadedAt: new Date(),
-        conversionError: null,
-        // The async verify pass confirms the records with this request id.
-        adsUploads: sql`coalesce(${agencyLead.adsUploads}, '{}'::jsonb) || ${JSON.stringify(
-          {
-            won: {
-              at: new Date().toISOString(),
-              ...(requestId && { requestId }),
-            },
-          }
-        )}::jsonb`,
-      })
-      .where(eq(agencyLead.id, lead.id));
-  } catch (error) {
-    await db
-      .update(agencyLead)
-      .set({ conversionError: errorMessage(error) })
-      .where(eq(agencyLead.id, lead.id));
-  }
-}
-
 // Rows captured before channels existed are classified on read.
 const withChannel = <T extends typeof agencyLead.$inferSelect>(lead: T) => ({
   ...lead,
@@ -353,15 +292,6 @@ const templateValues = (input: z.infer<typeof templateInput>) => ({
   title: input.kind === "appointment" ? input.title || null : null,
   durationMinutes: input.kind === "appointment" ? (input.durationMinutes ?? 30) : null,
 });
-
-const getLead = async (projectId: string, id: number) => {
-  const lead = await db.query.agencyLead.findFirst({
-    where: and(eq(agencyLead.id, id), eq(agencyLead.projectId, projectId)),
-  });
-  if (!lead)
-    throw new TRPCError({ code: "NOT_FOUND", message: "Lead not found." });
-  return withChannel(lead);
-};
 
 // Leads with no stored channel count as direct in SQL breakdowns (the backfill
 // script sets them; this only covers rows it hasn't reached).
@@ -424,10 +354,6 @@ const leadsRouter = createTRPCRouter({
 
       return { rows: rows.map(withChannel), total };
     }),
-
-  get: agencyProcedure
-    .input(z.object({ id: z.number().int().positive() }))
-    .query(({ ctx, input }) => getLead(ctx.client.projectId, input.id)),
 
   // Counts, won value and leads per day for a date range (inclusive, UTC).
   stats: agencyProcedure
@@ -614,105 +540,6 @@ const leadsRouter = createTRPCRouter({
         landingPages,
         adQualified: adQualifiedRow?.count ?? 0,
       };
-    }),
-
-  create: agencyWriteProcedure
-    .input(
-      z.object({
-        name: z.string().trim().max(200).optional(),
-        email: z.string().trim().email().max(320).optional().or(z.literal("")),
-        phone: z.string().trim().max(50).optional(),
-        message: z.string().trim().max(5000).optional(),
-      })
-    )
-    .mutation(async ({ ctx, input }) => {
-      const [lead] = await db
-        .insert(agencyLead)
-        .values({
-          projectId: ctx.client.projectId,
-          source: "manual",
-          channel: "manual",
-          name: input.name || null,
-          email: input.email || null,
-          phone: input.phone || null,
-          message: input.message || null,
-        })
-        .returning();
-      return lead!;
-    }),
-
-  update: agencyWriteProcedure
-    .input(
-      z.object({
-        id: z.number().int().positive(),
-        status: z.enum(AGENCY_LEAD_STATUS_VALUES).optional(),
-        valueCents: z.number().int().min(0).nullable().optional(),
-        notes: z.string().max(10_000).nullable().optional(),
-        lostReason: z.string().trim().max(500).nullable().optional(),
-        // Contact details, editable from the lead page ("" clears).
-        name: z.string().trim().max(200).optional(),
-        email: z.string().trim().email().max(320).optional().or(z.literal("")),
-        phone: z.string().trim().max(50).optional(),
-      })
-    )
-    .mutation(async ({ ctx, input }) => {
-      const current = await getLead(ctx.client.projectId, input.id);
-
-      const status = input.status ?? current.status;
-      const becameWon = status === "won" && current.status !== "won";
-      const leftWon = status !== "won" && current.status === "won";
-
-      // Every won lead needs a value (0 is fine) so it gets reported to Google.
-      if (becameWon && (input.valueCents ?? current.valueCents) == null) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message:
-            "A deal value is required to mark a lead won. Enter 0 if there was no revenue.",
-        });
-      }
-
-      const [lead] = await db
-        .update(agencyLead)
-        .set({
-          status,
-          ...(input.valueCents !== undefined && {
-            valueCents: input.valueCents,
-          }),
-          ...(input.notes !== undefined && { notes: input.notes }),
-          ...(becameWon && { wonAt: new Date() }),
-          ...(leftWon && { wonAt: null }),
-          // First time entering a status; set once, never cleared on revert.
-          ...(status === "contacted" &&
-            !current.contactedAt && { contactedAt: new Date() }),
-          ...((status === "qualified" || status === "won") &&
-            !current.qualifiedAt && { qualifiedAt: new Date() }),
-          ...(status === "lost" && !current.lostAt && { lostAt: new Date() }),
-          ...(input.lostReason !== undefined && {
-            lostReason: input.lostReason,
-          }),
-          ...(input.name !== undefined && { name: input.name || null }),
-          ...(input.email !== undefined && { email: input.email || null }),
-          ...(input.phone !== undefined && { phone: input.phone || null }),
-        })
-        .where(eq(agencyLead.id, current.id))
-        .returning();
-
-      await Promise.all([
-        reportWonLead(ctx.client, lead!),
-        reportLeadStage(ctx.client, lead!, "qualified"),
-      ]);
-      return getLead(ctx.client.projectId, current.id);
-    }),
-
-  retryConversion: agencyWriteProcedure
-    .input(z.object({ id: z.number().int().positive() }))
-    .mutation(async ({ ctx, input }) => {
-      const lead = await getLead(ctx.client.projectId, input.id);
-      await Promise.all([
-        reportWonLead(ctx.client, lead),
-        reportLeadStages(ctx.client, lead),
-      ]);
-      return getLead(ctx.client.projectId, input.id);
     }),
 });
 
