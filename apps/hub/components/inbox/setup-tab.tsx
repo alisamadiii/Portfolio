@@ -112,8 +112,8 @@ export function SetupTab() {
             </Card>
             <Card>
               <div className="px-5 py-4"><span className="text-base font-semibold">Where leads come from</span></div>
-              <SourceRow icon={<MessageCircle className="size-[18px]" />} title="AI chat" text="Visitors who leave a name and phone in the chat" state={enabled ? "On" : "Paused"} on={enabled} />
-              <SourceRow icon={<FileText className="size-[18px]" />} title="Website forms" text="Quote and contact forms on your site" state={settings.data?.formsConnected ? "Connected" : "Not set up"} on={!!settings.data?.formsConnected} />
+              <SourceRow icon={<MessageCircle className="size-[18px]" />} title="AI chat" text="Visitors who leave a name and phone in the chat" state={enabled ? "On" : "Paused"} on={enabled} href="/inbox/setup/install" />
+              <SourceRow icon={<FileText className="size-[18px]" />} title="Website forms" text="Quote and contact forms on your site" state={settings.data?.formsConnected ? "Connected" : "Not set up"} on={!!settings.data?.formsConnected} href="/inbox/setup/install#forms" />
               <SourceRow icon={<Hand className="size-[18px]" />} title="Added by hand" text="Walk-ins and phone calls you type in" state="On" on />
             </Card>
             <Card>
@@ -163,7 +163,7 @@ export function SetupTab() {
   );
 }
 
-function SourceRow({ icon, title, text, state, on }: { icon: React.ReactNode; title: string; text: string; state: string; on: boolean }) {
+function SourceRow({ icon, title, text, state, on, href }: { icon: React.ReactNode; title: string; text: string; state: string; on: boolean; href?: string }) {
   return (
     <div className="flex items-center gap-4 border-t border-divider px-5 py-3.5">
       <IconTile>{icon}</IconTile>
@@ -171,6 +171,11 @@ function SourceRow({ icon, title, text, state, on }: { icon: React.ReactNode; ti
         <span className="text-sm font-semibold">{title}</span>
         <span className="text-[13px] text-dim">{text}</span>
       </span>
+      {href && (
+        <Link href={href} className="text-[13px] font-medium text-coral-text hover:text-coral-deep">
+          Get the code
+        </Link>
+      )}
       <Badge tone={on ? "success" : "neutral"}>{state}</Badge>
     </div>
   );

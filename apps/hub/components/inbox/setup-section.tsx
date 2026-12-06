@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { useTRPC } from "@workspace/trpc/client";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 
+import { AgencyBoundary } from "@/components/agency/agency-boundary";
+import { InstallSnippet } from "@/components/agency/install-snippet";
 import { DesignTab } from "@/components/ai-chat/design-tab";
 import { InstallTab } from "@/components/ai-chat/install-tab";
 import { KnowledgeTab } from "@/components/ai-chat/knowledge-tab";
@@ -76,7 +78,19 @@ export function SetupSection({ section }: { section: SetupSectionId }) {
             {section === "knowledge" && <KnowledgeTab />}
             {section === "skills" && <SkillsTab />}
             {section === "design" && <DesignTab />}
-            {section === "install" && <InstallTab />}
+            {section === "install" && (
+              <>
+                <InstallTab />
+                {/* Website forms post to the same Inbox; the capture script needs the project's agency row (created here on first visit). */}
+                <div id="forms" className="flex flex-col gap-2 scroll-mt-6">
+                  <h2 className="text-base font-semibold">Website forms</h2>
+                  <p className="text-[13px] text-dim">Form submissions land in the same Inbox as chats. Two steps: one script tag, one attribute per form.</p>
+                  <AgencyBoundary title="Website forms aren't set up for this site yet" text="We switch them on for you. Send us a note and we'll have it ready within a day.">
+                    <InstallSnippet />
+                  </AgencyBoundary>
+                </div>
+              </>
+            )}
           </>
         )}
       </InboxBody>
