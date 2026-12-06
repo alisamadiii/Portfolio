@@ -123,6 +123,8 @@
     up: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
     restart: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
     right: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+    phone: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:7px;flex:none"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.8 2.1z"/></svg>',
+    mail: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:7px;flex:none"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
   };
 
   /* ---------- state ---------- */
@@ -187,6 +189,13 @@
       if (isBookingUrl(u)) return '<button class="chip press" data-book-url="' + esc(u) + '">' + esc(it.label) + " ↗</button>";
       return '<a class="chip press" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(it.label) + " ↗</a>";
     }).join("") + "</div>";
+    if (p.type === "contact" && (p.phone || p.email)) {
+      var tel = String(p.phone || "").replace(/[^\d+]/g, ""), mail = String(p.email || "").trim();
+      var okMail = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(mail);
+      return '<div class="chips">' +
+        (tel.replace(/\D/g, "").length >= 7 ? '<a class="chip press" href="tel:' + esc(tel) + '">' + ICON.phone + esc(String(p.phone)) + "</a>" : "") +
+        (okMail ? '<a class="chip press" href="mailto:' + esc(mail) + '">' + ICON.mail + esc(mail) + "</a>" : "") + "</div>";
+    }
     if (p.type === "products" && Array.isArray(p.items)) {
       var more = p.moreUrl && safeUrl(p.moreUrl);
       return '<div class="cwrap' + (p.items.length > 1 ? " more" : "") + '"><div class="carousel" role="list" aria-label="' + esc(p.label || "Products") + '">' + p.items.slice(0, 10).map(function (it) {

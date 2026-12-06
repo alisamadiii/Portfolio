@@ -158,6 +158,34 @@ export const normalizePhone = (value: string): string | null => {
 };
 export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 
+/** The phone's last seven digits appear somewhere in the text (knowledge, business info). */
+export const phoneInText = (text: string, phone: string) => {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length >= 7 && text.replace(/\D/g, "").includes(digits.slice(-7));
+};
+export const emailInText = (text: string, email: string) => text.toLowerCase().includes(email.trim().toLowerCase());
+
+/**
+ * A reply arrives in text segments split by tool calls. Keep them all, in
+ * order, but drop a segment that only restates one already kept (the model
+ * often repeats itself after a tool result), and let a longer restatement
+ * replace the shorter one.
+ */
+export const joinSegments = (segments: string[]): string => {
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const kept: string[] = [];
+  for (const raw of segments) {
+    const seg = raw.trim();
+    const n = norm(seg);
+    if (!n) continue;
+    if (kept.some((k) => norm(k).includes(n))) continue;
+    const shorter = kept.findIndex((k) => n.includes(norm(k)));
+    if (shorter >= 0) kept[shorter] = seg;
+    else kept.push(seg);
+  }
+  return kept.join(" ");
+};
+
 export const formatPrice = (cents: number | null, currency = "USD") => {
   if (cents == null) return "";
   try {

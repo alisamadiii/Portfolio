@@ -4,6 +4,7 @@ import { buildSystemBlocks, rulesBlock } from "./prompt";
 import { pickModel, startsAction } from "./routing";
 import { encodeSse } from "./sse";
 import { windowKey } from "./limits";
+import { emailInText, joinSegments, phoneInText } from "./shared";
 import { partSchema, sanitizeParts } from "./types";
 
 describe("model routing", () => {
@@ -88,5 +89,44 @@ describe("sse + limits", () => {
     expect(windowKey("visitor", "p:v", 60_000, 120_000)).toBe("chat:visitor:p:v:2");
     expect(windowKey("visitor", "p:v", 60_000, 179_999)).toBe("chat:visitor:p:v:2");
     expect(windowKey("visitor", "p:v", 60_000, 180_000)).toBe("chat:visitor:p:v:3");
+  });
+});
+
+describe("reply segments", () => {
+  it("keeps the answer written before a tool call and the trailer after it", () => {
+    expect(joinSegments(["Mohammad is a bathroom remodeling pro in Jacksonville.", "Want to see his full story? Tap the link."])).toBe(
+      "Mohammad is a bathroom remodeling pro in Jacksonville. Want to see his full story? Tap the link."
+    );
+  });
+  it("drops a segment that only restates an earlier one", () => {
+    expect(joinSegments(["We are open 9 to 5.", "We are open 9 to 5."])).toBe("We are open 9 to 5.");
+    expect(joinSegments(["Here are our hours.", "here are our hours"])).toBe("Here are our hours.");
+  });
+  it("lets a longer restatement replace the shorter one", () => {
+    expect(joinSegments(["We are open 9 to 5.", "We are open 9 to 5, Monday to Friday."])).toBe("We are open 9 to 5, Monday to Friday.");
+  });
+  it("ignores empty segments and keeps order", () => {
+    expect(joinSegments(["", "  ", "First.", "", "Second."])).toBe("First. Second.");
+    expect(joinSegments([])).toBe("");
+  });
+});
+
+describe("contact buttons", () => {
+  const knowledge = "<business_info>\nPhone: (503) 991-4128\n</business_info>\nEmail us at masamadi.sfr@gmail.com for quotes.";
+  it("accepts a phone / email that is written in the knowledge, in any formatting", () => {
+    expect(phoneInText(knowledge, "503-991-4128")).toBe(true);
+    expect(phoneInText(knowledge, "+1 503 991 4128")).toBe(true);
+    expect(emailInText(knowledge, "MAsamadi.sfr@gmail.com")).toBe(true);
+  });
+  it("rejects anything not in the knowledge", () => {
+    expect(phoneInText(knowledge, "(503) 991-9999")).toBe(false);
+    expect(phoneInText(knowledge, "4128")).toBe(false);
+    expect(emailInText(knowledge, "owner@gmail.com")).toBe(false);
+  });
+  it("is a known part with at least one of phone / email", () => {
+    expect(partSchema.safeParse({ type: "contact", phone: "(503) 991-4128" }).success).toBe(true);
+    expect(partSchema.safeParse({ type: "contact", email: "a@b.co" }).success).toBe(true);
+    expect(partSchema.safeParse({ type: "contact" }).success).toBe(false);
+    expect(partSchema.safeParse({ type: "contact", email: "not-an-email" }).success).toBe(false);
   });
 });

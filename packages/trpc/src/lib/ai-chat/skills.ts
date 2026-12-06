@@ -118,9 +118,9 @@ export const skillByType = (projectId: string, type: ChatSkillType) =>
 export const playbooksFor = (skills: { name: string; script: ChatScriptStep[]; type: ChatSkillType }[]) =>
   skills.map((s) => compilePlaybook(s.name, s.script)).join("\n\n");
 
-/** Which tools a skill set unlocks. show_choices / show_links / save_lead / handoff / report_unknown are always on. */
+/** Which tools a skill set unlocks. show_choices / show_links / show_contact / save_lead / handoff / report_unknown are always on. */
 export const toolsForSkills = (skills: { type: ChatSkillType; enabled: boolean }[]) => {
-  const names = new Set(["show_choices", "show_links", "save_lead", "handoff", "report_unknown"]);
+  const names = new Set(["show_choices", "show_links", "show_contact", "save_lead", "handoff", "report_unknown"]);
   if (skills.some((s) => s.type === "products" && s.enabled)) {
     names.add("search_products");
     names.add("get_product");

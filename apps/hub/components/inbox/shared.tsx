@@ -115,6 +115,7 @@ export function PartPill({ part }: { part: Part }) {
   const text =
     part.type === "choices" ? `Buttons: ${part.options.join(" · ")}` :
     part.type === "links" ? `Link: ${part.items.map((i) => i.label).join(" · ")}` :
+    part.type === "contact" ? `Contact buttons: ${[part.phone, part.email].filter(Boolean).join(" · ")}` :
     part.type === "products" ? `${part.items.length} products shown` :
     part.type === "product" ? `Product card: ${part.item.name}` :
     part.type === "meta" ? part.text :

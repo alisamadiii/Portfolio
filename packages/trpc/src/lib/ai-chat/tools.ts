@@ -9,7 +9,7 @@ import { agencyLead, hubChatUnanswered } from "@workspace/drizzle/schema";
 import { classifyLead } from "../agency/lead-channel";
 import { addEvent, linkConversation, matchContact, matchedBy } from "../inbox/contacts";
 import { productById, productSpecs, searchProducts, toCard } from "./catalog";
-import { isEmail, normalizePhone, sanitizeText } from "./shared";
+import { emailInText, isEmail, normalizePhone, phoneInText, sanitizeText } from "./shared";
 import type { ChatTool, Part } from "./types";
 
 // The tools the model may call. Every input is validated here (zod), every
@@ -26,6 +26,10 @@ export const toolSchemas = {
       .min(1)
       .max(4)
       .describe("Page links from <pages> or <business_info>; never invented URLs"),
+  }),
+  show_contact: z.object({
+    phone: z.string().max(40).optional().describe("The business's phone number, exactly as written in <business_info> or <knowledge>"),
+    email: z.string().max(200).optional().describe("The business's email address, exactly as written in <business_info> or <knowledge>"),
   }),
   search_products: z.object({
     query: z.string().max(200).optional().describe("Free text: what the visitor is looking for"),
@@ -51,6 +55,7 @@ export type ToolName = keyof typeof toolSchemas;
 const descriptions: Record<ToolName, string> = {
   show_choices: "Show up to 4 tappable answer buttons under your reply. Use when a short list helps the visitor answer.",
   show_links: "Show up to 4 link buttons to pages of the business's website (URLs from <pages> / <business_info> only).",
+  show_contact: "Show tap-to-call and tap-to-email buttons for the business's own phone and email (values from <business_info> / <knowledge> only). Use when the visitor wants to call, text or email the business.",
   search_products: "Search the product catalog. Returns matching products; the widget shows them as cards. Use for any product, car or item question.",
   get_product: "Details of one product by id (from a previous search_products result).",
   save_lead: "Save the visitor's contact details and what they need so the team follows up. Collect name and phone first.",
@@ -86,6 +91,8 @@ export type ToolContext = {
   contact: { name: string | null; phone: string | null; email: string | null };
   leadId: number | null;
   businessName: string;
+  /** The assembled <business_info> + <knowledge> text: contact buttons may only show what is in here. */
+  knowledgeText: string;
 };
 
 export type ToolOutcome = {
@@ -154,6 +161,21 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext)
         };
       }
       return { result: { shown: items, rejected }, parts: [{ type: "links", items }], skill: ctx.bookingUrl && items.some((i) => i.url.replace(/\/$/, "") === ctx.bookingUrl!.replace(/\/$/, "")) ? "Send to booking page" : undefined };
+    }
+    case "show_contact": {
+      const input = parsed.data as z.infer<typeof toolSchemas.show_contact>;
+      const phoneRaw = sanitizeText(input.phone ?? "", 40);
+      const emailRaw = sanitizeText(input.email ?? "", 200);
+      const phone = phoneRaw && normalizePhone(phoneRaw) && phoneInText(ctx.knowledgeText, phoneRaw) ? phoneRaw : null;
+      const email = emailRaw && isEmail(emailRaw) && emailInText(ctx.knowledgeText, emailRaw) ? emailRaw : null;
+      if (!phone && !email) {
+        return {
+          result: { error: "That phone / email is not in <business_info> or <knowledge>. Only show contact details written there; otherwise say you don't have them." },
+          isError: true,
+          parts: [],
+        };
+      }
+      return { result: { shown: { phone, email } }, parts: [{ type: "contact", ...(phone ? { phone } : {}), ...(email ? { email } : {}) }] };
     }
     case "search_products": {
       if (!ctx.hasCatalog) return { result: { error: "No product catalog is connected. Answer from knowledge instead." }, isError: true, parts: [] };

@@ -53,6 +53,15 @@ export const partSchema = z.discriminatedUnion("type", [
     name: z.string().optional(),
   }),
   z.object({ type: z.literal("meta"), text: z.string().max(120) }),
+  // Tap-to-call / tap-to-email buttons: the business's own phone and email,
+  // checked against the knowledge before they leave the server.
+  z
+    .object({
+      type: z.literal("contact"),
+      phone: z.string().min(7).max(40).optional(),
+      email: z.string().email().max(200).optional(),
+    })
+    .refine((p) => p.phone || p.email, "phone or email"),
 ]);
 export type Part = z.infer<typeof partSchema>;
 
@@ -72,7 +81,7 @@ export const sanitizeParts = (parts: unknown): Part[] => {
 export type ChatStreamEvent =
   | { type: "typing" }
   | { type: "text.delta"; text: string }
-  /** The model started a new text segment after a tool call: the widget clears the bubble. */
+  /** Replaces the bubble's text so far (kept for older widgets; the engine no longer sends it). */
   | { type: "text.replace"; text: string }
   | { type: "part"; part: Part }
   | { type: "meta"; text: string }

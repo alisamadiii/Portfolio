@@ -19,7 +19,7 @@ import { buildSystemBlocks } from "./prompt";
 import { getChatProvider } from "./providers";
 import { pickModel, startsAction } from "./routing";
 import { draftDesign, ensureChatSettings, publishedDesign } from "./settings";
-import { HISTORY_TURNS, HUMAN_AUTO_RETURN_MS, MAX_TOOL_CALLS, assistantDisplayName, higherOutcome, sanitizeText } from "./shared";
+import { HISTORY_TURNS, HUMAN_AUTO_RETURN_MS, MAX_TOOL_CALLS, assistantDisplayName, higherOutcome, joinSegments, sanitizeText } from "./shared";
 import { enabledSkills, playbooksFor, toolsForSkills } from "./skills";
 import { runTool, type ToolContext } from "./tools";
 import type { ChatStreamEvent, Part, ProviderMessage } from "./types";
@@ -136,11 +136,13 @@ export async function runTurn(input: {
       contact: { name: conversation.contactName, phone: conversation.contactPhone, email: conversation.contactEmail },
       leadId: conversation.leadId,
       businessName,
+      knowledgeText: knowledge.text,
     };
 
     const state = {
-      // Text arrives in segments split by tool calls; the model often restates
-      // itself after a tool result, so the reply keeps the last non-empty segment.
+      // Text arrives in segments split by tool calls (answer, show_links, a
+      // trailer). All of them are the reply: joinSegments keeps them in order
+      // and only drops a segment that restates an earlier one.
       segments: [] as string[],
       text: "",
       parts: [] as Part[],
@@ -199,7 +201,8 @@ export async function runTurn(input: {
       });
       for await (const ev of stream) {
         if (ev.type === "text_delta") {
-          if (!state.text && state.segments.length) emit({ type: "text.replace", text: "" });
+          // A new segment after a tool call continues the same bubble.
+          if (!state.text && state.segments.length) emit({ type: "text.delta", text: " " });
           state.text += ev.text;
           emit({ type: "text.delta", text: ev.text });
         } else if (ev.type === "usage") {
@@ -219,8 +222,7 @@ export async function runTurn(input: {
       clearTimeout(timer);
     }
 
-    const lastSegment = state.text.trim() ? state.text : state.segments.at(-1) ?? "";
-    let replyText = sanitizeText(lastSegment.replace(/\s*—\s*/g, ", "), 4000);
+    let replyText = sanitizeText(joinSegments([...state.segments, state.text]).replace(/\s*—\s*/g, ", "), 4000);
     if (!replyText && !state.parts.length) {
       replyText = state.error
         ? "Sorry, I had trouble answering that. Please try again in a moment."
