@@ -341,12 +341,14 @@
       if (panel && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         panel.classList.add("closing");
         panel.addEventListener("animationend", function () { open = false; render(); emit("close"); restoreFocus(); }, { once: true });
+        store.sset("agencychat:open:" + KEY, "0");
         return;
       }
       open = false; render(); emit("close"); restoreFocus();
+      store.sset("agencychat:open:" + KEY, "0");
       return;
     }
-    if (v && !open) { lastFocus = document.activeElement; open = true; render(); emit("open"); if (token || store.get("agencychat:cid:" + KEY)) ensureConversation(); if (!opts.noFocus) { var i = shadow.querySelector('input[name="q"]'); if (i) i.focus({ preventScroll: true }); } }
+    if (v && !open) { lastFocus = document.activeElement; open = true; render(); emit("open"); store.sset("agencychat:open:" + KEY, "1"); if (token || store.get("agencychat:cid:" + KEY)) ensureConversation(); if (!opts.noFocus) { var i = shadow.querySelector('input[name="q"]'); if (i) i.focus({ preventScroll: true }); } }
   }
 
   /* ---------- transport ---------- */
@@ -605,6 +607,8 @@
     // A returning visitor: fetch the saved chat now, so opening shows it at once (a loading line meanwhile).
     if (!preview && !token && store.get("agencychat:cid:" + KEY)) { loadingHistory = true; messages = [{ role: "loading" }]; ensureConversation(); }
     if (OPEN_ON_LOAD || (token && script.getAttribute("data-open") !== "false")) setOpen(true, { noFocus: !OPEN_ON_LOAD });
+    // A reload mid-chat keeps the panel open (this tab only; a new tab starts closed).
+    else if (!preview && !token && !hidden && store.sget("agencychat:open:" + KEY) === "1") setOpen(true, { noFocus: true });
     else if (config.behavior.autoOpenAfterSec != null && !preview && !store.get("agencychat:auto:" + KEY)) {
       setTimeout(function () { if (!open && !hidden) { store.set("agencychat:auto:" + KEY, "1"); setOpen(true, { noFocus: true }); } }, Math.max(0, config.behavior.autoOpenAfterSec) * 1000);
     }

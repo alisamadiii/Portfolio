@@ -270,10 +270,12 @@ export const inboxRouter = createTRPCRouter({
         isNull(hubChatConversation.leadId),
         sql`${hubChatConversation.messageCount} > 0`,
         input.filter === "needs_reply" ? chatNeedsReply(settings) : undefined,
+        input.filter === "new" ? ne(hubChatConversation.status, "closed") : undefined,
         q ? or(ilike(hubChatConversation.contactName, q), ilike(hubChatConversation.contactPhone, q), ilike(hubChatConversation.contactEmail, q)) : undefined
       );
+      // Anonymous chats are new people too: they show under All, Needs reply and New.
       const visitors =
-        input.filter === "all" || input.filter === "needs_reply"
+        input.filter === "all" || input.filter === "needs_reply" || input.filter === "new"
           ? await db
               .select({ c: hubChatConversation, needsReply: sql<boolean>`coalesce(${chatNeedsReply(settings)}, false)` })
               .from(hubChatConversation)
