@@ -110,6 +110,11 @@
     writeCookie(COOKIE, next);
   }
 
+  // The page's fallback script (see the hub's install prompt) hides contact forms
+  // when this mark never appears: the script was blocked or failed to load.
+  document.documentElement.setAttribute("data-lead-script", "ready");
+  window.AgencyLeads = { ready: true };
+
   function showMessage(form, text, isError) {
     var el = form.querySelector("[data-lead-message]");
     if (!el) {

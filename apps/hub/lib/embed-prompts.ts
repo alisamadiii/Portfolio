@@ -37,13 +37,14 @@ Example:
 - lead:error fires on failure; event.detail = { status, message } is the server's reason (e.g. 429 "Too many requests."); preventDefault() suppresses the built-in error so the page can show detail.message itself.
 The attribution cookies, honeypot and data-conversion still work when the page owns the UI. If the form has no custom UI, leave the events alone.
 
-4. Fallback when the script is down. If leads.js is blocked or my hub is unreachable, a data-lead-form form has no action of its own, so a visitor would get a page reload and nothing sent. Add this once, in the same shared place as the script tag, so every form still gives people a way to reach me. The script calls preventDefault() on every data-lead-form submit while it is alive, so a submit that reaches the page with event.defaultPrevented false means the script never loaded.
+4. Fallback when the script is down. If leads.js is blocked or my hub is unreachable, a data-lead-form form has no action of its own, so a visitor would get a page reload and nothing sent. Add this once, in the same shared place as the script tag, so every form still gives people a way to reach me. When the script loads it sets data-lead-script="ready" on <html> and calls preventDefault() on every data-lead-form submit; the fallback hides the whole form and shows a notice with my phone and email instead, as soon as the page has loaded without that mark, and also when a send fails because nothing can get through.
 <script>
   (function () {
     var PHONE = "${phone || "..."}"; // ${phone ? "my business phone from my hub, keep it" : "my business phone, exactly as the site shows it"}
     var EMAIL = "..."; // my business email, exactly as the site shows it
+    var GRACE_MS = 3000; // leads.js is deferred; give it this long after load before deciding it is down
     function fallback(form) {
-      if (form.hasAttribute("data-lead-fallback")) return;
+      if (!form || form.hasAttribute("data-lead-fallback")) return;
       form.setAttribute("data-lead-fallback", "1");
       form.hidden = true;
       var note = document.createElement("div");
@@ -53,12 +54,23 @@ The attribution cookies, honeypot and data-conversion still work when the page o
         '<a href="tel:' + PHONE + '">' + PHONE + '</a> or email <a href="mailto:' + EMAIL + '">' + EMAIL + "</a>.";
       form.parentNode.insertBefore(note, form);
     }
+    function scriptAlive() { return document.documentElement.getAttribute("data-lead-script") === "ready"; }
+    function fallbackAll() {
+      if (scriptAlive()) return;
+      var forms = document.querySelectorAll("form[data-lead-form]");
+      for (var i = 0; i < forms.length; i++) fallback(forms[i]);
+    }
+    // 1. The script never loaded (blocked, 404, hub down): hide every form after the grace period.
+    function armed() { setTimeout(fallbackAll, GRACE_MS); }
+    if (document.readyState === "complete") armed(); else window.addEventListener("load", armed);
+    // 2. A submit that reaches the page un-prevented means the script is not running right now.
     document.addEventListener("submit", function (event) {
       var form = event.target;
       if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-lead-form") || event.defaultPrevented) return;
       event.preventDefault();
       fallback(form);
     });
+    // 3. The script ran but nothing could get through (network, blocked origin, hub error).
     document.addEventListener("lead:error", function (event) {
       var status = (event.detail && event.detail.status) || 0;
       if (status === 0 || status === 403 || status === 404 || status >= 500) {
@@ -68,13 +80,13 @@ The attribution cookies, honeypot and data-conversion still work when the page o
     });
   })();
 </script>
-${phone ? "PHONE is already my business phone from my hub; keep it unless the site shows a different one. Fill EMAIL with the email address" : "Fill PHONE and EMAIL with the phone number and email address"} already shown on my site (footer, contact page). If the site has no email, drop the email link and its sentence; if it has no phone either, leave the fallback text without links and tell me. 400 and 429 are about one submission (bad input, too many requests), so the built-in message stays for those; the fallback only takes over when nothing can get through.
+${phone ? "PHONE is already my business phone from my hub; keep it unless the site shows a different one. Fill EMAIL with the email address" : "Fill PHONE and EMAIL with the phone number and email address"} already shown on my site (footer, contact page). If the site has no email, drop the email link and its sentence; if it has no phone either, leave the fallback text without links and tell me. 400 and 429 are about one submission (bad input, too many requests), so the built-in message stays for those; the fallback only takes over when nothing can get through. Do not move the fallback into a framework component that only mounts on some pages; it must sit next to the script tag so every page with a form has it.
 
 Rules:
 - Do not call the API endpoint directly and do not write your own fetch; the script does the POST.
 - Do not rename any data-* attribute, event name or the _hp input.
 - Keep the honeypot on every form.
-- Keep the fallback script on every page that has the leads tag, and keep data-lead-form on the forms; the fallback relies on it.
+- Keep the fallback script on every page that has the leads tag, keep data-lead-form on the forms, and do not set data-lead-script yourself; the fallback relies on both.
 - Style the form, inputs, message and [data-lead-fallback] note freely; the script only reads names and attributes.
 - The script only works on my site's allowed domains (set in my hub under Settings), so it will not send from a random local preview URL. That is expected.
 
