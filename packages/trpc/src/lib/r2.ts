@@ -374,3 +374,28 @@ export async function deletePrivateObject(key: string) {
     });
   }
 }
+
+/** Presigned PUT into the private bucket (browser uploads of files the server then reads back). */
+export async function presignPrivatePut(key: string, contentType: string, contentLength: number) {
+  const { client, url } = privateR2();
+  const clean = cleanPath(key);
+  const signed = await client.sign(
+    new Request(`${url}/${encodeURI(clean)}?X-Amz-Expires=${PUT_EXPIRES_IN}`, {
+      method: "PUT",
+      headers: { "Content-Type": contentType, "Content-Length": String(contentLength) },
+    }),
+    { aws: { signQuery: true } }
+  );
+  return { url: signed.url, key: clean };
+}
+
+/** Raw bytes of a private object, or null when it doesn't exist. */
+export async function getPrivateObjectBytes(key: string): Promise<Uint8Array | null> {
+  const { client, url } = privateR2();
+  const res = await client.fetch(`${url}/${encodeURI(cleanPath(key))}`);
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: `Storage read failed (${res.status})` });
+  }
+  return new Uint8Array(await res.arrayBuffer());
+}

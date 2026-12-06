@@ -7,6 +7,8 @@ import { toast } from "sonner";
 
 import { cn } from "@workspace/ui/lib/utils";
 
+import { useTRPC } from "@workspace/trpc/client";
+
 import { useAgency } from "@/components/agency/use-agency";
 import { Button } from "@/components/ds/ui/button";
 import { Card, CardHeader } from "@/components/ds/ui/card";
@@ -182,8 +184,21 @@ export function InstallSnippet() {
           when you handle the UI yourself. Leave the events alone and the built-in
           behavior above runs unchanged.
         </p>
-        <AiPromptBlock prompt={leadsPrompt({ apiUrl: API_URL, projectId })} />
+        <p className="text-dim">
+          <span className="font-medium text-ink">Fallback when the script is down.</span>{" "}
+          If the script is blocked or the hub is unreachable, the form should hide
+          itself and show your phone and email instead, so nobody is left with a
+          dead form. The AI prompt below includes that fallback.
+        </p>
+        <LeadsAiPrompt projectId={projectId} />
       </div>
     </Card>
   );
+}
+
+// The prompt pre-fills the fallback phone from the hub's business details.
+function LeadsAiPrompt({ projectId }: { projectId: string }) {
+  const trpc = useTRPC();
+  const business = useQuery(trpc.project.business.get.queryOptions({ projectId }));
+  return <AiPromptBlock prompt={leadsPrompt({ apiUrl: API_URL, projectId, phone: business.data?.phone })} />;
 }

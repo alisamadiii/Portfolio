@@ -20,6 +20,7 @@ import {
   LayoutGrid,
   MapPinned,
   Megaphone,
+  MessageCircle,
   MessageSquareReply,
   MonitorSmartphone,
   Plug,
@@ -53,8 +54,9 @@ export type { AppId };
  * neutral, like Hosting for Vercel: no third-party brand logos. Shopify and
  * Wix keep their names because the client connects their own account there.
  *
- * Chat, calls, ad campaigns and reports live in GoHighLevel, not here.
- * Don't add pages for them.
+ * Calls, ad campaigns and reports live in GoHighLevel, not here. Don't add
+ * pages for them. The AI chat app (website assistant + its conversations) is
+ * the one chat surface the hub owns (2026-12-06).
  */
 export type AppDef = {
   id: AppId;
@@ -71,6 +73,13 @@ export type AppDef = {
 };
 
 export const APPS: AppDef[] = [
+  {
+    id: "ai-chat",
+    name: "AI chat",
+    description: "An assistant on your website that answers questions and captures leads from what you teach it.",
+    icon: MessageCircle,
+    path: "ai-chat",
+  },
   {
     id: "leads",
     name: "Leads",
@@ -341,6 +350,7 @@ export const projectNav = ({
         icon: TrendingUp,
         items: [
           appNav("leads"),
+          appNav("ai-chat", { addedAt: "2026-12-06" }),
           appNav("analytics"),
           { ...LOCAL_RANK_NAV, hidden: true },
           appNav("google-ads", { hidden: true }),

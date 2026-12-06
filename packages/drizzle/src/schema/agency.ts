@@ -28,7 +28,7 @@ export const AGENCY_LEAD_STATUS_VALUES = [
   "spam",
 ] as const;
 export type AgencyLeadStatus = (typeof AGENCY_LEAD_STATUS_VALUES)[number];
-export type AgencyLeadSource = "form" | "booking" | "manual" | "wix" | "sms";
+export type AgencyLeadSource = "form" | "booking" | "manual" | "wix" | "sms" | "chat";
 
 // Where the lead came from, computed at capture (lib/agency/lead-channel.ts).
 export const AGENCY_LEAD_CHANNEL_VALUES = [

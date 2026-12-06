@@ -69,3 +69,13 @@ export function TextLink({
     </Link>
   );
 }
+
+/** Title with a one-line description under it, for CardHeader's `title` (16/600 + 13 muted). */
+export function CardTitle({ title, text }: { title: ReactNode; text: ReactNode }) {
+  return (
+    <span className="flex flex-col gap-0.5">
+      <span>{title}</span>
+      <span className="text-[13px] font-normal text-dim">{text}</span>
+    </span>
+  );
+}

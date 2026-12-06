@@ -70,11 +70,27 @@ export function AppShell({
 }
 
 /** Two-column body used by Business info steps & Apps: content (grows) + 300–360px side column. Stacks on phones. */
-export function WithSide({ children, side }: { children: ReactNode; side: ReactNode }) {
+export function WithSide({
+  children,
+  side,
+  stickySide,
+}: {
+  children: ReactNode;
+  side: ReactNode;
+  /** Pin the side column under the top bar while the content scrolls (desktop only). */
+  stickySide?: boolean;
+}) {
   return (
     <div className="flex flex-wrap items-start gap-5">
       <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">{children}</div>
-      <aside className="flex max-w-[360px] flex-[1_1_300px] flex-col gap-4">{side}</aside>
+      <aside
+        className={cn(
+          "flex max-w-[360px] flex-[1_1_300px] flex-col gap-4",
+          stickySide && "md:sticky md:top-[76px] md:max-h-[calc(100dvh-96px)] md:self-start md:overflow-y-auto"
+        )}
+      >
+        {side}
+      </aside>
     </div>
   );
 }

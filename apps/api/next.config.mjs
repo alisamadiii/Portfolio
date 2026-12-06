@@ -21,6 +21,15 @@ const nextConfig = {
     "@workspace/email",
     "@workspace/storage",
   ],
+  async headers() {
+    return [
+      {
+        // The AI chat widget: short cache so Design/Publish changes land fast, long SWR for speed.
+        source: "/widget.js",
+        headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=86400" }],
+      },
+    ];
+  },
   compiler: {
     // Remove all console logs
     // eslint-disable-next-line no-undef

@@ -4,7 +4,8 @@
 
 type Embed = { apiUrl: string; projectId: string };
 
-export const leadsPrompt = ({ apiUrl, projectId }: Embed) =>
+/** The project's business phone when it is set in the hub, so the fallback shows a real number. */
+export const leadsPrompt = ({ apiUrl, projectId, phone }: Embed & { phone?: string | null }) =>
   `You are editing my website. Install the lead capture script from my hub and wire up my contact forms to it.
 
 1. Add this tag to every page (in <head> or before </body>, same place on every page):
@@ -36,17 +37,52 @@ Example:
 - lead:error fires on failure; event.detail = { status, message } is the server's reason (e.g. 429 "Too many requests."); preventDefault() suppresses the built-in error so the page can show detail.message itself.
 The attribution cookies, honeypot and data-conversion still work when the page owns the UI. If the form has no custom UI, leave the events alone.
 
+4. Fallback when the script is down. If leads.js is blocked or my hub is unreachable, a data-lead-form form has no action of its own, so a visitor would get a page reload and nothing sent. Add this once, in the same shared place as the script tag, so every form still gives people a way to reach me. The script calls preventDefault() on every data-lead-form submit while it is alive, so a submit that reaches the page with event.defaultPrevented false means the script never loaded.
+<script>
+  (function () {
+    var PHONE = "${phone || "..."}"; // ${phone ? "my business phone from my hub, keep it" : "my business phone, exactly as the site shows it"}
+    var EMAIL = "..."; // my business email, exactly as the site shows it
+    function fallback(form) {
+      if (form.hasAttribute("data-lead-fallback")) return;
+      form.setAttribute("data-lead-fallback", "1");
+      form.hidden = true;
+      var note = document.createElement("div");
+      note.setAttribute("data-lead-fallback", "");
+      note.setAttribute("role", "alert");
+      note.innerHTML = "Our contact form is having trouble right now. Please call us at " +
+        '<a href="tel:' + PHONE + '">' + PHONE + '</a> or email <a href="mailto:' + EMAIL + '">' + EMAIL + "</a>.";
+      form.parentNode.insertBefore(note, form);
+    }
+    document.addEventListener("submit", function (event) {
+      var form = event.target;
+      if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-lead-form") || event.defaultPrevented) return;
+      event.preventDefault();
+      fallback(form);
+    });
+    document.addEventListener("lead:error", function (event) {
+      var status = (event.detail && event.detail.status) || 0;
+      if (status === 0 || status === 403 || status === 404 || status >= 500) {
+        event.preventDefault();
+        fallback(event.target);
+      }
+    });
+  })();
+</script>
+${phone ? "PHONE is already my business phone from my hub; keep it unless the site shows a different one. Fill EMAIL with the email address" : "Fill PHONE and EMAIL with the phone number and email address"} already shown on my site (footer, contact page). If the site has no email, drop the email link and its sentence; if it has no phone either, leave the fallback text without links and tell me. 400 and 429 are about one submission (bad input, too many requests), so the built-in message stays for those; the fallback only takes over when nothing can get through.
+
 Rules:
 - Do not call the API endpoint directly and do not write your own fetch; the script does the POST.
 - Do not rename any data-* attribute, event name or the _hp input.
 - Keep the honeypot on every form.
-- Style the form, inputs and message freely; the script only reads names and attributes.
+- Keep the fallback script on every page that has the leads tag, and keep data-lead-form on the forms; the fallback relies on it.
+- Style the form, inputs, message and [data-lead-fallback] note freely; the script only reads names and attributes.
 - The script only works on my site's allowed domains (set in my hub under Settings), so it will not send from a random local preview URL. That is expected.
 
 When you are done, tell me:
 1. Which files you changed and where the script tag was added.
 2. Each form you wired, its data-lead-form name, and the input names it sends.
-3. Anything you could not wire up (a form built by a plugin, a form with no name attributes) and what I should do about it.`;
+3. The phone and email the fallback shows and where on the site you took them from.
+4. Anything you could not wire up (a form built by a plugin, a form with no name attributes) and what I should do about it.`;
 
 export const reviewsPrompt = ({ apiUrl, projectId }: Embed) =>
   `You are editing my website. Install the Google reviews script from my hub and show my reviews on the page.

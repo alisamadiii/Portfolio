@@ -24,6 +24,8 @@ const LEADS_CONTRACT = [
   "lead:error",
   "event.detail = { status, message }",
   "preventDefault()",
+  "data-lead-fallback",
+  "defaultPrevented",
 ];
 
 const REVIEWS_CONTRACT = [
@@ -76,6 +78,41 @@ describe("leadsPrompt", () => {
 
   it("has no em dash", () => {
     expect(prompt).not.toContain("—");
+  });
+
+  // 2026-12-06: when leads.js is blocked or the hub is down, a data-lead-form
+  // form has no action, so the browser reloads the page and the lead is lost.
+  // The prompt teaches the site to hide the form and show phone + email instead.
+  // Detection relies on leads.js calling preventDefault() in the capture phase.
+  it("teaches the fallback for when the script is down", () => {
+    expect(prompt).toContain("4. Fallback when the script is down.");
+    expect(prompt).toContain("event.defaultPrevented) return;");
+    expect(prompt).toContain('form.setAttribute("data-lead-fallback", "1");');
+    expect(prompt).toContain("form.hidden = true;");
+    expect(prompt).toContain('<a href="tel:');
+    expect(prompt).toContain('<a href="mailto:');
+    expect(prompt).toContain('document.addEventListener("lead:error"');
+    expect(prompt).toContain("status === 0 || status === 403 || status === 404 || status >= 500");
+    expect(prompt).toContain("400 and 429 are about one submission");
+  });
+
+  it("asks for the site's phone and email when the hub has no phone", () => {
+    expect(prompt).toContain('var PHONE = "...";');
+    expect(prompt).toContain("Fill PHONE and EMAIL with the phone number and email address already shown on my site");
+    expect(prompt).toContain("3. The phone and email the fallback shows");
+  });
+
+  it("pre-fills the hub's business phone when it is set", () => {
+    const withPhone = leadsPrompt({ ...args, phone: "(904) 274-2126" });
+    expect(withPhone).toContain('var PHONE = "(904) 274-2126";');
+    expect(withPhone).toContain("PHONE is already my business phone from my hub");
+    expect(withPhone).not.toContain('var PHONE = "...";');
+    expect(withPhone).not.toContain("—");
+  });
+
+  it("treats an empty hub phone like no phone", () => {
+    expect(leadsPrompt({ ...args, phone: "" })).toContain('var PHONE = "...";');
+    expect(leadsPrompt({ ...args, phone: null })).toContain('var PHONE = "...";');
   });
 });
 
@@ -153,8 +190,10 @@ describe("gaPrompt", () => {
 // The hub shows the prompt in a 6-line clamp; keep each one short enough to
 // paste comfortably into a chat box.
 describe("prompt length", () => {
+  // 2026-12-06: the leads prompt carries the ~30-line fallback snippet, so its
+  // cap is higher than the others. Deliberate change from 65.
   it("stays around 60 lines", () => {
-    expect(leadsPrompt(args).split("\n").length).toBeLessThanOrEqual(65);
+    expect(leadsPrompt(args).split("\n").length).toBeLessThanOrEqual(90);
     expect(reviewsPrompt(args).split("\n").length).toBeLessThanOrEqual(65);
     expect(gaPrompt({ measurementId: "G-ABC123XYZ" }).split("\n").length).toBeLessThanOrEqual(65);
   });

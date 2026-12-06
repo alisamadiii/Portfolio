@@ -15,6 +15,7 @@ export const APP_IDS = [
   "doordash",
   "grubhub",
   "shopify",
+  "ai-chat",
 ] as const;
 export type AppId = (typeof APP_IDS)[number];
 
