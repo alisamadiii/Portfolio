@@ -32,9 +32,9 @@ export function SetupChecklist({ title, items }: { title: string; items: Checkli
     <Card className="flex flex-col gap-4 px-6 pb-6 pt-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-base font-semibold">{title}</h2>
-        <div className="flex items-center gap-2.5 text-[13px] text-dim">
+        <div className="flex items-center gap-2.5 text-[13px] text-dim max-md:w-full max-md:flex-wrap">
           {done} of {items.length} done
-          <Progress className="w-40" value={(done / Math.max(1, items.length)) * 100} />
+          <Progress className="w-40 max-md:w-full" value={(done / Math.max(1, items.length)) * 100} />
         </div>
       </div>
       <div className="flex flex-col gap-2">

@@ -246,13 +246,13 @@ export function LeadDetail({ id }: { id: number }) {
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 items-center gap-4">
           <span className="bg-foreground/6 grid size-16 shrink-0 place-items-center rounded-full text-[22px] font-semibold">
             {name.charAt(0).toUpperCase()}
           </span>
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-[40px] leading-none font-semibold tracking-[-0.03em]">
+              <h1 className="text-[40px] leading-none font-semibold tracking-[-0.03em] [overflow-wrap:anywhere] max-md:text-[28px]">
                 {name}
               </h1>
               <LeadStatusBadge status={lead.status} />

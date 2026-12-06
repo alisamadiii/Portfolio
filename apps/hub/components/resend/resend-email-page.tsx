@@ -163,13 +163,16 @@ export function ResendEmailPage() {
               <SegmentedTabs label="Email content" items={tabs} value={current} onChange={setTab} />
             </div>
             {current === "preview" && e.html && (
-              // Sandboxed: no scripts, no same-origin access to the hub.
-              <iframe
-                title="Email preview"
-                sandbox=""
-                srcDoc={e.html}
-                className="h-[640px] w-full bg-white"
-              />
+              // Phones: 600px email HTML scrolls sideways inside the card.
+              <div className="overflow-x-auto">
+                {/* Sandboxed: no scripts, no same-origin access to the hub. */}
+                <iframe
+                  title="Email preview"
+                  sandbox=""
+                  srcDoc={e.html}
+                  className="h-[640px] w-full min-w-[600px] bg-white md:min-w-0"
+                />
+              </div>
             )}
             {current === "text" && (
               <pre className="max-h-[640px] overflow-auto whitespace-pre-wrap px-6 py-5 font-mono text-[13px] text-ink-3">

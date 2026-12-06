@@ -191,7 +191,7 @@ function ProblemRow({
   return (
     <div className="flex items-start justify-between gap-4 border-b border-divider px-6 py-3.5 last:border-b-0">
       <div className="flex min-w-0 flex-col gap-1.5">
-        <span className="text-sm font-medium">{problem.message}</span>
+        <span className="text-sm font-medium [overflow-wrap:anywhere]">{problem.message}</span>
         <span className="flex min-w-0 flex-wrap items-center gap-2">
           <Badge>{checkTypeLabel(problem.checkType)}</Badge>
           <span className="truncate text-[13px] text-dim">{pagePath(problem.pageUrl, overview.site.baseUrl)}</span>

@@ -85,7 +85,7 @@ export function UpdateEditorDialog({
             <Textarea
               autoFocus
               spellCheck={false}
-              className="h-[420px] font-mono text-[12px] leading-snug"
+              className="h-[420px] font-mono text-[12px] leading-snug max-md:h-[50dvh]"
               value={value}
               placeholder='{ "title": "...", "intro": "...", "sections": [...] }'
               onChange={(e) => {

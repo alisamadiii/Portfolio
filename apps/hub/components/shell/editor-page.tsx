@@ -26,7 +26,7 @@ export function EditorPage() {
         )}
       />
       {/* Full-bleed: escape RepoLayout's main padding; own scroll surface. */}
-      <div className="-m-4 h-[calc(100vh)] overflow-hidden md:-m-8">
+      <div className="-m-4 h-[calc(100vh)] overflow-hidden max-lg:h-dvh md:-m-8">
         <EditorShell />
       </div>
     </>

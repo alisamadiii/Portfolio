@@ -248,7 +248,12 @@ function MessageMeta({
   );
 }
 
-export function SessionChatPanel() {
+export function SessionChatPanel({
+  onTurnEnd,
+}: {
+  /** Fires when the AI finishes a turn (busy → idle). The phone layout uses it to flag the preview. */
+  onTurnEnd?: () => void;
+} = {}) {
   const {
     projectId,
     session,
@@ -693,6 +698,15 @@ export function SessionChatPanel() {
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages.length, lastRun?.activities.length, lastRun?.text, busy]);
 
+  // Tell the shell when a turn ends (busy flips back to idle).
+  const wasBusy = useRef(false);
+  const onTurnEndRef = useRef(onTurnEnd);
+  onTurnEndRef.current = onTurnEnd;
+  useEffect(() => {
+    if (wasBusy.current && !busy) onTurnEndRef.current?.();
+    wasBusy.current = busy;
+  }, [busy]);
+
   // Messages queue server-side while the preview boots (and revive a paused
   // session), so the composer only locks for broken/finished sessions.
   const TERMINAL_STATUSES = [
@@ -845,7 +859,7 @@ export function SessionChatPanel() {
           {/* Transcript */}
           <div
             ref={scrollRef}
-            className="min-h-0 flex-1 overflow-y-auto p-3 pb-34"
+            className="min-h-0 flex-1 overflow-y-auto p-3 pb-34 max-lg:pb-3"
           >
             {messages.length === 0 && (
               <p className="text-muted-foreground px-1 py-6 text-center text-[13px] leading-relaxed">
@@ -894,7 +908,7 @@ export function SessionChatPanel() {
           </div>
 
           {/* Composer */}
-          <div className="mb-8 shrink-0 border-t p-2.5">
+          <div className="mb-8 shrink-0 border-t p-2.5 max-lg:mb-0 max-lg:pb-[max(env(safe-area-inset-bottom),10px)]">
             <McpBadge />
             <SkillChips
               skills={skills}
@@ -1000,7 +1014,7 @@ export function SessionChatPanel() {
                       : 'e.g. "Change the hero headline to…" or "Remove the first FAQ on the About page"'
                   }
                   rows={1}
-                  className="max-h-40 min-h-[44px] w-full resize-none border-0 bg-transparent px-3 pt-2.5 pb-0 text-[13px] shadow-none focus-visible:ring-0 dark:bg-transparent"
+                  className="max-h-40 min-h-[44px] w-full resize-none border-0 bg-transparent px-3 pt-2.5 pb-0 text-[13px] shadow-none focus-visible:ring-0 max-md:text-base dark:bg-transparent"
                 />
                 <div className="flex items-center justify-between px-2 pb-2">
                   <Button

@@ -19,6 +19,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip";
+import { cn } from "@workspace/ui/lib/utils";
 
 import { useRepo } from "@/hooks/use-repo";
 
@@ -36,10 +37,13 @@ import { User } from "@/components/user";
  * the project, so there is no Settings tab here.
  */
 export function ShellHeader({
+  compact = false,
   onToggleDocs,
   onOpenProjectSettings,
   onOpenEnv,
 }: {
+  /** Phones: guide + environment buttons hidden, session actions in a menu. */
+  compact?: boolean;
   onToggleDocs: () => void;
   /** Opens the website project settings dialog (website URL). */
   onOpenProjectSettings: () => void;
@@ -102,7 +106,10 @@ export function ShellHeader({
           size="icon-sm"
           onClick={onToggleDocs}
           aria-label="Open guide"
-          className="text-muted-foreground hover:text-foreground"
+          className={cn(
+            "text-muted-foreground hover:text-foreground",
+            compact && "hidden"
+          )}
         >
           <Info className="size-5" />
         </Button>
@@ -117,7 +124,7 @@ export function ShellHeader({
             <Settings className="size-5" />
           </Button>
         )}
-        {canManage && (
+        {canManage && !compact && (
           <Tooltip>
             <TooltipTrigger
               render={
@@ -136,7 +143,7 @@ export function ShellHeader({
           </Tooltip>
         )}
         <User align="end" />
-        <SessionActions />
+        <SessionActions compact={compact} />
       </div>
     </header>
   );

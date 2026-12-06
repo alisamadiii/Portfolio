@@ -49,7 +49,6 @@ export function DataTable<T>({
             </span>
           ))}
         </div>
-        {rows.length === 0 && empty}
         {rows.map((r) => {
           const cells = columns.map((c) => (
             <div
@@ -83,6 +82,8 @@ export function DataTable<T>({
           );
         })}
       </div>
+      {/* Outside the min-width box so it fits the card on phones. */}
+      {rows.length === 0 && empty}
     </div>
   );
 }

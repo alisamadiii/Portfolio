@@ -3,13 +3,19 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronDown, CircleHelp, Lock } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  CircleHelp,
+  Lock,
+} from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { RequestDialog } from "@workspace/ui/custom/request-dialog";
 import { cn } from "@workspace/ui/lib/utils";
 
-import { isNewNav, type NavItem } from "@/lib/apps";
+import { isNewNav, type NavGroup, type NavItem } from "@/lib/apps";
 
 // Every row: same 34px box, same 20px icon slot, same hover. shrink-0 because
 // the nav is a fixed-height flex column: without it rows squash before the
@@ -27,8 +33,8 @@ const linkClass = (active?: boolean, muted?: boolean) =>
 /**
  * 264px sidebar on sidebar tint. Items 34px, 14px text, 16px icons (stroke 1.8).
  * Active item: selected bg + 500 weight + CORAL icon. No left border bars.
- * Desktop: sticky under the 56px top bar, full viewport height, scrolls on its
- * own. Phones: rendered inside AppShell's left drawer.
+ * Desktop: sticky under the 56px top bar, full viewport height; the panel
+ * inside scrolls. Phones: rendered inside AppShell's left drawer.
  */
 export function SidebarLink({
   item,
@@ -100,93 +106,130 @@ export function SidebarLink({
   );
 }
 
-export function SidebarSection({
-  label,
-  children,
-  open,
-  onToggle,
+/**
+ * A labelled group (Grow, Sell, Tools, Settings) on the root panel: same 34px
+ * row as a link, chevron on the right, click opens the group's own panel.
+ * `active` while the current page lives inside the group, so after backing
+ * out the viewer still sees where they are.
+ */
+export function SidebarGroupRow({
+  group,
+  active,
+  count,
   newCount = 0,
-  animate = true,
+  onOpen,
 }: {
-  label?: string;
-  children: ReactNode;
-  /** Pages in this group still marked "New": shown as "N new" after the label. */
+  group: NavGroup;
+  active?: boolean;
+  /** Things left to do across the group's pages. */
+  count?: number;
+  /** Pages in this group still marked "New". */
   newCount?: number;
-  /** False while the saved open state is restored on load: no slide-in. */
-  animate?: boolean;
-  /** With onToggle: the label is a dropdown that shows or hides the rows. */
-  open?: boolean;
-  onToggle?: () => void;
+  onOpen: () => void;
 }) {
-  if (!label) return <>{children}</>;
-  if (!onToggle) {
-    return (
-      <>
-        <div className="text-dim shrink-0 px-2.5 pt-4 pb-1.5 text-xs font-medium">
-          {label}
-        </div>
-        {children}
-      </>
-    );
-  }
+  const Icon = group.icon;
   return (
-    <>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="rounded-control text-dim hover:bg-hover hover:text-ink-2 focus-visible:ring-coral mt-2.5 flex h-7 w-full shrink-0 items-center gap-1 px-2.5 text-left text-xs font-medium focus-visible:ring-2 focus-visible:outline-none"
+    <button type="button" onClick={onOpen} className={linkClass(active)}>
+      <span
+        className="flex size-5 shrink-0 items-center justify-center"
+        aria-hidden
       >
-        <span className="min-w-0 truncate">{label}</span>
-        {newCount > 0 && (
+        {Icon && (
+          <Icon
+            className={cn("size-4", active && "text-coral")}
+            strokeWidth={active ? 2 : 1.8}
+          />
+        )}
+      </span>
+      <span className="min-w-0 flex-1 truncate">{group.label}</span>
+      {count ? (
+        <span
+          aria-label={`${count} to do`}
+          className="border-warning bg-warning-soft text-ink ring-warning/25 ring-offset-surface inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded border px-1 text-[11px] font-semibold tabular-nums ring-2 ring-offset-1"
+        >
+          {count}
+        </span>
+      ) : (
+        newCount > 0 && (
           <span className="bg-coral-soft text-coral-deep shrink-0 rounded px-1.5 py-px text-[11px] font-medium">
             {newCount} new
           </span>
-        )}
-        <span className="flex-1" />
-        <ChevronDown
-          className={cn(
-            "size-3.5 transition-transform duration-200",
-            !open && "-rotate-90"
-          )}
-          aria-hidden
-        />
-      </button>
-      {!animate ? (
-        open && <div className="flex shrink-0 flex-col gap-0.5">{children}</div>
-      ) : (
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div
-              // Clip only while the height animates (a settled wrapper can round
-              // short of the 34px rows and shave the active row's corners).
-              initial={{
-                opacity: 0,
-                height: 0,
-                filter: "blur(4px)",
-                overflow: "hidden",
-              }}
-              animate={{
-                opacity: 1,
-                height: "auto",
-                filter: "blur(0px)",
-                transitionEnd: { overflow: "visible", height: "auto" },
-              }}
-              exit={{
-                opacity: 0,
-                height: 0,
-                filter: "blur(4px)",
-                overflow: "hidden",
-              }}
-              transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-              className="flex shrink-0 flex-col gap-0.5"
-            >
-              {children}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        )
       )}
-    </>
+      <ChevronRight className="text-faint size-3.5 shrink-0" aria-hidden />
+    </button>
+  );
+}
+
+/** Top row of a group panel: back arrow + the group's name. */
+export function SidebarBackRow({
+  label,
+  onBack,
+}: {
+  label: string;
+  onBack: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onBack}
+      aria-label={`Back to all pages (${label})`}
+      className={cn(linkClass(), "text-ink mb-1.5 font-medium")}
+    >
+      <span
+        className="flex size-5 shrink-0 items-center justify-center"
+        aria-hidden
+      >
+        <ChevronLeft className="size-4" strokeWidth={2} />
+      </span>
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+    </button>
+  );
+}
+
+const slide = {
+  enter: (dir: number) => ({ x: dir > 0 ? "100%" : "-100%" }),
+  center: { x: 0 },
+  exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%" }),
+};
+
+/**
+ * The sliding area of the sidebar. One panel shows at a time, keyed by
+ * `panelKey`; changing the key slides the old panel out and the new one in
+ * (`dir` 1 = deeper, from the right; -1 = back, from the left). Each panel
+ * scrolls on its own, so the footer under it stays put.
+ */
+export function SidebarPanels({
+  panelKey,
+  dir,
+  children,
+}: {
+  panelKey: string;
+  dir: 1 | -1;
+  children: ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  return (
+    <div className="relative min-h-0 flex-1 overflow-hidden">
+      <AnimatePresence initial={false} custom={dir} mode="popLayout">
+        <motion.div
+          key={panelKey}
+          custom={dir}
+          variants={slide}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={
+            reduced
+              ? { duration: 0 }
+              : { type: "spring", duration: 0.3, bounce: 0 }
+          }
+          className="absolute inset-0 flex flex-col gap-0.5 overflow-y-auto px-3 py-4"
+        >
+          {children}
+        </motion.div>
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -221,11 +264,12 @@ export function Sidebar({
   return (
     <nav
       aria-label={label}
-      className="border-line bg-surface flex w-full flex-col gap-0.5 self-start overflow-y-auto border-r px-3 py-4 md:sticky md:top-14 md:h-[calc(100dvh-3.5rem)]"
+      className="border-line bg-surface flex w-full flex-col self-start border-r md:sticky md:top-14 md:h-[calc(100dvh-3.5rem)]"
     >
       {children}
-      <div className="min-h-6 flex-1" />
-      <SupportLink />
+      <div className="border-line shrink-0 border-t px-3 py-2">
+        <SupportLink />
+      </div>
     </nav>
   );
 }

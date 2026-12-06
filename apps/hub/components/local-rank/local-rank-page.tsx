@@ -206,6 +206,8 @@ function Dashboard({ data, config, canEdit }: { data: Data; config: Config; canE
   const [guideOpen, setGuideOpen] = useState(false);
   // Below xl the side panel is a bottom sheet, closed by default.
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Phones: the top panel shows only the title + keywords until expanded.
+  const [infoOpen, setInfoOpen] = useState(false);
   // null = the latest scan of the keyword.
   const [pickedScanId, setPickedScanId] = useState<string | null>(null);
 
@@ -397,15 +399,26 @@ function Dashboard({ data, config, canEdit }: { data: Data; config: Config; canE
         <div className="flex flex-col gap-3 p-4">
           <div className="flex items-center justify-between gap-3">
             <h1 className="text-base font-semibold tracking-[-0.01em]">Local Rank</h1>
-            {current && (
-              <span className="text-[13px] text-dim">
-                {current.status === "done"
-                  ? `Scanned ${formatWhen(current.finishedAt ?? current.createdAt)}`
-                  : current.status === "failed"
-                    ? "Scan failed"
-                    : "Scanning"}
-              </span>
-            )}
+            <span className="flex min-w-0 items-center gap-2">
+              {current && (
+                <span className="truncate text-[13px] text-dim">
+                  {current.status === "done"
+                    ? `Scanned ${formatWhen(current.finishedAt ?? current.createdAt)}`
+                    : current.status === "failed"
+                      ? "Scan failed"
+                      : "Scanning"}
+                </span>
+              )}
+              <button
+                type="button"
+                aria-expanded={infoOpen}
+                aria-label={infoOpen ? "Hide details" : "Show details"}
+                onClick={() => setInfoOpen((v) => !v)}
+                className="flex size-7 shrink-0 items-center justify-center rounded-control text-dim hover:text-ink md:hidden"
+              >
+                {infoOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+              </button>
+            </span>
           </div>
           <SegmentedTabs
             label="Keyword"
@@ -416,7 +429,8 @@ function Dashboard({ data, config, canEdit }: { data: Data; config: Config; canE
               setPickedScanId(null);
             }}
           />
-          {looksLikeBusinessName(keyword, data.businessName) && (
+          <div className={cn("flex flex-col gap-3", !infoOpen && "max-md:hidden")}>
+            {looksLikeBusinessName(keyword, data.businessName) && (
             <div className="flex flex-col gap-2 rounded-inner bg-warning-soft px-3 py-2.5 text-[13px] text-ink">
               <span>
                 &ldquo;{keyword}&rdquo; is your business name. Google only returns you (1) or random matches (100+).
@@ -443,6 +457,7 @@ function Dashboard({ data, config, canEdit }: { data: Data; config: Config; canE
           {current?.status === "failed" && current.error && (
             <p className="rounded-inner bg-danger-soft px-3 py-2 text-[13px] text-danger">{current.error}</p>
           )}
+          </div>
         </div>
         {config.listingChanged && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-divider bg-warning-soft px-4 py-2.5 text-[13px] text-ink">
@@ -468,7 +483,12 @@ function Dashboard({ data, config, canEdit }: { data: Data; config: Config; canE
       </div>
 
       {!xl && (
-        <div className="absolute right-4 top-4 z-10 flex flex-wrap items-center justify-end gap-2 max-md:left-4 max-md:top-auto max-md:bottom-16">
+        <div
+          className={cn(
+            "absolute right-4 top-4 z-10 flex flex-wrap items-center justify-end gap-2 max-md:left-4 max-md:top-auto max-md:bottom-[max(env(safe-area-inset-bottom),16px)]",
+            sheetOpen && "max-md:hidden"
+          )}
+        >
           {actions}
         </div>
       )}

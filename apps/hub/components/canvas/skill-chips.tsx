@@ -75,7 +75,9 @@ export function SkillChips({
       <div
         className={cn(
           "flex flex-wrap gap-1.5",
-          expanded && "max-h-28 overflow-y-auto"
+          expanded
+            ? "max-h-28 overflow-y-auto"
+            : "max-md:flex-nowrap max-md:overflow-x-auto max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden"
         )}
       >
         {shown.map((skill) => (

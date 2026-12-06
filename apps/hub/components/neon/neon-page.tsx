@@ -586,8 +586,8 @@ function DatabasesCard({
           <div className="flex flex-col divide-y divide-divider rounded-control border border-line text-[13px]">
             {dbs.data.databases.map((d) => (
               <div key={d.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
-                <span className="font-medium text-ink">{d.name}</span>
-                <span className="text-dim">Owner {d.owner}</span>
+                <span className="min-w-0 truncate font-medium text-ink">{d.name}</span>
+                <span className="shrink-0 truncate text-dim">Owner {d.owner}</span>
               </div>
             ))}
           </div>

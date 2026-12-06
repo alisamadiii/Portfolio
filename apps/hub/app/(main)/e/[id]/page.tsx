@@ -12,9 +12,9 @@ import { cn } from "@workspace/ui/lib/utils";
 
 import { useTRPC } from "@workspace/trpc/client";
 
+import { DocumentTitle } from "@/components/document-title";
 import { EnvelopeMark } from "@/components/emails/envelope-mark";
 import { eventTileFor } from "@/components/emails/status-colors";
-import { DocumentTitle } from "@/components/document-title";
 import { Check, Copy, ExternalLink } from "@/components/icon";
 
 const MetaItem = ({
@@ -64,9 +64,7 @@ export default function EmailByIdPage() {
     data: email,
     isLoading,
     error,
-  } = useQuery(
-    trpc.emails.getById.queryOptions({ id }, { enabled: !!id })
-  );
+  } = useQuery(trpc.emails.getById.queryOptions({ id }, { enabled: !!id }));
 
   // HTML fetched fresh from useSend on view / retry — never cached.
   const view = useMutation(trpc.emails.getViewUrlById.mutationOptions());
@@ -165,7 +163,7 @@ export default function EmailByIdPage() {
               </p>
             </MetaItem>
             <MetaItem label="Sent">
-              <p className={cn("whitespace-nowrap")}>
+              <p className="whitespace-nowrap max-md:whitespace-normal">
                 {format(new Date(email.createdAt), "MMM d, yyyy h:mm a")}
               </p>
             </MetaItem>
@@ -182,12 +180,14 @@ export default function EmailByIdPage() {
               </span>
             </div>
             {view.data?.html ? (
-              <iframe
-                srcDoc={view.data.html}
-                title={email.subject}
-                sandbox="allow-same-origin"
-                className="h-[70vh] w-full bg-white"
-              />
+              <div className="overflow-x-auto">
+                <iframe
+                  srcDoc={view.data.html}
+                  title={email.subject}
+                  sandbox="allow-same-origin"
+                  className="h-[70vh] w-full min-w-[600px] bg-white md:min-w-0"
+                />
+              </div>
             ) : view.isError ? (
               <div className="py-16 text-center">
                 <p className="text-muted-foreground text-sm">

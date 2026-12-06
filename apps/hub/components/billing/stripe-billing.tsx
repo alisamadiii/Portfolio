@@ -135,9 +135,9 @@ export const StripeBilling = () => {
     return (
       <div className="space-y-6">
         <div className="bg-card overflow-hidden rounded-lg border">
-          <div className="border-rule flex items-center gap-4 border-b px-5.5 py-5.5">
+          <div className="border-rule flex flex-wrap items-center gap-4 border-b px-5.5 py-5.5">
             <Skeleton className="size-12.5 shrink-0 rounded-[14px]" />
-            <div className="min-w-0 flex-1 space-y-2">
+            <div className="min-w-0 flex-1 basis-[160px] space-y-2">
               <Skeleton className="h-5 w-40" />
               <Skeleton className="h-4 w-56" />
             </div>
@@ -405,19 +405,19 @@ const SubscriptionCard = ({
 
   return (
     <div className="bg-card overflow-hidden rounded-lg border">
-      <div className="border-rule flex items-center gap-4 border-b px-5.5 py-5.5">
+      <div className="border-rule flex flex-wrap items-center gap-4 border-b px-5.5 py-5.5">
         <div className="bg-accent text-accent-foreground grid size-12.5 shrink-0 place-items-center rounded-[14px]">
           <Building2 className="size-6" />
         </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-[19px] font-extrabold tracking-tight">
+        <div className="min-w-0 flex-1 basis-[160px]">
+          <p className="text-[19px] font-extrabold tracking-tight [overflow-wrap:anywhere]">
             {sub.productName || "Agency"}
           </p>
           <p className="text-muted-foreground text-[13.5px]">
             {subscriber}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <StatusPill status={isCanceling ? "canceling" : sub.status} />
           {sub.discount && (
             <span className="bg-status-success-bg text-status-success rounded-full px-3 py-1 text-xs font-semibold">
@@ -425,7 +425,7 @@ const SubscriptionCard = ({
             </span>
           )}
         </div>
-        <div className="text-right">
+        <div className="text-right max-md:basis-full max-md:text-left">
           {showEffective && (
             <p className="text-muted-foreground text-[13px] font-semibold tracking-tight line-through">
               {formatCurrency(sub.amount, sub.currency)}

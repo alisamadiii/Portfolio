@@ -8,6 +8,7 @@ import { MAX_CUSTOM_DAYS, dayDiff } from "@workspace/trpc/lib/analytics-shared";
 import { Calendar } from "@workspace/ui/components/calendar";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile";
 import type { DateRange } from "@workspace/ui/custom/date-range-picker";
 
 import { Button } from "@/components/ds/ui/button";
@@ -56,6 +57,7 @@ export function CustomRange({
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<DateRange | undefined>();
+  const isMobile = useIsMobile();
   const yesterday = subDays(new Date(), 1);
   const tooLong = !!draft?.from && !!draft.to && dayDiff(iso(draft.from), iso(draft.to)) + 1 > MAX_CUSTOM_DAYS;
   const ready = !!draft?.from && !!draft.to && !tooLong;
@@ -79,10 +81,10 @@ export function CustomRange({
       >
         {value ? rangeLabel(value.from, value.to) : label}
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-auto gap-0 p-0">
+      <PopoverContent align="end" className="w-auto max-w-[calc(100vw-2rem)] gap-0 p-0">
         <Calendar
           mode="range"
-          numberOfMonths={2}
+          numberOfMonths={isMobile ? 1 : 2}
           defaultMonth={draft?.from ?? subDays(yesterday, 30)}
           selected={draft}
           onSelect={setDraft}

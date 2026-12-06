@@ -27,11 +27,14 @@ import {
   Send,
   Server,
   Settings,
+  Settings2,
   ShoppingBag,
   Star,
+  TrendingUp,
   User,
   Users,
   UtensilsCrossed,
+  Wrench,
 } from "lucide-react";
 
 import { urls } from "@workspace/ui/lib/company";
@@ -298,7 +301,13 @@ export const SETTINGS_NAV: NavItem = {
 export const projectCoreNav = ({ website = true }: { website?: boolean } = {}): NavItem[] =>
   website ? PROJECT_CORE : PROJECT_CORE.filter((i) => i.id !== "website");
 
-export type NavGroup = { id: "core" | "grow" | "sell" | "tools" | "settings"; label?: string; items: NavItem[] };
+/** A sidebar group. Labelled groups open as their own panel; `icon` is the group row's icon. */
+export type NavGroup = {
+  id: "core" | "grow" | "sell" | "tools" | "settings";
+  label?: string;
+  icon?: LucideIcon;
+  items: NavItem[];
+};
 
 /**
  * The whole project sidebar, grouped. Every tool is always listed (paid ones
@@ -326,6 +335,7 @@ export const projectNav = ({
       {
         id: "grow",
         label: "Grow",
+        icon: TrendingUp,
         items: [
           appNav("leads"),
           appNav("analytics"),
@@ -335,10 +345,11 @@ export const projectNav = ({
           appNav("reviews-ai"),
         ],
       },
-      { id: "sell", label: "Sell", items: [ORDERS_NAV, appNav("shopify"), appNav("wix")] },
+      { id: "sell", label: "Sell", icon: ShoppingBag, items: [ORDERS_NAV, appNav("shopify"), appNav("wix")] },
       {
         id: "tools",
         label: "Tools",
+        icon: Wrench,
         items: [
           HOSTING_NAV,
           appNav("resend"),
@@ -350,6 +361,7 @@ export const projectNav = ({
       {
         id: "settings",
         label: "Settings",
+        icon: Settings2,
         items: [
           ...(members ? [MEMBERS_NAV, SPEED_NAV, BILLING_NAV] : []),
           ...(projectSettings ? [SETTINGS_NAV] : []),

@@ -16,56 +16,21 @@ import { isAdminUser } from "@/lib/authz-shared";
 
 import {
   Sidebar,
+  SidebarBackRow,
   SidebarDivider,
+  SidebarGroupRow,
   SidebarLink,
-  SidebarSection,
+  SidebarPanels,
   useIsActive,
 } from "./sidebar";
 
-const OPEN_KEY = "hub-sidebar-open";
-
 /**
- * Which labelled groups the viewer opened (all start closed), saved in
- * localStorage and reopened on the next load. `restored` turns true one frame
- * after the saved state applies, so reopened groups show without sliding open.
- */
-function useOpenGroups() {
-  const [opened, setOpened] = useState<string[]>([]);
-  const [restored, setRestored] = useState(false);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setRestored(true));
-    try {
-      const saved = JSON.parse(localStorage.getItem(OPEN_KEY) ?? "[]");
-      if (Array.isArray(saved)) {
-        const ids = saved.filter((id): id is string => typeof id === "string");
-        setOpened((prev) => [...new Set([...prev, ...ids])]);
-      }
-    } catch {
-      // Blocked or bad storage: groups start closed.
-    }
-    return () => cancelAnimationFrame(frame);
-  }, []);
-  const toggle = (id: NavGroup["id"], open?: boolean) =>
-    setOpened((prev) => {
-      const show = open ?? !prev.includes(id);
-      if (show === prev.includes(id)) return prev;
-      const next = show ? [...prev, id] : prev.filter((g) => g !== id);
-      try {
-        localStorage.setItem(OPEN_KEY, JSON.stringify(next));
-      } catch {
-        // Not saved; still toggles for this visit.
-      }
-      return next;
-    });
-  return { opened, toggle, restored };
-}
-
-/**
- * The one sidebar: the focused project's pages in groups (core, Grow, Sell,
- * Tools, Settings; every tool always listed, roles hide rows). Each labelled
- * group is a dropdown, closed until opened; landing on a page inside one
- * opens it. Then the
- * account pages below. With no project yet, only the account part renders.
+ * The one sidebar, two panels deep. Root: the project's core pages, then one
+ * row per labelled group (Grow, Sell, Tools, Settings; every tool always
+ * listed, roles hide rows), then the account pages. Tapping a group slides
+ * its pages in from the right with a Back row on top. Landing on a page
+ * inside a group shows that group's panel; navigating to a page outside it
+ * returns to the root. With no project yet, only the account part renders.
  * `showSettings` (full access) gates Members, Speed and Billing.
  */
 export function WorkspaceSidebar({
@@ -90,62 +55,99 @@ export function WorkspaceSidebar({
   const isActive = useIsActive();
   const isAdmin = isAdminUser(useCurrentUser().data?.user);
   const url = (p: string) => `/${p}`;
-  const groups = projectNav({
-    members: showSettings,
-    website,
-    projectSettings: showProjectSettings,
-    sourceCode: showSourceCode,
-  });
-  const { opened, toggle, restored } = useOpenGroups();
-  // Landing on a page inside a closed group opens that group.
-  const pathname = usePathname();
-  const activeGroup = groups.find((g) =>
+  const groups = hasProject
+    ? projectNav({
+        members: showSettings,
+        website,
+        projectSettings: showProjectSettings,
+        sourceCode: showSourceCode,
+      })
+    : [];
+  const core = groups.find((g) => !g.label);
+  const labelled = groups.filter((g) => g.label);
+  // The labelled group holding the current page, if any.
+  const activeGroup = labelled.find((g) =>
     g.items.some((i) => isActive(url(i.path), i.path === ""))
   )?.id;
+
+  // Which panel shows: null = root, else a group's pages. Follows the page
+  // on every navigation; Back overrides until the next navigation.
+  const pathname = usePathname();
+  const [panel, setPanel] = useState<NavGroup["id"] | null>(
+    () => activeGroup ?? null
+  );
   useEffect(() => {
-    if (activeGroup) toggle(activeGroup, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setPanel(activeGroup ?? null);
   }, [pathname, activeGroup]);
+  const open = panel ? labelled.find((g) => g.id === panel) : undefined;
+
+  const sumCounts = (g: NavGroup) =>
+    g.items.reduce((n, i) => n + (counts?.[i.id] ?? 0), 0);
+
   return (
     <Sidebar label="Workspace">
-      {hasProject && (
-        <>
-          {groups.map((group) => (
-            <SidebarSection
-              key={group.id}
-              label={group.label}
-              open={opened.includes(group.id)}
-              onToggle={group.label ? () => toggle(group.id) : undefined}
-              newCount={group.items.filter((i) => isNewNav(i.addedAt)).length}
-              animate={restored}
-            >
-              {group.items.map((i) => (
-                <SidebarLink
-                  key={i.id}
-                  item={i}
-                  href={url(i.path)}
-                  active={isActive(url(i.path), i.path === "")}
-                  count={counts?.[i.id]}
-                />
-              ))}
-            </SidebarSection>
-          ))}
-          <SidebarDivider />
-        </>
-      )}
-      {accountNav({ isAdmin }).map((i) => (
-        // Account is exact so /account/billing lights up Billing only.
-        <SidebarLink
-          key={i.id}
-          item={i}
-          href={i.path}
-          active={isActive(i.path, i.path === "/account")}
-        />
-      ))}
-      <SidebarDivider />
-      {ACCOUNT_PRODUCTS.map((i) => (
-        <SidebarLink key={i.id} item={i} href={i.path} />
-      ))}
+      <SidebarPanels panelKey={open?.id ?? "root"} dir={open ? 1 : -1}>
+        {open ? (
+          <>
+            <SidebarBackRow
+              label={open.label ?? ""}
+              onBack={() => setPanel(null)}
+            />
+            {open.items.map((i) => (
+              <SidebarLink
+                key={i.id}
+                item={i}
+                href={url(i.path)}
+                active={isActive(url(i.path), i.path === "")}
+                count={counts?.[i.id]}
+              />
+            ))}
+          </>
+        ) : (
+          <>
+            {hasProject && (
+              <>
+                {core?.items.map((i) => (
+                  <SidebarLink
+                    key={i.id}
+                    item={i}
+                    href={url(i.path)}
+                    active={isActive(url(i.path), i.path === "")}
+                    count={counts?.[i.id]}
+                  />
+                ))}
+                {labelled.length > 0 && <div className="h-2 shrink-0" />}
+                {labelled.map((group) => (
+                  <SidebarGroupRow
+                    key={group.id}
+                    group={group}
+                    active={group.id === activeGroup}
+                    count={sumCounts(group)}
+                    newCount={
+                      group.items.filter((i) => isNewNav(i.addedAt)).length
+                    }
+                    onOpen={() => setPanel(group.id)}
+                  />
+                ))}
+                <SidebarDivider />
+              </>
+            )}
+            {accountNav({ isAdmin }).map((i) => (
+              // Account is exact so /account/billing lights up Billing only.
+              <SidebarLink
+                key={i.id}
+                item={i}
+                href={i.path}
+                active={isActive(i.path, i.path === "/account")}
+              />
+            ))}
+            <SidebarDivider />
+            {ACCOUNT_PRODUCTS.map((i) => (
+              <SidebarLink key={i.id} item={i} href={i.path} />
+            ))}
+          </>
+        )}
+      </SidebarPanels>
     </Sidebar>
   );
 }

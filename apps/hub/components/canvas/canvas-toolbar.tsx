@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "@workspace/ui/lib/utils";
+
 import {
   ExternalLink,
   Lock,
@@ -8,9 +10,6 @@ import {
   Smartphone,
   Tablet,
 } from "@/components/icon";
-
-import { cn } from "@workspace/ui/lib/utils";
-
 
 export type CanvasDevice = "desktop" | "tablet" | "mobile";
 
@@ -21,12 +20,15 @@ export const DEVICE_WIDTH: Record<CanvasDevice, string> = {
   mobile: "390px",
 };
 
-const DEVICES: Array<{ id: CanvasDevice; icon: typeof Monitor; label: string }> =
-  [
-    { id: "desktop", icon: Monitor, label: "Desktop" },
-    { id: "tablet", icon: Tablet, label: "Tablet" },
-    { id: "mobile", icon: Smartphone, label: "Mobile" },
-  ];
+const DEVICES: Array<{
+  id: CanvasDevice;
+  icon: typeof Monitor;
+  label: string;
+}> = [
+  { id: "desktop", icon: Monitor, label: "Desktop" },
+  { id: "tablet", icon: Tablet, label: "Tablet" },
+  { id: "mobile", icon: Smartphone, label: "Mobile" },
+];
 
 /**
  * The canvas controls: device-width toggle, the live page URL, and a Reload
@@ -34,12 +36,15 @@ const DEVICES: Array<{ id: CanvasDevice; icon: typeof Monitor; label: string }> 
  * panel header positions this cluster.
  */
 export function CanvasToolbar({
+  compact = false,
   device,
   onDeviceChange,
   url,
   onReload,
   previewUrl,
 }: {
+  /** Phones: no device toggle or URL pill, icon-only Reload and Preview. */
+  compact?: boolean;
   device: CanvasDevice;
   onDeviceChange: (device: CanvasDevice) => void;
   url: { host: string; path: string } | null;
@@ -50,7 +55,12 @@ export function CanvasToolbar({
   return (
     <div className="flex min-w-0 items-center gap-2">
       {/* Device toggle */}
-      <div className="border-border flex items-center gap-px rounded-lg border p-0.5">
+      <div
+        className={cn(
+          "border-border flex items-center gap-px rounded-lg border p-0.5",
+          compact && "hidden"
+        )}
+      >
         {DEVICES.map(({ id, icon: Icon, label }) => (
           <button
             key={id}
@@ -72,7 +82,7 @@ export function CanvasToolbar({
       </div>
 
       {/* URL pill — path only; the domain is noise inside the editor. */}
-      {url && (
+      {url && !compact && (
         <div
           title={`${url.host}${url.path}`}
           className="border-border text-muted-foreground flex h-7 w-[140px] items-center gap-1.5 rounded-lg border px-2.5 text-xs"
@@ -86,10 +96,14 @@ export function CanvasToolbar({
       <button
         type="button"
         onClick={onReload}
-        className="border-border text-muted-foreground hover:bg-muted flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors"
+        aria-label="Reload"
+        className={cn(
+          "border-border text-muted-foreground hover:bg-muted flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors",
+          compact && "px-2"
+        )}
       >
         <RotateCw className="size-3.5" />
-        Reload
+        {!compact && "Reload"}
       </button>
 
       {/* Open the live AI preview in its own tab */}
@@ -98,10 +112,14 @@ export function CanvasToolbar({
           href={previewUrl}
           target="_blank"
           rel="noreferrer"
-          className="border-border text-muted-foreground hover:bg-muted flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors"
+          aria-label="Open preview in a new tab"
+          className={cn(
+            "border-border text-muted-foreground hover:bg-muted flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors",
+            compact && "px-2"
+          )}
         >
           <ExternalLink className="size-3.5" />
-          Preview
+          {!compact && "Preview"}
         </a>
       )}
     </div>

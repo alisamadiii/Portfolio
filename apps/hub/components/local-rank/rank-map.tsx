@@ -246,7 +246,7 @@ export function RankMap({
 /** Who shows up at the clicked point. Sits above the legend, bottom left. */
 function PointCard({ point, ownPlaceId, onClose }: { point: Point; ownPlaceId: string | null; onClose: () => void }) {
   return (
-    <div className="absolute bottom-14 left-4 z-10 flex w-[280px] max-w-[calc(100%-32px)] flex-col gap-2 rounded-card border border-line bg-surface/95 p-3 backdrop-blur">
+    <div className="absolute bottom-14 left-4 z-10 flex w-[280px] max-w-[calc(100%-32px)] flex-col gap-2 rounded-card border border-line bg-surface/95 p-3 backdrop-blur max-md:right-4 max-md:w-auto max-md:max-w-none">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[13px] font-semibold text-ink">
           {point.fetched ? `You rank ${rankLabel(point.rank)} here` : point.error ? "Couldn't read this point" : "Still checking"}

@@ -139,7 +139,7 @@ const TestingGauge = ({ label }: { label: string }) => {
   return (
     <Card className="p-6">
       <p className="mb-4 text-[13px] font-medium text-dim">{label}</p>
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-6 max-md:flex-col max-md:items-start max-md:gap-4">
         <div className="relative size-32 shrink-0">
           <svg viewBox="0 0 100 100" className="size-full -rotate-90">
             <circle
@@ -285,9 +285,9 @@ export function AgencySpeedPage() {
           ).map(([label, result]) => (
             <Card key={label} className="p-6">
               <p className="mb-4 text-[13px] font-medium text-dim">{label}</p>
-              <div className="flex items-center gap-6">
+              <div className="flex items-center gap-6 max-md:flex-col max-md:items-start max-md:gap-4">
                 <ScoreGauge score={result.score} />
-                <ul className="min-w-0 flex-1 space-y-2">
+                <ul className="min-w-0 flex-1 space-y-2 max-md:w-full">
                   {result.metrics.map((metric) => (
                     <li
                       key={metric.label}

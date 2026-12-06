@@ -307,7 +307,7 @@ function TemplateEditor({
             />
           </Field>
           {d.kind === "appointment" && (
-            <div className="grid grid-cols-[1fr_140px] gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_140px]">
               <Field label="Event title">
                 <Input
                   value={d.title}

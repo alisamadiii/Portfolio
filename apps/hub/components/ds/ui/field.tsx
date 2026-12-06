@@ -3,7 +3,7 @@ import type { ComponentProps, ComponentPropsWithoutRef, ReactNode } from "react"
 import { cn } from "@workspace/ui/lib/utils";
 
 const control =
-  "w-full rounded-control border border-line-strong bg-surface px-2.5 text-sm text-ink placeholder:text-faint " +
+  "w-full rounded-control border border-line-strong bg-surface px-2.5 text-sm text-ink placeholder:text-faint max-md:text-base " +
   "focus:border-coral focus:outline-none focus:ring-[3px] focus:ring-coral-soft disabled:opacity-60";
 
 export function Input({ className, ...p }: ComponentPropsWithoutRef<"input">) {

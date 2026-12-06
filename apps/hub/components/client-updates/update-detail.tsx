@@ -62,8 +62,8 @@ export function UpdateDetail({ id }: { id: string }) {
     return (
       <div className="flex flex-col gap-6">
         {backLink}
-        <Skeleton className="h-[60px] w-[320px]" />
-        <Skeleton className="h-8 w-[480px]" />
+        <Skeleton className="h-[60px] w-full max-w-[320px]" />
+        <Skeleton className="h-8 w-full max-w-[480px]" />
         <Skeleton className="h-[320px]" />
       </div>
     );

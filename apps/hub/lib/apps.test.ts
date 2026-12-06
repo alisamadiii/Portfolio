@@ -435,3 +435,13 @@ describe("group New count (2026-12-04)", () => {
     for (const group of ["grow", "sell", "tools", "settings"]) expect(newIn(group, later)).toBe(0);
   });
 });
+
+describe("sidebar group rows", () => {
+  it("every labelled group has an icon for its root-panel row; core has none", () => {
+    const groups = projectNav({ members: true, projectSettings: true, sourceCode: true });
+    for (const g of groups) {
+      if (g.label) expect(g.icon, g.id).toBeTypeOf("object");
+      else expect(g.icon).toBeUndefined();
+    }
+  });
+});

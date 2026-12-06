@@ -31,12 +31,15 @@ import { PageTree } from "@/components/shell/page-tree";
  * cursor toggle that drives the preview overlay from the hub side.
  */
 export function CanvasPanelHeader({
+  compact = false,
   device,
   onDeviceChange,
   url,
   onReload,
   previewUrl,
 }: {
+  /** Phones: repo name hidden, slimmer toolbar, the row scrolls if it must. */
+  compact?: boolean;
   device: CanvasDevice;
   onDeviceChange: (device: CanvasDevice) => void;
   url: { host: string; path: string } | null;
@@ -63,7 +66,13 @@ export function CanvasPanelHeader({
   const sessionReady = session?.status === "ready";
 
   return (
-    <div className="bg-background flex h-10 shrink-0 items-center gap-2 border-b px-2">
+    <div
+      className={cn(
+        "bg-background flex h-10 shrink-0 items-center gap-2 border-b px-2",
+        compact &&
+          "[scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden"
+      )}
+    >
       <Popover open={pagesOpen} onOpenChange={setPagesOpen}>
         <PopoverTrigger
           render={
@@ -81,7 +90,7 @@ export function CanvasPanelHeader({
         <PopoverContent
           align="start"
           sideOffset={6}
-          className="h-[440px] w-72 overflow-hidden p-0"
+          className="h-[440px] w-72 overflow-hidden p-0 max-lg:h-[60dvh] max-lg:w-[calc(100vw-1.5rem)]"
         >
           <PageTree />
         </PopoverContent>
@@ -89,15 +98,25 @@ export function CanvasPanelHeader({
 
       {/* Project identity (moved out of the top header) + branch switcher */}
       <div className="text-muted-foreground flex min-w-0 items-center gap-1 text-[12px]">
-        <span className="text-foreground max-w-[160px] truncate font-medium">
-          {repo}
-        </span>
-        <span className="text-muted-foreground/50">·</span>
+        {!compact && (
+          <>
+            <span className="text-foreground max-w-[160px] truncate font-medium">
+              {repo}
+            </span>
+            <span className="text-muted-foreground/50">·</span>
+          </>
+        )}
         <BranchMenu />
       </div>
 
-      <div className="ml-auto flex min-w-0 items-center gap-2">
+      <div
+        className={cn(
+          "ml-auto flex min-w-0 items-center gap-2",
+          compact && "shrink-0"
+        )}
+      >
         <CanvasToolbar
+          compact={compact}
           device={device}
           onDeviceChange={onDeviceChange}
           url={url}

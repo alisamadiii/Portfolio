@@ -29,9 +29,9 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-3.5">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1.5">
           {eyebrow && <span className="text-[13px] text-dim">{eyebrow}</span>}
-          <h1 className="flex items-center gap-3 text-[26px] font-semibold leading-tight tracking-[-0.02em]">
+          <h1 className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[26px] font-semibold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere] max-md:text-[22px]">
             {title}
             {count !== undefined && <span className="font-normal text-faint">{count}</span>}
             {pill}

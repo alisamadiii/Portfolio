@@ -276,9 +276,9 @@ export function McpServersPage() {
             />
           }
         />
-        <div className="border-divider flex items-center gap-3 border-b px-6 py-4">
+        <div className="border-divider flex flex-wrap items-center gap-3 border-b px-6 py-4">
           <Mark className="size-9" />
-          <div className="flex flex-col">
+          <div className="flex min-w-0 flex-1 basis-[200px] flex-col">
             <p className="text-ink text-sm font-medium">
               {CLIENTS[client].label}
             </p>

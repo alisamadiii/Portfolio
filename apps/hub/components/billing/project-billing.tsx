@@ -185,11 +185,11 @@ export const ProjectManage = ({
   return (
     <div className="space-y-6">
       <div className="bg-card overflow-hidden rounded-lg border">
-        <div className="border-rule flex items-center gap-4 border-b px-5.5 py-5.5">
+        <div className="border-rule flex flex-wrap items-center gap-4 border-b px-5.5 py-5.5">
           <div className="bg-accent text-accent-foreground grid size-12.5 shrink-0 place-items-center rounded-[14px]">
             <Globe className="size-6" />
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-[160px]">
             <p className="text-[19px] font-extrabold tracking-tight">
               Project subscription
             </p>

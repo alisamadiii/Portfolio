@@ -81,24 +81,20 @@ export function InfoStrip({
   trailing?: ReactNode;
 }) {
   return (
-    <section className="flex flex-wrap items-center rounded-card border border-line bg-surface px-2 py-1">
+    <section className="flex flex-wrap items-stretch gap-px overflow-hidden rounded-card border border-line bg-divider">
       {items.map((it, i) => (
         <div
           key={i}
-          className={cn(
-            "flex flex-col gap-0.5 px-4 py-3",
-            i < items.length - 1 && "border-r border-divider"
-          )}
+          className="flex min-w-0 flex-[1_1_140px] flex-col gap-0.5 bg-surface px-4 py-3"
         >
           <span className="text-[13px] text-ink">{it.label}</span>
-          <span className="text-[13px]">{it.value}</span>
+          <span className="min-w-0 text-[13px] [overflow-wrap:anywhere]">{it.value}</span>
         </div>
       ))}
       {trailing && (
-        <>
-          <div className="flex-1" />
+        <div className="flex flex-[999] items-center justify-end bg-surface px-2 py-1">
           {trailing}
-        </>
+        </div>
       )}
     </section>
   );
@@ -118,13 +114,13 @@ export function KpiGrid({
   return (
     <section
       className={cn(
-        "grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))]",
-        !bare && "rounded-card border border-line bg-surface p-2",
+        "grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-px overflow-hidden bg-divider",
+        !bare ? "rounded-card border border-line" : "rounded-[6px]",
         dim && "opacity-60"
       )}
     >
-      {items.map((k, i) => (
-        <div key={k.label} className={cn("flex flex-col gap-1 px-4 py-3", i > 0 && "border-l border-divider")}>
+      {items.map((k) => (
+        <div key={k.label} className="flex flex-col gap-1 bg-surface px-6 py-5">
           <span className="text-[13px] text-dim">{k.label}</span>
           <span className={cn("text-2xl font-semibold tracking-[-0.01em]", k.value === "—" && "text-faint")}>
             {k.value}

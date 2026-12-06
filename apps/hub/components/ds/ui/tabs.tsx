@@ -17,7 +17,11 @@ export function SegmentedTabs({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 rounded-[7px] bg-subtle p-[3px]">
+    <div
+      role="tablist"
+      aria-label={label}
+      className="flex max-w-full gap-1 overflow-x-auto rounded-[7px] bg-subtle p-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {items.map((t) => {
         const active = t.id === value;
         return (
@@ -28,7 +32,7 @@ export function SegmentedTabs({
             aria-selected={active}
             onClick={() => onChange(t.id)}
             className={cn(
-              "h-[30px] rounded-[5px] px-3 text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral",
+              "h-[30px] shrink-0 whitespace-nowrap rounded-[5px] px-3 text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral",
               active ? "bg-surface font-medium text-ink shadow-tab" : "text-ink-3"
             )}
           >
@@ -54,7 +58,7 @@ export function UnderlineTabs({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex flex-wrap gap-6 border-b border-line">
+    <div role="tablist" aria-label={label} className="flex flex-wrap gap-6 border-b border-line max-md:flex-nowrap max-md:overflow-x-auto max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
       {items.map((t) => {
         const active = t.id === value;
         return (
@@ -65,7 +69,7 @@ export function UnderlineTabs({
             aria-selected={active}
             onClick={() => onChange(t.id)}
             className={cn(
-              "-mb-px flex h-10 items-center border-b-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral",
+              "-mb-px flex h-10 shrink-0 items-center whitespace-nowrap border-b-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral",
               active ? "border-coral font-medium text-ink" : "border-transparent text-dim hover:text-ink"
             )}
           >

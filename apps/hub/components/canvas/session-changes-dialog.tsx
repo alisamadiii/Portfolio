@@ -61,21 +61,31 @@ export const sessionChangesQueryOptions = (
 export function SessionChangesDialog({
   sessionId,
   editToken,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   sessionId: string;
   editToken: string;
+  /** Controlled mode (phone menu): no trigger button, the parent opens it. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const controlled = controlledOpen !== undefined;
+  const open = controlled ? controlledOpen : ownOpen;
+  const setOpen = controlled ? (onOpenChange ?? (() => {})) : setOwnOpen;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button size="sm" variant="outline">
-            <GitCompare className="size-4" />
-            Changes
-          </Button>
-        }
-      />
+      {!controlled && (
+        <DialogTrigger
+          render={
+            <Button size="sm" variant="outline">
+              <GitCompare className="size-4" />
+              Changes
+            </Button>
+          }
+        />
+      )}
       <DialogContent className="bg-card flex max-h-[85dvh] min-h-[500px] flex-col gap-3 overflow-hidden p-0 md:max-w-6xl">
         {open && <Content sessionId={sessionId} editToken={editToken} />}
       </DialogContent>

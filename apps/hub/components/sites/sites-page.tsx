@@ -268,14 +268,14 @@ export function SitesPage() {
         }
       />
 
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] rounded-card border border-line bg-surface">
+      <section className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-px overflow-hidden rounded-card border border-line bg-divider">
         {[
           { label: "Total sites", value: counts.all },
           { label: "Live", value: counts.live, dot: true },
           { label: "Website plan", value: counts.paid },
           { label: "Free", value: counts.free },
-        ].map((k, i) => (
-          <div key={k.label} className={i > 0 ? "border-l border-divider px-6 py-4" : "px-6 py-4"}>
+        ].map((k) => (
+          <div key={k.label} className="bg-surface px-6 py-4">
             <p className="text-[13px] text-dim">{k.label}</p>
             <p className="mt-1 flex items-center gap-2 text-2xl font-semibold tracking-[-0.01em]">
               {k.dot && <span className="size-[7px] rounded-full bg-success" aria-hidden />}

@@ -72,7 +72,7 @@ export function SegmentCard({
 }) {
   return (
     <Card className="flex flex-col gap-4 px-6 pb-6 pt-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2.5 text-[15px] font-semibold">
           <span className="flex size-6 items-center justify-center rounded-full bg-tile text-xs font-semibold text-ink-3">
             {index}
@@ -115,7 +115,7 @@ export function StepFooter({
         {backLabel}
       </Link>
       {!readOnly && (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={onSaveExit} disabled={saving}>
             Save and exit
           </Button>

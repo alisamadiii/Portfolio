@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRepo } from "@/hooks/use-repo";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -16,11 +15,18 @@ import {
   AlertDialogTitle,
 } from "@workspace/ui/components/alert-dialog";
 import { Button } from "@workspace/ui/components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu";
 
 import { useTRPC } from "@workspace/trpc/client";
 
 import { canPublishRole, roleAtLeast } from "@/lib/authz-shared";
 import { usePublishSession } from "@/hooks/use-publish-session";
+import { useRepo } from "@/hooks/use-repo";
 import {
   transcriptBusy,
   useSessionTranscript,
@@ -28,7 +34,7 @@ import {
 
 import { useCanvasEditor } from "@/components/canvas/canvas-editor-context";
 import { SessionChangesDialog } from "@/components/canvas/session-changes-dialog";
-import { Loader2, UploadCloud } from "@/components/icon";
+import { EllipsisVertical, Loader2, UploadCloud } from "@/components/icon";
 
 /**
  * Header Publish / Discard / Restart for the live AI session (moved out of
@@ -38,7 +44,12 @@ import { Loader2, UploadCloud } from "@/components/icon";
  * this session's changes + chat) while keeping the session open. Restart does
  * the same, stops the AI and restarts the dev server too.
  */
-export function SessionActions() {
+export function SessionActions({
+  compact = false,
+}: {
+  /** Phones: Publish stays a button; Changes, Discard and Restart move into a menu. */
+  compact?: boolean;
+} = {}) {
   const { projectId, session, editToken, onDefaultBranch } = useCanvasEditor();
   const { myRole } = useRepo();
   const canEdit = roleAtLeast(myRole ?? "full-access", "content-editor");
@@ -91,66 +102,124 @@ export function SessionActions() {
   const [confirmPublish, setConfirmPublish] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
+  const [changesOpen, setChangesOpen] = useState(false);
 
-  const TERMINAL_STATUSES = [
-    "failed",
-    "closed",
-    "published",
-    "expired",
-  ];
+  const TERMINAL_STATUSES = ["failed", "closed", "published", "expired"];
   if (!canEdit || !session || TERMINAL_STATUSES.includes(session.status)) {
     return null;
   }
 
+  const publishButton = canPublish && (
+    <Button
+      size="sm"
+      disabled={
+        busy ||
+        publishMutation.isPending ||
+        (session.status !== "ready" && session.status !== "paused")
+      }
+      onClick={() => setConfirmPublish(true)}
+    >
+      {publishMutation.isPending ? (
+        <Loader2 className="size-4 animate-spin" />
+      ) : (
+        <UploadCloud className="size-4" />
+      )}
+      Publish
+    </Button>
+  );
+
   return (
     <>
-      {editToken && (
-        <SessionChangesDialog sessionId={session.id} editToken={editToken} />
-      )}
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={busy || resetMutation.isPending || restartMutation.isPending}
-        onClick={() => setConfirmDiscard(true)}
-      >
-        {resetMutation.isPending ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : null}
-        Discard
-      </Button>
-      {/* Allowed while the AI is busy: restarting stops it. */}
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={
-          resetMutation.isPending ||
-          restartMutation.isPending ||
-          publishMutation.isPending
-        }
-        onClick={() => setConfirmRestart(true)}
-      >
-        {restartMutation.isPending ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : null}
-        Restart
-      </Button>
-      {canPublish && (
-        <Button
-          size="sm"
-          disabled={
-            busy ||
-            publishMutation.isPending ||
-            (session.status !== "ready" && session.status !== "paused")
-          }
-          onClick={() => setConfirmPublish(true)}
-        >
-          {publishMutation.isPending ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            <UploadCloud className="size-4" />
+      {compact ? (
+        <>
+          {publishButton}
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label="More session actions"
+                  className="text-muted-foreground hover:text-foreground"
+                />
+              }
+            >
+              <EllipsisVertical className="size-5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-44">
+              {editToken && (
+                <DropdownMenuItem onClick={() => setChangesOpen(true)}>
+                  Your changes
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem
+                disabled={
+                  busy || resetMutation.isPending || restartMutation.isPending
+                }
+                onClick={() => setConfirmDiscard(true)}
+              >
+                Discard changes
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={
+                  resetMutation.isPending ||
+                  restartMutation.isPending ||
+                  publishMutation.isPending
+                }
+                onClick={() => setConfirmRestart(true)}
+              >
+                Restart preview
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {editToken && (
+            <SessionChangesDialog
+              sessionId={session.id}
+              editToken={editToken}
+              open={changesOpen}
+              onOpenChange={setChangesOpen}
+            />
           )}
-          Publish
-        </Button>
+        </>
+      ) : (
+        <>
+          {editToken && (
+            <SessionChangesDialog
+              sessionId={session.id}
+              editToken={editToken}
+            />
+          )}
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={
+              busy || resetMutation.isPending || restartMutation.isPending
+            }
+            onClick={() => setConfirmDiscard(true)}
+          >
+            {resetMutation.isPending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : null}
+            Discard
+          </Button>
+          {/* Allowed while the AI is busy: restarting stops it. */}
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={
+              resetMutation.isPending ||
+              restartMutation.isPending ||
+              publishMutation.isPending
+            }
+            onClick={() => setConfirmRestart(true)}
+          >
+            {restartMutation.isPending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : null}
+            Restart
+          </Button>
+          {publishButton}
+        </>
       )}
 
       <AlertDialog open={confirmPublish} onOpenChange={setConfirmPublish}>
@@ -158,8 +227,8 @@ export function SessionActions() {
           <AlertDialogHeader>
             <AlertDialogTitle>Publish these changes?</AlertDialogTitle>
             <AlertDialogDescription>
-              Everything you see in the preview is saved to GitHub and goes
-              live on your website.
+              Everything you see in the preview is saved to GitHub and goes live
+              on your website.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

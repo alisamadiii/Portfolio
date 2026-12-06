@@ -167,13 +167,13 @@ export const PurchasesBilling = () => {
                   <button
                     type="button"
                     onClick={() => toggleRow(rowId)}
-                    className="hover:bg-muted/40 flex w-full items-center gap-4.5 px-5.5 py-4.5 text-left transition-colors"
+                    className="hover:bg-muted/40 flex w-full flex-wrap items-center gap-4.5 px-5.5 py-4.5 text-left transition-colors"
                   >
                     <span className="bg-primary text-primary-foreground grid size-10.5 shrink-0 place-items-center rounded-[12px] text-base font-bold">
                       {getMark(name)}
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-bold">
+                    <span className="min-w-0 flex-1 basis-[140px]">
+                      <span className="block truncate text-[15px] font-bold">
                         {name}
                       </span>
                       <span className="text-muted-foreground block text-[13px]">
@@ -185,7 +185,7 @@ export const PurchasesBilling = () => {
                     <StatusPill
                       status={isCanceling ? "canceling" : sub.status}
                     />
-                    <span className="min-w-[110px] text-right">
+                    <span className="min-w-[110px] text-right max-md:basis-full max-md:text-left">
                       <span className="block text-lg font-extrabold tracking-tight">
                         {sub.amount ? formatCurrency(sub.amount) : "—"}
                       </span>
