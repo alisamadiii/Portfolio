@@ -9,6 +9,7 @@ import { useTRPC } from "@workspace/trpc/client";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@workspace/ui/components/resizable";
 import { cn } from "@workspace/ui/lib/utils";
 
+import { DocsLink } from "@/components/ds/ui/docs-link";
 import { Input } from "@/components/ds/ui/field";
 import { EmptyState } from "@/components/ds/ui/misc";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -79,7 +80,7 @@ export function InboxTab() {
             <Plus className="size-4" />
           </button>
         </div>
-        <p className="-mt-1 text-[13px] text-dim">Leads and AI chats, in one place.</p>
+        <p className="-mt-1 text-[13px] text-dim">Leads and AI chats, in one place. <DocsLink path="client-hub/inbox" /></p>
         <InboxTabs compact className="md:hidden" />
         <label className="relative block">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-faint" />

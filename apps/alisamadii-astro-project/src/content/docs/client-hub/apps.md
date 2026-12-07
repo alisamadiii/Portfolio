@@ -1,6 +1,6 @@
 ---
 title: "Apps"
-description: "Add apps to your site: Leads, Analytics, Google Ads, Google Reviews, Resend, Neon, Wix and your delivery platforms."
+description: "Add apps to your site: Analytics, Google Ads, Google Reviews, Resend, Neon, Wix and your delivery platforms."
 order: 3
 updatedDate: 2026-11-28
 icon: apps
@@ -28,11 +28,12 @@ Click **Add apps** at the bottom of the Apps list in the sidebar.
   loading="lazy"
 />
 
-## Leads
+## Inbox and AI chat
 
-Every form submission and manual lead in one list, with where each lead came
-from and their contact details ready to copy. Leads has its own guide:
-[Leads](/docs/client-hub/leads).
+Leads and the AI chat now live together in **Inbox**, in the main sidebar:
+every form submission, chat and manual lead in one place, one timeline per
+person. See [Inbox](/docs/client-hub/inbox) and
+[AI chat for your website](/docs/client-hub/ai-chat).
 
 ## Google Reviews
 
@@ -94,7 +95,7 @@ projects, branches and connection details.
 
 For sites built on Wix: install the Hub on your Wix site to manage its blog,
 form leads, contacts, orders and bookings from here. Wix form submissions show
-up in Leads.
+up in your Inbox.
 
 ## Uber Eats
 

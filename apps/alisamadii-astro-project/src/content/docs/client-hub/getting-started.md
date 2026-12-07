@@ -43,7 +43,8 @@ dashboard: one section per app that has numbers to show, for the period you
 pick at the top right (last 7, 28 or 90 days).
 
 - **Leads**: how many came in, how many are still waiting for a reply, what
-  you won, a chart per day and the five latest leads.
+  you won, a chart per day and the five latest leads. Open them all in
+  [Inbox](/docs/client-hub/inbox).
 - **Analytics**: visitors, sessions, pages per session, time on site, the
   traffic chart and your busiest pages (once Google Analytics is connected).
 - **Orders**: orders, sales, average order and estimated payout from your
@@ -79,6 +80,9 @@ The left sidebar is the map of your site. It has three parts.
 **Your site**
 
 - **Home**: the overview above.
+- **Inbox**: every lead and every chat with your website's AI assistant, with
+  a red number for people waiting on you. See [Inbox](/docs/client-hub/inbox)
+  and [AI chat for your website](/docs/client-hub/ai-chat).
 - **Website**: the AI editor with a live preview of your site.
 - **Business info**: the facts about your business (name, address, phone,
   services, audience). The AI, your ads and your review page all read from it.
@@ -90,7 +94,7 @@ The left sidebar is the map of your site. It has three parts.
 
 **Apps**
 
-The apps you added to this site, like Leads, Analytics or Google Reviews, followed
+The apps you added to this site, like Analytics or Google Reviews, followed
 by **Add apps**. See [Apps](/docs/client-hub/apps).
 
 **Settings group**

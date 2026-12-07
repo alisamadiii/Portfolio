@@ -24,6 +24,8 @@ export default defineConfig({
     "/lead-generation": { status: 301, destination: "/services" },
     "/quote": { status: 301, destination: "/contact" },
     "/services/custom-web-apps": { status: 301, destination: "/services/custom-software" },
+    // Leads + AI chat Conversations became one Inbox (2026-12-06).
+    "/docs/client-hub/leads": { status: 301, destination: "/docs/client-hub/inbox" },
   },
   compressHTML: true,
   prefetch: { prefetchAll: true, defaultStrategy: "viewport" },

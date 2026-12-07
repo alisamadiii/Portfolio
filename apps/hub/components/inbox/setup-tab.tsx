@@ -12,6 +12,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { Toggle } from "@/components/ai-chat/toggle";
 import { Badge } from "@/components/ds/ui/badge";
 import { Button } from "@/components/ds/ui/button";
+import { DocsLink } from "@/components/ds/ui/docs-link";
 import { Card } from "@/components/ds/ui/card";
 import { Select } from "@/components/ds/ui/field";
 import { IconTile } from "@/components/ds/ui/misc";
@@ -71,6 +72,7 @@ export function SetupTab() {
       <InboxBar
         actions={
           <>
+            <span className="hidden text-[13px] sm:inline"><DocsLink path="client-hub/ai-chat">Guide</DocsLink></span>
             <Button size="sm" icon={<MessageCircle className="size-3.5" />} onClick={() => setTestOpen(true)}>Test AI chat</Button>
             {canEdit && (
               <Button size="sm" variant="primary" disabled={!dirty || save.isPending} onClick={() => form && save.mutate({ projectId, ...form })}>

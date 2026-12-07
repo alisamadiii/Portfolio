@@ -16,6 +16,7 @@ import { KnowledgeTab } from "@/components/ai-chat/knowledge-tab";
 import { SkillsTab } from "@/components/ai-chat/skills-tab";
 import { DocumentTitle } from "@/components/document-title";
 import { Button } from "@/components/ds/ui/button";
+import { DocsLink } from "@/components/ds/ui/docs-link";
 import { useProjectId } from "@/hooks/use-repo";
 import { handleCmsError } from "@/lib/trpc-errors";
 
@@ -54,6 +55,7 @@ export function SetupSection({ section }: { section: SetupSectionId }) {
         title={title}
         actions={
           <>
+            <span className="hidden text-[13px] sm:inline"><DocsLink path="client-hub/ai-chat">Guide</DocsLink></span>
             <Button size="sm" icon={<MessageCircle className="size-3.5" />} onClick={() => setTestOpen(true)}>Test chat</Button>
             {s?.canEdit && (
               <Button size="sm" variant="primary" disabled={!s.pending || publish.isPending} onClick={() => publish.mutate({ projectId })}>

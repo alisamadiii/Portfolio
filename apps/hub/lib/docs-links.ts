@@ -14,6 +14,14 @@ export const DOCS_RESOURCES = [
     href: docsUrl("client-hub/ai-editing"),
   },
   {
+    title: "Your Inbox: leads and chats",
+    href: docsUrl("client-hub/inbox"),
+  },
+  {
+    title: "AI chat for your website",
+    href: docsUrl("client-hub/ai-chat"),
+  },
+  {
     title: "How we work, step by step",
     href: docsUrl("how-we-work/process"),
   },
