@@ -19,6 +19,8 @@ import {
 } from "./google-reviews-shared";
 import { getPlaceDetails } from "./places";
 import { setProjectBusiness } from "./project-business";
+import { notify } from "./notifications/notify";
+import { notificationTemplates } from "./notifications/templates";
 
 const ACTOR = "compass~google-maps-reviews-scraper";
 // First sync saves the newest 50 reviews; daily syncs only read what was
@@ -167,7 +169,7 @@ export async function syncGoogleReviews(projectId: string): Promise<SyncResult> 
           .insert(hubReview)
           .values(reviews.map((r) => ({ ...r, projectId, provider: "google" as const })))
           .onConflictDoNothing()
-          .returning({ id: hubReview.id })
+          .returning({ id: hubReview.id, authorName: hubReview.authorName, rating: hubReview.rating, publishedAt: hubReview.publishedAt })
       : [];
 
     // Listing info rides along on review items; with no new reviews, ask
@@ -202,6 +204,20 @@ export async function syncGoogleReviews(projectId: string): Promise<SyncResult> 
         updatedAt: new Date(),
       })
       .where(eq(hubReviewsSource.id, source.id));
+
+    // The hub bell: one summary per sync, never for the first import.
+    if (!firstRun && inserted.length > 0) {
+      const latest = inserted.reduce((a, b) => (b.publishedAt > a.publishedAt ? b : a));
+      void notify(
+        { projectId },
+        notificationTemplates["review.new"].build({
+          count: inserted.length,
+          latestAuthor: latest.authorName,
+          latestRating: latest.rating,
+          firstId: inserted[0]!.id,
+        })
+      );
+    }
     return { ok: true, added: inserted.length };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

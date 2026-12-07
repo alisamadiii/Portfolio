@@ -14,6 +14,8 @@ import { urls } from "@workspace/ui/lib/company";
 
 import { gbpToken, listGbpReviews, putGbpReply } from "./gbp";
 import { generateReviewReply } from "./llm";
+import { notify } from "./notifications/notify";
+import { notificationTemplates } from "./notifications/templates";
 import { projectNotifyEmail } from "./project-owner";
 import {
   cleanComment,
@@ -105,6 +107,10 @@ async function pollProject(settings: Settings, token: string) {
 }
 
 async function notifyOwner(settings: Settings, row: ReplyRow, draft: string) {
+  void notify(
+    { projectId: settings.projectId },
+    notificationTemplates["review.reply_pending"].build({ replyId: row.id, reviewer: row.reviewerName, rating: row.rating, draft })
+  );
   const to = await projectNotifyEmail(settings.projectId);
   if (!to) return;
   const project = await db.query.hubProject.findFirst({
@@ -155,6 +161,10 @@ async function processDue(settings: Settings, token: string) {
         .update(hubReviewAiReply)
         .set({ status: "failed", error: errorText(err) })
         .where(eq(hubReviewAiReply.id, row.id));
+      void notify(
+        { projectId: settings.projectId },
+        notificationTemplates["review.reply_failed"].build({ replyId: row.id, reviewer: row.reviewerName })
+      );
       continue;
     }
 
@@ -166,6 +176,10 @@ async function processDue(settings: Settings, token: string) {
           .set({ status: "posted", draft, generations: row.generations + 1, postedAt: new Date(), postedBy: "ai", error: null })
           .where(eq(hubReviewAiReply.id, row.id));
         posted++;
+        void notify(
+          { projectId: settings.projectId },
+          notificationTemplates["review.reply_posted"].build({ replyId: row.id, reviewer: row.reviewerName, rating: row.rating, reply: draft })
+        );
         continue;
       } catch (err) {
         // Couldn't post: hand it to the owner instead of retrying forever.
@@ -207,6 +221,13 @@ export async function runReviewsAi(projectId: string): Promise<ReviewsAiRunResul
       .update(hubReviewAi)
       .set({ lastError: error, lastPolledAt: new Date(), updatedAt: new Date() })
       .where(eq(hubReviewAi.id, settings.id));
+    // Runs every 10 min: only the first failure (lastError was clear) notifies.
+    if (!settings.lastError) {
+      void notify(
+        { projectId },
+        notificationTemplates["review.error"].build({ projectId, day: new Date().toISOString().slice(0, 10) })
+      );
+    }
     return { ok: false, error };
   }
 }

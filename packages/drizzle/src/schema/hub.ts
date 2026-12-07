@@ -973,3 +973,39 @@ export const hubShopifyStore = pgTable(
     uqShop: uniqueIndex("uq_hub_shopify_store_shop").on(table.shopDomain),
   })
 );
+
+// ─── Notifications ──────────────────────────────────────────────
+// The hub's bell. One row per recipient: a project notification fans out to
+// everyone with access to the project (owner + collaborators) at write time,
+// an account notification to that one user. Written only through notify()
+// (packages/trpc/src/lib/notifications), which also pushes it live over the
+// api's /api/notifications/stream. projectId null = about the account.
+export const hubNotification = pgTable(
+  "hub_notification",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id").references(() => hubProject.id, { onDelete: "cascade" }),
+    // NotificationType (lead.new, chat.handoff, test, ...): picks the icon.
+    type: text("type").notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    imageUrl: text("image_url"),
+    // Hub path opened on click ("/inbox?c=..."), inside the project when set.
+    href: text("href"),
+    data: jsonb("data").$type<Record<string, unknown>>(),
+    // Same key twice for one user = one row (webhook retries, re-runs).
+    dedupeKey: text("dedupe_key"),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    idxUserCreated: index("hub_notification_user_created_idx").on(table.userId, table.createdAt),
+    idxUserUnread: index("hub_notification_user_unread_idx")
+      .on(table.userId)
+      .where(sql`${table.readAt} is null`),
+    uqUserDedupe: uniqueIndex("uq_hub_notification_user_dedupe").on(table.userId, table.dedupeKey),
+  })
+);

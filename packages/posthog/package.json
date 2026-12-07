@@ -1,0 +1,13 @@
+{
+  "name": "@workspace/posthog",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./events": "./src/events.ts",
+    "./server": "./src/server.ts"
+  },
+  "dependencies": {
+    "posthog-node": "^6.8.0"
+  }
+}

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ClipboardList, Copy, Pencil, Plus, Trash2 } from "lucide-react";
+import { ClipboardList, Copy, Mail, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useCurrentUser } from "@workspace/auth/hooks/use-user";
@@ -41,6 +41,7 @@ export function UpdatesPage() {
   // null = closed, "new" = create, otherwise the id being edited.
   const [editing, setEditing] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Row | null>(null);
+  const [reminding, setReminding] = useState<Row | null>(null);
   const copyForAi = useCopyForAi();
 
   const remove = useMutation(
@@ -50,6 +51,13 @@ export function UpdatesPage() {
         void queryClient.invalidateQueries({ queryKey: trpc.clientUpdates.list.queryKey({ projectId }) });
       },
       onError: (e) => toast.error(handleCmsError(e, "Couldn't delete the update.")),
+    })
+  );
+
+  const remind = useMutation(
+    trpc.clientUpdates.remind.mutationOptions({
+      onSuccess: ({ sentTo }) => toast.success(`Reminder sent to ${sentTo}.`),
+      onError: (e) => toast.error(handleCmsError(e, "Couldn't send the reminder.")),
     })
   );
 
@@ -95,7 +103,7 @@ export function UpdatesPage() {
           {
             key: "actions",
             header: "",
-            width: "124px",
+            width: "160px",
             align: "end" as const,
             cell: (r: Row) => (
               <div className="flex gap-1">
@@ -106,6 +114,9 @@ export function UpdatesPage() {
                   }
                 >
                   <Copy className="size-3.5" />
+                </IconAction>
+                <IconAction label="Email the owner a reminder" onClick={() => setReminding(r)}>
+                  <Mail className="size-3.5" />
                 </IconAction>
                 <IconAction label="Edit" onClick={() => setEditing(r.id)}>
                   <Pencil className="size-3.5" />
@@ -170,6 +181,14 @@ export function UpdatesPage() {
         confirmLabel="Delete update"
         danger
         onConfirm={() => deleting && remove.mutate({ projectId, id: deleting.id })}
+      />
+      <ConfirmDialog
+        open={!!reminding}
+        onOpenChange={(open) => !open && setReminding(null)}
+        title={<>Send a reminder for &ldquo;{reminding?.title}&rdquo;?</>}
+        description="Emails the project owner a link to this update and adds it to their notifications. Only admins see this."
+        confirmLabel="Send reminder"
+        onConfirm={() => reminding && remind.mutate({ projectId, id: reminding.id })}
       />
     </div>
   );

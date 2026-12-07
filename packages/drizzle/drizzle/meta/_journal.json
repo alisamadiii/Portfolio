@@ -680,6 +680,13 @@
       "when": 1796641316597,
       "tag": "0096_public_deathstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1796665686842,
+      "tag": "0097_fast_warbound",
+      "breakpoints": true
     }
   ]
 }

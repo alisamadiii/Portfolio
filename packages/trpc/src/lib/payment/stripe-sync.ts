@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import type Stripe from "stripe";
 
 import { stripe } from "@workspace/trpc/lib/payment/stripe";
+import { notify } from "@workspace/trpc/lib/notifications/notify";
+import { notificationTemplates } from "@workspace/trpc/lib/notifications/templates";
 import { db } from "@workspace/drizzle/index";
 import {
   orders,
@@ -298,6 +300,19 @@ const syncStripeOrderFromInvoice = async (invoice: Stripe.Invoice) => {
       createdAt: new Date(invoice.created * 1000),
     })
     .onConflictDoUpdate({ target: orders.id, set: values });
+
+  // The hub bell (account notification; project invoices returned above).
+  if (resolved?.userId && invoice.amount_paid > 0) {
+    void notify(
+      { userId: resolved.userId },
+      notificationTemplates["billing.invoice"].build({
+        invoiceId: invoice.id,
+        amountCents: invoice.amount_paid,
+        currency: invoice.currency,
+        number: invoice.number ?? null,
+      })
+    );
+  }
 
   // Lead-finder billing. Subscription invoices (tier plans) RESET the
   // balance to the tier's allowance every cycle; legacy one-time pack

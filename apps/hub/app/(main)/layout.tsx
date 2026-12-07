@@ -4,6 +4,7 @@ import { ImpersonationBanner } from "@workspace/auth/components/impersonation-ba
 
 import { SubscriptionGateProvider } from "@/components/subscription/subscription-gate";
 import { ConnectErrorToast } from "@/components/connect-error-toast";
+import { PostHogIdentify } from "@/components/analytics/posthog-identify";
 import { AgencySeed, ProjectsSeed, SessionSeed } from "@/components/query-seeds";
 import { WorkspaceProvider } from "@/components/workspace-provider";
 
@@ -49,6 +50,7 @@ export default async function Layout({
   const content = (
     <SubscriptionGateProvider>
       <ImpersonationBanner />
+      <PostHogIdentify />
       <ConnectErrorToast />
       {children}
     </SubscriptionGateProvider>

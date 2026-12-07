@@ -27,6 +27,7 @@ import { usageRouter } from "./usage";
 import { productsRouter } from "./products";
 import { projectRouter } from "./project";
 import { neonRouter } from "./neon";
+import { notificationsRouter } from "./notifications";
 import { workspaceRouter } from "./workspace";
 import { resendRouter } from "./resend";
 import { shopifyRouter } from "./shopify";
@@ -45,6 +46,7 @@ import { websitesRouter } from "./stripe/websites";
 export const appRouter = createTRPCRouter({
   aiChat: aiChatRouter,
   inbox: inboxRouter,
+  notifications: notificationsRouter,
   auth: authRouter,
   users: usersRouter,
   products: productsRouter,

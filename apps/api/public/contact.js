@@ -8,7 +8,8 @@
  *   which sends the site owner a contact email through the project's own
  *   sending address. Every send shows up in the project's Emails view.
  * - Unlike leads.js (lead capture + ad attribution), this only sends an email:
- *   no cookies, no tracking.
+ *   no cookies, no ad attribution. An anonymous visitor id in localStorage
+ *   only counts usage (loads + sends).
  *
  * Optional form attributes:
  *   data-contact-form="Contact"   form name shown in the email
@@ -32,6 +33,26 @@
   var endpoint =
     new URL(script.src).origin + "/api/agency/contact/" + encodeURIComponent(key);
   var loadedAt = Date.now();
+
+  // Usage analytics: an anonymous visitor id (shared with the chat widget) and
+  // one script_loaded ping per browser session. No cookies.
+  var vid = null;
+  try {
+    vid = localStorage.getItem("agencychat:vid");
+    if (!vid || !/^[A-Za-z0-9_-]{8,64}$/.test(vid)) {
+      vid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^A-Za-z0-9_-]/g, "");
+      localStorage.setItem("agencychat:vid", vid);
+    }
+    if (!sessionStorage.getItem("agencychat:seen:contact")) {
+      sessionStorage.setItem("agencychat:seen:contact", "1");
+      fetch(new URL(script.src).origin + "/api/scripts/seen", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ key: key, script: "contact", vid: vid, path: location.pathname }),
+        keepalive: true,
+      }).catch(function () {});
+    }
+  } catch (e) {}
 
   function showMessage(form, text, isError) {
     var el = form.querySelector("[data-contact-message]");
@@ -76,6 +97,7 @@
         pageUrl: location.href.slice(0, 2000),
         hp: hp || undefined,
         t: Date.now() - loadedAt,
+        vid: vid || undefined,
       };
 
       var button = form.querySelector('[type="submit"]');

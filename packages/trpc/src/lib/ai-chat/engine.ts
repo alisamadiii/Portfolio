@@ -15,6 +15,8 @@ import { handBack } from "./human";
 import { assembleKnowledge } from "./knowledge";
 import { tokensToday } from "./limits";
 import { notifyHandoff } from "./notify";
+import { notify } from "../notifications/notify";
+import { notificationTemplates } from "../notifications/templates";
 import { buildSystemBlocks } from "./prompt";
 import { getChatProvider } from "./providers";
 import { pickModel, startsAction } from "./routing";
@@ -282,10 +284,25 @@ export async function runTurn(input: {
       const fresh = await db.query.hubChatConversation.findFirst({ where: eq(hubChatConversation.id, conversation.id) });
       const inbox = conversation.sandbox ? null : await ensureInboxSettings(conversation.projectId);
       if (fresh && (inbox?.emailOnNeedsReply ?? true)) void notifyHandoff(fresh, state.handoffReason).catch((e) => console.error("[ai-chat] notify failed", e));
+      if (!conversation.sandbox) {
+        void notify(
+          { projectId: conversation.projectId },
+          notificationTemplates["chat.handoff"].build({
+            who: fresh?.contactName ?? null,
+            reason: state.handoffReason,
+            leadId: conversation.leadId ?? null,
+            conversationId: conversation.id,
+          })
+        );
+      }
     }
     // A contact created in this turn (not an update, not a match to an existing one) emails the business.
     if (!conversation.sandbox && state.leadId && state.leadCreated) {
       void notifyNewLead(state.leadId, { conversationId: conversation.id });
+      void notify(
+        { projectId: conversation.projectId },
+        notificationTemplates["lead.chat"].build({ who: conversation.contactName ?? null, leadId: state.leadId, conversationId: conversation.id })
+      );
     }
     // Any visitor turn on a linked chat is activity on the contact (list order, summary staleness).
     if (!conversation.sandbox && state.leadId) await touch(state.leadId);

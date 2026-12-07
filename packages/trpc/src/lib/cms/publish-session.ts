@@ -15,6 +15,8 @@ import { requireFeature } from "../payment/entitlements";
 import { ensureHosted } from "./hosted-project";
 import { createOctokitInstance } from "./octokit";
 import { getToken } from "./token";
+import { notify } from "../notifications/notify";
+import { notificationTemplates } from "../notifications/templates";
 
 /**
  * Publishing a live-preview session, shared by the canvas Publish button
@@ -103,6 +105,13 @@ export async function publishSession(ctx: PublishCtx, sessionId: string): Promis
     .where(eq(hubProject.id, ctx.projectId));
   // An upload session's branch was never pushed: nothing to clean up.
   if (ctx.token) await deleteBranchRef(ctx.token, ctx.owner, ctx.repo, session.branch);
+  // The hub bell for the rest of the team (not the person who published).
+  if (changed) {
+    void notify(
+      { projectId: ctx.projectId, exceptUserId: ctx.user.id },
+      notificationTemplates["publish.done"].build({ sessionId: session.id, by: ctx.user.name || ctx.user.email || null })
+    );
+  }
   return { merged: changed, sha };
 }
 

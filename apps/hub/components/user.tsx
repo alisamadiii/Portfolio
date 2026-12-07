@@ -15,6 +15,7 @@ import {
 import { cn } from "@workspace/ui/lib/utils";
 
 import { signOut } from "@/lib/auth-client";
+import { posthog } from "@/lib/posthog";
 import { getInitialsFromName } from "@/lib/utils/avatar";
 
 export function User({
@@ -67,6 +68,7 @@ export function User({
           onClick={async () => {
             if (onClick) onClick();
             await signOut();
+            if (posthog.__loaded) posthog.reset();
             window.location.assign("/sign-in");
           }}
         >

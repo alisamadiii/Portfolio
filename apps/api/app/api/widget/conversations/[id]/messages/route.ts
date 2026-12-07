@@ -5,7 +5,11 @@ import { runTurn } from "@workspace/trpc/lib/ai-chat/engine";
 import { SITE_PER_MINUTE, VISITOR_PER_MINUTE, chatLimitReached, conversationsToday, overLimit } from "@workspace/trpc/lib/ai-chat/limits";
 import { isChatAiReady } from "@workspace/trpc/lib/ai-chat/providers";
 import { MAX_MESSAGE_CHARS, sanitizeText } from "@workspace/trpc/lib/ai-chat/shared";
+import { capture } from "@workspace/posthog/server";
 import { sseResponse } from "@workspace/trpc/lib/ai-chat/sse";
+import { notify } from "@workspace/trpc/lib/notifications/notify";
+import { notificationTemplates } from "@workspace/trpc/lib/notifications/templates";
+import { usageLevel } from "@workspace/trpc/lib/payment/plans";
 
 import { resolveWidgetSite, uuidOk, visitorIdOk, widgetHeaders, widgetJson, widgetOptions } from "@/lib/widget-public";
 
@@ -57,9 +61,28 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const limit = site.entitlement?.limits.chatConversationsPerDay ?? null;
   if (limit !== null && !site.sandbox && conversation.messageCount === 0) {
     const used = await conversationsToday(site.project.id);
+    const day = new Date().toISOString().slice(0, 10);
     if (chatLimitReached({ sandbox: site.sandbox, messageCount: conversation.messageCount, used, limit })) {
+      void notify({ projectId: site.project.id }, notificationTemplates["usage.chat_cap"].build({ projectId: site.project.id, limit, day }));
       return widgetJson(req, { error: "We're away right now. Call or email us and we'll get back to you.", code: "limit_reached" }, { status: 402 });
     }
+    // This conversation is the (used + 1)th today: crossing 80% warns once a day.
+    if (usageLevel(used + 1, limit) === "warn") {
+      void notify(
+        { projectId: site.project.id },
+        notificationTemplates["usage.chat_warning"].build({ projectId: site.project.id, used: used + 1, limit, day })
+      );
+    }
+  }
+
+  // A chat counts as started on its first visitor message (same rule as the daily cap).
+  if (!site.sandbox && conversation.messageCount === 0) {
+    capture({
+      distinctId: parsed.data.visitorId,
+      event: "chat_started",
+      properties: { project_id: site.project.id, script: "chat-widget" },
+      anonymous: true,
+    });
   }
 
   return sseResponse(async (send, signal) => {

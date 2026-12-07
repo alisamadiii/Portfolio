@@ -20,6 +20,7 @@ import { useTRPC } from "@workspace/trpc/client";
 import { cn } from "@workspace/ui/lib/utils";
 
 import { selectProject } from "@/app/actions/workspace";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { User } from "@/components/user";
 
 import { buttonClass, IconButton } from "../ui/button";
@@ -29,7 +30,7 @@ import { UsageMeter } from "./usage-meter";
 
 /**
  * 56px white bar, bottom line. Left: coral "A" logo (→ Home) | divider | project switcher
- * (every page: the workspace is one project at a time). Right: "Edit with AI", help, avatar.
+ * (every page: the workspace is one project at a time). Right: "Edit with AI", help, notifications, avatar.
  */
 export function TopBar({
   project,
@@ -79,6 +80,7 @@ export function TopBar({
           <CircleHelp className="size-[18px]" />
         </span>
       </RequestDialog>
+      <NotificationBell />
       <User align="end" className="size-8" />
     </header>
   );

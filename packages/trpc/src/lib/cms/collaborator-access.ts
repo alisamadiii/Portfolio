@@ -1,6 +1,8 @@
 import { createHash } from "crypto";
 import { and, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 
+import { notify } from "../notifications/notify";
+import { notificationTemplates } from "../notifications/templates";
 import { db } from "./db";
 import {
   collaboratorInviteTable,
@@ -42,8 +44,15 @@ const findVerifiedUserByEmail = async (email: string) => {
  * Binds pending rows for a verified email, but only on projects whose invite
  * is still valid: an expired invite stays expired until it's resent.
  */
+/** The hub bell: tells the rest of the project someone joined. */
+const notifyMemberJoined = (projectId: string, user: { id: string; email: string; name?: string | null }) =>
+  notify(
+    { projectId, exceptUserId: user.id },
+    notificationTemplates["team.joined"].build({ projectId, userId: user.id, who: user.name || user.email })
+  );
+
 const bindCollaboratorInvitesToUser = async (
-  user: { id: string; email: string; emailVerified: boolean }
+  user: { id: string; email: string; emailVerified: boolean; name?: string | null }
 ) => {
   if (!user.emailVerified) return;
   const email = normalizeEmail(user.email);
@@ -60,7 +69,7 @@ const bindCollaboratorInvitesToUser = async (
   const projectIds = invites.flatMap((i) => (i.projectId ? [i.projectId] : []));
   if (projectIds.length === 0) return;
 
-  await db
+  const bound = await db
     .update(collaboratorTable)
     .set({ userId: user.id })
     .where(
@@ -69,7 +78,9 @@ const bindCollaboratorInvitesToUser = async (
         sql`lower(${collaboratorTable.email}) = ${email}`,
         inArray(collaboratorTable.projectId, projectIds)
       )
-    );
+    )
+    .returning({ projectId: collaboratorTable.projectId });
+  for (const row of bound) if (row.projectId) void notifyMemberJoined(row.projectId, user);
 
   await db.delete(collaboratorInviteTable).where(
     inArray(
@@ -81,6 +92,7 @@ const bindCollaboratorInvitesToUser = async (
 
 export {
   bindCollaboratorInvitesToUser,
+  notifyMemberJoined,
   collaboratorMatchesUser,
   collaboratorMatchesUserForProjectId,
   findVerifiedUserByEmail,

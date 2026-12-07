@@ -20,6 +20,8 @@ import {
   type PosMerchantData,
   type PosOrder,
 } from "./grubhub-shared";
+import { notify } from "./notifications/notify";
+import { notificationTemplates } from "./notifications/templates";
 
 // ─── Grubhub Marketplace API (the agency's partner credentials, every client's store) ──
 // Raw REST, no SDK. Every call is signed with the partner's MAC credentials;
@@ -278,6 +280,18 @@ export async function handleGrubhubWebhook(body: unknown) {
           .update(hubGrubhubStore)
           .set({ integrationStatus: "LIVE", liveAt: now, updatedAt: now })
           .where(eq(hubGrubhubStore.id, store.id));
+      }
+      // Every status change resends the whole order: the uuid dedupes to one.
+      if (!mapped.isTest) {
+        void notify(
+          { projectId: store.projectId },
+          notificationTemplates["order.grubhub"].build({
+            orderId: order.uuid,
+            customer: mapped.dinerName?.split(/\s+/)[0] ?? null,
+            totalCents: mapped.grandTotalCents ?? null,
+            currency: "usd",
+          })
+        );
       }
       return { kind: event.kind, handled: true as const, id: order.uuid };
     }

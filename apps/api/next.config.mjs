@@ -20,6 +20,7 @@ const nextConfig = {
     "@workspace/trpc",
     "@workspace/email",
     "@workspace/storage",
+    "@workspace/posthog",
   ],
   async headers() {
     // The AI chat widget: short cache so Design/Publish changes land fast, long SWR for speed.

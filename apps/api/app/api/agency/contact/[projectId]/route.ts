@@ -11,6 +11,7 @@ import {
   tooFast,
   senderDisplayName,
 } from "@workspace/trpc/lib/agency/lead-capture";
+import { capture } from "@workspace/posthog/server";
 import { urls } from "@workspace/ui/lib/company";
 
 import {
@@ -23,6 +24,7 @@ import {
   leadEmail,
   parseProjectIdParam,
 } from "@/lib/agency-public";
+import { visitorIdOk } from "@/lib/widget-public";
 
 // ─── Contact email ──────────────────────────────────────────────
 // Public endpoint behind the contact script (public/contact.js) on clients' websites.
@@ -58,6 +60,8 @@ const bodySchema = z.object({
   // Honeypot + time-to-submit, same shape as the other scripts.
   hp: short,
   t: z.number().int().nonnegative().optional(),
+  /** contact.js visitor id (localStorage, shared with the chat widget), analytics only. */
+  vid: z.string().max(64).optional(),
 });
 
 const EMAIL_KEYS = ["email", "e-mail", "email_address", "your-email", "your_email"];
@@ -185,5 +189,11 @@ export async function POST(
     );
   }
 
+  capture({
+    distinctId: visitorIdOk(data.vid) ? data.vid : crypto.randomUUID(),
+    event: "form_submitted",
+    properties: { project_id: projectId, script: "contact" },
+    anonymous: true,
+  });
   return NextResponse.json({ ok: true }, { headers });
 }

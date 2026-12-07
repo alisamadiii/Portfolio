@@ -1,18 +1,26 @@
+import { createElement } from "react";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq } from "drizzle-orm";
 import z from "zod";
 
 import { db } from "@workspace/drizzle/pool";
-import { hubProject, hubClientUpdate, type ClientUpdateAnswer } from "@workspace/drizzle/schema";
+import { agencyClient, hubProject, hubClientUpdate, user, type ClientUpdateAnswer } from "@workspace/drizzle/schema";
+import { email } from "@workspace/email";
+import ClientUpdateReminderEmail from "@workspace/email/emails/client-update-reminder";
+import { company, urls } from "@workspace/ui/lib/company";
 
 import { authenticatedProcedure, createTRPCRouter } from "../init";
 import { isAdminUser, roleAtLeast } from "../lib/authz-shared";
+import { hostOf } from "../lib/agency/origins";
 import { resolveProjectRole } from "../lib/cms/project-access";
+import { notify } from "../lib/notifications/notify";
+import { notificationTemplates } from "../lib/notifications/templates";
+import { publicObjectUrl } from "../lib/r2";
 import { answerSchema, answeredCount, questions, updateContentSchema } from "../lib/client-updates-shared";
 
 // Client updates: free on every project. Project access reads, content
 // editors answer, only admins write the updates. Saving never notifies
-// anyone (no email/SMS).
+// anyone; the only email is the admin's explicit "Send reminder" (remind).
 const projectProcedure = authenticatedProcedure
   .input(z.object({ projectId: z.string().uuid() }))
   .use(async ({ next, ctx, input }) => {
@@ -125,6 +133,56 @@ export const clientUpdatesRouter = createTRPCRouter({
         )
         .where(eq(hubClientUpdate.id, row.id));
       return { ok: true };
+    }),
+
+  /**
+   * Admin: emails the project owner a reminder to answer this update (and
+   * puts it in their hub bell). Only ever sent from the button, never
+   * automatically.
+   */
+  remind: adminWriteProcedure
+    .input(z.object({ id: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const row = await findRow(ctx.projectId, input.id);
+      const project = await db.query.hubProject.findFirst({
+        where: eq(hubProject.id, ctx.projectId),
+        columns: { name: true, repo: true, websiteUrl: true, logoKey: true, githubConnectedUserId: true },
+      });
+      const agencyOwner = await db.query.agencyClient.findFirst({
+        where: eq(agencyClient.projectId, ctx.projectId),
+        columns: { userId: true },
+      });
+      const ownerId = project?.githubConnectedUserId ?? agencyOwner?.userId ?? null;
+      const owner = ownerId
+        ? await db.query.user.findFirst({ where: eq(user.id, ownerId), columns: { id: true, email: true, name: true } })
+        : null;
+      if (!owner) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "This project has no owner to remind." });
+
+      const { answered, total } = answeredCount(row.sections, row.answers);
+      const siteName = project?.name?.trim() || hostOf(project?.websiteUrl) || project?.repo || "your website";
+      const result = await email.send({
+        from: "Ali Samadii LLC <noreply@alisamadii.com>",
+        replyTo: company.agencyEmail,
+        to: owner.email,
+        subject: `Reminder: ${row.title}`,
+        react: createElement(ClientUpdateReminderEmail, {
+          name: owner.name,
+          siteName,
+          updateTitle: row.title,
+          answered,
+          total,
+          updateUrl: `${urls.cms}/p/${ctx.projectId}/updates/${row.id}`,
+          logoUrl: publicObjectUrl(project?.logoKey),
+        }),
+      });
+      if ("error" in result && result.error) {
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: `Couldn't send the reminder: ${String(result.error)}` });
+      }
+      void notify(
+        { userId: owner.id, projectId: ctx.projectId },
+        notificationTemplates["update.reminder"].build({ updateId: row.id, title: row.title, answered, total })
+      );
+      return { sentTo: owner.email };
     }),
 
   remove: adminWriteProcedure

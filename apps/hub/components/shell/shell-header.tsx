@@ -16,6 +16,7 @@ import { useCanvasEditor } from "@/components/canvas/canvas-editor-context";
 import { SessionActions } from "@/components/canvas/session-actions";
 import { UsageMeter } from "@/components/ds/layout/usage-meter";
 import { ArrowLeft, Info, KeyRound, Settings } from "@/components/icon";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { User } from "@/components/user";
 
 /**
@@ -130,6 +131,7 @@ export function ShellHeader({
           </Tooltip>
         )}
         <UsageMeter projectId={projectId} className={cn("h-8", compact && "hidden")} />
+        <NotificationBell className="size-8" />
         <User align="end" />
         <SessionActions compact={compact} />
       </div>

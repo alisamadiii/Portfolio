@@ -1,10 +1,36 @@
 import { TRPCError } from "@trpc/server";
 
 import { signEditToken, type EditTokenLimits } from "@workspace/trpc/lib/cms/edit-token";
+import { getProjectUsage } from "@workspace/trpc/lib/content-pilot";
+import { notify } from "@workspace/trpc/lib/notifications/notify";
+import { notificationTemplates } from "@workspace/trpc/lib/notifications/templates";
 import { getEntitlement, requireFeature } from "@workspace/trpc/lib/payment/entitlements";
+import { usageLevel } from "@workspace/trpc/lib/payment/plans";
 
 import { cmsProcedure, createTRPCRouter } from "../../init";
 import { isAdminUser, roleAtLeast } from "../../lib/authz-shared";
+
+// content-pilot enforces the edit caps without calling back, so the hub bell
+// checks usage whenever the editor mints a token (background, best effort).
+// The dedupe keys keep it to one warning / one cap notice per day or month.
+async function notifyEditUsage(projectId: string, limits: EditTokenLimits) {
+  const usage = await getProjectUsage(projectId);
+  if (!usage) return;
+  const day = new Date().toISOString().slice(0, 10);
+  const checks = [
+    { used: usage.editsToday, limit: limits.editsPerDay ?? null, period: day },
+    { used: usage.editsThisMonth, limit: limits.editsPerMonth ?? null, period: day.slice(0, 7) },
+  ];
+  for (const { used, limit, period } of checks) {
+    if (limit === null) continue;
+    const level = usageLevel(used, limit);
+    if (level === "full") {
+      await notify({ projectId }, notificationTemplates["usage.edits_cap"].build({ projectId, limit, period }));
+    } else if (level === "warn") {
+      await notify({ projectId }, notificationTemplates["usage.edits_warning"].build({ projectId, used, limit, period }));
+    }
+  }
+}
 
 export const aiEditsRouter = createTRPCRouter({
   /**
@@ -39,6 +65,7 @@ export const aiEditsRouter = createTRPCRouter({
       }
     }
     const token = signEditToken({ projectId: ctx.projectId, ...(limits ? { limits } : {}) }, secret);
+    if (limits) void notifyEditUsage(ctx.projectId, limits);
     return { token };
   }),
 });

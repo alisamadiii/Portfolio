@@ -8,7 +8,7 @@ import { auth } from "@workspace/auth/auth";
 import { email as emailService } from "@workspace/email";
 import CollaboratorInviteEmail from "@workspace/email/emails/collaborator-invite";
 import CollaboratorAddedEmail from "@workspace/email/emails/collaborator-added";
-import { agencyClient, COLLABORATOR_ROLE_VALUES } from "@workspace/drizzle/schema";
+import { agencyClient, COLLABORATOR_ROLE_VALUES, hubNotification } from "@workspace/drizzle/schema";
 
 import {
   authenticatedProcedure,
@@ -24,8 +24,11 @@ import {
   userTable,
 } from "@workspace/trpc/lib/cms/db";
 import { isAdminUser } from "@workspace/trpc/lib/authz-shared";
+import { notify, projectNameSql } from "@workspace/trpc/lib/notifications/notify";
+import { notificationTemplates } from "@workspace/trpc/lib/notifications/templates";
 import {
   bindCollaboratorInvitesToUser,
+  notifyMemberJoined,
   findVerifiedUserByEmail,
   hashInviteToken,
   normalizeEmail,
@@ -101,7 +104,7 @@ const loadInvite = async (token: string): Promise<InviteRow | null> => {
 
 const claimInviteForUser = async (
   invite: InviteRow,
-  user: { id: string; email: string }
+  user: { id: string; email: string; name?: string | null }
 ) => {
   if (normalizeEmail(user.email) !== normalizeEmail(invite.email)) {
     return false;
@@ -117,6 +120,7 @@ const claimInviteForUser = async (
           eq(collaboratorTable.projectId, invite.projectId)
         )
       );
+    void notifyMemberJoined(invite.projectId, user);
   }
 
   await db
@@ -124,6 +128,12 @@ const claimInviteForUser = async (
     .where(eq(collaboratorInviteTable.id, invite.id));
 
   return true;
+};
+
+/** A project's name for notification copy (else the fallback, e.g. owner/repo). */
+const projectLabel = async (projectId: string, fallback: string) => {
+  const [row] = await db.select({ name: projectNameSql }).from(orgRepoTable).where(eq(orgRepoTable.id, projectId)).limit(1);
+  return row?.name || fallback;
 };
 
 const RESEND_COOLDOWN_MS = 5 * 60 * 1000;
@@ -479,6 +489,17 @@ export const collaboratorsRouter = createTRPCRouter({
 
           if (inserted.length > 0) {
             created.push(...inserted);
+            if (existingUser) {
+              void notify(
+                { userId: existingUser.id, projectId: repoAccess.projectId },
+                notificationTemplates["team.added"].build({
+                  projectId: repoAccess.projectId,
+                  userId: existingUser.id,
+                  site: await projectLabel(repoAccess.projectId, `${owner}/${repo}`),
+                  by: user.name || user.email,
+                })
+              );
+            }
             if (existingUser) immediateAccessCount += 1;
             else pendingInviteCount += 1;
           }
@@ -548,6 +569,26 @@ export const collaboratorsRouter = createTRPCRouter({
             code: "INTERNAL_SERVER_ERROR",
             message: "Failed to delete collaborator",
           });
+        }
+
+        // Their bell stops showing this project, and says why (an account
+        // notification, so the cleanup above doesn't take it too).
+        if (collaborator.userId) {
+          await db
+            .delete(hubNotification)
+            .where(
+              and(
+                eq(hubNotification.userId, collaborator.userId),
+                eq(hubNotification.projectId, repoAccess.projectId)
+              )
+            );
+          void notify(
+            { userId: collaborator.userId },
+            notificationTemplates["team.removed"].build({
+              collaboratorId: collaborator.id,
+              site: await projectLabel(repoAccess.projectId, `${owner}/${repo}`),
+            })
+          );
         }
 
         await db
@@ -713,6 +754,19 @@ export const collaboratorsRouter = createTRPCRouter({
               .onConflictDoNothing();
           }
         });
+
+        const newOwner = await db.query.user.findFirst({
+          where: eq(userTable.id, newOwnerId),
+          columns: { name: true, email: true },
+        });
+        void notify(
+          { projectId, exceptUserId: ctx.session.user.id },
+          notificationTemplates["team.owner"].build({
+            projectId,
+            newOwnerId,
+            who: newOwner?.name || newOwner?.email || collaborator.email,
+          })
+        );
 
         return { message: `${collaborator.email} is now the owner.` };
       } catch (error) {

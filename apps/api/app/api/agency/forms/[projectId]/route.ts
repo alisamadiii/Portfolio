@@ -17,6 +17,9 @@ import { CHANNEL_LABELS, classifyLead } from "@workspace/trpc/lib/agency/lead-ch
 import { reportLeadStage } from "@workspace/trpc/lib/agency/conversion-uploads";
 import { classifyFormSpam } from "@workspace/trpc/lib/inbox/ai";
 import { addEvent, matchContact } from "@workspace/trpc/lib/inbox/contacts";
+import { notify } from "@workspace/trpc/lib/notifications/notify";
+import { notificationTemplates } from "@workspace/trpc/lib/notifications/templates";
+import { capture } from "@workspace/posthog/server";
 import { urls } from "@workspace/ui/lib/company";
 
 import {
@@ -30,6 +33,7 @@ import {
   leadEmail,
   parseProjectIdParam,
 } from "@/lib/agency-public";
+import { visitorIdOk } from "@/lib/widget-public";
 
 // ─── Agency lead capture ────────────────────────────────────────
 // Public endpoint behind the capture script (public/leads.js) on agency clients'
@@ -55,6 +59,8 @@ const bodySchema = attributionSchema.extend({
     .record(z.string().max(100), z.string().max(5000))
     .refine((fields) => Object.keys(fields).length <= MAX_FIELDS, "Too many fields"),
   formName: short,
+  /** leads.js visitor id (localStorage, shared with the chat widget), analytics only. */
+  vid: z.string().max(64).optional(),
 });
 
 // Common field names, matched case-insensitively against the form's inputs.
@@ -220,6 +226,13 @@ export async function POST(
     }
   };
 
+  // The hub bell, for everyone on the project. A repeat form from a known
+  // contact notifies again (no dedupe key); a new lead once.
+  const notifyMembers = (leadId: number, repeat: boolean) => {
+    const params = { who: name ?? email ?? phone ?? "A visitor", message: message ?? null, channel: CHANNEL_LABELS[channel], site: siteName, leadId };
+    return notify({ projectId: client.projectId }, notificationTemplates[repeat ? "lead.repeat" : "lead.form"].build(params));
+  };
+
   // One person = one contact: a known phone / email joins that contact's
   // timeline instead of making a second row.
   const existing = isSpam ? null : await matchContact(client.projectId, { phone, email });
@@ -247,7 +260,7 @@ export async function POST(
         channel,
       },
     });
-    after(() => emailOwner(existing.id));
+    after(() => Promise.all([emailOwner(existing.id), notifyMembers(existing.id, true)]));
     return NextResponse.json({ ok: true }, { headers });
   }
 
@@ -293,7 +306,7 @@ export async function POST(
         await db.update(agencyLead).set({ status: "spam", spamReason: verdict.reason }).where(eq(agencyLead.id, lead!.id));
         return;
       }
-      await Promise.all([reportLeadStage(client, lead!, "lead"), emailOwner(lead!.id)]);
+      await Promise.all([reportLeadStage(client, lead!, "lead"), emailOwner(lead!.id), notifyMembers(lead!.id, false)]);
     });
   }
 

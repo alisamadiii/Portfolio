@@ -24,6 +24,8 @@ import {
   type UberStore,
   type UberStoreStatus,
 } from "./uber-eats-shared";
+import { notify } from "./notifications/notify";
+import { notificationTemplates } from "./notifications/templates";
 
 // ─── Uber Eats Marketplace API (the agency's one app, every client's store) ──
 // Raw REST, no SDK. Two kinds of token:
@@ -399,7 +401,20 @@ export async function handleUberEvent(event: UberEvent) {
 
   if (isOrderEvent(event.event_type)) {
     if (!orderId) return { handled: false as const, reason: "no order" };
-    await syncUberOrder(store.projectId, store.storeId, orderId);
+    const { mapped } = await syncUberOrder(store.projectId, store.storeId, orderId);
+    // A new order (status updates arrive as other order events). Uber
+    // retries webhooks, so the order id dedupes.
+    if (event.event_type === "orders.notification") {
+      void notify(
+        { projectId: store.projectId },
+        notificationTemplates["order.uber"].build({
+          orderId: mapped.id,
+          customer: mapped.eaterFirstName ?? null,
+          totalCents: mapped.totalCents ?? null,
+          currency: mapped.currency ?? "usd",
+        })
+      );
+    }
     return { handled: true as const };
   }
   if (event.event_type === "store.provisioned") {

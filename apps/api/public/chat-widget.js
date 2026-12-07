@@ -571,6 +571,11 @@
     if (preview || token || !key || hidden || seenPath === location.pathname) return;
     seenPath = location.pathname;
     try { fetch(API + "/api/widget/seen", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ key: key, path: location.pathname }), keepalive: true }).catch(function () {}); } catch (e) {}
+    // Usage analytics: one script_loaded per browser session.
+    if (!store.sget("agencychat:seen")) {
+      store.sset("agencychat:seen", "1");
+      try { fetch(API + "/api/scripts/seen", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ key: key, script: "chat-widget", vid: visitorId, path: location.pathname }), keepalive: true }).catch(function () {}); } catch (e) {}
+    }
   }
 
   /* ---------- preview (hub Design tab): no network, scripted reply ---------- */

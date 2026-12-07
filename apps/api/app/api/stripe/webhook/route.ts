@@ -4,7 +4,9 @@ import type Stripe from "stripe";
 
 import { stripe } from "@workspace/trpc/lib/payment/stripe";
 import { markOfferPaid } from "@workspace/trpc/lib/payment/offers";
-import { asPlanKey, findTierItem, planForPrice } from "@workspace/trpc/lib/payment/plans";
+import { asPlanKey, findTierItem, planForPrice, planLabel } from "@workspace/trpc/lib/payment/plans";
+import { notify } from "@workspace/trpc/lib/notifications/notify";
+import { notificationTemplates } from "@workspace/trpc/lib/notifications/templates";
 import { MIRROR_EVENTS, syncStripeEvent } from "@workspace/trpc/lib/payment/stripe-sync";
 import { trackPurchase } from "@workspace/google-analytics/server";
 import { db } from "@workspace/drizzle/index";
@@ -99,7 +101,7 @@ async function syncCmsSubscription(customerId: string, subscriptionId: string | 
   // One live row per tenant, keyed on metadata (the projectId column is gone).
   const metaProjectId = sql`${subscriptions.metadata} ->> 'projectId'`;
   const [current] = await db
-    .select({ id: subscriptions.id, status: subscriptions.status })
+    .select({ id: subscriptions.id, status: subscriptions.status, cancelAtPeriodEnd: subscriptions.cancelAtPeriodEnd })
     .from(subscriptions)
     .where(eq(metaProjectId, projectId))
     .limit(1);
@@ -191,6 +193,38 @@ async function syncCmsSubscription(customerId: string, subscriptionId: string | 
       .insert(subscriptions)
       .values({ ...values, createdAt: new Date(sub.created * 1000) });
   }
+
+  // The hub bell: what changed for this subscription (the row before vs now).
+  // Every Stripe event re-runs this, so the dedupe keys keep it to one each.
+  notifyBillingChange(projectId, sub, current?.id === sub.id ? current : null, {
+    plan: plan ? planLabel(plan) : "Your plan",
+    amountCents: values.amount,
+    periodEnd,
+  });
+}
+
+function notifyBillingChange(
+  projectId: string,
+  sub: Stripe.Subscription,
+  before: { status: string; cancelAtPeriodEnd: boolean | null } | null,
+  info: { plan: string; amountCents: number; periodEnd: Date | null }
+) {
+  const to = { projectId };
+  const t = notificationTemplates;
+  const base = { subscriptionId: sub.id, plan: info.plan };
+  const wasLive = before ? LIVE_STATUSES.has(before.status) : false;
+  if ((sub.status === "active" || sub.status === "trialing") && !wasLive) {
+    void notify(to, t["billing.started"].build({ ...base, amountCents: info.amountCents, currency: sub.currency }));
+  }
+  if (sub.status === "past_due" && before?.status !== "past_due") {
+    void notify(to, t["billing.failed"].build(base));
+  }
+  if (sub.status === "canceled" && before && before.status !== "canceled") {
+    void notify(to, t["billing.canceled"].build(base));
+  }
+  if (sub.cancel_at_period_end && !before?.cancelAtPeriodEnd && LIVE_STATUSES.has(sub.status)) {
+    void notify(to, t["billing.cancel_scheduled"].build({ ...base, endsAt: info.periodEnd?.toISOString() ?? null }));
+  }
 }
 
 export async function POST(req: Request) {
@@ -264,6 +298,13 @@ export async function POST(req: Request) {
       invoice.billing_reason !== "manual"
     ) {
       const value = invoice.amount_paid / 100;
+      const renewedProjectId = invoice.parent?.subscription_details?.metadata?.projectId;
+      if (renewedProjectId && UUID_RE.test(renewedProjectId) && invoice.id) {
+        void notify(
+          { projectId: renewedProjectId },
+          notificationTemplates["billing.paid"].build({ invoiceId: invoice.id, amountCents: invoice.amount_paid, currency: invoice.currency })
+        );
+      }
       void trackPurchase({
         clientId: customerId,
         transactionId: invoice.id,

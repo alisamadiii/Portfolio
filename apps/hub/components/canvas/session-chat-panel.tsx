@@ -49,6 +49,7 @@ import { useTRPC } from "@workspace/trpc/client";
 import type { Feature } from "@workspace/trpc/lib/payment/plans";
 
 import { canPublishRole } from "@/lib/authz-shared";
+import { track } from "@/lib/posthog";
 import { shrinkImage } from "@/lib/shrink-image";
 import { handleCmsError, SUBSCRIPTION_REQUIRED_EVENT } from "@/lib/trpc-errors";
 import { usePublishSession } from "@/hooks/use-publish-session";
@@ -493,6 +494,7 @@ export function SessionChatPanel({
       }
     },
     onSuccess: () => {
+      if (projectId) track("editor_message_sent", { project_id: projectId, surface: "hub" });
       clearPickedElement();
       void transcriptQuery.refetch();
       // A message revives a paused session server-side; the event stream was

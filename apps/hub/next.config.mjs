@@ -18,7 +18,16 @@ const nextConfig = {
     "@workspace/trpc",
     "@workspace/email",
     "@workspace/email-editor",
+    "@workspace/posthog",
   ],
+  // PostHog through our own origin so ad blockers don't drop hub analytics.
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    return [
+      { source: "/ingest/static/:path*", destination: "https://us-assets.i.posthog.com/static/:path*" },
+      { source: "/ingest/:path*", destination: "https://us.i.posthog.com/:path*" },
+    ];
+  },
   async redirects() {
     // portal.alisamadii.com now points at this project; old portal routes map
     // onto their hub equivalents. Query strings (redirectUrl, checkout_id,

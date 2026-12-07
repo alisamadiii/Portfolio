@@ -41,6 +41,26 @@
   var KEPT = PARAMS.concat("fbclid", "msclkid");
   var loadedAt = Date.now();
 
+  // Usage analytics: an anonymous visitor id (shared with the chat widget) and
+  // one script_loaded ping per browser session. No cookies.
+  var vid = null;
+  try {
+    vid = localStorage.getItem("agencychat:vid");
+    if (!vid || !/^[A-Za-z0-9_-]{8,64}$/.test(vid)) {
+      vid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^A-Za-z0-9_-]/g, "");
+      localStorage.setItem("agencychat:vid", vid);
+    }
+    if (!sessionStorage.getItem("agencychat:seen:leads")) {
+      sessionStorage.setItem("agencychat:seen:leads", "1");
+      fetch(new URL(script.src).origin + "/api/scripts/seen", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ key: key, script: "leads", vid: vid, path: location.pathname }),
+        keepalive: true,
+      }).catch(function () {});
+    }
+  } catch (e) {}
+
   function strip(url) {
     try {
       var u = new URL(url);
@@ -171,6 +191,7 @@
         },
         hp: hp || undefined,
         t: Date.now() - loadedAt,
+        vid: vid || undefined,
       };
 
       var button = form.querySelector('[type="submit"]');

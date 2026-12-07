@@ -60,6 +60,7 @@ import { StatTile } from "@/components/stat-tile";
 import { StatusBadge } from "@/components/status-badge";
 import { SetPartnerDialog } from "@/components/users/set-partner-dialog";
 
+import { Notifications } from "./notifications";
 import { Payments } from "./payments";
 import { Profile } from "./profile";
 import { Settings } from "./settings";
@@ -67,6 +68,7 @@ import { Settings } from "./settings";
 const sections = [
   { id: "profile", label: "Profile" },
   { id: "payments", label: "Payments" },
+  { id: "notifications", label: "Notifications" },
   { id: "settings", label: "Settings" },
 ];
 
@@ -258,6 +260,10 @@ export default function UserDetailPage() {
           <section id="payments" className="scroll-mt-24">
             <h2 className="mb-3 text-base font-semibold">Payments</h2>
             <Payments />
+          </section>
+          <section id="notifications" className="scroll-mt-24">
+            <h2 className="mb-3 text-base font-semibold">Notifications</h2>
+            <Notifications />
           </section>
           <section id="settings" className="scroll-mt-24">
             <h2 className="mb-3 text-base font-semibold">Settings</h2>
