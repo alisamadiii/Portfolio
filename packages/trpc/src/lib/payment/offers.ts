@@ -9,8 +9,9 @@ import { db } from "@workspace/drizzle/index";
 import { hubProject, projectOffers, user } from "@workspace/drizzle/schema";
 import { urls } from "@workspace/ui/lib/company";
 
-import { planLabel, type PlanKey } from "./plans";
+import { planLabel, TIER_PLANS, type PlanKey, type TierPlan } from "./plans";
 import { stripe } from "./stripe";
+import { TIER_LOOKUP_KEYS, tierPrice } from "./tiers";
 
 // ─── Client plans (admin-built, one per project) ─────────────────
 // There is no public price: the admin sets a recurring price, an optional
@@ -20,8 +21,11 @@ import { stripe } from "./stripe";
 // { projectId, userId, plan }, so the webhook's project sync and the
 // entitlement (metadata.plan for a custom price) work unchanged.
 
-/** The tier every client plan grants (all features, see plans.ts). */
+/** The tier a client plan grants when it has no monthly website tier (all features, see plans.ts). */
 export const OFFER_PLAN = "agency:custom" as const satisfies PlanKey;
+
+/** The monthly tier an admin can put in a checkout (Basic/Pro/Business/Managed). */
+export const offerTierSchema = z.enum(TIER_PLANS).nullable();
 
 // Products carry this marker so catalog listings that filter on
 // metadata.project (client-websites, saaskit) never show them.
@@ -50,7 +54,6 @@ export const offerItemsSchema = z
       }),
     ])
   )
-  .min(1, "Add at least one item.")
   .max(20);
 
 export type OfferItems = z.infer<typeof offerItemsSchema>;
@@ -58,6 +61,8 @@ export type OfferItems = z.infer<typeof offerItemsSchema>;
 export type OfferInput = {
   projectId: string;
   name: string;
+  /** The monthly tier billed in this checkout, null = custom items only (agency:custom). */
+  tier: TierPlan | null;
   items: OfferItems;
   createdBy: string;
 };
@@ -126,6 +131,9 @@ export async function createOffer(input: OfferInput) {
     .where(eq(hubProject.id, input.projectId))
     .limit(1);
   if (!project) throw new TRPCError({ code: "NOT_FOUND", message: "Project not found." });
+  if (!input.tier && input.items.length === 0) throw offerError("Pick a plan or add an item.");
+  // The tier's price is fixed (lookup key); the admin never retypes it.
+  const tier = input.tier ? await tierPrice(input.tier) : null;
 
   const catalogIds = [
     ...new Set(input.items.flatMap((item) => (item.kind === "price" ? [item.priceId] : []))),
@@ -146,6 +154,10 @@ export async function createOffer(input: OfferInput) {
     }
     const price = catalog.get(item.priceId);
     if (!price?.active) throw offerError(`Price ${item.priceId} isn't active in Stripe.`);
+    // One tier per subscription: it comes from the Plan field, never as an item.
+    if (price.lookup_key && TIER_LOOKUP_KEYS.has(price.lookup_key)) {
+      throw offerError("Pick the monthly plan in the Plan field, not as an item.");
+    }
     currencies.add(price.currency);
     if (price.recurring) {
       if (price.recurring.interval !== "month" || price.recurring.interval_count !== 1) {
@@ -153,6 +165,10 @@ export async function createOffer(input: OfferInput) {
       }
       intervals.add("month");
     }
+  }
+  if (tier) {
+    currencies.add(tier.currency);
+    intervals.add("month");
   }
   if (currencies.size > 1) throw offerError("All items must use the same currency.");
   const currency = [...currencies][0] ?? "usd";
@@ -170,6 +186,15 @@ export async function createOffer(input: OfferInput) {
 
   const lineItems: { price: string; quantity: number }[] = [];
   const summary: { name: string; amount: number; quantity: number; interval: string }[] = [];
+  if (tier && input.tier) {
+    lineItems.push({ price: tier.id, quantity: 1 });
+    summary.push({
+      name: `${planLabel(input.tier)} plan`,
+      amount: tier.unit_amount ?? 0,
+      quantity: 1,
+      interval: "month",
+    });
+  }
   for (const item of input.items) {
     if (item.kind === "custom") {
       const price = await stripe.prices.create({
@@ -228,7 +253,7 @@ export async function createOffer(input: OfferInput) {
     email: project.ownerEmail ?? "",
     name: project.repo,
     offerId,
-    plan: OFFER_PLAN,
+    plan: input.tier ?? OFFER_PLAN,
   };
   const link = await stripe.paymentLinks.create({
     line_items: lineItems,
@@ -257,7 +282,7 @@ export async function createOffer(input: OfferInput) {
     .values({
       id: offerId,
       projectId: input.projectId,
-      plan: OFFER_PLAN,
+      plan: input.tier ?? OFFER_PLAN,
       name: input.name,
       amount: total(true),
       interval: "month",

@@ -31,6 +31,8 @@ import { provisionInBackground } from "@workspace/trpc/lib/ga-provision";
 import { deleteProjectChildRows } from "@workspace/trpc/lib/cms/org-repos";
 import { deleteProjectLogos } from "@workspace/trpc/lib/logo";
 import { settleAndCancel } from "@workspace/trpc/lib/payment/settle-subscription";
+import { getEntitlement } from "@workspace/trpc/lib/payment/entitlements";
+import { planIncludesSource } from "@workspace/trpc/lib/payment/plans";
 
 import { projectBusinessRouter } from "./project-business";
 
@@ -189,6 +191,9 @@ export const projectRouter = createTRPCRouter({
     .input(z.object({ projectId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
       await assertAgencyOwnerOrAdmin(ctx.session.user, input.projectId);
+      if (!isAdminUser(ctx.session.user) && !planIncludesSource((await getEntitlement(input.projectId)).plan)) {
+        return { repo: null, head: null };
+      }
       const info = await backupRepoInfo(input.projectId);
       return { repo: info?.repo ?? null, head: info?.head ?? null };
     }),
@@ -221,5 +226,8 @@ async function assertAgencyOwnerOrAdmin(user: Parameters<typeof assertProjectOwn
 async function canDownloadSource(user: Parameters<typeof assertProjectOwnerOrAdmin>[0], projectId: string) {
   await assertProjectOwnerOrAdmin(user, projectId);
   if (!(await isAgencyProject(projectId))) return false;
-  return isAdminUser(user) || (await hasWebsiteSetup(projectId));
+  if (isAdminUser(user)) return true;
+  // Managed is done for you: the code stays with us.
+  if (!planIncludesSource((await getEntitlement(projectId)).plan)) return false;
+  return hasWebsiteSetup(projectId);
 }

@@ -25,9 +25,34 @@ import {
   cancelOpenOffer,
   createOffer,
   offerItemsSchema,
+  offerTierSchema,
   openOffer,
   publicOffer,
 } from "@workspace/trpc/lib/payment/offers";
+import {
+  PLANS,
+  planLabel,
+  SWITCHABLE_PLANS,
+  TIER_PLANS,
+  tierMonthly,
+  type TierPlan,
+} from "@workspace/trpc/lib/payment/plans";
+import {
+  changePlan,
+  planChangeState,
+  previewPlanChange,
+} from "@workspace/trpc/lib/payment/tiers";
+
+const tierView = (plan: TierPlan) => {
+  const [, tier] = plan.split(":") as ["website", keyof typeof PLANS.website.tiers];
+  const def = PLANS.website.tiers[tier];
+  return {
+    plan,
+    label: planLabel(plan),
+    amount: tierMonthly(plan)!.amount,
+    limits: "limits" in def ? def.limits : null,
+  };
+};
 
 const mapInvoice = (inv: Stripe.Invoice) => ({
   id: inv.id,
@@ -133,6 +158,7 @@ export const subscriptionRouter = createTRPCRouter({
       z.object({
         projectId: z.string().uuid(),
         name: z.string().trim().min(1).max(120),
+        tier: offerTierSchema,
         items: offerItemsSchema,
       })
     )
@@ -162,8 +188,40 @@ export const subscriptionRouter = createTRPCRouter({
     if (!isAdminUser(ctx.session.user)) {
       throw new TRPCError({ code: "FORBIDDEN", message: "Admins only." });
     }
-    return listCatalog();
+    return listCatalog({ hideTiers: true });
   }),
+
+  // Admin: the monthly tiers the plan builder's Plan field offers.
+  offerTiers: authenticatedProcedure.query(({ ctx }) => {
+    if (!isAdminUser(ctx.session.user)) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "Admins only." });
+    }
+    return TIER_PLANS.map(tierView);
+  }),
+
+  // Upgrade / Downgrade: the switchable tiers and whether this project can move.
+  // Only projects with a live subscription billing a switchable tier see it.
+  planOptions: authenticatedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ input, ctx }) => {
+      await assertProjectOwnerOrAdmin(ctx.session.user, input.projectId);
+      const state = await planChangeState(input.projectId);
+      return { ...state, tiers: SWITCHABLE_PLANS.map(tierView) };
+    }),
+
+  previewPlanChange: authenticatedProcedure
+    .input(z.object({ projectId: z.string().uuid(), to: z.enum(TIER_PLANS) }))
+    .query(async ({ input, ctx }) => {
+      await assertProjectOwnerOrAdmin(ctx.session.user, input.projectId);
+      return previewPlanChange(input.projectId, input.to);
+    }),
+
+  changePlan: authenticatedProcedure
+    .input(z.object({ projectId: z.string().uuid(), to: z.enum(TIER_PLANS) }))
+    .mutation(async ({ input, ctx }) => {
+      await assertProjectOwnerOrAdmin(ctx.session.user, input.projectId);
+      return { plan: await changePlan(input.projectId, input.to) };
+    }),
 
   // Stripe billing portal for a project's customer.
   createPortalSession: authenticatedProcedure

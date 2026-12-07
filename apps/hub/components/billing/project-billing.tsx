@@ -6,7 +6,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
 
-import { Button } from "@workspace/ui/components/button";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { RequestDialog } from "@workspace/ui/custom/request-dialog";
 
@@ -20,7 +19,9 @@ import {
   AdminOfferCard,
   PlanOfferPanel,
 } from "@/components/billing/plan-offer-panel";
+import { ChangePlanButton } from "@/components/billing/change-plan-dialog";
 import { StatusPill } from "@/components/billing/shared";
+import { Button, buttonClass } from "@/components/ds/ui/button";
 import { Globe } from "@/components/icon";
 import { PanelError } from "@/components/settings/panel-error";
 
@@ -178,19 +179,18 @@ export const ProjectManage = ({
         </div>
 
         <div className="card-band">
+          {/* RequestDialog renders its own <button>: the trigger is a styled span. */}
           <RequestDialog>
-            <Button variant="outline" className="rounded-full px-5">
-              Request a change
-            </Button>
+            <span className={buttonClass("outline")}>Request a change</span>
           </RequestDialog>
+          {canManage && <ChangePlanButton projectId={projectId} />}
           {canManage && (
             <Button
-              className="rounded-full px-5"
+              variant="primary"
               disabled={portalMutation.isPending}
-              isLoading={portalMutation.isPending}
               onClick={openPortal}
             >
-              Manage billing
+              {portalMutation.isPending ? "Opening…" : "Manage billing"}
             </Button>
           )}
         </div>

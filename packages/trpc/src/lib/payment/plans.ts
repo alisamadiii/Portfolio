@@ -76,12 +76,23 @@ type TierDef = {
   /** Retired recurring prices that existing subscribers may still bill on;
    *  they map to this tier too. */
   legacyRecurring?: readonly string[];
+  /**
+   * Monthly website tiers (Basic/Pro/Business/Managed): the Stripe price's
+   * lookup_key and amount. scripts/sync-stripe-plans.mts creates them on every
+   * api deploy, so no price id is hardcoded; the tier price can sit inside any
+   * admin-built checkout next to setup fees and extras.
+   */
+  monthly?: { lookupKey: string; amount: number };
+  /** Clients can move between switchable tiers themselves (Upgrade / Downgrade). */
+  switchable?: boolean;
+  /** Done for you: no Source Code page, code download or GitHub repo for the client. */
+  noSource?: boolean;
   features: readonly Feature[];
   limits?: Partial<Limits>;
 };
 
 /**
- * Chat + AI-edit caps for the $25 Website plan and admin-built Custom plans
+ * Chat + AI-edit caps for the $25 Basic plan and admin-built Custom plans
  * (Ali, 2026-12-07). Worst case ≈ $11/mo of model spend.
  */
 const WEBSITE_USAGE_LIMITS = {
@@ -89,6 +100,29 @@ const WEBSITE_USAGE_LIMITS = {
   websiteEditsPerDay: 15,
   websiteEditsPerMonth: 60,
 } as const satisfies Partial<Limits>;
+
+/** Pro ($59/mo) caps. */
+const PRO_USAGE_LIMITS = {
+  chatConversationsPerDay: 300,
+  websiteEditsPerDay: 30,
+  websiteEditsPerMonth: 150,
+} as const satisfies Partial<Limits>;
+
+/** Business ($99/mo) and Managed ($297/mo) caps. */
+const BUSINESS_USAGE_LIMITS = {
+  chatConversationsPerDay: 1000,
+  websiteEditsPerDay: 50,
+  websiteEditsPerMonth: 300,
+} as const satisfies Partial<Limits>;
+
+const ALL_FEATURES = [
+  "analytics",
+  "speed",
+  "ai-chat",
+  "emails",
+  "leads",
+  "ads",
+] as const satisfies readonly Feature[];
 
 const WEBSITE_PAID_FEATURES = [
   "analytics",
@@ -108,8 +142,9 @@ export const PLANS = {
         prices: null,
         features: ["analytics", "speed"],
       },
+      // Key stays "paid": existing subscriptions carry it in metadata.plan.
       paid: {
-        label: "Website plan",
+        label: "Basic",
         priceLabel: "$25/mo",
         // "Website Management" product, $25/mo
         prices: {
@@ -123,12 +158,44 @@ export const PLANS = {
           "price_1UMr7QEhKQbL1BLm2o3DHJ1P",
           "price_1UMoKjEhKQbL1BLm0xZuUQiw",
         ],
+        // The sync script adopts the price above for this lookup key.
+        monthly: { lookupKey: "website_basic_monthly", amount: 2500 },
+        switchable: true,
         // Every monthly subscription unlocks every app (Ali, 2026-11-15).
-        features: [...WEBSITE_PAID_FEATURES, "emails", "leads", "ads"],
+        features: ALL_FEATURES,
         // Spam/cost guard sized for $25/mo (Ali, 2026-12-07): worst case ≈ $11
-        // of model spend, a typical client uses ≈ $1.50. A higher tier is a
-        // new tier object here with its own prices + limits.
+        // of model spend, a typical client uses ≈ $1.50.
         limits: WEBSITE_USAGE_LIMITS,
+      },
+      // Tiers in ascending order: Upgrade/Downgrade follow file order.
+      pro: {
+        label: "Pro",
+        priceLabel: "$59/mo",
+        prices: null,
+        monthly: { lookupKey: "website_pro_monthly", amount: 5900 },
+        switchable: true,
+        features: ALL_FEATURES,
+        limits: PRO_USAGE_LIMITS,
+      },
+      business: {
+        label: "Business",
+        priceLabel: "$99/mo",
+        prices: null,
+        monthly: { lookupKey: "website_business_monthly", amount: 9900 },
+        switchable: true,
+        features: ALL_FEATURES,
+        limits: BUSINESS_USAGE_LIMITS,
+      },
+      // Done for you (Ali, 2026-12-07): we build and run the site. The client
+      // keeps the AI editor and MCP, never the code. Admin moves clients here.
+      managed: {
+        label: "Managed",
+        priceLabel: "$297/mo",
+        prices: null,
+        monthly: { lookupKey: "website_managed_monthly", amount: 29700 },
+        noSource: true,
+        features: ALL_FEATURES,
+        limits: BUSINESS_USAGE_LIMITS,
       },
     },
   },
@@ -216,6 +283,15 @@ export const FREE_PLAN = "website:free" satisfies PlanKey;
 export const SELF_SERVE_PLANS = ["website:paid"] as const satisfies readonly PlanKey[];
 export type SelfServePlan = (typeof SELF_SERVE_PLANS)[number];
 
+/** Monthly website tiers (have a lookup-key price), ascending. */
+export const TIER_PLANS = [
+  "website:paid",
+  "website:pro",
+  "website:business",
+  "website:managed",
+] as const satisfies readonly PlanKey[];
+export type TierPlan = (typeof TIER_PLANS)[number];
+
 // ─── Helpers ────────────────────────────────────────────────────
 
 /** Statuses that keep a subscription's tier unlocked (past_due = card retry grace). */
@@ -249,6 +325,42 @@ export const planForPrice = (
       );
     }) ?? null
   );
+};
+
+/** The monthly tier a Stripe price's lookup_key belongs to, or null. */
+export const planForLookupKey = (lookupKey: string | null | undefined): TierPlan | null =>
+  (lookupKey && TIER_PLANS.find((plan) => tierDef(plan).monthly?.lookupKey === lookupKey)) || null;
+
+/** The tier a Stripe price belongs to: its lookup_key first, else a hardcoded id. */
+export const planForStripePrice = (
+  price: { id: string; lookup_key?: string | null } | null | undefined
+): PlanKey | null => (price ? (planForLookupKey(price.lookup_key) ?? planForPrice(price.id)) : null);
+
+/** Lookup key + monthly amount (cents) of a tier, or null when it isn't a monthly tier. */
+export const tierMonthly = (plan: PlanKey) => tierDef(plan).monthly ?? null;
+
+export const isTierPlan = (plan: unknown): plan is TierPlan =>
+  (TIER_PLANS as readonly unknown[]).includes(plan);
+
+/** Clients can Upgrade / Downgrade from and to this tier themselves. */
+export const isSwitchable = (plan: PlanKey) => tierDef(plan).switchable === true;
+
+/** The client may see and download the site's code (Managed never does). */
+export const planIncludesSource = (plan: PlanKey) => !tierDef(plan).noSource;
+
+/**
+ * Picks the tier item out of a subscription's items: an admin-built checkout
+ * bills the tier next to extras, and only that item moves on Upgrade /
+ * Downgrade. Null when no item is a monthly tier.
+ */
+export const findTierItem = <I extends { price: { id: string; lookup_key?: string | null } }>(
+  items: readonly I[]
+): { item: I; plan: TierPlan } | null => {
+  for (const item of items) {
+    const plan = planForStripePrice(item.price);
+    if (plan && isTierPlan(plan)) return { item, plan };
+  }
+  return null;
 };
 
 /** A catalog PlanKey from untrusted text (subscription metadata), else null. */
@@ -311,22 +423,17 @@ export const hasUsageLimits = (limits: Limits): boolean =>
   limits.websiteEditsPerMonth !== null;
 
 /**
- * The next self-serve tier of the same product that is actually sold, or null
- * (today: null for every plan, so "Upgrade" falls back to a request dialog).
+ * The next switchable tier above this one, or null (top tier, Managed,
+ * Custom and agency plans: "Upgrade" falls back to a request dialog).
  */
 export const upgradeTarget = (plan: PlanKey): PlanKey | null => {
-  const [product] = plan.split(":") as [ProductId];
+  if (!isSwitchable(plan)) return null;
   const after = PLAN_KEYS.slice(PLAN_KEYS.indexOf(plan) + 1);
-  return (
-    after.find(
-      (key) =>
-        key.startsWith(`${product}:`) &&
-        key !== plan &&
-        (SELF_SERVE_PLANS as readonly PlanKey[]).includes(key) &&
-        pricesFor(key) !== null
-    ) ?? null
-  );
+  return after.find((key) => isSwitchable(key)) ?? null;
 };
+
+/** The switchable tiers, ascending (the Change plan dialog). */
+export const SWITCHABLE_PLANS = TIER_PLANS.filter((plan) => isSwitchable(plan));
 
 export type UsageLevel = "ok" | "warn" | "full";
 

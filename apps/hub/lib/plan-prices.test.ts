@@ -8,6 +8,15 @@ import {
   pricesFor,
   upgradeTarget,
   usageLevel,
+  findTierItem,
+  isSwitchable,
+  planForLookupKey,
+  planForStripePrice,
+  planIncludesSource,
+  planLabel,
+  SWITCHABLE_PLANS,
+  TIER_PLANS,
+  tierMonthly,
 } from "@workspace/trpc/lib/payment/plans";
 
 // The Billing plan card finds its Stripe product by the plan's price id. The
@@ -77,7 +86,9 @@ describe("usage limits in the registry", () => {
   });
 
   it("upgradeTarget(website:paid) is null while only one paid website tier is sold", () => {
-    expect(upgradeTarget("website:paid")).toBeNull();
+    // Deliberately updated (2026-12-07): Pro and Business tiers now exist, so
+    // Basic (website:paid) upgrades to Pro. Agency plans still have none.
+    expect(upgradeTarget("website:paid")).toBe("website:pro");
     expect(upgradeTarget("agency:launch")).toBeNull();
   });
 
@@ -100,5 +111,77 @@ describe("usage limits on admin-built Custom plans", () => {
     expect(custom.limits.websiteEditsPerDay).toBe(15);
     expect(custom.limits.websiteEditsPerMonth).toBe(60);
     expect(hasUsageLimits(custom.limits)).toBe(true);
+  });
+});
+
+describe("website tiers: Basic / Pro / Business / Managed (Ali, 2026-12-07)", () => {
+  const live = (metaPlan: string) =>
+    entitlementFor("p", { status: "active", priceId: null, cancelAtPeriodEnd: false, metaPlan });
+
+  it("prices: Basic $25, Pro $59, Business $99, Managed $297, each with its own lookup key", () => {
+    expect(TIER_PLANS.map((p) => tierMonthly(p)!.amount)).toEqual([2500, 5900, 9900, 29700]);
+    const keys = TIER_PLANS.map((p) => tierMonthly(p)!.lookupKey);
+    expect(new Set(keys).size).toBe(4);
+    expect(tierMonthly("website:paid")!.lookupKey).toBe("website_basic_monthly");
+    expect(tierMonthly("agency:custom")).toBeNull();
+  });
+
+  it("labels: website:paid keeps its key but reads Basic", () => {
+    expect(TIER_PLANS.map(planLabel)).toEqual(["Basic", "Pro", "Business", "Managed"]);
+  });
+
+  it("caps per tier", () => {
+    expect(live("website:pro").limits).toMatchObject({ chatConversationsPerDay: 300, websiteEditsPerDay: 30, websiteEditsPerMonth: 150 });
+    expect(live("website:business").limits).toMatchObject({ chatConversationsPerDay: 1000, websiteEditsPerDay: 50, websiteEditsPerMonth: 300 });
+    expect(live("website:managed").limits).toMatchObject({ chatConversationsPerDay: 1000, websiteEditsPerDay: 50, websiteEditsPerMonth: 300 });
+  });
+
+  it("every tier unlocks every app, Managed included", () => {
+    for (const plan of TIER_PLANS) {
+      expect(live(plan).features).toEqual(expect.arrayContaining(["ai-chat", "leads", "analytics", "ads", "emails", "speed"]));
+    }
+  });
+
+  it("switching: Basic, Pro, Business switch; Managed and Custom never do", () => {
+    expect(SWITCHABLE_PLANS).toEqual(["website:paid", "website:pro", "website:business"]);
+    expect(isSwitchable("website:managed")).toBe(false);
+    expect(isSwitchable("agency:custom")).toBe(false);
+  });
+
+  it("upgradeTarget walks Basic -> Pro -> Business -> none; Managed/Custom fall back to a request", () => {
+    expect(upgradeTarget("website:pro")).toBe("website:business");
+    expect(upgradeTarget("website:business")).toBeNull();
+    expect(upgradeTarget("website:managed")).toBeNull();
+    expect(upgradeTarget("agency:custom")).toBeNull();
+    expect(upgradeTarget("website:free")).toBeNull();
+  });
+
+  it("Managed never includes the source code; every other plan does", () => {
+    expect(planIncludesSource("website:managed")).toBe(false);
+    for (const plan of ["website:paid", "website:pro", "website:business", "agency:custom", "website:free"] as const) {
+      expect(planIncludesSource(plan)).toBe(true);
+    }
+  });
+
+  it("planForLookupKey / planForStripePrice: lookup key first, legacy ids still match, unknown is null", () => {
+    expect(planForLookupKey("website_pro_monthly")).toBe("website:pro");
+    expect(planForLookupKey("nope")).toBeNull();
+    expect(planForLookupKey(null)).toBeNull();
+    expect(planForStripePrice({ id: "price_new", lookup_key: "website_business_monthly" })).toBe("website:business");
+    expect(planForStripePrice({ id: pricesFor("website:paid")!.recurring, lookup_key: null })).toBe("website:paid");
+    expect(planForStripePrice({ id: "price_unknown", lookup_key: null })).toBeNull();
+  });
+
+  it("findTierItem picks the tier out of a custom checkout's items (extras first)", () => {
+    const items = [
+      { id: "si_extra", price: { id: "price_hosting", lookup_key: null } },
+      { id: "si_tier", price: { id: "price_x", lookup_key: "website_pro_monthly" } },
+    ];
+    expect(findTierItem(items)).toEqual({ item: items[1], plan: "website:pro" });
+    expect(findTierItem([items[0]!])).toBeNull();
+    // The old $25 Website Management price (no lookup key yet) counts as Basic.
+    expect(findTierItem([{ price: { id: pricesFor("website:paid")!.recurring } }])?.plan).toBe("website:paid");
+    // The agency Launch price is not a monthly website tier.
+    expect(findTierItem([{ price: { id: pricesFor("agency:launch")!.recurring } }])).toBeNull();
   });
 });

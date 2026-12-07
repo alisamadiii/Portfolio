@@ -6,6 +6,7 @@ import z from "zod";
 
 import type { CatalogPrice, PaymentLink } from "./client-websites-shared";
 import { stripe } from "./payment/stripe";
+import { TIER_LOOKUP_KEYS } from "./payment/tiers";
 
 // ─── Client websites: Stripe Checkout links ──────────────────────
 // Ali makes a payment link while showing a client their design. Sessions are
@@ -62,7 +63,7 @@ const paymentError = (message: string) =>
 
 export const isStripeConfigured = () => Boolean(process.env.STRIPE_SECRET_KEY);
 
-export async function listCatalog(): Promise<CatalogPrice[]> {
+export async function listCatalog(options?: { hideTiers?: boolean }): Promise<CatalogPrice[]> {
   const catalog: CatalogPrice[] = [];
   const prices = stripe.prices.list({ active: true, limit: 100, expand: ["data.product"] });
   for await (const price of prices) {
@@ -74,6 +75,8 @@ export async function listCatalog(): Promise<CatalogPrice[]> {
     if (project && project !== "AGENCY") continue;
     // One project's client-plan price (hub Billing › Payment), not a list price.
     if (price.metadata.project === "CLIENT_PLAN") continue;
+    // Monthly website tiers (Basic/Pro/…): the plan builder has its own Plan field.
+    if (options?.hideTiers && price.lookup_key && TIER_LOOKUP_KEYS.has(price.lookup_key)) continue;
     // tiered and metered prices have no single amount to show or tweak
     if (price.unit_amount == null) continue;
     if (price.recurring && price.recurring.usage_type !== "licensed") continue;

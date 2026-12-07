@@ -4,7 +4,7 @@ import type Stripe from "stripe";
 
 import { stripe } from "@workspace/trpc/lib/payment/stripe";
 import { markOfferPaid } from "@workspace/trpc/lib/payment/offers";
-import { asPlanKey, planForPrice } from "@workspace/trpc/lib/payment/plans";
+import { asPlanKey, findTierItem, planForPrice } from "@workspace/trpc/lib/payment/plans";
 import { MIRROR_EVENTS, syncStripeEvent } from "@workspace/trpc/lib/payment/stripe-sync";
 import { trackPurchase } from "@workspace/google-analytics/server";
 import { db } from "@workspace/drizzle/index";
@@ -123,7 +123,10 @@ async function syncCmsSubscription(customerId: string, subscriptionId: string | 
       .where(and(eq(user.id, userId), isNull(user.stripeCustomerId)));
   }
 
-  const item = sub.items.data[0];
+  // A monthly website tier (Basic/Pro/Business/Managed) can sit anywhere in an
+  // admin-built checkout next to extras: that item is the plan.
+  const tier = findTierItem(sub.items.data);
+  const item = tier?.item ?? sub.items.data[0];
   const price = item?.price;
   const productId =
     price?.product == null
@@ -138,10 +141,10 @@ async function syncCmsSubscription(customerId: string, subscriptionId: string | 
 
   // What this subscription grants lives entirely in metadata — the
   // service-agnostic key every entitlement query reads.
-  // An admin-built client plan names its tier in sub metadata (project_offer
-  // → Payment Link) and wins even when it includes a catalog price; else the
-  // catalog price decides.
-  const plan = asPlanKey(sub.metadata.plan) ?? planForPrice(price?.id);
+  // The tier item decides first (it is what Upgrade / Downgrade swaps, so a
+  // switch is right even before metadata catches up); else an admin-built
+  // client plan's metadata.plan (agency:custom); else the catalog price.
+  const plan = tier?.plan ?? asPlanKey(sub.metadata.plan) ?? planForPrice(price?.id);
   const product = plan?.split(":")[0] ?? "";
   const metadata = {
     projectId,
@@ -157,7 +160,11 @@ async function syncCmsSubscription(customerId: string, subscriptionId: string | 
     userId: userId ?? "",
     email: sub.metadata.email || "",
     plan: "paid" as const,
-    amount: (price?.unit_amount ?? 0) * (item?.quantity ?? 1),
+    // Everything the subscription bills each month, extras included.
+    amount: sub.items.data.reduce(
+      (sum, line) => sum + (line.price.unit_amount ?? 0) * (line.quantity ?? 1),
+      0
+    ),
     currency: sub.currency,
     stripeCustomerId: customerId,
     status: sub.status,

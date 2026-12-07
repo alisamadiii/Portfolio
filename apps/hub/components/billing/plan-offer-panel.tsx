@@ -326,8 +326,14 @@ function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () 
   const prices = (catalog.data ?? []).filter(
     (p) => !p.interval || (p.interval === "month" && p.intervalCount === 1)
   );
+  const tiers = useQuery(trpc.cms.subscription.offerTiers.queryOptions());
   const [name, setName] = useState("");
-  const [lines, setLines] = useState<Line[]>([blankLine("price")]);
+  // The monthly plan (Basic/Pro/Business/Managed) the client can later switch
+  // between; "" = custom items only.
+  const [tier, setTier] = useState<string>("website:paid");
+  // Setup fee and extras next to the plan.
+  const [lines, setLines] = useState<Line[]>([{ ...blankLine("custom"), name: "Website setup", interval: "one_time" }]);
+  const tierAmount = tiers.data?.find((t) => t.plan === tier)?.amount ?? 0;
 
   const update = (key: number, patch: Partial<Line>) =>
     setLines((all) => all.map((line) => (line.key === key ? { ...line, ...patch } : line)));
@@ -354,11 +360,13 @@ function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () 
   const lineTotal = (line: Line) =>
     (Number.isFinite(toCents(line.amount)) ? toCents(line.amount) : 0) *
     (Number(line.quantity) || 0);
-  const monthly = lines.filter((l) => intervalOf(l) === "month").reduce((s, l) => s + lineTotal(l), 0);
-  const today = lines.reduce((s, l) => s + lineTotal(l), 0);
+  const monthly =
+    tierAmount + lines.filter((l) => intervalOf(l) === "month").reduce((s, l) => s + lineTotal(l), 0);
+  const today = tierAmount + lines.reduce((s, l) => s + lineTotal(l), 0);
 
   const problems = [
     !name.trim() && "Name the plan.",
+    !tier && lines.length === 0 && "Pick a plan or add an item.",
     ...lines.map((line) =>
       line.kind === "price" && !line.priceId
         ? "Pick a product."
@@ -376,6 +384,7 @@ function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () 
     create.mutate({
       projectId,
       name: name.trim(),
+      tier: (tiers.data?.find((t) => t.plan === tier)?.plan ?? null),
       items: lines.map((line) =>
         line.kind === "price"
           ? {
@@ -404,8 +413,24 @@ function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () 
         />
       </Field>
 
+      <Field label="Monthly plan">
+        <Select value={tier} onChange={(e) => setTier(e.target.value)}>
+          {(tiers.data ?? []).map((t) => (
+            <option key={t.plan} value={t.plan}>
+              {t.label}: {formatCurrency(t.amount)}/month
+            </option>
+          ))}
+          <option value="">None, custom items only</option>
+        </Select>
+      </Field>
+      <p className="-mt-2 text-[13px] text-dim">
+        {tier
+          ? "The client can upgrade or downgrade this plan later. Setup fees and extras below stay as they are."
+          : "Custom plan: the client can't switch plans themselves."}
+      </p>
+
       <div className="flex flex-col gap-3">
-        <span className="text-sm font-semibold text-ink">Items</span>
+        <span className="text-sm font-semibold text-ink">Setup and extras</span>
         {catalog.isError && <p className="text-[13px] text-danger">{catalog.error.message}</p>}
         {lines.map((line) => (
           <div
@@ -476,7 +501,7 @@ function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () 
               value={line.amount}
               onChange={(e) => update(line.key, { amount: e.target.value })}
             />
-            {lines.length > 1 && (
+            {(lines.length > 1 || tier) && (
               <IconButton
                 aria-label="Remove item"
                 onClick={() => setLines((all) => all.filter((l) => l.key !== line.key))}
@@ -506,7 +531,7 @@ function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () 
         </div>
       </div>
 
-      {monthly === 0 && (
+      {monthly === 0 && lines.length > 0 && (
         <p className="text-[13px] text-dim">
           No monthly item: the client pays once and apps stay locked.
         </p>
