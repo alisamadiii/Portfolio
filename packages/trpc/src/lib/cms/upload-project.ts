@@ -10,7 +10,7 @@ import { hubProject } from "@workspace/drizzle/schema";
 import { deleteImport, getImport } from "../content-pilot";
 import { deleteOrgRepo } from "../github-backup";
 import { isUniqueViolation } from "../db-errors";
-import { provisionInBackground } from "../ga-provision";
+import { provisionInBackground, releaseGaProperty } from "../ga-provision";
 import { signImportToken } from "./edit-token";
 import { ensureHosted } from "./hosted-project";
 import { uploadSlug } from "./upload-slug";
@@ -303,6 +303,7 @@ export async function cancelUploadProject(projectId: string) {
   await deleteImport(projectId).catch((error) =>
     console.error("[upload] cancel: workspace cleanup failed", error)
   );
+  await releaseGaProperty(projectId);
   await db
     .delete(hubProject)
     .where(
@@ -333,6 +334,7 @@ export async function createStarterProject(input: {
   } catch (error) {
     await deleteImport(projectId).catch(() => {});
     await deleteOrgRepo(projectId).catch(() => {});
+    await releaseGaProperty(projectId);
     await db.delete(hubProject).where(eq(hubProject.id, projectId));
     throw error;
   }

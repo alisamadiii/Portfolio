@@ -128,7 +128,13 @@ export async function createGa4Property(
   return propertyId;
 }
 
-/** Trash a property (Google keeps it 35 days). Only used to undo a lost creation race. */
+/** The account a property lives in ("accounts/123" -> "123"), null when it can't be read. */
+export const ga4PropertyAccount = (accessToken: string, propertyId: string) =>
+  ga<{ parent?: string }>(`${ADMIN_BASE}/properties/${propertyId}`, accessToken).then(
+    (p) => p.parent?.replace(/^accounts\//, "") ?? null
+  );
+
+/** Trash a property (Google keeps it 35 days, restorable from the GA Trash Can). */
 export const deleteGa4Property = (accessToken: string, propertyId: string) =>
   ga(`${ADMIN_BASE}/properties/${propertyId}`, accessToken, { method: "DELETE" }).then(() => undefined);
 

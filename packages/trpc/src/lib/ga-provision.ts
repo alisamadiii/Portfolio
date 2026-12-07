@@ -5,7 +5,13 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "@workspace/drizzle/index";
 import { hubProject } from "@workspace/drizzle/schema";
 
-import { createGa4Property, createWebStream, updateWebStream } from "./ga4";
+import {
+  createGa4Property,
+  createWebStream,
+  deleteGa4Property,
+  ga4PropertyAccount,
+  updateWebStream,
+} from "./ga4";
 import { gaProvisionSteps, siteHost } from "./ga-provision-steps";
 import {
   agencyGaAccountId,
@@ -97,6 +103,35 @@ export async function ensureGaProperty(projectId: string): Promise<GaProvision> 
       return { propertyId: row?.gaPropertyId ?? null, measurementId: row?.gaMeasurementId ?? null };
     }
     throw error;
+  }
+}
+
+/**
+ * The project is being deleted: trash its GA4 property (Google keeps it 35
+ * days in the Trash Can). Only properties in the agency account are touched,
+ * never one an admin linked from elsewhere. Best effort, never throws.
+ */
+export async function releaseGaProperty(projectId: string): Promise<void> {
+  try {
+    if (!isAgencyGoogleConfigured()) return;
+    await db.transaction(async (tx) => {
+      // Same lock as ensureGaProperty: a creation still running finishes first,
+      // so its property is the one trashed here (never left orphaned).
+      await tx.execute(sql`SET LOCAL lock_timeout = '30s'`);
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`ga-provision:${projectId}`}))`);
+      const project = await select(projectId, tx);
+      if (!project?.gaPropertyId) return;
+      const token = await getAgencyGoogleToken();
+      const account = await ga4PropertyAccount(token, project.gaPropertyId);
+      if (account !== agencyGaAccountId()) return;
+      await deleteGa4Property(token, project.gaPropertyId);
+      await tx
+        .update(hubProject)
+        .set({ gaPropertyId: null, gaMeasurementId: null })
+        .where(eq(hubProject.id, projectId));
+    });
+  } catch (error) {
+    console.error("[ga] release failed", projectId, error);
   }
 }
 

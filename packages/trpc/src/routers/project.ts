@@ -27,7 +27,7 @@ import {
 import { isAgencyProject } from "@workspace/trpc/lib/cms/hosted-project";
 import { deleteVercelProject } from "@workspace/trpc/lib/vercel";
 import { normalizeWebsiteUrl } from "@workspace/trpc/lib/website-url";
-import { provisionInBackground } from "@workspace/trpc/lib/ga-provision";
+import { provisionInBackground, releaseGaProperty } from "@workspace/trpc/lib/ga-provision";
 import { deleteProjectChildRows } from "@workspace/trpc/lib/cms/org-repos";
 import { deleteProjectLogos } from "@workspace/trpc/lib/logo";
 import { settleAndCancel } from "@workspace/trpc/lib/payment/settle-subscription";
@@ -83,6 +83,8 @@ export const projectRouter = createTRPCRouter({
       // the Vercel project down. Best effort.
       await archiveBackupRepo(projectId);
       if (project.vercelProjectId) await deleteVercelProject(project.vercelProjectId);
+      // Its Google Analytics property (agency account only). Best effort.
+      await releaseGaProperty(projectId);
 
       // 3. Wipe project-scoped hub rows (subscription, collaborators, invites,
       //    config + content cache).
