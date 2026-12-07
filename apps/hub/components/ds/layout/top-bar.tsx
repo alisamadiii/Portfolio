@@ -25,6 +25,7 @@ import { User } from "@/components/user";
 import { buttonClass, IconButton } from "../ui/button";
 import { useNavDrawer } from "./app-shell";
 import { LetterTile } from "../ui/misc";
+import { UsageMeter } from "./usage-meter";
 
 /**
  * 56px white bar, bottom line. Left: coral "A" logo (→ Home) | divider | project switcher
@@ -54,6 +55,8 @@ export function TopBar({
         <>
           <span className="hidden h-[22px] w-px bg-line sm:block" />
           <ProjectSwitcher current={project} />
+          {/* Plan usage (chat conversations, AI edits); hidden on phones to keep the bar clear. */}
+          <UsageMeter projectId={project.projectId} className="hidden sm:inline-flex" />
         </>
       )}
       <div className="min-w-2 flex-1" />

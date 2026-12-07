@@ -219,7 +219,7 @@ export const formatPrice = (cents: number | null, currency = "USD") => {
 
 /** The embed snippet clients paste (Install tab). data-key = the project id, same as the forms snippet. */
 export const embedSnippet = (apiUrl: string, projectId: string) =>
-  `<!-- Ali Samadi Agency · AI chat -->\n<script src="${apiUrl}/widget.js" data-key="${projectId}" async></script>`;
+  `<!-- Ali Samadi Agency · AI chat -->\n<script src="${apiUrl}/chat-widget.js" data-key="${projectId}" async></script>`;
 
 export const DEV_API_SNIPPET = `// Optional: control the chat from your own code
 AgencyChat.open();                              // open the chat

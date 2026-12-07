@@ -25,6 +25,7 @@ import { useRepo } from "@/hooks/use-repo";
 
 import { useCanvasEditor } from "@/components/canvas/canvas-editor-context";
 import { SessionActions } from "@/components/canvas/session-actions";
+import { UsageMeter } from "@/components/ds/layout/usage-meter";
 import { ArrowLeft, Info, KeyRound, Settings } from "@/components/icon";
 import { User } from "@/components/user";
 
@@ -142,6 +143,7 @@ export function ShellHeader({
             <TooltipContent side="bottom">Environment</TooltipContent>
           </Tooltip>
         )}
+        <UsageMeter projectId={projectId} className={cn("h-8", compact && "hidden")} />
         <User align="end" />
         <SessionActions compact={compact} />
       </div>

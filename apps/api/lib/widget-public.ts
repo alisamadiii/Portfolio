@@ -7,7 +7,9 @@ import { verifyScopedToken } from "@workspace/trpc/lib/cms/edit-token";
 import { hostOf, isOriginAllowed } from "@workspace/trpc/lib/agency/origins";
 import { ensureChatSettings, type ChatSettingsRow } from "@workspace/trpc/lib/ai-chat/settings";
 import { CHAT_SANDBOX_SCOPE } from "@workspace/trpc/lib/ai-chat/shared";
-import { projectsAllowingApp } from "@workspace/trpc/lib/payment/entitlements";
+import { planAllowsApp } from "@workspace/trpc/lib/apps";
+import { getEntitlement } from "@workspace/trpc/lib/payment/entitlements";
+import type { Entitlement } from "@workspace/trpc/lib/payment/plans";
 
 import { corsHeaders, isAllowedOrigin, parseProjectIdParam } from "@/lib/agency-public";
 
@@ -22,6 +24,8 @@ export type WidgetSite = {
   settings: ChatSettingsRow;
   project: { id: string; name: string | null; websiteUrl: string | null; origins: string[] | null; logoKey: string | null };
   sandbox: boolean;
+  /** The project's plan (limits live here); null for the hub Test chat, which is never capped. */
+  entitlement: Entitlement | null;
 };
 
 export const widgetHeaders = (req: Request) => corsHeaders(req.headers.get("origin"), WIDGET_METHODS);
@@ -67,13 +71,16 @@ export async function resolveWidgetSite(
   });
   if (!project) return refuse(404, "Unknown site");
 
+  let entitlement: Entitlement | null = null;
   if (!sandbox) {
-    if (!(await projectsAllowingApp([project.id], "inbox")).has(project.id)) return refuse(403, "Chat is not included in this website's plan");
+    // No admin bypass on a public route: the plan alone decides.
+    entitlement = await getEntitlement(project.id);
+    if (!planAllowsApp("inbox", entitlement)) return refuse(403, "Chat is not included in this website's plan");
     const origin = req.headers.get("origin");
     const extra = isOriginAllowed(settings.allowedDomains, hostOf(origin));
     if (!extra && !isAllowedOrigin(origin, project)) return refuse(403, "Origin not allowed");
   }
-  return { settings, project, sandbox };
+  return { settings, project, sandbox, entitlement };
 }
 
 export const visitorIdOk = (value: unknown): value is string =>

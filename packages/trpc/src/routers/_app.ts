@@ -23,6 +23,7 @@ import { mcpRouter } from "./mcp";
 import { partnersRouter } from "./partners";
 import { paymentsRouter } from "./payments";
 import { plansRouter } from "./plans";
+import { usageRouter } from "./usage";
 import { productsRouter } from "./products";
 import { projectRouter } from "./project";
 import { neonRouter } from "./neon";
@@ -50,6 +51,7 @@ export const appRouter = createTRPCRouter({
   payments: paymentsRouter,
   partners: partnersRouter,
   plans: plansRouter,
+  usage: usageRouter,
   sources: sourcesRouter,
   stats: statsRouter,
   uploads: uploadsRouter,

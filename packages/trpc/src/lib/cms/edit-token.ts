@@ -17,12 +17,27 @@ import { createHmac, timingSafeEqual } from "crypto";
 // token is near-worthless (and it is scoped to a single repo).
 const DEFAULT_TTL_SECONDS = 30 * 60;
 
+/**
+ * Payload keys, exactly: `projectId`, `exp`, optional `limits`. content-pilot
+ * `src/lib/edit-token.ts` validates the same shape; change both files (and
+ * both test files) together.
+ */
 export interface EditTokenPayload {
   // GitHub repository id — the only identity claim; content-pilot resolves the
   // owner/repo slug from it server-side, so a rename never invalidates tokens.
   projectId: string;
   /** Expiry, unix seconds. */
   exp: number;
+  /**
+   * The plan's AI-edit caps, enforced by content-pilot on every chat message.
+   * Omitted = unlimited (admins, or a tier without edit limits).
+   */
+  limits?: EditTokenLimits;
+}
+
+export interface EditTokenLimits {
+  editsPerDay: number | null;
+  editsPerMonth: number | null;
 }
 
 const b64url = (buf: Buffer) => buf.toString("base64url");

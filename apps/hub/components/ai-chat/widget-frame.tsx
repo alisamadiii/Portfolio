@@ -7,7 +7,7 @@ import type { WidgetConfig } from "@workspace/trpc/lib/ai-chat/types";
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "https://api.alisamadii.com").replace(/\/$/, "");
 
 /**
- * The real widget.js inside a sandboxed iframe on a fake page. Two modes:
+ * The real chat-widget.js inside a sandboxed iframe on a fake page. Two modes:
  * - preview: no network, config pushed by postMessage on every change (Design tab)
  * - token: a hub sandbox session against the api (Test chat, Test your assistant)
  */
@@ -52,7 +52,7 @@ export function WidgetFrame({
   const srcDoc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;background:#F5F5F7;color:#1D1D1F}.nav{height:48px;display:flex;align-items:center;padding:0 20px;background:#fff;border-bottom:1px solid rgba(0,0,0,.06);font-weight:600;font-size:14px}.hero{padding:28px 20px}.l{height:12px;border-radius:6px;background:#E5E7EB;margin-bottom:10px}.b{height:120px;border-radius:14px;background:#E2E8F0;margin-top:16px}</style></head>
 <body><div class="nav">${escapeHtml(name)}</div><div class="hero"><div class="l" style="width:40%"></div><div class="l" style="width:70%"></div><div class="l" style="width:55%"></div><div class="b"></div></div>
-<script src="${API_URL}/widget.js" ${attrs} async></script></body></html>`;
+<script src="${API_URL}/chat-widget.js" ${attrs} async></script></body></html>`;
   return (
     <iframe
       ref={ref}

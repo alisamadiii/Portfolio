@@ -1,6 +1,6 @@
 /*
  * Ali Samadii LLC AI chat widget.
- * <script src="https://api.alisamadii.com/widget.js" data-key="PROJECT_ID" async></script>
+ * <script src="https://api.alisamadii.com/chat-widget.js" data-key="PROJECT_ID" async></script>
  * data-key is the project id, the same value the forms snippet (leads.js) uses.
  * Optional attributes: data-pages="/services/*,/contact" (show only there),
  * data-hide="/checkout,/cart", data-open="true" (open on load).
@@ -131,6 +131,10 @@
   /* ---------- state ---------- */
   var host, shadow, root;
   var open = false, lastFocus = null, mounted = false, hidden = false;
+  // The site's plan hit its conversations-per-day cap mid-visit: the server
+  // answered the first message with 402 limit_reached. New chats wait for
+  // tomorrow; the composer locks and the visitor gets the business contact.
+  var limited = false;
   var messages = []; // {role:'bot'|'user'|'human'|'sys'|'meta'|'typing'|'err'|'contact', text, parts, name, seq}
   var conversationId = null, status = "ai", humanName = null, lastSeq = 0, sending = false, started = false;
   var listeners = {};
@@ -302,7 +306,9 @@
   }
   function updateComposer() {
     var send = shadow.querySelector(".send");
-    if (send) send.disabled = !!sending;
+    if (send) send.disabled = !!sending || limited;
+    var q = shadow.querySelector('input[name="q"]');
+    if (q) { q.disabled = limited; if (limited) q.placeholder = "Chat is closed for today"; }
   }
   function updateLauncher() {
     var launch = shadow.querySelector(".launch"), label = shadow.querySelector(".label");
@@ -417,7 +423,7 @@
   var identifyData = null;
   function say(text) {
     text = String(text || "").trim();
-    if (!text || sending || preview) { if (preview && text) previewReply(text); return; }
+    if (!text || sending || preview || limited) { if (preview && text) previewReply(text); return; }
     stripChoices();
     messages.push({ role: "user", text: text });
     messages.push({ role: "typing" });
@@ -426,10 +432,17 @@
       if (!conversationId) throw new Error("offline");
       return fetch(API + "/api/widget/conversations/" + conversationId + "/messages", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify(body({ text: text })) });
     }).then(function (res) {
-      if (!res.ok) return res.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || "Something went wrong."); });
+      if (!res.ok) return res.json().catch(function () { return {}; }).then(function (j) { var err = new Error(j.error || "Something went wrong."); err.code = j.code; throw err; });
       return readSse(res, onStreamEvent);
     }).catch(function (e) {
       removeTyping(); current = null;
+      if (e && e.code === "limit_reached") {
+        // Not an error to the visitor: a normal reply with the business contact.
+        limited = true;
+        var c = config.contact || {};
+        messages.push({ role: "bot", text: e.message, parts: (c.phone || c.email) ? [{ type: "contact", phone: c.phone, email: c.email }] : [] });
+        return;
+      }
       messages.push({ role: "err", text: e && e.message === "offline" ? "Can't reach the assistant right now." : (e && e.message) || "Something went wrong." });
     }).then(function () { return finalize || null; }).then(function () {
       finalize = null;

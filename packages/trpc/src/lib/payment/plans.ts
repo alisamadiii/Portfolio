@@ -45,9 +45,22 @@ export type Limits = {
   adCampaigns: number | null;
   /** Monthly ad spend (USD) the tier covers. */
   adSpendCap: number | null;
+  /** Website chat widget: new conversations per UTC day (hub Test chat never counts). */
+  chatConversationsPerDay: number | null;
+  /** AI canvas edits (one chat message = one edit) per UTC day. Edits made from
+   *  the client's own Claude/ChatGPT over MCP are never counted. */
+  websiteEditsPerDay: number | null;
+  /** AI canvas edits per UTC calendar month. */
+  websiteEditsPerMonth: number | null;
 };
 
-const NO_LIMITS: Limits = { adCampaigns: null, adSpendCap: null };
+const NO_LIMITS: Limits = {
+  adCampaigns: null,
+  adSpendCap: null,
+  chatConversationsPerDay: null,
+  websiteEditsPerDay: null,
+  websiteEditsPerMonth: null,
+};
 
 type TierDef = {
   label: string;
@@ -66,6 +79,16 @@ type TierDef = {
   features: readonly Feature[];
   limits?: Partial<Limits>;
 };
+
+/**
+ * Chat + AI-edit caps for the $25 Website plan and admin-built Custom plans
+ * (Ali, 2026-12-07). Worst case ≈ $11/mo of model spend.
+ */
+const WEBSITE_USAGE_LIMITS = {
+  chatConversationsPerDay: 100,
+  websiteEditsPerDay: 15,
+  websiteEditsPerMonth: 60,
+} as const satisfies Partial<Limits>;
 
 const WEBSITE_PAID_FEATURES = [
   "analytics",
@@ -102,6 +125,10 @@ export const PLANS = {
         ],
         // Every monthly subscription unlocks every app (Ali, 2026-11-15).
         features: [...WEBSITE_PAID_FEATURES, "emails", "leads", "ads"],
+        // Spam/cost guard sized for $25/mo (Ali, 2026-12-07): worst case ≈ $11
+        // of model spend, a typical client uses ≈ $1.50. A higher tier is a
+        // new tier object here with its own prices + limits.
+        limits: WEBSITE_USAGE_LIMITS,
       },
     },
   },
@@ -133,6 +160,7 @@ export const PLANS = {
         priceLabel: null,
         prices: null,
         features: [...WEBSITE_PAID_FEATURES, "emails", "leads", "ads"],
+        limits: WEBSITE_USAGE_LIMITS,
       },
       growth: {
         label: "Growth",
@@ -274,6 +302,39 @@ export const entitlementFor = (
     features: [...tier.features],
     limits: { ...NO_LIMITS, ...tier.limits },
   };
+};
+
+/** Whether a tier caps chat conversations or website edits (drives the header meter). */
+export const hasUsageLimits = (limits: Limits): boolean =>
+  limits.chatConversationsPerDay !== null ||
+  limits.websiteEditsPerDay !== null ||
+  limits.websiteEditsPerMonth !== null;
+
+/**
+ * The next self-serve tier of the same product that is actually sold, or null
+ * (today: null for every plan, so "Upgrade" falls back to a request dialog).
+ */
+export const upgradeTarget = (plan: PlanKey): PlanKey | null => {
+  const [product] = plan.split(":") as [ProductId];
+  const after = PLAN_KEYS.slice(PLAN_KEYS.indexOf(plan) + 1);
+  return (
+    after.find(
+      (key) =>
+        key.startsWith(`${product}:`) &&
+        key !== plan &&
+        (SELF_SERVE_PLANS as readonly PlanKey[]).includes(key) &&
+        pricesFor(key) !== null
+    ) ?? null
+  );
+};
+
+export type UsageLevel = "ok" | "warn" | "full";
+
+/** ok below 80% of the limit, warn from 80%, full at the limit; null = unlimited. */
+export const usageLevel = (used: number | null, limit: number | null): UsageLevel => {
+  if (limit === null || used === null || limit <= 0) return "ok";
+  if (used >= limit) return "full";
+  return used / limit >= 0.8 ? "warn" : "ok";
 };
 
 /** The one access rule: admins get everything, everyone else gets their tier. */

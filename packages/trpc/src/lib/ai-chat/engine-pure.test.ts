@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildSystemBlocks, rulesBlock } from "./prompt";
 import { pickModel, startsAction } from "./routing";
 import { encodeSse } from "./sse";
-import { windowKey } from "./limits";
+import { chatLimitReached, nextUtcDayStart, nextUtcMonthStart, utcDayStart, utcMonthStart, windowKey } from "./limits";
 import { emailInText, endsSentence, joinSegments, mergePart, phoneInText, trimToSentence } from "./shared";
 import { partSchema, sanitizeParts, type Part } from "./types";
 
@@ -167,5 +167,29 @@ describe("replies the model could not finish", () => {
     expect(endsSentence("I think you mean")).toBe(false);
     expect(endsSentence('He said "yes."')).toBe(true);
     expect(endsSentence("Really?")).toBe(true);
+  });
+});
+
+describe("plan usage limits (conversations per day)", () => {
+  it("sandbox and existing conversations are never blocked", () => {
+    expect(chatLimitReached({ sandbox: true, messageCount: 0, used: 999, limit: 1 })).toBe(false);
+    expect(chatLimitReached({ sandbox: false, messageCount: 3, used: 999, limit: 1 })).toBe(false);
+  });
+  it("null limit means unlimited; used >= limit blocks the first message", () => {
+    expect(chatLimitReached({ sandbox: false, messageCount: 0, used: 999, limit: null })).toBe(false);
+    expect(chatLimitReached({ sandbox: false, messageCount: 0, used: 99, limit: 100 })).toBe(false);
+    expect(chatLimitReached({ sandbox: false, messageCount: 0, used: 100, limit: 100 })).toBe(true);
+    expect(chatLimitReached({ sandbox: false, messageCount: 0, used: 0, limit: 0 })).toBe(true);
+  });
+  it("UTC windows: day/month start and the next reset, including the Dec 31 → Jan 1 rollover", () => {
+    const now = new Date("2026-12-31T23:30:00.000Z");
+    expect(utcDayStart(now).toISOString()).toBe("2026-12-31T00:00:00.000Z");
+    expect(nextUtcDayStart(now).toISOString()).toBe("2027-01-01T00:00:00.000Z");
+    expect(utcMonthStart(now).toISOString()).toBe("2026-12-01T00:00:00.000Z");
+    expect(nextUtcMonthStart(now).toISOString()).toBe("2027-01-01T00:00:00.000Z");
+    // A local-time evening on the 7th is still the 7th in UTC terms here.
+    const mid = new Date("2026-12-07T18:05:00.000Z");
+    expect(utcDayStart(mid).toISOString()).toBe("2026-12-07T00:00:00.000Z");
+    expect(nextUtcMonthStart(mid).toISOString()).toBe("2027-01-01T00:00:00.000Z");
   });
 });

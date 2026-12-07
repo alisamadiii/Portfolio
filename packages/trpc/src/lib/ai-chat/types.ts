@@ -157,6 +157,8 @@ export type WidgetConfig = {
   suggestions: string[];
   /** The client's booking page; "Book" buttons in the chat act like the site's own Book button. */
   bookingUrl: string | null;
+  /** Business phone/email for the "we're away" fallback when the plan's daily chat cap is hit. */
+  contact: { phone: string | null; email: string | null };
   behavior: {
     autoOpenAfterSec: number | null;
     askContactFirst: boolean;

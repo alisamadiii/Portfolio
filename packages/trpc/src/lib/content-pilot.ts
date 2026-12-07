@@ -91,6 +91,36 @@ async function pilotError(res: Response): Promise<never> {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Plan usage (AI edits = hub chat messages; MCP edits are never counted)
+// ---------------------------------------------------------------------------
+
+export type ProjectUsage = {
+  editsToday: number;
+  editsThisMonth: number;
+};
+
+/**
+ * How many AI edits the project made today / this month (UTC), counted by
+ * content-pilot, which owns the transcripts. null when the pilot is
+ * unconfigured or unreachable, so the hub's usage meter degrades to "—"
+ * instead of failing.
+ */
+export async function getProjectUsage(projectId: string): Promise<ProjectUsage | null> {
+  try {
+    const res = await pilotFetch(`/api/v1/projects/${encodeURIComponent(projectId)}/usage`);
+    if (!res.ok) {
+      console.error("[content-pilot] usage", res.status);
+      return null;
+    }
+    const body = (await res.json()) as Partial<ProjectUsage>;
+    if (typeof body.editsToday !== "number" || typeof body.editsThisMonth !== "number") return null;
+    return { editsToday: body.editsToday, editsThisMonth: body.editsThisMonth };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Starts (or joins) the repo's live-preview session. `branch` runs it ON a
  * named branch (commits persist there); omitted = ephemeral `preview/<id>`

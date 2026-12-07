@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
-import { signScopedToken, verifyScopedToken } from "@workspace/trpc/lib/cms/edit-token";
+import { signEditToken, signScopedToken, verifyScopedToken } from "@workspace/trpc/lib/cms/edit-token";
 
 const SECRET = "test-secret";
 const now = Math.floor(Date.now() / 1000);
@@ -57,5 +57,23 @@ describe("signScopedToken / verifyScopedToken", () => {
     expect(verifyScopedToken(null, "mcp-hub", SECRET)).toBeNull();
     expect(verifyScopedToken(good, "mcp-hub", undefined)).toBeNull();
     expect(verifyScopedToken(pilotSign({ scope: "mcp-hub", sub: "u1", exp: "soon" }), "mcp-hub", SECRET)).toBeNull();
+  });
+});
+
+describe("signEditToken (canvas editor token)", () => {
+  const P1 = "11111111-1111-4111-8111-111111111111";
+  const decode = (token: string) => JSON.parse(Buffer.from(token.split(".")[0]!, "base64url").toString("utf8"));
+
+  it("carries the plan's edit caps only when passed, with exactly the documented keys", () => {
+    const capped = decode(signEditToken({ projectId: P1, limits: { editsPerDay: 15, editsPerMonth: 60 } }, SECRET));
+    expect(Object.keys(capped).sort()).toEqual(["exp", "limits", "projectId"]);
+    expect(capped.limits).toEqual({ editsPerDay: 15, editsPerMonth: 60 });
+    const uncapped = decode(signEditToken({ projectId: P1 }, SECRET));
+    expect(Object.keys(uncapped).sort()).toEqual(["exp", "projectId"]);
+  });
+
+  it("keeps a null cap as JSON null (pilot's parseEditLimits accepts null = unlimited in that scope)", () => {
+    const token = signEditToken({ projectId: P1, limits: { editsPerDay: null, editsPerMonth: 60 } }, SECRET);
+    expect(decode(token).limits).toEqual({ editsPerDay: null, editsPerMonth: 60 });
   });
 });

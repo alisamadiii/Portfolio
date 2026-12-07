@@ -67,11 +67,16 @@ export const widgetConfig = (
   design: ChatDesign,
   businessName: string | null,
   /** hub_project.logoKey: the header avatar when the Design tab has no logo of its own. */
-  projectLogoKey: string | null = null
+  projectLogoKey: string | null = null,
+  extras: {
+    /** Overrides row.enabled (the plan's daily conversation cap hides the launcher). */
+    enabled?: boolean;
+    contact?: WidgetConfig["contact"];
+  } = {}
 ): WidgetConfig => {
   const name = assistantDisplayName(design, businessName);
   return {
-    enabled: row.enabled,
+    enabled: extras.enabled ?? row.enabled,
     name,
     initial: (name.trim()[0] ?? "A").toUpperCase(),
     logoUrl: publicObjectUrl(design.logoKey ?? projectLogoKey),
@@ -84,6 +89,7 @@ export const widgetConfig = (
     welcome: design.welcome || defaultWelcome(businessName),
     suggestions: design.suggestions.slice(0, 4),
     bookingUrl: row.bookingUrl,
+    contact: extras.contact ?? { phone: null, email: null },
     behavior: {
       autoOpenAfterSec: design.autoOpenAfterSec,
       askContactFirst: design.askContactFirst,

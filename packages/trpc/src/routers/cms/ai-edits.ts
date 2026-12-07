@@ -1,10 +1,10 @@
 import { TRPCError } from "@trpc/server";
 
-import { signEditToken } from "@workspace/trpc/lib/cms/edit-token";
-import { requireFeature } from "@workspace/trpc/lib/payment/entitlements";
+import { signEditToken, type EditTokenLimits } from "@workspace/trpc/lib/cms/edit-token";
+import { getEntitlement, requireFeature } from "@workspace/trpc/lib/payment/entitlements";
 
 import { cmsProcedure, createTRPCRouter } from "../../init";
-import { roleAtLeast } from "../../lib/authz-shared";
+import { isAdminUser, roleAtLeast } from "../../lib/authz-shared";
 
 export const aiEditsRouter = createTRPCRouter({
   /**
@@ -29,7 +29,16 @@ export const aiEditsRouter = createTRPCRouter({
       });
     }
 
-    const token = signEditToken({ projectId: ctx.projectId }, secret);
+    // The plan's edit caps ride in the token so content-pilot can enforce
+    // them on every message without calling back. Admins get no caps.
+    let limits: EditTokenLimits | undefined;
+    if (!isAdminUser(ctx.user)) {
+      const { limits: l } = await getEntitlement(ctx.projectId);
+      if (l.websiteEditsPerDay !== null || l.websiteEditsPerMonth !== null) {
+        limits = { editsPerDay: l.websiteEditsPerDay, editsPerMonth: l.websiteEditsPerMonth };
+      }
+    }
+    const token = signEditToken({ projectId: ctx.projectId, ...(limits ? { limits } : {}) }, secret);
     return { token };
   }),
 });

@@ -13,7 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-// AI chat app (hub "AI chat" + the widget.js on client websites). One
+// AI chat app (hub "AI chat" + the chat-widget.js on client websites). One
 // settings row per project; knowledge, catalog, skills, conversations and
 // messages hang off project_id. Specs: client-hub-design/ai-chat-handoff/.
 // Enums are text columns typed with $type (drizzle-kit mishandles pgEnum).
@@ -357,6 +357,12 @@ export const hubChatConversation = pgTable(
       t.lastMessageAt.desc()
     ),
     idxVisitor: index("hub_chat_conversation_visitor_idx").on(t.projectId, t.visitorId),
+    // conversationsToday(): the plan's conversations-per-day cap.
+    idxProjectCreated: index("hub_chat_conversation_project_created_idx").on(
+      t.projectId,
+      t.sandbox,
+      t.createdAt
+    ),
   })
 );
 

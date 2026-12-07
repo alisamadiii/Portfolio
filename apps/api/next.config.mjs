@@ -22,13 +22,17 @@ const nextConfig = {
     "@workspace/storage",
   ],
   async headers() {
+    // The AI chat widget: short cache so Design/Publish changes land fast, long SWR for speed.
+    const widgetCache = [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=86400" }];
     return [
-      {
-        // The AI chat widget: short cache so Design/Publish changes land fast, long SWR for speed.
-        source: "/widget.js",
-        headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=86400" }],
-      },
+      { source: "/chat-widget.js", headers: widgetCache },
+      // Sites that pasted the original snippet keep working.
+      { source: "/widget.js", headers: widgetCache },
     ];
+  },
+  async rewrites() {
+    // The script was renamed 2026-12-07; the old URL serves the same file.
+    return [{ source: "/widget.js", destination: "/chat-widget.js" }];
   },
   compiler: {
     // Remove all console logs

@@ -1,0 +1,1 @@
+CREATE INDEX "hub_chat_conversation_project_created_idx" ON "hub_chat_conversation" USING btree ("project_id","sandbox","created_at");

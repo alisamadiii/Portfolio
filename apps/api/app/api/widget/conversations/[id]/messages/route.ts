@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { conversationForVisitor } from "@workspace/trpc/lib/ai-chat/conversations";
 import { runTurn } from "@workspace/trpc/lib/ai-chat/engine";
-import { SITE_PER_MINUTE, VISITOR_PER_MINUTE, overLimit } from "@workspace/trpc/lib/ai-chat/limits";
+import { SITE_PER_MINUTE, VISITOR_PER_MINUTE, chatLimitReached, conversationsToday, overLimit } from "@workspace/trpc/lib/ai-chat/limits";
 import { isChatAiReady } from "@workspace/trpc/lib/ai-chat/providers";
 import { MAX_MESSAGE_CHARS, sanitizeText } from "@workspace/trpc/lib/ai-chat/shared";
 import { sseResponse } from "@workspace/trpc/lib/ai-chat/sse";
@@ -51,6 +51,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const conversation = await conversationForVisitor(id, site.project.id, parsed.data.visitorId);
   if (!conversation || conversation.sandbox !== site.sandbox) return widgetJson(req, { error: "Not found" }, { status: 404 });
+
+  // The plan's conversations-per-day cap applies to the FIRST message of a
+  // new conversation only; open chats keep working, the Test chat never counts.
+  const limit = site.entitlement?.limits.chatConversationsPerDay ?? null;
+  if (limit !== null && !site.sandbox && conversation.messageCount === 0) {
+    const used = await conversationsToday(site.project.id);
+    if (chatLimitReached({ sandbox: site.sandbox, messageCount: conversation.messageCount, used, limit })) {
+      return widgetJson(req, { error: "We're away right now. Call or email us and we'll get back to you.", code: "limit_reached" }, { status: 402 });
+    }
+  }
 
   return sseResponse(async (send, signal) => {
     await runTurn({ conversation, text, emit: send, signal });

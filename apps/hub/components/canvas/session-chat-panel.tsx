@@ -53,6 +53,7 @@ import { shrinkImage } from "@/lib/shrink-image";
 import { handleCmsError, SUBSCRIPTION_REQUIRED_EVENT } from "@/lib/trpc-errors";
 import { usePublishSession } from "@/hooks/use-publish-session";
 import { useRepo } from "@/hooks/use-repo";
+import { formatResetsIn, useUsage } from "@/hooks/use-usage";
 import {
   useSessionEvents,
   type CommitActivity,
@@ -102,6 +103,9 @@ import {
   Users,
   X,
 } from "@/components/icon";
+import Link from "next/link";
+import { Gauge } from "lucide-react";
+import { RequestDialog } from "@workspace/ui/custom/request-dialog";
 
 /**
  * Right-sidebar chat for live-preview AI sessions. The client talks to Claude
@@ -173,6 +177,33 @@ function messageErrorText(
   if (body?.error && body.error !== "Invalid body") return body.error;
   return "Could not send your request.";
 }
+
+/** content-pilot's 402 `limit_reached` body: the plan's edit cap for this project. */
+type EditLimitInfo = {
+  scope: "day" | "month";
+  used: { day: number; month: number };
+  limit: { day: number | null; month: number | null };
+  /** ISO timestamp when the tripped window resets. */
+  resetsAt: string;
+};
+
+class EditLimitError extends Error {
+  constructor(public info: EditLimitInfo) {
+    super("Edit limit reached");
+  }
+}
+
+const isEditLimitBody = (body: unknown): body is EditLimitInfo & { code: "limit_reached" } => {
+  const b = body as Partial<EditLimitInfo & { code: string }> | null;
+  return (
+    !!b &&
+    b.code === "limit_reached" &&
+    typeof b.resetsAt === "string" &&
+    !!b.used &&
+    !!b.limit &&
+    (b.scope === "day" || b.scope === "month")
+  );
+};
 
 const shortText = (value: string, max = 40) =>
   value.length > max ? value.slice(0, max).trimEnd() + "…" : value;
@@ -304,6 +335,53 @@ export function SessionChatPanel({
     queryClient.invalidateQueries({ queryKey: sessionQueryKey });
 
   const [capacityBlocked, setCapacityBlocked] = useState<string | null>(null);
+
+  // The plan's AI-edit caps (one message = one edit). content-pilot enforces
+  // them with a 402 `limit_reached`; the hub also knows today's numbers from
+  // usage.get, so a reload shows the pane before a send fails. Admins are
+  // never capped (their token carries no limits).
+  const usage = useUsage(projectId);
+  const [editLimit, setEditLimit] = useState<EditLimitInfo | null>(null);
+  const limitedFromUsage = Boolean(
+    usage.data &&
+      !usage.data.exempt &&
+      ((usage.data.edits.day.limit !== null &&
+        usage.data.edits.day.used !== null &&
+        usage.data.edits.day.used >= usage.data.edits.day.limit) ||
+        (usage.data.edits.month.limit !== null &&
+          usage.data.edits.month.used !== null &&
+          usage.data.edits.month.used >= usage.data.edits.month.limit))
+  );
+  const limited = Boolean(editLimit) || limitedFromUsage;
+  const limitInfo: EditLimitInfo | null =
+    editLimit ??
+    (limitedFromUsage && usage.data
+      ? {
+          scope:
+            usage.data.edits.day.limit !== null &&
+            (usage.data.edits.day.used ?? 0) >= usage.data.edits.day.limit
+              ? "day"
+              : "month",
+          used: { day: usage.data.edits.day.used ?? 0, month: usage.data.edits.month.used ?? 0 },
+          limit: { day: usage.data.edits.day.limit, month: usage.data.edits.month.limit },
+          resetsAt:
+            usage.data.edits.day.limit !== null &&
+            (usage.data.edits.day.used ?? 0) >= usage.data.edits.day.limit
+              ? usage.data.resetsAt.day
+              : usage.data.resetsAt.month,
+        }
+      : null);
+  // The 402 state clears itself when its window resets.
+  useEffect(() => {
+    if (!editLimit) return;
+    const ms = new Date(editLimit.resetsAt).getTime() - Date.now();
+    const timer = setTimeout(() => {
+      setEditLimit(null);
+      void usage.invalidate();
+    }, Math.max(1_000, Math.min(ms, 2_147_000_000)));
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editLimit?.resetsAt]);
   const startMutation = useMutation(
     trpc.cms.previewSession.start.mutationOptions({
       onSuccess: () => {
@@ -405,8 +483,12 @@ export function SessionChatPanel({
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as {
           error?: string;
+          code?: string;
           issues?: { code?: string; maximum?: number; path?: string[] }[];
         } | null;
+        // Match on the code, never the status alone: a 402 for a missing
+        // plan feature still goes through the purchase dialog path.
+        if (res.status === 402 && isEditLimitBody(body)) throw new EditLimitError(body);
         throw new Error(messageErrorText(body));
       }
     },
@@ -722,7 +804,7 @@ export function SessionChatPanel({
   // session), so the composer only locks for broken/finished sessions.
   const TERMINAL_STATUSES = ["failed", "closed", "published", "expired"];
   const canSend = Boolean(
-    session && !TERMINAL_STATUSES.includes(session.status)
+    session && !TERMINAL_STATUSES.includes(session.status) && !limited
   );
   // While the AI is working we don't queue more tasks — the send button turns
   // into a pause control (below) instead.
@@ -797,6 +879,12 @@ export function SessionChatPanel({
           if (fromInput) {
             setInput(content);
             setAttachments(ready);
+          }
+          if (error instanceof EditLimitError) {
+            // Not a toast: the composer turns into the limit pane.
+            setEditLimit(error.info);
+            void usage.invalidate();
+            return;
           }
           toast.error(error.message);
         },
@@ -951,6 +1039,10 @@ export function SessionChatPanel({
             {/* Composer */}
             <div className="mb-8 shrink-0 border-t p-2.5 max-lg:mb-0 max-lg:pb-[max(env(safe-area-inset-bottom),10px)]">
               <McpBadge />
+              {limited && limitInfo ? (
+                <LimitPane info={limitInfo} upgradeTo={usage.data?.upgradeTo ?? null} />
+              ) : (
+              <>
               <SkillChips
                 skills={skills}
                 disabled={busy || !canSend || sendMutation.isPending}
@@ -1128,6 +1220,8 @@ export function SessionChatPanel({
                   to point the AI at it.
                 </p>
               </div>
+              </>
+              )}
             </div>
           </>
         )}
@@ -1187,6 +1281,63 @@ function CapacityPane({
         )}
         Try again
       </Button>
+    </div>
+  );
+}
+
+/**
+ * The plan's edit cap for today / this month is used up. Replaces the
+ * composer until the window resets; the two ways on are the owner's own
+ * Claude/ChatGPT over MCP (never counted) or a bigger plan.
+ */
+function LimitPane({
+  info,
+  upgradeTo,
+}: {
+  info: EditLimitInfo;
+  upgradeTo: string | null;
+}) {
+  const fmt = (used: number, limit: number | null) => (limit === null ? `${used}` : `${used} / ${limit}`);
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border p-3.5">
+      <div className="flex items-start gap-3">
+        <div className="bg-status-warning-bg text-status-warning flex size-9 shrink-0 items-center justify-center rounded-lg">
+          <Gauge className="size-4" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[13px] font-semibold tracking-tight">
+            {info.scope === "day" ? "You've reached today's edit limit" : "You've reached this month's edit limit"}
+          </h3>
+          <p className="text-muted-foreground mt-0.5 text-[12px] leading-relaxed">
+            {fmt(info.used.day, info.limit.day)} today · {fmt(info.used.month, info.limit.month)} this month.{" "}
+            {formatResetsIn(info.resetsAt)}.
+          </p>
+        </div>
+      </div>
+      <p className="text-muted-foreground text-[12px] leading-relaxed">
+        Keep editing without limits with your own Claude or ChatGPT:{" "}
+        <Link href="/mcp-servers" className="text-primary font-medium hover:underline">
+          connect it on MCP Servers
+        </Link>
+        .
+      </p>
+      <div className="flex items-center gap-2">
+        {upgradeTo ? (
+          <Button size="sm" nativeButton={false} render={<Link href="/billing" />}>
+            Upgrade
+          </Button>
+        ) : (
+          // RequestDialog renders its own <button> trigger, so the child is a styled span.
+          <RequestDialog defaultSubject="Upgrade My Plan">
+            <span className="border-input bg-background hover:bg-muted inline-flex h-8 items-center rounded-md border px-3 text-[12px] font-medium">
+              Request more
+            </span>
+          </RequestDialog>
+        )}
+        <Button size="sm" variant="ghost" nativeButton={false} render={<Link href="/mcp-servers" />}>
+          Connect your own AI
+        </Button>
+      </div>
     </div>
   );
 }
