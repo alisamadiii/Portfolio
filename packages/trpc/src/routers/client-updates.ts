@@ -161,7 +161,7 @@ export const clientUpdatesRouter = createTRPCRouter({
       const { answered, total } = answeredCount(row.sections, row.answers);
       const siteName = project?.name?.trim() || hostOf(project?.websiteUrl) || project?.repo || "your website";
       const result = await email.send({
-        from: "Ali Samadii LLC <noreply@alisamadii.com>",
+        from: "Ali Samadi Agency <noreply@alisamadii.com>",
         replyTo: company.agencyEmail,
         to: owner.email,
         subject: `Reminder: ${row.title}`,

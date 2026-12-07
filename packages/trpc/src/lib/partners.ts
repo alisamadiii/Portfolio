@@ -19,7 +19,7 @@ import { normalizePartnerCode } from "./partners-shared";
 // Applications come from apps/api /api/partners/apply, admin manages them in
 // routers/partners.ts, and agency forms attach referrals by code.
 
-const FROM = "Ali Samadii LLC <noreply@alisamadii.com>";
+const FROM = "Ali Samadi Agency <noreply@alisamadii.com>";
 export const PARTNER_ADMIN_EMAIL = "a@alisamadii.com";
 const REPLY_TO = "a@alisamadii.com";
 

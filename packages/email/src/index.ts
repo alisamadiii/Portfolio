@@ -12,7 +12,7 @@ type SendOptions = {
 };
 
 async function send({ from, replyTo, to, subject, react }: SendOptions) {
-  const source = from ?? "Ali Samadii <noreply@alisamadii.com>";
+  const source = from ?? "Ali Samadi Agency <noreply@alisamadii.com>";
   const html = await renderEmail(react);
   const text = await renderText(react);
 

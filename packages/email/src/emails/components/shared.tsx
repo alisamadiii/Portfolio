@@ -18,7 +18,7 @@ export function EmailHeader({ logoUrl }: { logoUrl?: string | null } = {}) {
           src={AGENCY_LOGO}
           width="44"
           height="44"
-          alt="Ali Samadii LLC"
+          alt="Ali Samadi Agency"
           style={{ borderRadius: "10px", display: "block" }}
         />
       </Section>
@@ -49,7 +49,7 @@ export function EmailHeader({ logoUrl }: { logoUrl?: string | null } = {}) {
                 src={AGENCY_LOGO}
                 width="18"
                 height="18"
-                alt="Ali Samadii LLC"
+                alt="Ali Samadi Agency"
                 style={{
                   display: "block",
                   borderRadius: "5px",
@@ -68,7 +68,7 @@ export function EmailHeader({ logoUrl }: { logoUrl?: string | null } = {}) {
 export function EmailFooter() {
   return (
     <Section style={footerSection}>
-      <Text style={footerBrand}>Ali Samadii LLC</Text>
+      <Text style={footerBrand}>Ali Samadi Agency</Text>
       <Text style={footerText}>
         &copy; {new Date().getFullYear()} Ali Samadii LLC. All rights reserved.
       </Text>
