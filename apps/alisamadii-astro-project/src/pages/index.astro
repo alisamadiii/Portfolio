@@ -13,10 +13,10 @@ import { locations, locationPath } from "../data/locations";
 
 // Industry cards: per-industry colors as full utility classes
 const inds = [
-  { name: "Pest control", short: "pest control", chip: "Call now", text: "Click-to-call, a page for every pest, and your reviews up front.", href: "/pest-control", bg: "bg-pest-ok", ring: "border-pest", chipClass: "bg-pest text-pest-lime" },
-  { name: "Handyman & remodeling", short: "handyman", chip: "Get an estimate", text: "Before & after gallery and an estimate form that takes photos.", href: "/handyman", bg: "bg-handy-paper", ring: "border-handy-yellow", chipClass: "bg-handy-yellow text-handy" },
-  { name: "Restaurants & food", short: "restaurant", chip: "Order online", text: "Menu first, ordering one tap away, hours always right.", href: "/restaurants", bg: "bg-glaze-paper", ring: "border-food-red", chipClass: "bg-food-red text-white" },
-  { name: "Barbershops", short: "barbershop", chip: "Book a chair", text: "Services, barbers and your booking app, all on one page.", href: "/barbershops", bg: "bg-barber-paper", ring: "border-barber", chipClass: "bg-barber text-barber-paper" },
+  { name: "Pest control", short: "pest control", text: "Click-to-call, a page for every pest, and your reviews up front.", href: "/pest-control", ring: "border-pest" },
+  { name: "Handyman & remodeling", short: "handyman", text: "Before & after gallery and an estimate form that takes photos.", href: "/handyman", ring: "border-handy-yellow" },
+  { name: "Restaurants & food", short: "restaurant", text: "Menu first, ordering one tap away, hours always right.", href: "/restaurants", ring: "border-food-red" },
+  { name: "Barbershops", short: "barbershop", text: "Services, barbers and your booking app, all on one page.", href: "/barbershops", ring: "border-barber" },
 ];
 
 const benefits = [
@@ -79,18 +79,15 @@ const faq5 = [
     </div>
     <p class="m-0 max-w-[340px] text-[16px] leading-[1.55] text-body">Each industry gets a site that looks and works the way your customers expect.</p>
   </div>
-  <div class="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-4">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-0 border-t border-solid border-ink/10">
     {inds.map((i) => (
-      <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1),box-shadow_.35s] flex flex-col gap-4.5 pt-3.5 px-3.5 pb-6 bg-white border border-ink/8 rounded-[28px] no-underline text-ink hover:[transform:translateY(-4px)] hover:shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]" href={i.href}>
-        <span class={`aspect-[4/3] rounded-[18px] relative overflow-hidden flex items-end p-4 ${i.bg}`} aria-hidden="true">
-          <span class={`absolute -right-7.5 -top-7.5 w-32.5 h-32.5 rounded-[50%] border-[26px] ${i.ring}`}></span>
-          <span class={`relative text-[13px] font-semibold py-[7px] px-3 rounded-full ${i.chipClass}`}>{i.chip}</span>
-        </span>
-        <span class="flex flex-col gap-1.5 px-2">
+      <a class="group flex flex-col gap-3 py-8 sm:odd:pr-7 sm:even:pl-7 lg:px-7 lg:first:pl-0 lg:last:pr-0 no-underline text-ink border-0 border-b border-solid border-ink/10 sm:even:border-l lg:border-l lg:first:border-l-0" href={i.href}>
+        <span class="flex items-center gap-3">
+          <span class={`w-3.5 h-3.5 shrink-0 rounded-[50%] border-[5px] border-solid ${i.ring}`} aria-hidden="true"></span>
           <span class="text-[22px] font-semibold tracking-[-0.025em]">{i.name}</span>
-          <span class="text-[15px] leading-[1.5] text-body">{i.text}</span>
         </span>
-        <span class="px-2 text-[15px] font-medium">See {i.short} websites →</span>
+        <span class="flex-1 text-[15px] leading-[1.5] text-body">{i.text}</span>
+        <span class="text-[15px] font-medium group-hover:text-black">See {i.short} websites <span class="inline-block transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span></span>
       </a>
     ))}
   </div>
