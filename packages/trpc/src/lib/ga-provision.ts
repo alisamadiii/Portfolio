@@ -1,16 +1,12 @@
 import "server-only";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/index";
 import { hubProject } from "@workspace/drizzle/schema";
 
-import {
-  createGa4Property,
-  createWebStream,
-  deleteGa4Property,
-  updateWebStream,
-} from "./ga4";
+import { createGa4Property, createWebStream, updateWebStream } from "./ga4";
+import { gaProvisionSteps, siteHost } from "./ga-provision-steps";
 import {
   agencyGaAccountId,
   agencyGaTimeZone,
@@ -21,13 +17,18 @@ import {
 // ─── Analytics provisioning ──────────────────────────────────────
 // Every project gets a GA4 property under the agency account the moment it
 // exists, and a web stream (the "G-…" tag) as soon as it has a website URL.
-// Both helpers are idempotent, so creation paths fire them without waiting
-// and the Analytics tab re-runs them for anything that slipped through.
+// Creation paths (new workspace, upload, deploy, the Analytics tab) fire it
+// at nearly the same moment, so each run holds a per-project advisory lock:
+// the second caller waits, re-reads, and finds the property already saved.
+// Nothing is ever created twice, so nothing is ever trashed (a trashed
+// property emails everyone on the GA account).
 
 export type GaProvision = { propertyId: string | null; measurementId: string | null };
 
-const select = async (projectId: string) => {
-  const [row] = await db
+type Db = Pick<typeof db, "select" | "update">;
+
+const select = async (projectId: string, conn: Db = db) => {
+  const [row] = await conn
     .select({
       gaPropertyId: hubProject.gaPropertyId,
       gaMeasurementId: hubProject.gaMeasurementId,
@@ -41,51 +42,62 @@ const select = async (projectId: string) => {
   return row ?? null;
 };
 
-const siteHost = (websiteUrl: string) => {
-  try {
-    return new URL(websiteUrl).hostname.replace(/^www\./, "");
-  } catch {
-    return null;
-  }
-};
+const none: GaProvision = { propertyId: null, measurementId: null };
 
 /** Create what's missing (property, then stream once there's a URL). No-op without the agency credential. */
 export async function ensureGaProperty(projectId: string): Promise<GaProvision> {
-  if (!isAgencyGoogleConfigured()) return { propertyId: null, measurementId: null };
-  let project = await select(projectId);
-  if (!project) return { propertyId: null, measurementId: null };
-  const token = await getAgencyGoogleToken();
+  if (!isAgencyGoogleConfigured()) return none;
+  const quick = await select(projectId);
+  if (!quick) return none;
+  const steps = gaProvisionSteps(quick);
+  if (!steps.createProperty && !steps.createStream) {
+    return { propertyId: quick.gaPropertyId, measurementId: quick.gaMeasurementId };
+  }
 
-  if (!project.gaPropertyId) {
-    const displayName =
-      project.name?.trim() || (project.websiteUrl && siteHost(project.websiteUrl)) || project.repo;
-    const propertyId = await createGa4Property(token, {
-      accountId: agencyGaAccountId(),
-      displayName,
-      timeZone: agencyGaTimeZone(),
+  try {
+    return await db.transaction(async (tx) => {
+      // A Google call that hangs must not queue every other caller forever.
+      await tx.execute(sql`SET LOCAL lock_timeout = '30s'`);
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`ga-provision:${projectId}`}))`);
+      // Re-read under the lock: whoever held it may have created everything.
+      const project = await select(projectId, tx);
+      if (!project) return none;
+      const todo = gaProvisionSteps(project);
+      let { gaPropertyId: propertyId, gaMeasurementId: measurementId } = project;
+      if (!todo.createProperty && !todo.createStream) return { propertyId, measurementId };
+
+      const token = await getAgencyGoogleToken();
+      if (todo.createProperty) {
+        const displayName =
+          project.name?.trim() || (project.websiteUrl && siteHost(project.websiteUrl)) || project.repo;
+        propertyId = await createGa4Property(token, {
+          accountId: agencyGaAccountId(),
+          displayName,
+          timeZone: agencyGaTimeZone(),
+        });
+        await tx.update(hubProject).set({ gaPropertyId: propertyId }).where(eq(hubProject.id, projectId));
+      }
+      if (propertyId && !measurementId && project.websiteUrl && siteHost(project.websiteUrl)) {
+        // A failed stream must not roll back the property saved above (the
+        // next run would create a second one); the stream is retried later.
+        try {
+          const created = await createWebStream(token, propertyId, project.websiteUrl);
+          await tx.update(hubProject).set({ gaMeasurementId: created }).where(eq(hubProject.id, projectId));
+          measurementId = created;
+        } catch (error) {
+          console.error("[ga] web stream failed", projectId, error);
+        }
+      }
+      return { propertyId, measurementId };
     });
-    // Two callers racing: only the first write lands, the loser trashes its property.
-    const claimed = await db
-      .update(hubProject)
-      .set({ gaPropertyId: propertyId })
-      .where(and(eq(hubProject.id, projectId), isNull(hubProject.gaPropertyId)))
-      .returning({ id: hubProject.id });
-    if (claimed.length === 0) await deleteGa4Property(token, propertyId).catch(() => undefined);
-    project = (await select(projectId))!;
+  } catch (error) {
+    // Lock wait timed out (another run is stuck on Google): report what is saved.
+    if ((error as { code?: string })?.code === "55P03" || (error as { cause?: { code?: string } })?.cause?.code === "55P03") {
+      const row = await select(projectId);
+      return { propertyId: row?.gaPropertyId ?? null, measurementId: row?.gaMeasurementId ?? null };
+    }
+    throw error;
   }
-
-  if (project.gaPropertyId && !project.gaMeasurementId && project.websiteUrl && siteHost(project.websiteUrl)) {
-    const measurementId = await createWebStream(token, project.gaPropertyId, project.websiteUrl);
-    const claimed = await db
-      .update(hubProject)
-      .set({ gaMeasurementId: measurementId })
-      .where(and(eq(hubProject.id, projectId), isNull(hubProject.gaMeasurementId)))
-      .returning({ id: hubProject.id });
-    if (claimed.length > 0) project = { ...project, gaMeasurementId: measurementId };
-    else project = (await select(projectId))!;
-  }
-
-  return { propertyId: project.gaPropertyId, measurementId: project.gaMeasurementId };
 }
 
 /** The website URL changed: make sure the stream exists and points at it. */

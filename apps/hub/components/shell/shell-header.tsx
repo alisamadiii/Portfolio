@@ -1,18 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@workspace/ui/components/alert-dialog";
 import { Button } from "@workspace/ui/components/button";
 import {
   Tooltip,
@@ -52,11 +41,24 @@ export function ShellHeader({
   onOpenEnv: () => void;
 }) {
   const router = useRouter();
-  const [leaveOpen, setLeaveOpen] = useState(false);
   const { projectId } = useCanvasEditor();
   const { myRole } = useRepo();
   const canManage = (myRole ?? "full-access") === "full-access";
   const leaveHref = "/";
+  // No confirmation (Ali, 2026-12-07): back to the hub page the user came
+  // from, or the project's home when the editor was opened directly.
+  const leave = () => {
+    // Client-side navigations keep the first load's referrer, so only an
+    // outside referrer (another site) means "back" would leave the hub.
+    let outside = false;
+    try {
+      outside = !!document.referrer && new URL(document.referrer).origin !== window.location.origin;
+    } catch {
+      outside = true;
+    }
+    if (!outside && window.history.length > 1) router.back();
+    else router.push(leaveHref);
+  };
 
   return (
     <header className="bg-background relative flex h-11 shrink-0 items-center gap-2 border-b px-2.5">
@@ -66,26 +68,10 @@ export function ShellHeader({
           variant="ghost"
           size="icon-sm"
           aria-label="Back to project"
-          onClick={() => setLeaveOpen(true)}
+          onClick={leave}
         >
           <ArrowLeft className="size-4" />
         </Button>
-        <AlertDialog open={leaveOpen} onOpenChange={setLeaveOpen}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Leave the editor?</AlertDialogTitle>
-              <AlertDialogDescription>
-                You&apos;ll return to this project&apos;s home.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Stay</AlertDialogCancel>
-              <AlertDialogAction onClick={() => router.push(leaveHref)}>
-                Leave
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
         <div className="flex items-center gap-2 px-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
