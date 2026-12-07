@@ -10,6 +10,7 @@ import { Input } from "@/components/ds/ui/field";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 
 import { useTRPC } from "@workspace/trpc/client";
+import { ALWAYS_ALLOWED_DOMAINS } from "@workspace/trpc/lib/agency/origins";
 
 import { useAgency } from "@/components/agency/use-agency";
 import { Plus, Trash } from "@/components/icon";
@@ -59,7 +60,8 @@ export function OriginsPage() {
       <p className="text-[13px] text-dim">
         Your lead form only works on the domains listed here. Add every site you
         put the script on (for example <code>yourbusiness.com</code>). The www
-        version is covered automatically.
+        version is covered automatically, and so are{" "}
+        {ALWAYS_ALLOWED_DOMAINS.join(", ")}.
       </p>
 
       <div className="space-y-2">

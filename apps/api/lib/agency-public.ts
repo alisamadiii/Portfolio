@@ -64,7 +64,7 @@ export const clientIp = (req: Request) =>
 // ─── Origin check ───────────────────────────────────────────────
 
 export { hostOf } from "@workspace/trpc/lib/agency/origins";
-import { hostOf, isOriginAllowed } from "@workspace/trpc/lib/agency/origins";
+import { hostOf, isAlwaysAllowedHost, isOriginAllowed } from "@workspace/trpc/lib/agency/origins";
 
 const withoutWww = (host: string) => host.replace(/^www\./, "");
 
@@ -79,6 +79,9 @@ export const isAllowedOrigin = (
   const host = hostOf(origin);
   if (!host) return false;
   if (process.env.NODE_ENV !== "production") return true;
+
+  // Our own domains (*.alisamadii.dev, alisamadii.dev, alisamadii.com).
+  if (isAlwaysAllowedHost(host)) return true;
 
   // The explicit allow-list the user manages in the hub (hub_project.origins),
   // shared by the website Domain card and the agency settings card.

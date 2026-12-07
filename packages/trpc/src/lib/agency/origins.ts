@@ -37,3 +37,19 @@ export function isOriginAllowed(
     return h ? normalizeHost(h) === target : false;
   });
 }
+
+/**
+ * Our own domains, allowed for every project without listing them (Ali,
+ * 2026-12-07): preview and staging builds on alisamadii.dev subdomains, and
+ * demos on alisamadii.com. "*." = any subdomain.
+ */
+export const ALWAYS_ALLOWED_DOMAINS = ["*.alisamadii.dev", "alisamadii.dev", "alisamadii.com"] as const;
+
+/** True when the host is one of ALWAYS_ALLOWED_DOMAINS (www-insensitive). */
+export function isAlwaysAllowedHost(host: string | null): boolean {
+  if (!host) return false;
+  const target = normalizeHost(host);
+  return ALWAYS_ALLOWED_DOMAINS.some((domain) =>
+    domain.startsWith("*.") ? target.endsWith(domain.slice(1)) : target === domain
+  );
+}
