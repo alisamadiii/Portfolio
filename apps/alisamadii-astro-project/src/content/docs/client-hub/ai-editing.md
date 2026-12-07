@@ -165,19 +165,10 @@ owners and full access members see the button.
 
 - **Sites on GitHub:** your changes are saved to GitHub and your host updates
   the live site, usually within a minute or two.
-- **Uploaded sites:** the first time, the Hub asks you to connect your own
-  Netlify account, which hosts the site. After that, Publish deploys straight
-  to Netlify, and the **Netlify** page in the sidebar shows the deploy.
+- **Uploaded sites:** Publish puts the new version live on our hosting, and
+  **Hosting** in the sidebar shows the deploy.
 - **Sites we manage for you:** the Hub saves your changes and our team puts
   them live.
-
-<img
-  src="/docs-media/client-hub/ai-publish-netlify.webp"
-  alt="The Connect Netlify to go live dialog shown on the first publish of an uploaded site"
-  width="1440"
-  height="900"
-  loading="lazy"
-/>
 
 You can also just tell the AI: "publish it" or "make it live". It publishes
 as soon as it finishes replying, exactly like the button. Say "end the

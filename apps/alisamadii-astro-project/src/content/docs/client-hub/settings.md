@@ -105,18 +105,17 @@ asks us to change your plan.
   loading="lazy"
 />
 
-## Netlify
+## Hosting
 
-Uploaded sites are hosted on your own Netlify account. Once you publish, a
-**Netlify** page appears in the sidebar with your live address, the latest
-build, recent deploys and your domains. If a deploy fails, use **Redeploy**
-there.
+We host your website. **Hosting** in the sidebar shows your live address, the
+current production deployment, recent deploys and your domains, each on its
+own tab: **Overview**, **Deployments** and **Domains**.
 
 ## Integrations
 
 Open **Integrations** from the account section of the sidebar. It lists the
-accounts the Hub uses across all your sites, like GitHub, Google Analytics and
-Netlify, with a button to connect or manage each one.
+accounts the Hub uses across all your sites, like GitHub and Google Analytics,
+with a button to connect or manage each one.
 
 <img
   src="/docs-media/client-hub/integrations.webp"

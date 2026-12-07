@@ -90,7 +90,8 @@ The left sidebar is the map of your site. It has three parts.
 - **Templates**: reusable messages and appointment types for your leads.
 - **Members**: who can open this site and what they can do (owners and full
   access members only).
-- **Netlify**: your hosting status, shown once an uploaded site is published.
+- **Hosting**: your live website: the current deployment, recent deploys and
+  your domains.
 
 **Apps**
 
@@ -105,7 +106,7 @@ by **Add apps**. See [Apps](/docs/client-hub/apps).
   allowed domains, and deleting the site (owner only).
 
 Below your site's pages, the same sidebar shows your account: **Sites**,
-**Account**, **Integrations** (Google, GitHub and Netlify connections used
+**Account**, **Integrations** (Google and GitHub connections used
 across your sites), **Billing** (your invoices and one-time purchases),
 **Partner Program** and **Guide** (this documentation). Switching sites keeps
 you on the page you are on.
