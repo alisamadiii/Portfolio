@@ -42,23 +42,25 @@ your website. See [Google Reviews](/docs/client-hub/google-reviews).
 
 ## Analytics
 
-Your Google Analytics numbers without logging into Google Analytics: visitors,
-sessions, pages per session, time on site, a traffic chart, your most-viewed
-pages, every event Google recorded (page views, clicks, form submits and any
-custom event) and where visitors come from. Tabs: **Overview**, **Pages**,
-**Events** and **Sources**.
+Your website's traffic and Google search numbers in one place, with nothing
+to connect. We run **Google Analytics** and **Google Search Console** for
+your site on our own Google accounts and set them up when your site is
+created, so you never need a Google login. Your numbers show up here.
 
-To connect it, click **Sign in with Google** and choose your site's Analytics
-property. Access is read-only: the Hub never changes anything in your Google
-account. You can manage the connection under **Integrations**.
+- **Overview**: visitors, sessions, pages per session, time on site and a
+  traffic chart.
+- **Events**: every event Google recorded, like page views, clicks, form
+  submits and any custom event.
+- **Compare**: one period against another.
+- **Pages**: your most-viewed pages.
+- **Sources**: where visitors come from.
+- **Search**: what people searched on Google before visiting, your clicks,
+  impressions and average position, the pages Google has found, and your
+  sitemaps.
 
-<img
-  src="/docs-media/client-hub/analytics.webp"
-  alt="The Analytics page asking to choose the site's Google Analytics property"
-  width="1440"
-  height="900"
-  loading="lazy"
-/>
+Sites we build already have the Analytics tag. On any other website, the
+**Install the Analytics tag** card shows the tag to paste and tells you once
+it has been found on your site.
 
 ## Google Ads
 

@@ -114,12 +114,13 @@ own tab: **Overview**, **Deployments** and **Domains**.
 ## Integrations
 
 Open **Integrations** from the account section of the sidebar. It lists the
-accounts the Hub uses across all your sites, like GitHub and Google Analytics,
-with a button to connect or manage each one.
+accounts the Hub uses across all your sites, like GitHub, with a button to
+connect or manage each one. Google Analytics and Search Console aren't listed
+because they run on our Google accounts: there's nothing for you to connect.
 
 <img
   src="/docs-media/client-hub/integrations.webp"
-  alt="The Integrations page listing GitHub App, Google Analytics and Netlify"
+  alt="The Integrations page with the GitHub App"
   width="1440"
   height="900"
   loading="lazy"

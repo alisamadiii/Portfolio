@@ -46,7 +46,7 @@ pick at the top right (last 7, 28 or 90 days).
   you won, a chart per day and the five latest leads. Open them all in
   [Inbox](/docs/client-hub/inbox).
 - **Analytics**: visitors, sessions, pages per session, time on site, the
-  traffic chart and your busiest pages (once Google Analytics is connected).
+  traffic chart and your busiest pages. We set up Google Analytics for you.
 - **Orders**: orders, sales, average order and estimated payout from your
   delivery apps, with the latest orders. See [Orders](/docs/client-hub/orders).
 - **Reviews**: your Google rating and review count.
@@ -106,7 +106,7 @@ by **Add apps**. See [Apps](/docs/client-hub/apps).
   allowed domains, and deleting the site (owner only).
 
 Below your site's pages, the same sidebar shows your account: **Sites**,
-**Account**, **Integrations** (Google and GitHub connections used
+**Account**, **Integrations** (your GitHub connection, used
 across your sites), **Billing** (your invoices and one-time purchases),
 **Partner Program** and **Guide** (this documentation). Switching sites keeps
 you on the page you are on.
