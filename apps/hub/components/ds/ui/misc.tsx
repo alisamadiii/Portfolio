@@ -85,10 +85,10 @@ export function InfoStrip({
       {items.map((it, i) => (
         <div
           key={i}
-          className="flex min-w-0 flex-[1_1_140px] flex-col gap-0.5 bg-surface px-4 py-3"
+          className="flex min-w-0 max-w-full flex-[0_1_auto] flex-col gap-0.5 bg-surface px-4 py-3 whitespace-nowrap"
         >
-          <span className="text-[13px] text-ink">{it.label}</span>
-          <span className="min-w-0 text-[13px] [overflow-wrap:anywhere]">{it.value}</span>
+          <span className="truncate text-[13px] text-ink">{it.label}</span>
+          <span className="min-w-0 truncate text-[13px]">{it.value}</span>
         </div>
       ))}
       {trailing && (
