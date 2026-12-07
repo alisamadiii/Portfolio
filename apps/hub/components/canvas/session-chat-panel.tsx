@@ -5,8 +5,44 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 
+import { Bubble, BubbleContent } from "@workspace/ui/components/bubble";
 import { Button } from "@workspace/ui/components/button";
-import { Textarea } from "@workspace/ui/components/textarea";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@workspace/ui/components/empty";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from "@workspace/ui/components/input-group";
+import {
+  Message,
+  MessageContent,
+  MessageFooter,
+} from "@workspace/ui/components/message";
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from "@workspace/ui/components/message-scroller";
+import { Spinner } from "@workspace/ui/components/spinner";
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@workspace/ui/components/trace";
 import { cn } from "@workspace/ui/lib/utils";
 
 import { useTRPC } from "@workspace/trpc/client";
@@ -28,11 +64,13 @@ import {
   type TranscriptMessage,
 } from "@/hooks/use-session-transcript";
 
+import { AiInfoDialog } from "@/components/canvas/ai-info-dialog";
 import {
   useCanvasEditor,
   type PickedElement,
   type SessionEndReason,
 } from "@/components/canvas/canvas-editor-context";
+import { ChatMarkdown } from "@/components/canvas/chat-markdown";
 import {
   AttachmentThumbs,
   AttachmentTray,
@@ -40,10 +78,9 @@ import {
   UPLOAD_MESSAGES,
   type StagedAttachment,
 } from "@/components/canvas/composer-attachments";
-import { AiInfoDialog } from "@/components/canvas/ai-info-dialog";
 import { FileDiffButton } from "@/components/canvas/file-diff-dialog";
-import { sessionChangesQueryKey } from "@/components/canvas/session-changes-dialog";
 import { McpBadge } from "@/components/canvas/mcp-badge";
+import { sessionChangesQueryKey } from "@/components/canvas/session-changes-dialog";
 import { SkillChips } from "@/components/canvas/skill-chips";
 import {
   filterSkills,
@@ -54,7 +91,6 @@ import {
 import {
   ArrowUp,
   Check,
-  ChevronRight,
   CircleCheck,
   Copy,
   Loader2,
@@ -69,9 +105,10 @@ import {
 
 /**
  * Right-sidebar chat for live-preview AI sessions. The client talks to Claude
- * while watching the canvas preview update via HMR; the panel renders the
- * Claude CLI's stream Claude-style — thinking shimmer, tool activity lines,
- * streamed reply text — then a commit/status row per exchange.
+ * while watching the canvas preview update via HMR. Built on the shadcn AI
+ * Elements primitives (message / bubble / message-scroller / trace /
+ * input-group) with Streamdown for the reply markdown: tool activity streams
+ * as trace lines, then collapses into an "N steps" trace per exchange.
  */
 
 const pilotUrl = (process.env.NEXT_PUBLIC_CONTENT_PILOT_URL ?? "").replace(
@@ -152,11 +189,10 @@ const shortenUrl = (url: string) => {
 };
 
 /**
- * Render message text, turning long URLs into short underlined links. Link
- * color adapts to the bubble: white on the orange user bubble, blue on the
- * gray assistant bubble.
+ * Render the user's plain text, turning long URLs into short underlined links
+ * (assistant replies are markdown and go through ChatMarkdown instead).
  */
-const linkify = (text: string, onPrimary = false): React.ReactNode[] =>
+const linkify = (text: string): React.ReactNode[] =>
   text.split(/(https?:\/\/[^\s]+)/g).map((part, index) =>
     /^https?:\/\//.test(part) ? (
       <a
@@ -165,12 +201,7 @@ const linkify = (text: string, onPrimary = false): React.ReactNode[] =>
         target="_blank"
         rel="noreferrer"
         title={part}
-        className={cn(
-          "[overflow-wrap:anywhere] underline",
-          onPrimary
-            ? "decoration-primary-foreground/50 font-medium underline-offset-2"
-            : "text-blue-600 dark:text-blue-400"
-        )}
+        className="decoration-primary-foreground/50 font-medium [overflow-wrap:anywhere] underline underline-offset-2"
       >
         {shortenUrl(part)}
       </a>
@@ -213,23 +244,16 @@ const formatTokens = (
 function MessageMeta({
   createdAt,
   content,
-  align,
   tokens,
 }: {
   createdAt: string;
   content: string;
-  align: "start" | "end";
   /** Turn's token usage, shown beside copy (assistant side only). */
   tokens?: string | null;
 }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div
-      className={cn(
-        "text-muted-foreground/60 flex items-center gap-1 px-1 text-[10.5px]",
-        align === "end" ? "flex-row-reverse self-end" : "self-start"
-      )}
-    >
+    <div className="text-muted-foreground/60 flex items-center gap-1 text-[10.5px] font-normal group-data-[align=end]/message:flex-row-reverse">
       <span className="tabular-nums">{formatTime(createdAt)}</span>
       <button
         type="button"
@@ -334,7 +358,9 @@ export function SessionChatPanel({
       if (!session) return;
       if (action === "publish") {
         if (!canPublish) {
-          toast.error("Only the site owner can publish. Ask them to click Publish.");
+          toast.error(
+            "Only the site owner can publish. Ask them to click Publish."
+          );
           return;
         }
         publishMutation.mutate({ projectId, sessionId: session.id });
@@ -555,15 +581,8 @@ export function SessionChatPanel({
     },
   });
 
-  // v0-style composer: the textarea grows with its content (capped), and
-  // shrinks back when the input is cleared or restored programmatically.
+  // The textarea grows with its content via field-sizing (capped by max-h).
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
-  }, [input]);
 
   // Picking an element in design mode means the user is about to describe a
   // change to it — drop the cursor straight into the composer so they can type.
@@ -690,14 +709,6 @@ export function SessionChatPanel({
       (message.status === "queued" || message.status === "running")
   );
 
-  // Pin the transcript to the bottom as messages/activity stream in.
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const lastRun = [...runs.values()].pop();
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages.length, lastRun?.activities.length, lastRun?.text, busy]);
-
   // Tell the shell when a turn ends (busy flips back to idle).
   const wasBusy = useRef(false);
   const onTurnEndRef = useRef(onTurnEnd);
@@ -709,12 +720,7 @@ export function SessionChatPanel({
 
   // Messages queue server-side while the preview boots (and revive a paused
   // session), so the composer only locks for broken/finished sessions.
-  const TERMINAL_STATUSES = [
-    "failed",
-    "closed",
-    "published",
-    "expired",
-  ];
+  const TERMINAL_STATUSES = ["failed", "closed", "published", "expired"];
   const canSend = Boolean(
     session && !TERMINAL_STATUSES.includes(session.status)
   );
@@ -799,281 +805,334 @@ export function SessionChatPanel({
   };
 
   return (
-    <div className="flex h-full flex-col">
-      {/* Header — the chat is the editor's primary surface, never closable. */}
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b px-3">
-        <span className="text-[13px] font-semibold">Edit with AI</span>
-        <SessionStatusPill session={session} />
-        <AiInfoDialog />
-      </div>
+    <MessageScrollerProvider autoScroll>
+      <div className="flex h-full flex-col">
+        {/* Header — the chat is the editor's primary surface, never closable. */}
+        <div className="flex h-10 shrink-0 items-center gap-2 border-b px-3">
+          <span className="text-[13px] font-semibold">Edit with AI</span>
+          <SessionStatusPill session={session} />
+          <AiInfoDialog />
+        </div>
 
-      {!session ? (
-        previewError ? (
+        {!session ? (
+          previewError ? (
+            <ErrorPane
+              message={previewError}
+              retrying={startMutation.isPending}
+              onRetry={retryStart}
+            />
+          ) : (capacityMessage ?? capacityBlocked) ? (
+            <CapacityPane
+              message={capacityMessage ?? capacityBlocked ?? ""}
+              retrying={startMutation.isPending}
+              onRetry={() => {
+                setCapacityBlocked(null);
+                retryStart();
+              }}
+            />
+          ) : (
+            // Auto-start fires on project open — no start button, just boot state.
+            <BootPane status="starting" ended={lastEnded} />
+          )
+        ) : previewTimedOut ? (
           <ErrorPane
-            message={previewError}
+            message="The preview is taking longer than expected to start. It may be having trouble booting."
             retrying={startMutation.isPending}
             onRetry={retryStart}
           />
-        ) : (capacityMessage ?? capacityBlocked) ? (
-          <CapacityPane
-            message={capacityMessage ?? capacityBlocked ?? ""}
-            retrying={startMutation.isPending}
-            onRetry={() => {
-              setCapacityBlocked(null);
-              retryStart();
-            }}
-          />
-        ) : (
-          // Auto-start fires on project open — no start button, just boot state.
-          <BootPane status="starting" ended={lastEnded} />
-        )
-      ) : previewTimedOut ? (
-        <ErrorPane
-          message="The preview is taking longer than expected to start. It may be having trouble booting."
-          retrying={startMutation.isPending}
-          onRetry={retryStart}
-        />
-      ) : session.status === "failed" ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-          <TriangleAlert className="size-6 text-red-500" />
-          <p className="text-muted-foreground text-[13px] leading-relaxed">
-            {session.error ?? "The preview could not start."}
-          </p>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              closeMutation.mutate({ projectId, sessionId: session.id })
-            }
-          >
-            Close session
-          </Button>
-        </div>
-      ) : (
-        <>
-          {/* Booting/waking states keep the transcript + composer usable —
-              messages queue server-side and run once the preview is ready. */}
-          {session.status !== "ready" && (
-            <StatusBanner status={session.status} />
-          )}
-          {/* Transcript */}
-          <div
-            ref={scrollRef}
-            className="min-h-0 flex-1 overflow-y-auto p-3 pb-34 max-lg:pb-3"
-          >
-            {messages.length === 0 && (
-              <p className="text-muted-foreground px-1 py-6 text-center text-[13px] leading-relaxed">
-                Describe a change and watch it happen live in the preview —
-                nothing goes on your site until you publish.
-              </p>
-            )}
-            <div className="flex flex-col gap-3">
-              {messages.map((message, index) => {
-                if (message.role === "user") {
-                  return (
-                    <UserExchange
-                      key={message.id}
-                      message={message}
-                      run={runs.get(message.id)}
-                      thumbSrc={thumbSrc}
-                      sessionId={session?.id ?? ""}
-                      editToken={editToken}
-                    />
-                  );
-                }
-                // Usage is stored on the user message that drove this reply
-                // (the row right before it) — surface it beside the copy icon.
-                const prev = messages[index - 1];
-                const tokens =
-                  prev?.role === "user"
-                    ? formatTokens(
-                        prev.inputTokens,
-                        prev.outputTokens,
-                        prev.cacheReadTokens
-                      )
-                    : null;
-                return (
-                  <div key={message.id} className="flex flex-col gap-1">
-                    <AssistantBubble text={message.content} />
-                    <MessageMeta
-                      createdAt={message.createdAt}
-                      content={message.content}
-                      align="start"
-                      tokens={tokens}
-                    />
-                  </div>
-                );
-              })}
-            </div>
+        ) : session.status === "failed" ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+            <TriangleAlert className="text-destructive size-6" />
+            <p className="text-muted-foreground text-[13px] leading-relaxed">
+              {session.error ?? "The preview could not start."}
+            </p>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                closeMutation.mutate({ projectId, sessionId: session.id })
+              }
+            >
+              Close session
+            </Button>
           </div>
-
-          {/* Composer */}
-          <div className="mb-8 shrink-0 border-t p-2.5 max-lg:mb-0 max-lg:pb-[max(env(safe-area-inset-bottom),10px)]">
-            <McpBadge />
-            <SkillChips
-              skills={skills}
-              disabled={busy || !canSend || sendMutation.isPending}
-              onRun={(name) => send(`/${name}`)}
-            />
-            {pickedElement && (
-              <div className="bg-primary/10 text-primary mb-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px]">
-                <MousePointerClick className="size-3.5 shrink-0" />
-                <span className="min-w-0 flex-1 truncate">
-                  {pickedElement.elementText
-                    ? `“${shortText(pickedElement.elementText)}”`
-                    : "Selected element"}
-                  <span className="text-primary/60">
-                    {" · "}
-                    {pickedElement.pagePath}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  aria-label="Clear selection"
-                  className="hover:bg-primary/20 shrink-0 rounded p-0.5"
-                  onClick={clearPickedElement}
-                >
-                  <X className="size-3.5" />
-                </button>
-              </div>
+        ) : (
+          <>
+            {/* Booting/waking states keep the transcript + composer usable —
+              messages queue server-side and run once the preview is ready. */}
+            {session.status !== "ready" && (
+              <StatusBanner status={session.status} />
             )}
-            <div className="relative">
-              {slashOpen && (
-                <SlashSkillsMenu
-                  query={slashQuery ?? ""}
-                  skills={skills}
-                  selectedIndex={selectedIndex}
-                  onSelect={pickSkill}
-                />
+            {/* Transcript */}
+            <div className="min-h-0 flex-1">
+              {messages.length === 0 ? (
+                <Empty className="h-full p-6">
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <PaintbrushSparkle />
+                    </EmptyMedia>
+                    <EmptyTitle className="text-[15px]">
+                      Describe a change
+                    </EmptyTitle>
+                    <EmptyDescription className="text-[13px]">
+                      Watch it happen live in the preview — nothing goes on your
+                      site until you publish.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
+              ) : (
+                <MessageScroller>
+                  <MessageScrollerViewport>
+                    <MessageScrollerContent
+                      aria-busy={busy}
+                      className="gap-3 p-3 pb-34 max-lg:pb-3"
+                    >
+                      {messages.map((message, index) => {
+                        if (message.role === "user") {
+                          return (
+                            <MessageScrollerItem
+                              key={message.id}
+                              messageId={String(message.id)}
+                              scrollAnchor
+                            >
+                              <UserExchange
+                                message={message}
+                                run={runs.get(message.id)}
+                                thumbSrc={thumbSrc}
+                                sessionId={session?.id ?? ""}
+                                editToken={editToken}
+                              />
+                            </MessageScrollerItem>
+                          );
+                        }
+                        // Usage is stored on the user message that drove this
+                        // reply (the row right before it) — surface it beside
+                        // the copy icon.
+                        const prev = messages[index - 1];
+                        const tokens =
+                          prev?.role === "user"
+                            ? formatTokens(
+                                prev.inputTokens,
+                                prev.outputTokens,
+                                prev.cacheReadTokens
+                              )
+                            : null;
+                        return (
+                          <MessageScrollerItem
+                            key={message.id}
+                            messageId={String(message.id)}
+                          >
+                            <Message>
+                              <MessageContent>
+                                <Bubble variant="muted" className="max-w-[85%]">
+                                  <BubbleContent>
+                                    <ChatMarkdown text={message.content} />
+                                  </BubbleContent>
+                                </Bubble>
+                                <MessageFooter className="px-1">
+                                  <MessageMeta
+                                    createdAt={message.createdAt}
+                                    content={message.content}
+                                    tokens={tokens}
+                                  />
+                                </MessageFooter>
+                              </MessageContent>
+                            </Message>
+                          </MessageScrollerItem>
+                        );
+                      })}
+                    </MessageScrollerContent>
+                  </MessageScrollerViewport>
+                  <MessageScrollerButton />
+                </MessageScroller>
               )}
-              {/* overflow-hidden clips the textarea's square corners to the
-                  card radius; the slash menu sits outside so it isn't cut. */}
-              <div
-                {...dropzone.getRootProps({ tabIndex: -1 })}
-                className="bg-card focus-within:ring-primary overflow-hidden rounded-lg border shadow-sm transition-shadow focus-within:ring-2"
-              >
-                <input {...dropzone.getInputProps()} />
-                <AttachmentTray
-                  items={attachments}
-                  onRemove={removeAttachment}
-                  onDescribe={(key, description) =>
-                    patchAttachment(key, { description })
-                  }
-                  showMissing={triedSend}
-                  notice={attachNotice}
-                  onDismissNotice={() => setAttachNotice(null)}
-                />
-                <Textarea
-                  ref={textareaRef}
-                  value={input}
-                  onChange={(event) => setInput(event.target.value)}
-                  onPaste={(event) => {
-                    const files = Array.from(event.clipboardData?.files ?? []);
-                    if (!files.length) return;
-                    event.preventDefault();
-                    const images = files.filter((file) =>
-                      file.type.startsWith("image/")
-                    );
-                    if (images.length !== files.length) {
-                      setAttachNotice(UPLOAD_MESSAGES.notImage);
-                    }
-                    if (images.length) addFiles(images);
-                  }}
-                  onKeyDown={(event) => {
-                    if (slashOpen) {
-                      if (event.key === "ArrowUp") {
-                        event.preventDefault();
-                        move(-1);
-                        return;
-                      }
-                      if (event.key === "ArrowDown") {
-                        event.preventDefault();
-                        move(1);
-                        return;
-                      }
-                      if (event.key === "Enter" || event.key === "Tab") {
-                        event.preventDefault();
-                        const picked = slashItems[selectedIndex];
-                        if (picked) pickSkill(picked.name);
-                        return;
-                      }
-                      if (event.key === "Escape") {
-                        event.preventDefault();
-                        setInput("");
-                        return;
-                      }
-                    }
-                    if (event.key === "Enter" && !event.shiftKey) {
+            </div>
+
+            {/* Composer */}
+            <div className="mb-8 shrink-0 border-t p-2.5 max-lg:mb-0 max-lg:pb-[max(env(safe-area-inset-bottom),10px)]">
+              <McpBadge />
+              <SkillChips
+                skills={skills}
+                disabled={busy || !canSend || sendMutation.isPending}
+                onRun={(name) => send(`/${name}`)}
+              />
+              {pickedElement && (
+                <div className="bg-primary/10 text-primary mb-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px]">
+                  <MousePointerClick className="size-3.5 shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">
+                    {pickedElement.elementText
+                      ? `“${shortText(pickedElement.elementText)}”`
+                      : "Selected element"}
+                    <span className="text-primary/60">
+                      {" · "}
+                      {pickedElement.pagePath}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Clear selection"
+                    className="hover:bg-primary/20 shrink-0 rounded p-0.5"
+                    onClick={clearPickedElement}
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                </div>
+              )}
+              <div className="relative">
+                {slashOpen && (
+                  <SlashSkillsMenu
+                    query={slashQuery ?? ""}
+                    skills={skills}
+                    selectedIndex={selectedIndex}
+                    onSelect={pickSkill}
+                  />
+                )}
+                {/* The slash menu sits outside the group so it isn't clipped. */}
+                <InputGroup
+                  {...dropzone.getRootProps({ tabIndex: -1 })}
+                  className="rounded-lg shadow-sm"
+                >
+                  {/* Wrapped so the group's `>input` selectors ignore it. */}
+                  <span className="hidden">
+                    <input {...dropzone.getInputProps()} />
+                  </span>
+                  {(attachments.length > 0 || attachNotice) && (
+                    <InputGroupAddon
+                      align="block-start"
+                      className="h-auto border-0 bg-transparent"
+                      onClick={() => textareaRef.current?.focus()}
+                    >
+                      <AttachmentTray
+                        items={attachments}
+                        onRemove={removeAttachment}
+                        onDescribe={(key, description) =>
+                          patchAttachment(key, { description })
+                        }
+                        showMissing={triedSend}
+                        notice={attachNotice}
+                        onDismissNotice={() => setAttachNotice(null)}
+                      />
+                    </InputGroupAddon>
+                  )}
+                  <InputGroupTextarea
+                    ref={textareaRef}
+                    value={input}
+                    onChange={(event) => setInput(event.target.value)}
+                    onPaste={(event) => {
+                      const files = Array.from(
+                        event.clipboardData?.files ?? []
+                      );
+                      if (!files.length) return;
                       event.preventDefault();
-                      send();
+                      const images = files.filter((file) =>
+                        file.type.startsWith("image/")
+                      );
+                      if (images.length !== files.length) {
+                        setAttachNotice(UPLOAD_MESSAGES.notImage);
+                      }
+                      if (images.length) addFiles(images);
+                    }}
+                    onKeyDown={(event) => {
+                      if (slashOpen) {
+                        if (event.key === "ArrowUp") {
+                          event.preventDefault();
+                          move(-1);
+                          return;
+                        }
+                        if (event.key === "ArrowDown") {
+                          event.preventDefault();
+                          move(1);
+                          return;
+                        }
+                        if (event.key === "Enter" || event.key === "Tab") {
+                          event.preventDefault();
+                          const picked = slashItems[selectedIndex];
+                          if (picked) pickSkill(picked.name);
+                          return;
+                        }
+                        if (event.key === "Escape") {
+                          event.preventDefault();
+                          setInput("");
+                          return;
+                        }
+                      }
+                      if (event.key === "Enter" && !event.shiftKey) {
+                        event.preventDefault();
+                        send();
+                      }
+                    }}
+                    placeholder={
+                      attachments.length
+                        ? "Tell the AI what to do with the image"
+                        : 'e.g. "Change the hero headline to…" or "Remove the first FAQ on the About page"'
                     }
-                  }}
-                  placeholder={
-                    attachments.length
-                      ? "Tell the AI what to do with the image"
-                      : 'e.g. "Change the hero headline to…" or "Remove the first FAQ on the About page"'
-                  }
-                  rows={1}
-                  className="max-h-40 min-h-[44px] w-full resize-none border-0 bg-transparent px-3 pt-2.5 pb-0 text-[13px] shadow-none focus-visible:ring-0 max-md:text-base dark:bg-transparent"
-                />
-                <div className="flex items-center justify-between px-2 pb-2">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label="Attach images"
-                    title="Attach images"
-                    className="text-muted-foreground hover:text-foreground size-7 shrink-0 rounded-full"
-                    disabled={
-                      !canSend ||
-                      !editToken ||
-                      attachments.length >= MAX_ATTACHMENTS
-                    }
-                    onClick={dropzone.open}
+                    rows={1}
+                    className="max-h-40 min-h-11 px-3 pt-2.5 pb-0 text-[13px] max-md:text-base"
+                  />
+                  <InputGroupAddon
+                    align="block-end"
+                    className="h-auto border-0 bg-transparent px-2 pb-2"
+                    onClick={() => textareaRef.current?.focus()}
                   >
-                    <Paperclip className="size-3.5" />
-                  </Button>
-                  <Button
-                    size="icon"
-                    aria-label={busy ? "Pause" : "Send"}
-                    title={busy ? "Pause the AI" : "Send"}
-                    className="size-7 shrink-0 rounded-full"
-                    disabled={
-                      busy
-                        ? cancelMutation.isPending || !session
-                        : !input.trim() ||
-                          sendMutation.isPending ||
-                          !canSend ||
-                          uploadsInFlight
-                    }
-                    onClick={busy ? pause : () => send()}
-                  >
-                    {busy ? (
-                      cancelMutation.isPending ? (
+                    <InputGroupButton
+                      size="icon-xs"
+                      variant="ghost"
+                      aria-label="Attach images"
+                      title="Attach images"
+                      className="text-muted-foreground hover:text-foreground rounded-full"
+                      disabled={
+                        !canSend ||
+                        !editToken ||
+                        attachments.length >= MAX_ATTACHMENTS
+                      }
+                      onClick={dropzone.open}
+                    >
+                      <Paperclip className="size-3.5" />
+                    </InputGroupButton>
+                    <InputGroupButton
+                      size="icon-sm"
+                      variant="default"
+                      aria-label={busy ? "Pause" : "Send"}
+                      title={busy ? "Pause the AI" : "Send"}
+                      className="ml-auto size-7 rounded-full"
+                      disabled={
+                        busy
+                          ? cancelMutation.isPending || !session
+                          : !input.trim() ||
+                            sendMutation.isPending ||
+                            !canSend ||
+                            uploadsInFlight
+                      }
+                      onClick={busy ? pause : () => send()}
+                    >
+                      {busy ? (
+                        cancelMutation.isPending ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <Square className="size-3 fill-current" />
+                        )
+                      ) : sendMutation.isPending ? (
                         <Loader2 className="size-3.5 animate-spin" />
                       ) : (
-                        <Square className="size-3 fill-current" />
-                      )
-                    ) : sendMutation.isPending ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <ArrowUp className="size-3.5" />
-                    )}
-                  </Button>
-                </div>
-              </div>
-              {/* Soft phrasing tip: edit-like wording (change / add / remove …
+                        <ArrowUp className="size-3.5" />
+                      )}
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                </InputGroup>
+                {/* Soft phrasing tip: edit-like wording (change / add / remove …
                   plus the page) lets content-pilot hand the AI the right file
                   up front — faster and cheaper. Any phrasing still works. */}
-              <p className="text-muted-foreground mt-1.5 px-1 text-[11px] leading-snug">
-                Tip: say what to change and where — change, add, remove, update…
-                and the page name. Or click an element in the preview to point
-                the AI at it.
-              </p>
+                <p className="text-muted-foreground mt-1.5 px-1 text-[11px] leading-snug">
+                  Tip: say what to change and where — change, add, remove,
+                  update… and the page name. Or click an element in the preview
+                  to point the AI at it.
+                </p>
+              </div>
             </div>
-          </div>
-        </>
-      )}
-    </div>
+          </>
+        )}
+      </div>
+    </MessageScrollerProvider>
   );
 }
 
@@ -1089,9 +1148,9 @@ const bootLabel = (status: string) =>
 /** Slim in-session banner — the transcript and composer stay usable below. */
 function StatusBanner({ status }: { status: string }) {
   return (
-    <div className="text-muted-foreground flex shrink-0 items-center gap-2 border-b bg-amber-500/5 px-3 py-1.5 text-[12px]">
+    <div className="text-muted-foreground bg-status-warning-bg/40 flex shrink-0 items-center gap-2 border-b px-3 py-1.5 text-[12px]">
       <Loader2 className="size-3 animate-spin" />
-      <span className="shimmer-text font-medium">{bootLabel(status)}</span>
+      <span className="shimmer font-medium">{bootLabel(status)}</span>
       <span className="text-muted-foreground/60">
         You can type now — requests run as soon as it's up.
       </span>
@@ -1110,7 +1169,7 @@ function CapacityPane({
 }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-      <div className="flex size-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+      <div className="bg-status-warning-bg text-status-warning flex size-11 items-center justify-center rounded-xl">
         <Users className="size-5" />
       </div>
       <h3 className="text-[15px] font-semibold tracking-tight">
@@ -1144,7 +1203,7 @@ function ErrorPane({
 }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-      <TriangleAlert className="size-6 text-red-500" />
+      <TriangleAlert className="text-destructive size-6" />
       <p className="text-muted-foreground max-w-[250px] text-[13px] leading-relaxed">
         {message}
       </p>
@@ -1203,7 +1262,6 @@ function UserExchange({
   editToken: string;
 }) {
   const inFlight = message.status === "queued" || message.status === "running";
-  const [showDetails, setShowDetails] = useState(false);
   const steps = run?.activities ?? [];
   // The turn's commit — what every step's diff button is drawn against. No
   // commit (failed / rejected / nothing changed) means nothing landed, so no
@@ -1219,6 +1277,16 @@ function UserExchange({
   // assistant answer is actively streaming (the bubble itself shows motion).
   const streamingText = Boolean(run?.text && !run?.done);
   const showProgress = inFlight && !streamingText;
+  // We only ever see tool_use (never tool_result), so "the latest tool step is
+  // the one running" is the honest signal; thinking / queued / saving get their
+  // own line instead.
+  const lastStep = steps.at(-1);
+  const lastStepRunning =
+    showProgress &&
+    message.status === "running" &&
+    !run?.thinking &&
+    !run?.done &&
+    lastStep?.kind === "tool";
   const progressLabel =
     message.status === "queued"
       ? "Queued…"
@@ -1229,82 +1297,118 @@ function UserExchange({
           : "Working…";
   return (
     <div className="flex flex-col gap-1.5">
-      {/* User bubble, right-aligned */}
-      <div className="bg-primary text-primary-foreground ml-8 max-w-[85%] min-w-0 self-end rounded-lg rounded-br-sm px-3 py-2 text-[13px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap">
-        <AttachmentThumbs
-          attachments={message.attachments ?? []}
-          srcFor={thumbSrc}
-        />
-        {linkify(message.content, true)}
-      </div>
-      <MessageMeta
-        createdAt={message.createdAt}
-        content={message.content}
-        align="end"
-      />
-
-      {/* Live activity while the run is in flight (Claude-style). */}
-      {inFlight && (
-        <div className="mr-6 flex flex-col gap-1">
-          {run?.activities.map((activity, index) => (
-            <StepRow key={index} activity={activity} {...stepProps} />
-          ))}
-          {/* Streaming assistant text */}
-          {(run?.text || run?.done?.reply) && (
-            <AssistantBubble
-              text={run.done?.reply || run.text}
-              streaming={!run.done}
+      <Message align="end">
+        <MessageContent>
+          <Bubble align="end" className="max-w-[85%]">
+            <BubbleContent className="text-[13px] [overflow-wrap:anywhere] whitespace-pre-wrap">
+              <AttachmentThumbs
+                attachments={message.attachments ?? []}
+                srcFor={thumbSrc}
+              />
+              {linkify(message.content)}
+            </BubbleContent>
+          </Bubble>
+          <MessageFooter className="px-1">
+            <MessageMeta
+              createdAt={message.createdAt}
+              content={message.content}
             />
-          )}
-          {/* Persistent progress line — survives long silent gaps between
-              steps so the run never looks done while it's still working. */}
-          {showProgress && (
-            <div className="flex items-center gap-1.5 px-1 text-[12px]">
-              <Loader2 className="text-muted-foreground size-3 shrink-0 animate-spin" />
-              <span className="shimmer-text">{progressLabel}</span>
-            </div>
-          )}
-        </div>
+          </MessageFooter>
+        </MessageContent>
+      </Message>
+
+      {/* Live activity while the run is in flight. */}
+      {inFlight && (
+        <Message>
+          <MessageContent className="gap-2">
+            {(steps.length > 0 || showProgress) && (
+              <Trace>
+                {steps.map((activity, index) => (
+                  <StepRow
+                    key={index}
+                    activity={activity}
+                    status={
+                      lastStepRunning && index === steps.length - 1
+                        ? "running"
+                        : undefined
+                    }
+                    {...stepProps}
+                  />
+                ))}
+                {/* Persistent progress line — survives long silent gaps
+                    between steps so the run never looks done while it's
+                    still working. */}
+                {showProgress && !lastStepRunning && (
+                  <TraceLine status="running" className="text-[12px]">
+                    <TraceIcon>
+                      <Spinner className="size-3" />
+                    </TraceIcon>
+                    <TraceTitle>{progressLabel}</TraceTitle>
+                  </TraceLine>
+                )}
+              </Trace>
+            )}
+            {(run?.text || run?.done?.reply) && (
+              <Bubble variant="muted" className="max-w-[85%]">
+                <BubbleContent>
+                  <ChatMarkdown
+                    text={run.done?.reply || run.text}
+                    streaming={!run.done}
+                  />
+                </BubbleContent>
+              </Bubble>
+            )}
+          </MessageContent>
+        </Message>
       )}
 
       {/* Terminal status row (transcript is authoritative once refetched). */}
       {message.status === "failed" && (
-        <div className="mr-6 flex items-start gap-1.5 px-1 text-[12px] text-red-500">
-          <TriangleAlert className="mt-0.5 size-3 shrink-0" />
-          <span>{message.error ?? "This request failed."}</span>
-        </div>
+        <Trace>
+          <TraceLine status="error" className="text-[12px]">
+            <TraceIcon>
+              <TriangleAlert className="size-3" />
+            </TraceIcon>
+            <TraceTitle className="whitespace-normal">
+              {message.error ?? "This request failed."}
+            </TraceTitle>
+          </TraceLine>
+        </Trace>
       )}
 
-      {/* Details: after the run finishes, the live steps collapse into a
-          toggle so the whole history stays reviewable (files read/edited). */}
+      {/* After the run finishes, the live steps collapse into an "N steps"
+          trace so the whole history stays reviewable (files read/edited). */}
       {!inFlight && steps.length > 0 && (
-        <div className="mr-6 flex flex-col gap-1">
-          <button
-            type="button"
-            onClick={() => setShowDetails((open) => !open)}
-            className="text-muted-foreground/70 hover:text-foreground flex items-center gap-1 self-start px-1 text-[11px] transition-colors"
-          >
-            <ChevronRight
-              className={cn(
-                "size-3 transition-transform",
-                showDetails && "rotate-90"
-              )}
-            />
-            {showDetails ? "Hide details" : `Details · ${steps.length} steps`}
-          </button>
-          {showDetails && (
-            <div className="border-border/60 ml-2 flex flex-col gap-1 border-l pl-2.5">
-              {steps.map((activity, index) => (
-                <StepRow
-                  key={index}
-                  activity={activity}
-                  showSha
-                  {...stepProps}
-                />
-              ))}
-            </div>
-          )}
-        </div>
+        <Trace>
+          <TraceCollapsible>
+            <TraceCollapsibleTrigger>
+              <TraceLine className="text-[12px]">
+                <TraceIcon>
+                  {commit ? (
+                    <CircleCheck className="text-status-success size-3" />
+                  ) : (
+                    <Check className="size-3 opacity-60" />
+                  )}
+                </TraceIcon>
+                <TraceTitle>
+                  {steps.length} {steps.length === 1 ? "step" : "steps"}
+                </TraceTitle>
+              </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent>
+              <Trace className="gap-1">
+                {steps.map((activity, index) => (
+                  <StepRow
+                    key={index}
+                    activity={activity}
+                    showSha
+                    {...stepProps}
+                  />
+                ))}
+              </Trace>
+            </TraceCollapsibleContent>
+          </TraceCollapsible>
+        </Trace>
       )}
     </div>
   );
@@ -1322,6 +1426,7 @@ function StepRow({
   sessionId,
   editToken,
   showSha,
+  status,
 }: {
   activity: ToolActivity | CommitActivity;
   sha: string | null;
@@ -1329,15 +1434,19 @@ function StepRow({
   sessionId: string;
   editToken: string;
   showSha?: boolean;
+  /** The step currently executing (spinner + shimmering title). */
+  status?: "running";
 }) {
   if (activity.kind === "commit") {
     return (
-      <div className="text-muted-foreground flex items-center gap-1.5 px-1 text-[12px]">
-        <CircleCheck className="size-3 shrink-0 text-emerald-500" />
-        <span>
+      <TraceLine className="text-[12px]">
+        <TraceIcon>
+          <CircleCheck className="text-status-success size-3" />
+        </TraceIcon>
+        <TraceTitle>
           Saved to preview
           {showSha ? ` (${activity.sha.slice(0, 7)})` : ""}
-        </span>
+        </TraceTitle>
         <FileDiffButton
           sessionId={sessionId}
           editToken={editToken}
@@ -1345,18 +1454,22 @@ function StepRow({
           files={activity.files.map((path) => ({ path }))}
           title="Changes in this step"
         />
-      </div>
+      </TraceLine>
     );
   }
   const editable =
     (activity.name === "Edit" || activity.name === "Write") &&
     Boolean(activity.path && sha);
   return (
-    <div className="text-muted-foreground flex items-center gap-1.5 px-1 text-[12px]">
-      <Check className="size-3 shrink-0 opacity-60" />
-      <span className="min-w-0 truncate [overflow-wrap:anywhere]">
-        {activity.label}
-      </span>
+    <TraceLine status={status} className="text-[12px]">
+      <TraceIcon>
+        {status === "running" ? (
+          <Spinner className="size-3" />
+        ) : (
+          <Check className="size-3 opacity-60" />
+        )}
+      </TraceIcon>
+      <TraceTitle>{activity.label}</TraceTitle>
       {editable && sha && activity.path && (
         <FileDiffButton
           sessionId={sessionId}
@@ -1366,26 +1479,7 @@ function StepRow({
           title={activity.label}
         />
       )}
-    </div>
-  );
-}
-
-function AssistantBubble({
-  text,
-  streaming,
-}: {
-  text: string;
-  streaming?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "bg-muted mr-6 max-w-[85%] min-w-0 self-start rounded-lg rounded-bl-sm px-3 py-2 text-[13px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap",
-        streaming && "after:ml-0.5 after:animate-pulse after:content-['▍']"
-      )}
-    >
-      {linkify(text)}
-    </div>
+    </TraceLine>
   );
 }
 
@@ -1401,14 +1495,14 @@ function SessionStatusPill({
       className={cn(
         "flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10.5px] font-medium",
         ready
-          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-          : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+          ? "bg-status-success-bg text-status-success"
+          : "bg-status-warning-bg text-status-warning"
       )}
     >
       <span
         className={cn(
           "size-1.5 rounded-full",
-          ready ? "bg-emerald-500" : "animate-pulse bg-amber-500"
+          ready ? "bg-status-success" : "bg-status-warning animate-pulse"
         )}
       />
       {ready

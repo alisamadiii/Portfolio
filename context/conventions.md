@@ -61,7 +61,9 @@ Always reach for an existing shadcn component before writing any custom UI. Neve
 
 Available components in `@/components/ui/`:
 
-`alert` · `alert-dialog` · `avatar` · `badge` · `button` · `card` · `checkbox` · `dialog` · `dropdown-menu` · `field` · `input` · `input-group` · `input-otp` · `label` · `popover` · `select` · `separator` · `skeleton` · `sonner` · `spinner` · `table` · `textarea`
+`alert` · `alert-dialog` · `attachment` · `avatar` · `badge` · `bubble` · `button` · `card` · `checkbox` · `code-block` · `collapsible` · `dialog` · `dropdown-menu` · `empty` · `field` · `input` · `input-group` · `input-otp` · `label` · `message` · `message-scroller` · `popover` · `select` · `separator` · `skeleton` · `sonner` · `spinner` · `table` · `textarea` · `tooltip` · `trace`
+
+AI chat UI (`message`, `bubble`, `message-scroller`, `trace`, `code-block`, `attachment`) follows the shadcn AI Elements patterns (https://ui.shadcn.com/docs/ai-elements); assistant markdown renders through Streamdown (`components/canvas/chat-markdown.tsx`). Never hand-roll chat bubbles, step lists or scroll-to-bottom.
 
 **Rules:**
 

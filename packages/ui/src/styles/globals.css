@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @source "../**/*.{ts,tsx}";
 @source "../../../../apps/motion/animations/**/*.{ts,tsx}";
 
@@ -338,11 +339,6 @@
   max-width: 1248px;
   padding-inline: 1rem;
   margin-inline: auto;
-}
-
-@utility no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 
 @utility custom-scrollbar {

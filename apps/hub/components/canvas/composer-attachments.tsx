@@ -1,9 +1,18 @@
 "use client";
 
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+} from "@workspace/ui/components/attachment";
 import { Input } from "@workspace/ui/components/input";
+import { Spinner } from "@workspace/ui/components/spinner";
 import { cn } from "@workspace/ui/lib/utils";
 
-import { Loader2, X } from "@/components/icon";
+import { X } from "@/components/icon";
 
 /** Mirrors content-pilot's USER_MESSAGES verbatim. */
 export const UPLOAD_MESSAGES = {
@@ -57,7 +66,7 @@ export function AttachmentTray({
   // using them after the tray empties), so nothing is revoked here.
   if (!items.length && !notice) return null;
   return (
-    <div className="flex flex-col gap-1.5 px-2 pt-2">
+    <div className="flex w-full flex-col gap-1.5">
       {notice && (
         <div className="bg-destructive/10 text-destructive flex items-start gap-2 rounded-md px-2 py-1.5 text-[11.5px] leading-snug">
           <span className="min-w-0 flex-1">{notice}</span>
@@ -77,28 +86,28 @@ export function AttachmentTray({
         const missing =
           showMissing && item.status === "ready" && !item.description.trim();
         return (
-          <div key={item.key} className="flex items-start gap-2">
-            <div className="bg-muted relative size-12 shrink-0 overflow-hidden rounded-md border">
+          <Attachment
+            key={item.key}
+            size="sm"
+            state={
+              pending ? "uploading" : item.status === "error" ? "error" : "done"
+            }
+            className="w-full"
+          >
+            <AttachmentMedia variant="image">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={item.previewUrl}
-                alt=""
-                className={cn(
-                  "size-full object-cover",
-                  (pending || item.status === "error") && "opacity-50"
-                )}
-              />
+              <img src={item.previewUrl} alt="" />
               {pending && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Loader2 className="text-foreground size-4 animate-spin" />
-                </div>
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <Spinner className="size-3.5" />
+                </span>
               )}
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
+            </AttachmentMedia>
+            <AttachmentContent className="flex min-w-0 flex-1 flex-col gap-1">
               {item.status === "error" ? (
-                <p className="text-destructive text-[11.5px] leading-snug">
+                <AttachmentDescription className="whitespace-normal">
                   {item.error ?? "Upload failed."}
-                </p>
+                </AttachmentDescription>
               ) : (
                 <Input
                   value={item.description}
@@ -111,24 +120,21 @@ export function AttachmentTray({
                   className="h-7 px-2 py-0 text-[12px] md:text-[12px]"
                 />
               )}
-              <p
-                className={cn(
-                  "truncate text-[10.5px] leading-tight",
-                  missing ? "text-destructive" : "text-muted-foreground/70"
-                )}
+              <AttachmentDescription
+                className={cn("text-[10.5px]", missing && "text-destructive")}
               >
                 {missing ? "A short description is required" : item.fileName}
-              </p>
-            </div>
-            <button
-              type="button"
-              aria-label={`Remove ${item.fileName}`}
-              onClick={() => onRemove(item.key)}
-              className="text-muted-foreground hover:text-foreground hover:bg-muted mt-1 shrink-0 rounded p-0.5 transition-colors"
-            >
-              <X className="size-3.5" />
-            </button>
-          </div>
+              </AttachmentDescription>
+            </AttachmentContent>
+            <AttachmentActions>
+              <AttachmentAction
+                aria-label={`Remove ${item.fileName}`}
+                onClick={() => onRemove(item.key)}
+              >
+                <X className="size-3.5" />
+              </AttachmentAction>
+            </AttachmentActions>
+          </Attachment>
         );
       })}
     </div>

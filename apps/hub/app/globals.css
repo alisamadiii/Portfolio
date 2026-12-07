@@ -2,6 +2,7 @@
 @import "./tokens.css";
 @import "./hub-theme.css";
 @source "../../../packages/email-editor/src";
+@source "../node_modules/streamdown/dist/*.js";
 
 /*
  * Hub theme. The shared @workspace/ui package ships a neutral shadcn theme;
