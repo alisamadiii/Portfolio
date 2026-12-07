@@ -19,7 +19,7 @@ import { buildSystemBlocks } from "./prompt";
 import { getChatProvider } from "./providers";
 import { pickModel, startsAction } from "./routing";
 import { draftDesign, ensureChatSettings, publishedDesign } from "./settings";
-import { HISTORY_TURNS, HUMAN_AUTO_RETURN_MS, MAX_TOOL_CALLS, assistantDisplayName, higherOutcome, joinSegments, sanitizeText } from "./shared";
+import { HISTORY_TURNS, HUMAN_AUTO_RETURN_MS, MAX_TOOL_CALLS, assistantDisplayName, endsSentence, higherOutcome, joinSegments, mergePart, sanitizeText, trimToSentence } from "./shared";
 import { enabledSkills, playbooksFor, toolsForSkills } from "./skills";
 import { runTool, type ToolContext } from "./tools";
 import type { ChatStreamEvent, Part, ProviderMessage } from "./types";
@@ -29,7 +29,9 @@ import type { ChatStreamEvent, Part, ProviderMessage } from "./types";
 // updates the conversation's outcome. Used by the widget route (SSE), the hub
 // Test chat (sandbox) and the eval harness.
 
-const MAX_OUTPUT_TOKENS = 600;
+// Replies are 1 to 3 sentences, but a list (team members, services) needs room;
+// a reply that still hits the cap is cut at its last full sentence.
+const MAX_OUTPUT_TOKENS = 900;
 const TURN_TIMEOUT_MS = 55_000;
 
 // One reply at a time per conversation. In-memory is enough: the api runs as
@@ -97,10 +99,15 @@ export async function runTurn(input: {
     const skills = await enabledSkills(conversation.projectId);
     const catalogs = (await catalogsFor(conversation.projectId)).filter((c) => c.productCount > 0 && c.status === "ready");
     const hasCatalog = catalogs.length > 0;
+    const store = catalogs.find((c) => c.config) ?? null;
     const toolNames = toolsForSkills(skills);
     if (!hasCatalog) {
       toolNames.delete("search_products");
       toolNames.delete("get_product");
+    }
+    if (!store) {
+      toolNames.delete("create_checkout");
+      toolNames.delete("store_api");
     }
     const { toolDefinitions } = await import("./tools");
     const tools = toolDefinitions(toolNames);
@@ -115,6 +122,7 @@ export async function runTurn(input: {
       knowledge: knowledge.text,
       playbooks: playbooksFor(skills),
       hasCatalog,
+      store: store ? { platform: store.config!.kind === "shopify_storefront" ? "Shopify" : store.config!.wixKind === "restaurants" ? "Wix Restaurants" : "Wix Stores", host: store.storeHost, instructions: store.instructions } : null,
       bookingUrl: settings.bookingUrl,
       websiteHost: hostOf(project?.websiteUrl),
       now,
@@ -137,6 +145,8 @@ export async function runTurn(input: {
       leadId: conversation.leadId,
       businessName,
       knowledgeText: knowledge.text,
+      store,
+      websiteUrl: project?.websiteUrl ?? null,
     };
 
     const state = {
@@ -157,6 +167,7 @@ export async function runTurn(input: {
       usage: { model: null as string | null, input: 0, output: 0, cacheRead: 0 },
       toolCalls: [] as { name: string; input: unknown; result: unknown; isError?: boolean }[],
       error: null as string | null,
+      stopReason: null as string | null,
       toolCount: 0,
     };
 
@@ -187,8 +198,9 @@ export async function runTurn(input: {
           state.toolCalls.push({ name, input: rawInput, result: out.result, isError: out.isError });
           await appendMessage(conversation, { role: "tool", toolName: name, toolInput: rawInput, toolOutput: out.result, text: out.skill ?? "" });
           for (const part of out.parts) {
-            state.parts.push(part);
-            emit({ type: "part", part });
+            const merged = mergePart(state.parts, part);
+            state.parts = merged.parts;
+            if (merged.added) emit({ type: "part", part });
           }
           if (out.outcome) state.outcome = higherOutcome(state.outcome, out.outcome);
           if (out.contact) state.contact = { ...state.contact, ...out.contact };
@@ -210,6 +222,8 @@ export async function runTurn(input: {
           state.usage.input += ev.inputTokens;
           state.usage.output += ev.outputTokens;
           state.usage.cacheRead += ev.cacheRead ?? 0;
+        } else if (ev.type === "done") {
+          state.stopReason = ev.stopReason;
         } else if (ev.type === "error") {
           state.error = ev.message;
           state.text = "";
@@ -223,11 +237,16 @@ export async function runTurn(input: {
     }
 
     let replyText = sanitizeText(joinSegments([...state.segments, state.text]).replace(/\s*—\s*/g, ", "), 4000);
-    if (!replyText && !state.parts.length) {
-      replyText = state.error
-        ? "Sorry, I had trouble answering that. Please try again in a moment."
-        : "Sorry, I didn't catch that. Could you say it another way?";
-      if (state.error) console.error(`[ai-chat] turn failed for ${conversation.id}: ${state.error}`);
+    // Ran out of output tokens: end on a full sentence instead of mid-word.
+    if (state.stopReason === "max_tokens") replyText = trimToSentence(replyText);
+    if (state.error) {
+      // The stream died (provider error, timeout): never show a half sentence as the answer.
+      console.error(`[ai-chat] turn failed for ${conversation.id}: ${state.error}`);
+      const kept = trimToSentence(replyText);
+      const apology = "Sorry, I got cut off there. Could you ask that again?";
+      replyText = kept && endsSentence(kept) ? `${kept} ${apology}` : state.parts.length && !replyText ? "" : apology;
+    } else if (!replyText && !state.parts.length) {
+      replyText = "Sorry, I didn't catch that. Could you say it another way?";
     }
 
     const assistantRow = await appendMessage(conversation, {
@@ -276,6 +295,28 @@ export async function runTurn(input: {
   }
 }
 
+const PRODUCT_TOOLS = new Set(["search_products", "get_product", "create_checkout"]);
+
+/**
+ * A tool row as the model sees it later. Product tools keep ids, names, prices
+ * and choices (up to 1 200 chars) so "ok, checkout" turns later can still
+ * name the product; everything else is a 300-char glimpse.
+ */
+export const toolNote = (toolName: string | null, output: unknown): string => {
+  if (toolName && PRODUCT_TOOLS.has(toolName) && output && typeof output === "object") {
+    const o = output as { products?: { id?: string; name?: string; price?: string; choices?: string }[]; id?: string; name?: string; price?: string; choices?: string; checkoutUrl?: string; totalCents?: number | null; items?: { name: string; quantity: number }[]; error?: string };
+    const one = (p: { id?: string; name?: string; price?: string; choices?: string }) => `${p.name} (id ${p.id}${p.price ? `, ${p.price}` : ""}${p.choices ? `; ${p.choices}` : ""})`;
+    let text: string;
+    if (o.error) text = `error: ${o.error}`;
+    else if (o.checkoutUrl) text = `checkout link sent for ${(o.items ?? []).map((i) => `${i.quantity}× ${i.name}`).join(", ")}${o.totalCents != null ? `, total $${(o.totalCents / 100).toFixed(2)}` : ""}`;
+    else if (o.products) text = `${o.products.length} products: ${o.products.map(one).join(" · ")}`;
+    else if (o.id) text = one(o);
+    else text = JSON.stringify(output);
+    return `[used ${toolName} → ${text.length > 1200 ? text.slice(0, 1197) + "…" : text}]`;
+  }
+  return `[used ${toolName}: ${JSON.stringify(output ?? {}).slice(0, 300)}]`;
+};
+
 /** Stored rows → provider messages. Tool rows become a short note on the assistant turn. */
 export const toProviderMessages = (
   rows: { role: string; text: string; toolName: string | null; toolOutput: unknown; authorName: string | null }[],
@@ -294,8 +335,7 @@ export const toProviderMessages = (
     else if (r.role === "assistant") push("assistant", r.text || "(showed buttons)");
     else if (r.role === "human") push("assistant", `[${r.authorName ?? "Team member"} replied in person]: ${r.text}`);
     else if (r.role === "tool") {
-      const brief = JSON.stringify(r.toolOutput ?? {}).slice(0, 300);
-      push("assistant", `[used ${r.toolName}: ${brief}]`);
+      push("assistant", toolNote(r.toolName, r.toolOutput));
     }
   }
   if (!out.length || out.at(-1)!.role !== "assistant") {

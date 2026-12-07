@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 import { useCurrentUser } from "@workspace/auth/hooks/use-user";
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile";
 
 import {
-  ACCOUNT_PRODUCTS,
   accountNav,
   isNewNav,
   projectNav,
@@ -17,7 +17,9 @@ import { isAdminUser } from "@/lib/authz-shared";
 import {
   Sidebar,
   SidebarBackRow,
+  SidebarChildLink,
   SidebarDivider,
+  SidebarGroupPopover,
   SidebarGroupRow,
   SidebarLink,
   SidebarPanels,
@@ -25,12 +27,12 @@ import {
 } from "./sidebar";
 
 /**
- * The one sidebar, two panels deep. Root: the project's core pages, then one
- * row per labelled group (Grow, Sell, Tools, Settings; every tool always
- * listed, roles hide rows), then the account pages. Tapping a group slides
- * its pages in from the right with a Back row on top. Landing on a page
- * inside a group shows that group's panel; navigating to a page outside it
- * returns to the root. With no project yet, only the account part renders.
+ * The one sidebar. Root: the project's core pages (Inbox with its four
+ * sub-pages as indented rows), then one row per labelled group (Grow, Sell,
+ * Tools, Settings; every tool always listed, roles hide rows), then the
+ * account pages. Desktop: hovering a group opens its pages in a popover.
+ * Phones (the drawer): tapping a group slides its pages in from the right
+ * with a Back row on top. With no project yet, only the account part renders.
  * `showSettings` (full access) gates Members, Speed and Billing.
  */
 export function WorkspaceSidebar({
@@ -53,6 +55,7 @@ export function WorkspaceSidebar({
   showSourceCode?: boolean;
 }) {
   const isActive = useIsActive();
+  const mobile = useIsMobile();
   const isAdmin = isAdminUser(useCurrentUser().data?.user);
   const url = (p: string) => `/${p}`;
   const groups = hasProject
@@ -81,7 +84,8 @@ export function WorkspaceSidebar({
   useEffect(() => {
     setPanel(activeGroup ?? null);
   }, [pathname, activeGroup]);
-  const open = panel ? labelled.find((g) => g.id === panel) : undefined;
+  // Desktop never slides: groups open as popovers.
+  const open = panel && mobile ? labelled.find((g) => g.id === panel) : undefined;
 
   const sumCounts = (g: NavGroup) =>
     visible(g).reduce((n, i) => n + (counts?.[i.id] ?? 0), 0);
@@ -110,27 +114,43 @@ export function WorkspaceSidebar({
             {hasProject && (
               <>
                 {core && visible(core).map((i) => (
-                  <SidebarLink
-                    key={i.id}
-                    item={i}
-                    href={url(i.path)}
-                    active={isActive(url(i.path), i.path === "")}
-                    count={counts?.[i.id]}
-                  />
+                  <div key={i.id} className="flex shrink-0 flex-col gap-0.5">
+                    <SidebarLink
+                      item={i}
+                      href={url(i.path)}
+                      active={isActive(url(i.path), i.path === "" || !!i.children)}
+                      count={counts?.[i.id]}
+                    />
+                    {i.children?.map((c) => (
+                      <SidebarChildLink key={c.id} label={c.label} href={url(c.path)} active={isActive(url(c.path))} />
+                    ))}
+                  </div>
                 ))}
                 {labelled.length > 0 && <div className="h-2 shrink-0" />}
-                {labelled.map((group) => (
-                  <SidebarGroupRow
-                    key={group.id}
-                    group={group}
-                    active={group.id === activeGroup}
-                    count={sumCounts(group)}
-                    newCount={
-                      visible(group).filter((i) => isNewNav(i.addedAt)).length
-                    }
-                    onOpen={() => setPanel(group.id)}
-                  />
-                ))}
+                {labelled.map((group) =>
+                  mobile ? (
+                    <SidebarGroupRow
+                      key={group.id}
+                      group={group}
+                      active={group.id === activeGroup}
+                      count={sumCounts(group)}
+                      newCount={visible(group).filter((i) => isNewNav(i.addedAt)).length}
+                      onOpen={() => setPanel(group.id)}
+                    />
+                  ) : (
+                    <SidebarGroupPopover
+                      key={group.id}
+                      group={group}
+                      active={group.id === activeGroup}
+                      count={sumCounts(group)}
+                      newCount={visible(group).filter((i) => isNewNav(i.addedAt)).length}
+                    >
+                      {visible(group).map((i) => (
+                        <SidebarLink key={i.id} item={i} href={url(i.path)} active={isActive(url(i.path), i.path === "")} count={counts?.[i.id]} />
+                      ))}
+                    </SidebarGroupPopover>
+                  )
+                )}
                 <SidebarDivider />
               </>
             )}
@@ -142,10 +162,6 @@ export function WorkspaceSidebar({
                 href={i.path}
                 active={isActive(i.path, i.path === "/account")}
               />
-            ))}
-            <SidebarDivider />
-            {ACCOUNT_PRODUCTS.map((i) => (
-              <SidebarLink key={i.id} item={i} href={i.path} />
             ))}
           </>
         )}

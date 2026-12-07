@@ -37,8 +37,11 @@ import {
   replaceProducts,
   syncFeedCatalog,
   syncShopifyCatalog,
+  syncStoreCatalog,
 } from "../lib/ai-chat/catalog";
 import { appendMessage, conversationById, messagesFor } from "../lib/ai-chat/conversations";
+import { normalizeShopDomain, verifyShopify } from "../lib/ai-chat/stores/shopify-storefront";
+import { detectWixKind } from "../lib/ai-chat/stores/wix";
 import { FILE_MAX_BYTES, UNSUPPORTED_FILE_MESSAGE, extractFileText, fileKind } from "../lib/ai-chat/files";
 import { closeConversation, handBack, replyAsHuman, takeOver } from "../lib/ai-chat/human";
 import { addFileSource, learnWebsite, learnedPages, removeSource } from "../lib/ai-chat/knowledge";
@@ -47,7 +50,6 @@ import {
   draftDesign,
   ensureChatSettings,
   hasPendingDraft,
-  newSiteKey,
   publishChatDesign,
   publishedDesign,
   widgetConfig,
@@ -144,7 +146,6 @@ export const aiChatRouter = createTRPCRouter({
       const install = await statusOf(ctx.projectId, row.enabled);
       return {
         enabled: row.enabled,
-        siteKey: row.siteKey,
         published: publishedDesign(row),
         draft: draftDesign(row),
         pending: hasPendingDraft(row),
@@ -172,12 +173,6 @@ export const aiChatRouter = createTRPCRouter({
     setEnabled: writeProcedure.input(z.object({ enabled: z.boolean() })).mutation(async ({ ctx, input }) => {
       const row = await ensureChatSettings(ctx.projectId);
       await db.update(hubChatSettings).set({ enabled: input.enabled, updatedAt: new Date() }).where(eq(hubChatSettings.id, row.id));
-    }),
-    rotateKey: writeProcedure.mutation(async ({ ctx }) => {
-      const row = await ensureChatSettings(ctx.projectId);
-      const siteKey = newSiteKey();
-      await db.update(hubChatSettings).set({ siteKey, updatedAt: new Date() }).where(eq(hubChatSettings.id, row.id));
-      return { siteKey };
     }),
     presignLogo: writeProcedure
       .input(z.object({ filename: z.string().min(1).max(200), contentType: z.string().regex(/^image\/(png|jpe?g|webp|svg\+xml)$/), contentLength: z.number().int().positive().max(2_000_000) }))
@@ -317,8 +312,18 @@ export const aiChatRouter = createTRPCRouter({
       const products = manual
         ? await db.query.hubChatProduct.findMany({ where: eq(hubChatProduct.catalogId, manual.id), orderBy: [desc(hubChatProduct.updatedAt)], limit: 200 })
         : [];
+      // Public values, but still masked in the hub: the owner pastes them once.
+      const mask = (v: string) => (v.length > 4 ? `${"•".repeat(Math.min(12, v.length - 4))}${v.slice(-4)}` : "••••");
       return {
-        catalogs: catalogs.map((c) => ({ ...c, lastSyncedAt: c.lastSyncedAt?.toISOString() ?? null })),
+        catalogs: catalogs.map((c) => ({
+          ...c,
+          lastSyncedAt: c.lastSyncedAt?.toISOString() ?? null,
+          config: c.config
+            ? c.config.kind === "shopify_storefront"
+              ? { kind: "shopify_storefront" as const, domain: c.config.domain, storefrontToken: mask(c.config.storefrontToken) }
+              : { kind: "wix" as const, clientId: mask(c.config.clientId), wixKind: c.config.wixKind ?? null }
+            : null,
+        })),
         shopifyConnected: Boolean(shopify),
         shopDomain: shopify?.shopDomain ?? null,
         manualProducts: products,
@@ -377,13 +382,67 @@ export const aiChatRouter = createTRPCRouter({
       await rateLimit(SYNC_LIMIT.max, SYNC_LIMIT.windowMs, SYNC_LIMIT.scope);
       const catalog = await ensureCatalog(ctx.projectId, input.provider);
       try {
-        if (input.provider === "shopify") return await syncShopifyCatalog(catalog);
         if (input.provider === "feed") return await syncFeedCatalog(catalog);
-        return { count: catalog.productCount };
+        if (input.provider === "manual") return { count: catalog.productCount };
+        return await syncStoreCatalog(catalog, ctx.project.websiteUrl);
       } catch (error) {
         throw new TRPCError({ code: "BAD_GATEWAY", message: error instanceof Error ? error.message : "Sync failed." });
       }
     }),
+    /** Try a store's public access before saving it: proves the token / client id and says what was found. */
+    checkStore: writeProcedure
+      .input(z.discriminatedUnion("kind", [
+        z.object({ kind: z.literal("shopify_storefront"), domain: z.string().trim().min(3).max(200), storefrontToken: z.string().trim().min(8).max(200) }),
+        z.object({ kind: z.literal("wix"), clientId: z.string().trim().min(8).max(200) }),
+      ]))
+      .mutation(async ({ ctx, input }) => {
+        try {
+          if (input.kind === "shopify_storefront") {
+            const v = await verifyShopify({ domain: normalizeShopDomain(input.domain), storefrontToken: input.storefrontToken });
+            return { name: v.name, host: v.host, kind: "shopify_storefront" as const, hasProducts: v.hasProducts, count: null as number | null };
+          }
+          const found = await detectWixKind(input.clientId, ctx.project.websiteUrl);
+          return { name: found.kind === "restaurants" ? "Wix Restaurants" : "Wix Stores", host: hostOf(ctx.project.websiteUrl), kind: found.kind, hasProducts: found.products.length > 0, count: found.products.length as number | null };
+        } catch (error) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: error instanceof Error ? error.message : "Couldn't reach the store." });
+        }
+      }),
+    /** Save a store's public access + the store skill, then sync. Masked values ("••••abcd") keep what is stored. */
+    saveStore: writeProcedure
+      .input(
+        z.object({
+          provider: z.enum(["shopify", "wix"]),
+          config: z.discriminatedUnion("kind", [
+            z.object({ kind: z.literal("shopify_storefront"), domain: z.string().trim().min(3).max(200), storefrontToken: z.string().trim().min(4).max(200) }),
+            z.object({ kind: z.literal("wix"), clientId: z.string().trim().min(4).max(200) }),
+          ]),
+          listingUrl: z.string().trim().url().max(500).nullable().optional(),
+          instructions: z.string().max(20_000).default(""),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        await rateLimit(SYNC_LIMIT.max, SYNC_LIMIT.windowMs, SYNC_LIMIT.scope);
+        const catalog = await ensureCatalog(ctx.projectId, input.provider);
+        const prev = catalog.config;
+        const keep = (next: string, old?: string) => (next.startsWith("•") && old ? old : next);
+        const config =
+          input.config.kind === "shopify_storefront"
+            ? { kind: "shopify_storefront" as const, domain: normalizeShopDomain(input.config.domain), storefrontToken: keep(input.config.storefrontToken, prev?.kind === "shopify_storefront" ? prev.storefrontToken : undefined) }
+            : { kind: "wix" as const, clientId: keep(input.config.clientId, prev?.kind === "wix" ? prev.clientId : undefined), ...(prev?.kind === "wix" && keep(input.config.clientId, prev.clientId) === prev.clientId && prev.wixKind ? { wixKind: prev.wixKind } : {}) };
+        const patch = { config, instructions: input.instructions, listingUrl: input.listingUrl === undefined ? catalog.listingUrl : input.listingUrl, updatedAt: new Date() };
+        await db.update(hubChatCatalog).set(patch).where(eq(hubChatCatalog.id, catalog.id));
+        try {
+          return await syncStoreCatalog({ ...catalog, ...patch }, ctx.project.websiteUrl);
+        } catch (error) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: error instanceof Error ? error.message : "Sync failed." });
+        }
+      }),
+    saveInstructions: writeProcedure
+      .input(z.object({ provider: z.enum(["shopify", "wix"]), instructions: z.string().max(20_000) }))
+      .mutation(async ({ ctx, input }) => {
+        const catalog = await ensureCatalog(ctx.projectId, input.provider);
+        await db.update(hubChatCatalog).set({ instructions: input.instructions, updatedAt: new Date() }).where(eq(hubChatCatalog.id, catalog.id));
+      }),
     setListingUrl: writeProcedure
       .input(z.object({ provider: z.enum(CHAT_CATALOG_PROVIDERS), listingUrl: z.string().trim().url().max(500).nullable() }))
       .mutation(async ({ ctx, input }) => {
@@ -660,8 +719,8 @@ export const aiChatRouter = createTRPCRouter({
     const status = await statusOf(ctx.projectId, row.enabled);
     return {
       ...status,
-      siteKey: row.siteKey,
-      snippet: embedSnippet(API_URL, row.siteKey),
+      projectId: ctx.projectId,
+      snippet: embedSnippet(API_URL, ctx.projectId),
       devSnippet: DEV_API_SNIPPET,
       websiteHost: hostOf(ctx.project.websiteUrl),
       allowedDomains: row.allowedDomains,
@@ -683,7 +742,6 @@ export const aiChatRouter = createTRPCRouter({
       const row = await ensureChatSettings(ctx.projectId);
       return {
         token: signScopedToken({ scope: CHAT_SANDBOX_SCOPE, projectId: ctx.projectId }, secret, SANDBOX_TTL),
-        siteKey: row.siteKey,
         apiUrl: API_URL,
       };
     }),

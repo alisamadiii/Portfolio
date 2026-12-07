@@ -13,7 +13,12 @@ import {
 import { shopifyGql, shopifyStoreFor } from "../shopify";
 import { parseCsv } from "./files";
 import { formatPrice, sanitizeText } from "./shared";
+import { fetchShopifyProducts } from "./stores/shopify-storefront";
+import type { ProductInput } from "./stores/types";
+import { detectWixKind, fetchRestaurantsData, fetchWixStores, mapWixRestaurants } from "./stores/wix";
 import type { ProductCard } from "./types";
+
+export type { ProductInput } from "./stores/types";
 
 // Product catalogs the assistant can show: Shopify (synced through the
 // connected store), a custom feed (JSON array or CSV on the client's site)
@@ -21,18 +26,6 @@ import type { ProductCard } from "./types";
 
 export type CatalogRow = typeof hubChatCatalog.$inferSelect;
 export type ProductRow = typeof hubChatProduct.$inferSelect;
-
-export type ProductInput = {
-  externalId: string;
-  name: string;
-  priceCents: number | null;
-  currency: string;
-  imageUrl: string | null;
-  url: string | null;
-  details: string;
-  attrs: Record<string, string | number | boolean>;
-  available: boolean;
-};
 
 export const catalogsFor = (projectId: string) =>
   db.query.hubChatCatalog.findMany({ where: eq(hubChatCatalog.projectId, projectId), orderBy: [asc(hubChatCatalog.createdAt)] });
@@ -73,6 +66,7 @@ export async function replaceProducts(catalog: CatalogRow, items: ProductInput[]
             catalogId: catalog.id,
             projectId: catalog.projectId,
             ...p,
+            options: p.options ?? {},
             search: searchText(p),
             updatedAt: now,
           }))
@@ -88,6 +82,7 @@ export async function replaceProducts(catalog: CatalogRow, items: ProductInput[]
             details: sql`excluded.details`,
             attrs: sql`excluded.attrs`,
             available: sql`excluded.available`,
+            options: sql`excluded.options`,
             search: sql`excluded.search`,
             updatedAt: now,
           },
@@ -351,6 +346,51 @@ export async function syncShopifyCatalog(catalog: CatalogRow) {
   }
 }
 
+// ─── Stores with a public value (Storefront token / Wix client id) ──
+
+const hostOfUrl = (u: string | null | undefined) => {
+  try {
+    return u ? new URL(u.startsWith("http") ? u : `https://${u}`).hostname.replace(/^www\./, "") : null;
+  } catch {
+    return null;
+  }
+};
+
+/** The project's catalog that can take orders (has a public store config), if any. */
+export const storeCatalogFor = async (projectId: string) =>
+  (await catalogsFor(projectId)).find((c) => c.config && c.productCount > 0 && c.status === "ready") ?? null;
+
+/** Re-sync a shopify / wix catalog from its public config (Shopify without a token falls back to the connected Admin app). */
+export async function syncStoreCatalog(catalog: CatalogRow, siteUrl: string | null = null) {
+  const cfg = catalog.config;
+  if (catalog.provider === "shopify" && !cfg) return syncShopifyCatalog(catalog);
+  if (!cfg) throw new Error("This store has no access set up. Open Connect and add it.");
+  try {
+    let products: ProductInput[];
+    let patch: Partial<CatalogRow> = {};
+    if (cfg.kind === "shopify_storefront") {
+      products = await fetchShopifyProducts(cfg);
+      patch = { storeHost: hostOfUrl(cfg.domain) };
+    } else if (cfg.wixKind === "stores") {
+      products = await fetchWixStores(cfg.clientId, siteUrl);
+    } else if (cfg.wixKind === "restaurants") {
+      products = mapWixRestaurants(await fetchRestaurantsData(cfg.clientId), catalog.listingUrl ?? siteUrl);
+    } else {
+      const found = await detectWixKind(cfg.clientId, siteUrl);
+      products = found.kind === "restaurants" ? mapWixRestaurants(await fetchRestaurantsData(cfg.clientId), catalog.listingUrl ?? siteUrl) : found.products;
+      patch = { config: { ...cfg, wixKind: found.kind } };
+    }
+    if (cfg.kind === "wix") patch.storeHost = hostOfUrl(siteUrl) ?? "wix.com";
+    if (Object.keys(patch).length) await db.update(hubChatCatalog).set({ ...patch, updatedAt: new Date() }).where(eq(hubChatCatalog.id, catalog.id));
+    await replaceProducts(catalog, products);
+    return { count: products.length, kind: cfg.kind === "wix" ? (patch.config as CatalogRow["config"] & { kind: "wix" })?.wixKind ?? cfg.wixKind ?? null : "shopify_storefront" };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Sync failed";
+    await db.update(hubChatCatalog).set({ status: "error", error: message, updatedAt: new Date() }).where(eq(hubChatCatalog.id, catalog.id));
+    throw error;
+  }
+}
+
 // ─── Search ─────────────────────────────────────────────────────
 
 export type ProductSearch = {
@@ -388,23 +428,36 @@ export const matchesFilters = (attrs: Record<string, unknown>, filters: Record<s
 export async function searchProducts(projectId: string, search: ProductSearch) {
   const limit = Math.min(Math.max(search.limit ?? 10, 1), 10);
   const ts = search.query ? toTsQuery(search.query) : null;
-  const conditions = [eq(hubChatProduct.projectId, projectId), eq(hubChatProduct.available, true)];
-  if (ts) conditions.push(sql`to_tsvector('simple', ${hubChatProduct.search}) @@ to_tsquery('simple', ${ts})`);
-  if (search.minPriceCents != null) conditions.push(sql`${hubChatProduct.priceCents} >= ${search.minPriceCents}`);
-  if (search.maxPriceCents != null) conditions.push(sql`${hubChatProduct.priceCents} <= ${search.maxPriceCents}`);
-  const rank = ts ? sql`ts_rank(to_tsvector('simple', ${hubChatProduct.search}), to_tsquery('simple', ${ts}))` : sql`0`;
-  const rows = await db
-    .select()
-    .from(hubChatProduct)
-    .where(and(...conditions))
-    .orderBy(desc(rank), desc(hubChatProduct.updatedAt))
-    .limit(60);
+  const fetchRows = (ts: string | null) => {
+    const conditions = [eq(hubChatProduct.projectId, projectId), eq(hubChatProduct.available, true)];
+    if (ts) conditions.push(sql`to_tsvector('simple', ${hubChatProduct.search}) @@ to_tsquery('simple', ${ts})`);
+    if (search.minPriceCents != null) conditions.push(sql`${hubChatProduct.priceCents} >= ${search.minPriceCents}`);
+    if (search.maxPriceCents != null) conditions.push(sql`${hubChatProduct.priceCents} <= ${search.maxPriceCents}`);
+    // No text query: order by recency only. A literal `0` rank would render as
+    // "ORDER BY 0", which Postgres reads as a column position and rejects.
+    // Products of a connected store (checkout-able, with photos) outrank a manual list or feed that repeats them.
+    const fromStore = sql`exists (select 1 from hub_chat_catalog c where c.id = ${hubChatProduct.catalogId} and c.config is not null)`;
+    const order = ts
+      ? [desc(fromStore), desc(sql`ts_rank(to_tsvector('simple', ${hubChatProduct.search}), to_tsquery('simple', ${ts}))`), desc(hubChatProduct.updatedAt)]
+      : [desc(fromStore), desc(hubChatProduct.updatedAt)];
+    return db
+      .select()
+      .from(hubChatProduct)
+      .where(and(...conditions))
+      .orderBy(...order)
+      .limit(60);
+  };
+  const rows = await fetchRows(ts);
   const filtered = rows.filter((r) => matchesFilters(r.attrs, search.filters));
   const [{ n } = { n: 0 }] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(hubChatProduct)
     .where(and(eq(hubChatProduct.projectId, projectId), eq(hubChatProduct.available, true)));
-  return { items: filtered.slice(0, limit), total: ts || search.filters ? filtered.length : n };
+  // A text query that matches nothing ("products", "motorcycles") still tells
+  // the assistant what the catalog holds, as names only: no cards, so "do you
+  // sell X" gets an honest no while "what do you sell" can be answered.
+  const catalog = ts && !rows.length && n ? (await fetchRows(null)).map((r) => r.name).slice(0, 20) : undefined;
+  return { items: filtered.slice(0, limit), total: ts || search.filters ? filtered.length : n, catalogTotal: n, catalog };
 }
 
 export const productById = (projectId: string, id: string) =>

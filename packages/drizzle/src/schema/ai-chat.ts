@@ -54,8 +54,6 @@ export const hubChatSettings = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     projectId: uuid("project_id").notNull(),
     enabled: boolean("enabled").notNull().default(true),
-    // Public key in the embed snippet ("site_…"); rotatable.
-    siteKey: text("site_key").notNull(),
     // Published design (what the widget shows).
     accent: text("accent").notNull().default("#2563EB"),
     theme: text("theme").$type<ChatTheme>().notNull().default("auto"),
@@ -88,7 +86,6 @@ export const hubChatSettings = pgTable(
   },
   (t) => ({
     uqProject: uniqueIndex("uq_hub_chat_settings_project").on(t.projectId),
-    uqSiteKey: uniqueIndex("uq_hub_chat_settings_site_key").on(t.siteKey),
   })
 );
 
@@ -174,7 +171,7 @@ export const hubChatUnanswered = pgTable(
   })
 );
 
-export const CHAT_CATALOG_PROVIDERS = ["shopify", "feed", "manual"] as const;
+export const CHAT_CATALOG_PROVIDERS = ["shopify", "wix", "feed", "manual"] as const;
 export type ChatCatalogProvider = (typeof CHAT_CATALOG_PROVIDERS)[number];
 export const CHAT_CATALOG_STATUSES = ["ready", "syncing", "error", "empty"] as const;
 export type ChatCatalogStatus = (typeof CHAT_CATALOG_STATUSES)[number];
@@ -191,6 +188,22 @@ export type ChatFieldMap = {
   filters?: string[];
 };
 
+/** How a store is reached with a PUBLIC value only (no OAuth): a Shopify Storefront token or a Wix Headless client id. */
+export type ChatCatalogConfig =
+  | { kind: "shopify_storefront"; domain: string; storefrontToken: string }
+  | { kind: "wix"; clientId: string; wixKind?: "stores" | "restaurants" };
+
+/** What a product can be ordered as: variants (Shopify, Wix Stores) or Wix Restaurants price variants + modifier groups. */
+export type ChatProductOptions = {
+  variants?: { id: string; title: string; priceCents: number | null; available: boolean; selectedOptions?: Record<string, string> }[];
+  options?: { name: string; values: string[] }[];
+  operationId?: string;
+  menuId?: string;
+  sectionId?: string;
+  priceVariants?: { id: string; name: string; priceCents: number | null }[];
+  modifierGroups?: { id: string; name: string; min: number; max: number; modifiers: { id: string; name: string; surchargeCents: number }[] }[];
+};
+
 export const hubChatCatalog = pgTable(
   "hub_chat_catalog",
   {
@@ -201,6 +214,12 @@ export const hubChatCatalog = pgTable(
     fieldMap: jsonb("field_map").$type<ChatFieldMap>().notNull().default({}),
     // Where "See all" sends people (the shop / inventory page).
     listingUrl: text("listing_url"),
+    // Public store access (Storefront token / Wix client id); null for feed and manual.
+    config: jsonb("config").$type<ChatCatalogConfig | null>(),
+    // The store skill: markdown the assistant reads about how buying works on this site.
+    instructions: text("instructions").notNull().default(""),
+    // Host the checkout links open on (shown in the prompt).
+    storeHost: text("store_host"),
     status: text("status").$type<ChatCatalogStatus>().notNull().default("empty"),
     error: text("error"),
     productCount: integer("product_count").notNull().default(0),
@@ -228,6 +247,7 @@ export const hubChatProduct = pgTable(
     details: text("details").notNull().default(""),
     attrs: jsonb("attrs").$type<Record<string, string | number | boolean>>().notNull().default({}),
     available: boolean("available").notNull().default(true),
+    options: jsonb("options").$type<ChatProductOptions>().notNull().default({}),
     // Postgres full text over name + details + attrs values.
     search: text("search").notNull().default(""),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),

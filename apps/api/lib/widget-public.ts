@@ -5,15 +5,16 @@ import { db } from "@workspace/drizzle/pool";
 import { hubProject } from "@workspace/drizzle/schema";
 import { verifyScopedToken } from "@workspace/trpc/lib/cms/edit-token";
 import { hostOf, isOriginAllowed } from "@workspace/trpc/lib/agency/origins";
-import { chatSettingsBySiteKey, ensureChatSettings, type ChatSettingsRow } from "@workspace/trpc/lib/ai-chat/settings";
-import { CHAT_SANDBOX_SCOPE, SITE_KEY_RE } from "@workspace/trpc/lib/ai-chat/shared";
+import { ensureChatSettings, type ChatSettingsRow } from "@workspace/trpc/lib/ai-chat/settings";
+import { CHAT_SANDBOX_SCOPE } from "@workspace/trpc/lib/ai-chat/shared";
 import { projectsAllowingApp } from "@workspace/trpc/lib/payment/entitlements";
 
-import { corsHeaders, isAllowedOrigin } from "@/lib/agency-public";
+import { corsHeaders, isAllowedOrigin, parseProjectIdParam } from "@/lib/agency-public";
 
 // ─── Shared plumbing for /api/widget/* ───────────────────────────
-// Every widget route resolves the site key (or a hub sandbox token) to a
-// project + settings, checks the plan, the Origin and whether the chat is on.
+// Every widget route resolves the project id from the snippet (data-key, the
+// same id the forms snippet uses) or a hub sandbox token to a project +
+// settings, then checks the plan, the Origin and whether the chat is on.
 
 export const WIDGET_METHODS = "GET, POST, OPTIONS";
 
@@ -36,13 +37,13 @@ export async function widgetOptions(req: Request) {
 }
 
 /**
- * Resolve the request to a site. `site` = public site key (origin-checked),
- * `token` = hub sandbox token (draft settings, dry-run tools). Returns a
- * Response when the request must be refused.
+ * Resolve the request to a site. `key` = the project id from the snippet
+ * (origin-checked), `token` = hub sandbox token (draft settings, dry-run
+ * tools). Returns a Response when the request must be refused.
  */
 export async function resolveWidgetSite(
   req: Request,
-  input: { site?: string | null; token?: string | null }
+  input: { key?: string | null; token?: string | null }
 ): Promise<WidgetSite | Response> {
   const headers = widgetHeaders(req);
   const refuse = (status: number, error: string) => NextResponse.json({ error }, { status, headers });
@@ -55,11 +56,10 @@ export async function resolveWidgetSite(
     settings = await ensureChatSettings(payload.projectId);
     sandbox = true;
   } else {
-    const site = input.site?.trim() ?? "";
-    if (!SITE_KEY_RE.test(site)) return refuse(404, "Unknown site");
-    settings = await chatSettingsBySiteKey(site);
+    const projectId = parseProjectIdParam(input.key?.trim() ?? "");
+    if (!projectId) return refuse(404, "Unknown site");
+    settings = await ensureChatSettings(projectId);
   }
-  if (!settings) return refuse(404, "Unknown site");
 
   const project = await db.query.hubProject.findFirst({
     where: eq(hubProject.id, settings.projectId),
@@ -68,7 +68,7 @@ export async function resolveWidgetSite(
   if (!project) return refuse(404, "Unknown site");
 
   if (!sandbox) {
-    if (!(await projectsAllowingApp([project.id], "inbox")).has(project.id)) return refuse(404, "Unknown site");
+    if (!(await projectsAllowingApp([project.id], "inbox")).has(project.id)) return refuse(403, "Chat is not included in this website's plan");
     const origin = req.headers.get("origin");
     const extra = isOriginAllowed(settings.allowedDomains, hostOf(origin));
     if (!extra && !isAllowedOrigin(origin, project)) return refuse(403, "Origin not allowed");

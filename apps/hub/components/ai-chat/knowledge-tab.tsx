@@ -22,6 +22,7 @@ import { SegmentedTabs } from "@/components/ds/ui/tabs";
 import { useProjectId } from "@/hooks/use-repo";
 import { handleCmsError } from "@/lib/trpc-errors";
 
+import { StoreDialog } from "./store-dialog";
 import { WidgetFrame } from "./widget-frame";
 
 type Knowledge = RouterOutputs["aiChat"]["knowledge"]["get"];
@@ -48,6 +49,7 @@ export function KnowledgeTab() {
   const k = q.data;
   return (
     <WithSide
+      compact
       stickySide
       side={
         <>
@@ -184,32 +186,20 @@ function CatalogCard() {
   const disconnect = useMutation(trpc.aiChat.catalog.disconnect.mutationOptions({ onSuccess: invalidate, onError: (e) => toast.error(handleCmsError(e, "Couldn't disconnect.")) }));
   const [feedOpen, setFeedOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
+  const [storeOpen, setStoreOpen] = useState<"shopify" | "wix" | null>(null);
   if (q.isPending) return <Skeleton className="h-[200px] rounded-card" />;
   if (q.isError) return null;
   const c = q.data;
   const by = (p: string) => c.catalogs.find((x) => x.provider === p);
   const shopify = by("shopify");
+  const wix = by("wix");
   const feed = by("feed");
   const manual = by("manual");
   return (
     <Card>
       <CardHeader title={<CardTitle title="Product catalog" text="Products the assistant can show in the chat as a swipeable carousel. Tapping one opens its page on your website." />} divided />
-      <SourceRow
-        icon={<Store className="size-5" />}
-        title="Shopify"
-        text={shopify ? `${shopify.productCount} products${shopify.lastSyncedAt ? ` · synced ${relative(shopify.lastSyncedAt)}` : ""}${shopify.error ? ` · ${shopify.error}` : ""}` : c.shopifyConnected ? `Pull products from ${c.shopDomain}.` : "Connect your store in the Shopify app first."}
-        action={
-          shopify ? (
-            <>
-              <Badge tone="success">Connected</Badge>
-              <Button size="sm" disabled={sync.isPending} onClick={() => sync.mutate({ projectId, provider: "shopify" })}>Sync</Button>
-            </>
-          ) : (
-            <Button size="sm" disabled={!c.shopifyConnected || sync.isPending} onClick={() => sync.mutate({ projectId, provider: "shopify" })}>Connect</Button>
-          )
-        }
-      />
-      <SourceRow icon={<Store className="size-5" />} title="Wix Stores" text="Not available yet. Use a product feed or a manual list for Wix sites." action={<Badge tone="neutral">Not available yet</Badge>} />
+      <StoreRow platform="shopify" catalog={shopify ?? null} fallback={c.shopifyConnected ? `Pull products from ${c.shopDomain}, or add a Storefront token for checkout links.` : "Products and checkout links from your store, with a public Storefront token. No app install."} onEdit={() => setStoreOpen("shopify")} sync={() => sync.mutate({ projectId, provider: "shopify" })} busy={sync.isPending || disconnect.isPending} />
+      <StoreRow platform="wix" catalog={wix ?? null} fallback="Products or menu items and checkout links, with your Wix Headless client id." onEdit={() => setStoreOpen("wix")} sync={() => sync.mutate({ projectId, provider: "wix" })} busy={sync.isPending || disconnect.isPending} />
       <SourceRow
         icon={<Code2 className="size-5" />}
         title="Custom site (product feed)"
@@ -227,9 +217,36 @@ function CatalogCard() {
         text={manual?.productCount ? `${manual.productCount} products added by hand.` : "Add a few products by hand when there's no store."}
         action={<Button size="sm" icon={<Plus className="size-3.5" />} onClick={() => setManualOpen(true)}>{manual?.productCount ? "Edit products" : "Add products"}</Button>}
       />
+      {storeOpen && <StoreDialog platform={storeOpen} catalog={by(storeOpen) ?? null} onClose={() => setStoreOpen(null)} onRemove={() => { disconnect.mutate({ projectId, provider: storeOpen }); setStoreOpen(null); }} />}
       {feedOpen && <FeedDialog catalog={feed ?? null} onClose={() => setFeedOpen(false)} />}
       {manualOpen && <ManualProductsDialog products={c.manualProducts} onClose={() => setManualOpen(false)} />}
     </Card>
+  );
+}
+
+/** Shopify / Wix row: connected state, counts and the store skill, or the Connect button. */
+function StoreRow({ platform, catalog, fallback, onEdit, sync, busy }: { platform: "shopify" | "wix"; catalog: Catalog["catalogs"][number] | null; fallback: string; onEdit: () => void; sync: () => void; busy: boolean }) {
+  const kind = catalog?.config?.kind === "wix" ? (catalog.config.wixKind === "restaurants" ? "Wix Restaurants" : catalog.config.wixKind === "stores" ? "Wix Stores" : "Wix") : null;
+  const text = catalog
+    ? `${kind ? `${kind} · ` : ""}${catalog.productCount} ${catalog.productCount === 1 ? "item" : "items"}${catalog.lastSyncedAt ? ` · synced ${relative(catalog.lastSyncedAt)}` : ""}${catalog.error ? ` · ${catalog.error}` : ""}${catalog.instructions ? " · store skill set" : " · no store skill yet"}`
+    : fallback;
+  return (
+    <SourceRow
+      icon={<Store className="size-5" />}
+      title={platform === "shopify" ? "Shopify" : "Wix"}
+      text={text}
+      action={
+        catalog ? (
+          <>
+            <Badge tone={catalog.error ? "warning" : "success"}>{catalog.error ? "Error" : "Connected"}</Badge>
+            <Button size="sm" disabled={busy} onClick={sync}>Sync</Button>
+            <Button size="sm" onClick={onEdit}>Edit</Button>
+          </>
+        ) : (
+          <Button size="sm" onClick={onEdit}>Connect</Button>
+        )
+      }
+    />
   );
 }
 

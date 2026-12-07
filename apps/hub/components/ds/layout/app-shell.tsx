@@ -69,23 +69,30 @@ export function AppShell({
   );
 }
 
-/** Two-column body used by Business info steps & Apps: content (grows) + 300–360px side column. Stacks on phones. */
+/**
+ * Two-column body used by Business info steps & Apps: content (grows) + 300–360px side column. Stacks on phones.
+ * `compact` lowers both minimums (440 + 280) for pages that sit beside a second nav column (Inbox › Setup), so the
+ * side column still fits next to the content on a 1280px screen.
+ */
 export function WithSide({
   children,
   side,
   stickySide,
+  compact,
 }: {
   children: ReactNode;
   side: ReactNode;
   /** Pin the side column under the top bar while the content scrolls (desktop only). */
   stickySide?: boolean;
+  compact?: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-start gap-5">
-      <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">{children}</div>
+      <div className={cn("flex min-w-0 flex-col gap-4", compact ? "flex-[999_1_440px]" : "flex-[999_1_520px]")}>{children}</div>
       <aside
         className={cn(
-          "flex max-w-[360px] flex-[1_1_300px] flex-col gap-4",
+          "flex max-w-[360px] flex-col gap-4",
+          compact ? "flex-[1_1_280px]" : "flex-[1_1_300px]",
           stickySide && "md:sticky md:top-[76px] md:max-h-[calc(100dvh-96px)] md:self-start md:overflow-y-auto"
         )}
       >

@@ -20,15 +20,14 @@ import { useProjectId } from "@/hooks/use-repo";
 import { handleCmsError } from "@/lib/trpc-errors";
 
 import { InboxBar, InboxBody } from "./inbox-shell";
+import { SetupNav } from "./setup-nav";
+import { SETUP_SECTION_LIST, type SetupSectionId } from "./setup-sections";
 import { TestChatSheet } from "./test-chat-sheet";
 
 // The AI chat settings pages under Inbox › Setup: the same Knowledge /
 // Skills / Design / Install tabs, behind a slim bar with Test chat (and
-// Publish changes for the design).
-
-import type { SetupSectionId } from "./setup-sections";
-
-const TITLES: Record<SetupSectionId, string> = { knowledge: "Knowledge", skills: "Skills", design: "Design", install: "Install" };
+// Publish changes for the design), with the Setup nav beside the content so
+// a deep page still reads as part of Setup.
 
 export function SetupSection({ section }: { section: SetupSectionId }) {
   const trpc = useTRPC();
@@ -46,12 +45,13 @@ export function SetupSection({ section }: { section: SetupSectionId }) {
     })
   );
   const s = settings.data;
+  const title = SETUP_SECTION_LIST.find((x) => x.id === section)!.label;
   return (
     <>
-      <DocumentTitle title={`${TITLES[section]} · Inbox`} />
+      <DocumentTitle title={`${title} · Inbox`} />
       <InboxBar
         back={{ href: "/inbox/setup", label: "Setup" }}
-        title={TITLES[section]}
+        title={title}
         actions={
           <>
             <Button size="sm" icon={<MessageCircle className="size-3.5" />} onClick={() => setTestOpen(true)}>Test chat</Button>
@@ -63,7 +63,9 @@ export function SetupSection({ section }: { section: SetupSectionId }) {
           </>
         }
       />
-      <InboxBody>
+      <div className="flex min-h-0 flex-1">
+        <SetupNav variant="column" />
+        <InboxBody top={<SetupNav variant="tabs" />}>
         {settings.isPending ? (
           <Skeleton className="h-[320px] rounded-card" />
         ) : settings.isError ? (
@@ -93,7 +95,8 @@ export function SetupSection({ section }: { section: SetupSectionId }) {
             )}
           </>
         )}
-      </InboxBody>
+        </InboxBody>
+      </div>
       <TestChatSheet open={testOpen} onOpenChange={setTestOpen} />
     </>
   );

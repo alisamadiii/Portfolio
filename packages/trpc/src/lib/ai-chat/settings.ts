@@ -1,6 +1,5 @@
 import "server-only";
 
-import { randomBytes } from "crypto";
 import { eq } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/pool";
@@ -11,15 +10,6 @@ import { DEFAULT_DESIGN, DESIGN_KEYS, assistantDisplayName, defaultWelcome } fro
 import type { WidgetConfig } from "./types";
 
 export type ChatSettingsRow = typeof hubChatSettings.$inferSelect;
-
-/** `site_` + 12 lowercase base32 chars. */
-export const newSiteKey = () => {
-  const alphabet = "abcdefghijklmnopqrstuvwxyz234567";
-  const bytes = randomBytes(12);
-  let out = "site_";
-  for (let i = 0; i < 12; i++) out += alphabet[bytes[i]! % 32];
-  return out;
-};
 
 /** The project's settings row, created with defaults on first use. */
 export async function ensureChatSettings(projectId: string): Promise<ChatSettingsRow> {
@@ -33,7 +23,6 @@ export async function ensureChatSettings(projectId: string): Promise<ChatSetting
     .insert(hubChatSettings)
     .values({
       projectId,
-      siteKey: newSiteKey(),
       welcome: defaultWelcome(project?.name ?? null),
       suggestions: DEFAULT_DESIGN.suggestions,
     })
@@ -42,9 +31,6 @@ export async function ensureChatSettings(projectId: string): Promise<ChatSetting
   if (row) return row;
   return (await db.query.hubChatSettings.findFirst({ where: eq(hubChatSettings.projectId, projectId) }))!;
 }
-
-export const chatSettingsBySiteKey = (siteKey: string) =>
-  db.query.hubChatSettings.findFirst({ where: eq(hubChatSettings.siteKey, siteKey) });
 
 /** The published design (the columns). */
 export const publishedDesign = (row: ChatSettingsRow): ChatDesign => ({

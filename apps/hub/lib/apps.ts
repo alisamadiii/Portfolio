@@ -37,7 +37,6 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { urls } from "@workspace/ui/lib/company";
 
 import type { AppId } from "@workspace/trpc/lib/apps";
 import type { Feature } from "@workspace/trpc/lib/payment/plans";
@@ -168,6 +167,8 @@ export const appById = (id: string) => APPS.find((a) => a.id === id);
 export type NavItem = {
   id: string;
   label: string;
+  /** Sub-pages listed as indented rows right under this one in the sidebar (Inbox). The row itself then lights only on its own page. */
+  children?: { id: string; label: string; path: string }[];
   icon?: LucideIcon;
   /** Full-color brand mark, rendered instead of `icon`. */
   logo?: ComponentType<{ className?: string }>;
@@ -203,7 +204,20 @@ export const isNewNav = (addedAt: string | undefined, now: Date = new Date()) =>
 export const PROJECT_CORE: NavItem[] = [
   { id: "home", label: "Home", icon: Home, path: "" },
   // Leads + AI chats in one place (paid; Ali, 2026-12-06: a main row, not under Grow).
-  { id: "inbox", label: "Inbox", icon: Inbox, path: "inbox", paid: true, description: APPS.find((a) => a.id === "inbox")!.description, addedAt: "2026-12-06" },
+  {
+    id: "inbox",
+    label: "Inbox",
+    icon: Inbox,
+    path: "inbox",
+    paid: true,
+    description: APPS.find((a) => a.id === "inbox")!.description,
+    addedAt: "2026-12-06",
+    children: [
+      { id: "inbox-contacts", label: "Contacts", path: "inbox/contacts" },
+      { id: "inbox-insights", label: "Insights", path: "inbox/insights" },
+      { id: "inbox-setup", label: "Setup", path: "inbox/setup" },
+    ],
+  },
   // Opens the AI Canvas editor (unchanged).
   { id: "website", label: "Website", icon: Globe, path: "website" },
   // Uptime, problems, pages and check history from sitewatch.
@@ -439,11 +453,3 @@ export const accountNav = ({ isAdmin }: { isAdmin: boolean }): NavItem[] => [
     : []),
 ];
 
-export const ACCOUNT_PRODUCTS: NavItem[] = [
-  { id: "motion", label: "Motion", path: urls.motion, external: true },
-  {
-    id: "purchases",
-    label: "Purchases",
-    path: "/account/billing?tab=purchases",
-  },
-];

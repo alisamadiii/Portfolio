@@ -1,6 +1,7 @@
 /*
  * Ali Samadii LLC AI chat widget.
- * <script src="https://api.alisamadii.com/widget.js" data-site="site_xxxxxxxxxxxx" async></script>
+ * <script src="https://api.alisamadii.com/widget.js" data-key="PROJECT_ID" async></script>
+ * data-key is the project id, the same value the forms snippet (leads.js) uses.
  * Optional attributes: data-pages="/services/*,/contact" (show only there),
  * data-hide="/checkout,/cart", data-open="true" (open on load).
  * Renders inside a Shadow DOM so the page's CSS can't leak in or out. Replies,
@@ -11,17 +12,17 @@
 (function () {
   var script = document.currentScript;
   if (!script || window.__agencyChatMounted) return;
-  var site = script.getAttribute("data-site");
+  var key = script.getAttribute("data-key");
   var token = script.getAttribute("data-token");
   var preview = script.getAttribute("data-preview") === "1";
-  if (!site && !token && !preview) return;
+  if (!key && !token && !preview) return;
   window.__agencyChatMounted = true;
 
   var API = (script.getAttribute("data-api") || new URL(script.src).origin).replace(/\/$/, "");
   var PAGES = script.getAttribute("data-pages") || "";
   var HIDE = script.getAttribute("data-hide") || "";
   var OPEN_ON_LOAD = script.getAttribute("data-open") === "true";
-  var KEY = site || "sandbox";
+  var KEY = key || "sandbox";
 
   var config = {
     enabled: true, name: "Assistant", initial: "A", logoUrl: null, status: "Usually replies instantly",
@@ -99,9 +100,9 @@
     ".chips{display:flex;flex-wrap:wrap;gap:6px}.chip{height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--chip-border);background:var(--chip-bg);color:var(--chip-text);font-size:14px;font-weight:500;display:inline-flex;align-items:center;text-decoration:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     ".typing{align-self:flex-start;background:var(--bubble);border-radius:20px 20px 20px 6px;padding:13px 14px;display:flex;gap:4px}.typing span{width:7px;height:7px;border-radius:50%;background:var(--secondary);opacity:.4;animation:dot 1.2s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}@keyframes dot{30%{opacity:1;transform:translateY(-2px)}}" +
     ".card{width:100%;max-width:300px;border-radius:20px;background:var(--card);box-shadow:0 1px 3px rgba(15,23,42,.08),inset 0 0 0 .5px var(--hairline);overflow:hidden}" +
-    ".carousel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;padding:2px 16px 6px;margin:0 -16px;scrollbar-width:none;overscroll-behavior-x:contain;position:relative}.carousel::-webkit-scrollbar{display:none}.carousel>*{scroll-snap-align:start;flex:none}" +
-    ".cwrap{position:relative}.cnext{position:absolute;right:-6px;top:52px;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--link);box-shadow:0 2px 8px rgba(15,23,42,.18),inset 0 0 0 .5px var(--hairline);display:none;align-items:center;justify-content:center;z-index:1}@media(hover:hover){.cwrap.more .cnext{display:flex}}" +
-    ".product{width:200px;border-radius:18px;overflow:hidden;background:var(--card);box-shadow:0 1px 3px rgba(15,23,42,.08),inset 0 0 0 .5px var(--hairline);text-decoration:none;color:var(--text);display:block}.product .ph{height:120px;background:var(--card-tile) center/cover no-repeat}.product .tx{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px}.product .nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.product .pr{font-size:15px;font-weight:600}.product .dt{font-size:12px;color:var(--secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.product .vw{margin-top:8px;height:30px;border-radius:15px;background:var(--fill);color:var(--link);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}" +
+    ".carousel{display:flex;align-items:stretch;gap:10px;width:calc(100% + 32px);box-sizing:border-box;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;padding:2px 16px 6px;margin:0 -16px;scrollbar-width:none;overscroll-behavior-x:contain;position:relative}.carousel::-webkit-scrollbar{display:none}.carousel>*{scroll-snap-align:start;flex:none}" +
+    ".cwrap{position:relative;width:100%;min-width:0;align-self:stretch}.cnext{position:absolute;right:-4px;top:80px;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--link);box-shadow:0 2px 8px rgba(15,23,42,.18),inset 0 0 0 .5px var(--hairline);display:none;align-items:center;justify-content:center;z-index:1}@media(hover:hover){.cwrap.has-more .cnext{display:flex}}" +
+    ".product{width:200px;border-radius:18px;overflow:hidden;background:var(--card);box-shadow:0 1px 3px rgba(15,23,42,.08),inset 0 0 0 .5px var(--hairline);text-decoration:none;color:var(--text);display:flex;flex-direction:column}.product .ph{height:120px;background:var(--card-tile) center/cover no-repeat}.product .ph.none{height:56px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--secondary)}.product .tx{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}.product .dt{margin-bottom:6px}.product .vw{margin-top:auto}.product .nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.product .pr{font-size:15px;font-weight:600}.product .dt{font-size:12px;color:var(--secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.product .vw{margin-top:auto;height:30px;border-radius:15px;background:var(--fill);color:var(--link);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}" +
     ".more{width:120px;border-radius:18px;background:var(--fill);color:var(--link);font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:200px}" +
     ".single{width:100%;border-radius:20px;overflow:hidden;background:var(--card);box-shadow:0 1px 3px rgba(15,23,42,.08),inset 0 0 0 .5px var(--hairline)}.single .ph{height:170px;background:var(--card-tile) center/cover no-repeat}.single .thumbs{display:flex;gap:6px;padding:8px 12px 0}.single .thumbs span{flex:1;height:44px;border-radius:10px;background:var(--card-tile) center/cover no-repeat}.single .hd{display:flex;justify-content:space-between;gap:8px;padding:10px 14px 0;font-size:17px;font-weight:600}.single .specs{display:flex;gap:14px;padding:8px 14px 0;font-size:11px;color:var(--secondary)}.single .specs b{display:block;color:var(--text);font-size:13px}.single .btns{display:flex;gap:8px;padding:12px 14px 14px}.single .btns a,.single .btns button{flex:1;height:36px;border-radius:18px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none}.single .btns .pri{background:var(--accent);color:var(--on-accent)}.single .btns .sec{background:var(--fill);color:var(--link)}" +
     ".quick{display:flex;gap:6px;padding:4px 16px 8px;overflow-x:auto;scrollbar-width:none}.quick::-webkit-scrollbar{display:none}.quick .chip{flex:none}" +
@@ -198,9 +199,9 @@
     }
     if (p.type === "products" && Array.isArray(p.items)) {
       var more = p.moreUrl && safeUrl(p.moreUrl);
-      return '<div class="cwrap' + (p.items.length > 1 ? " more" : "") + '"><div class="carousel" role="list" aria-label="' + esc(p.label || "Products") + '">' + p.items.slice(0, 10).map(function (it) {
+      return '<div class="cwrap' + (p.items.length > 1 ? " has-more" : "") + '"><div class="carousel" role="list" aria-label="' + esc(p.label || "Products") + '">' + p.items.slice(0, 10).map(function (it) {
         var u = safeUrl(it.url), img = safeUrl(it.image);
-        var inner = '<div class="ph"' + (img ? ' style="background-image:url(&quot;' + esc(img) + '&quot;)"' : "") + '></div><div class="tx"><span class="nm">' + esc(it.name) + '</span><span class="pr">' + esc(it.price) + '</span><span class="dt">' + esc(it.details) + '</span><span class="vw">View</span></div>';
+        var inner = (img ? '<div class="ph" style="background-image:url(&quot;' + esc(img) + '&quot;)"></div>' : '<div class="ph none" aria-hidden="true">' + esc(String(it.name || "?").trim().charAt(0).toUpperCase()) + "</div>") + '<div class="tx"><span class="nm">' + esc(it.name) + '</span><span class="pr">' + esc(it.price) + '</span><span class="dt">' + esc(it.details) + '</span><span class="vw">View</span></div>';
         return u ? '<a class="product press" role="listitem" href="' + esc(u) + '" target="_blank" rel="noopener">' + inner + "</a>" : '<div class="product" role="listitem">' + inner + "</div>";
       }).join("") + (more ? '<a class="more press" href="' + esc(more) + '" target="_blank" rel="noopener"><span class="round" style="background:var(--card);color:var(--link)">' + ICON.right + "</span>See all " + esc(p.total) + "</a>" : "") + '</div><button class="cnext press" data-next aria-label="More products">' + ICON.right + "</button></div>";
     }
@@ -213,7 +214,7 @@
         if (b.say) return '<button class="' + cls + '" data-say="' + esc(b.say) + '">' + esc(b.label) + "</button>";
         return "";
       }).join("");
-      return '<div class="single"><div class="ph"' + (img2 ? ' style="background-image:url(&quot;' + esc(img2) + '&quot;)"' : "") + "></div>" +
+      return '<div class="single">' + (img2 ? '<div class="ph" style="background-image:url(&quot;' + esc(img2) + '&quot;)"></div>' : "") +
         (thumbs.length > 1 ? '<div class="thumbs">' + thumbs.map(function (t) { return '<span style="background-image:url(&quot;' + esc(t) + '&quot;)"></span>'; }).join("") + "</div>" : "") +
         '<div class="hd"><span>' + esc(it.name) + "</span><span>" + esc(it.price) + "</span></div>" +
         ((p.specs || []).length ? '<div class="specs">' + p.specs.slice(0, 3).map(function (s) { return "<span>" + esc(s.label) + "<b>" + esc(s.value) + "</b></span>"; }).join("") + "</div>" : "") +
@@ -230,10 +231,15 @@
     if (m.role === "sys") return '<span class="sys">' + esc(m.text) + "</span>";
     if (m.role === "err") return '<span class="err">' + esc(m.text) + "</span>";
     if (m.role === "contact") return '<div class="bot' + anim + '"><form class="contact" data-contact><input name="name" placeholder="Your name" autocomplete="name" required><input name="phone" type="tel" placeholder="Phone number" autocomplete="tel" required><button type="submit" class="press">Start chat</button></form></div>';
-    var parts = m.streaming ? "" : (m.parts || []).map(function (p) { return p.type === "products" ? renderPart(p) : (renderPart(p) ? '<div class="bot">' + renderPart(p) + "</div>" : ""); }).join("");
+    // One row of answer buttons per reply: a repeated choices part keeps only the last one.
+    var list = m.parts || [], lastChoices = -1;
+    list.forEach(function (p, i) { if (p && p.type === "choices") lastChoices = i; });
+    var parts = m.streaming ? "" : list.map(function (p, i) { if (p && p.type === "choices" && i !== lastChoices) return ""; return p.type === "products" ? renderPart(p) : (renderPart(p) ? '<div class="bot">' + renderPart(p) + "</div>" : ""); }).join("");
     var who = m.role === "human" ? '<span class="who"><i>' + esc((m.name || "T")[0]).toUpperCase() + "</i>" + esc(m.name || "The team") + "</span>" : "";
     var text = m.streaming ? m.shown || "" : m.text;
-    return (text || m.streaming ? '<div class="bot' + anim + '">' + who + '<div class="bubble" data-mid="' + esc(m.id || "") + '">' + esc(text) + "</div></div>" : "") + parts;
+    // A reply that opened with a tool part has no words yet: keep the typing dots as the last row until the first delta.
+    if (m.streaming && m.pendingText) return "";
+    return (text || m.streaming ? '<div class="bot' + anim + '">' + who + '<div class="bubble" data-mid="' + esc(m.id || "") + '"' + (m.streaming ? ' data-streaming="1"' : "") + ">" + esc(text) + "</div></div>" : "") + parts;
   }
   // The shell (scrim, panel, launcher) is built once per open so the grow-in
   // animation plays once; later changes patch the log, header and launcher only.
@@ -323,8 +329,7 @@
       var n = reduceMotion() ? left : Math.max(2, Math.ceil(left / (finish ? 4 : 14)));
       var chunk = target.slice(shown.length, shown.length + n);
       current.shown = shown + chunk;
-      var bubbles = shadow.querySelectorAll(".msgs .bubble");
-      var el = bubbles[bubbles.length - 1];
+      var el = shadow.querySelector('.msgs .bubble[data-streaming]');
       if (el) { el.innerHTML = esc(shown) + '<span class="w">' + esc(chunk) + "</span>"; scrollLog(); } else render();
     }
     if (current.shown.length < current.text.length) revealRaf = requestAnimationFrame(function () { revealTick(finish); });
@@ -361,8 +366,8 @@
   }
 
   /* ---------- transport ---------- */
-  function body(extra) { var b = token ? { token: token } : { site: site }; b.visitorId = visitorId; for (var k in extra) b[k] = extra[k]; return b; }
-  function qs(extra) { var p = new URLSearchParams(token ? { token: token } : { site: site }); p.set("vid", visitorId); for (var k in extra) p.set(k, extra[k]); return p.toString(); }
+  function body(extra) { var b = token ? { token: token } : { key: key }; b.visitorId = visitorId; for (var k in extra) b[k] = extra[k]; return b; }
+  function qs(extra) { var p = new URLSearchParams(token ? { token: token } : { key: key }); p.set("vid", visitorId); for (var k in extra) p.set(k, extra[k]); return p.toString(); }
 
   var starting = null; // the in-flight start, so open + first send share one request
   var loadingHistory = false;
@@ -438,6 +443,7 @@
   function onStreamEvent(ev) {
     if (ev.type === "text.delta") {
       if (!current) { removeTyping(); current = { role: "bot", text: "", shown: "", parts: [], pending: [], streaming: true }; messages.push(current); render(); }
+      else if (current.pendingText) { delete current.pendingText; removeTyping(); render(); }
       current.text += ev.text;
       scheduleReveal();
     } else if (ev.type === "text.replace") {
@@ -445,12 +451,13 @@
     } else if (ev.type === "part") {
       if (ev.part && ev.part.type === "meta") { pendingMeta.push(ev.part.text); return; }
       if (ev.part && ev.part.type === "handoff") { if (ev.part.event === "requested") emit("handoff", {}); return; }
-      // Buttons and cards wait for the words: they show under the finished text.
-      if (!current) current = { role: "bot", text: "", shown: "", parts: [], pending: [], streaming: true, detached: true };
+      // Buttons and cards wait for the words: they show under the finished text. The message is already in
+      // its place in the list (after the visitor's), so the live text can never land in an older bubble.
+      if (!current) { current = { role: "bot", text: "", shown: "", parts: [], pending: [], streaming: true, pendingText: true }; messages.push(current); }
       current.pending.push(ev.part);
     } else if (ev.type === "done") {
       var msg = current;
-      if (msg && msg.detached) { removeTyping(); delete msg.detached; messages.push(msg); }
+      if (msg && msg.pendingText) { delete msg.pendingText; removeTyping(); }
       if (!msg && ev.text) { msg = { role: "bot", text: ev.text, shown: "", parts: [], pending: [], streaming: true }; removeTyping(); messages.push(msg); current = msg; render(); }
       if (msg && ev.text && msg.text !== ev.text) msg.text = ev.text;
       var metas = pendingMeta; pendingMeta = [];
@@ -548,9 +555,9 @@
   })();
   var seenPath = null;
   function seen() {
-    if (preview || token || !site || hidden || seenPath === location.pathname) return;
+    if (preview || token || !key || hidden || seenPath === location.pathname) return;
     seenPath = location.pathname;
-    try { fetch(API + "/api/widget/seen", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ site: site, path: location.pathname }), keepalive: true }).catch(function () {}); } catch (e) {}
+    try { fetch(API + "/api/widget/seen", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ key: key, path: location.pathname }), keepalive: true }).catch(function () {}); } catch (e) {}
   }
 
   /* ---------- preview (hub Design tab): no network, scripted reply ---------- */
@@ -635,7 +642,7 @@
     if (!token) {
       try { var cached = JSON.parse(store.sget(cacheKey) || "null"); if (cached && cached.t > Date.now() - 300000) { applyConfig(cached.c); return Promise.resolve(); } } catch (e) {}
     }
-    var p = new URLSearchParams(token ? { token: token } : { site: site });
+    var p = new URLSearchParams(token ? { token: token } : { key: key });
     return fetch(API + "/api/widget/config?" + p).then(function (r) { if (!r.ok) throw new Error("config"); return r.json(); }).then(function (c) {
       applyConfig(c);
       if (!token) store.sset(cacheKey, JSON.stringify({ t: Date.now(), c: c }));

@@ -9,7 +9,6 @@ export const MAX_TOOL_CALLS = 6;
 export const HISTORY_TURNS = 20;
 /** Knowledge the system prompt may carry (chars; ~4 chars per token). */
 export const KNOWLEDGE_CHAR_BUDGET = 96_000;
-export const SITE_KEY_RE = /^site_[a-z0-9]{12}$/;
 export const HUMAN_AUTO_RETURN_MS = 30 * 60 * 1000;
 export const RETENTION_DAYS = 365;
 /** Scope claim of the hub Test-chat token (signScopedToken). */
@@ -165,6 +164,27 @@ export const phoneInText = (text: string, phone: string) => {
 };
 export const emailInText = (text: string, email: string) => text.toLowerCase().includes(email.trim().toLowerCase());
 
+/** Cuts a reply at its last sentence end (". ! ?"), for replies the model could not finish. Unchanged when there is none. */
+export const trimToSentence = (text: string): string => {
+  const t = text.trim();
+  const m = t.match(/^[\s\S]*[.!?]["')\]]?(?=\s|$)/);
+  return m ? m[0].trim() : t;
+};
+export const endsSentence = (text: string) => /[.!?]["')\]]?$/.test(text.trim());
+
+/**
+ * Adds a tool's part to a reply. The model sometimes calls the same display
+ * tool twice in one turn (two identical show_choices blocks): an identical
+ * part is dropped, and a second choices part replaces the first so a reply
+ * never shows two rows of answer buttons.
+ */
+export const mergePart = <P extends { type: string }>(parts: P[], part: P): { parts: P[]; added: boolean } => {
+  const key = JSON.stringify(part);
+  if (parts.some((p) => JSON.stringify(p) === key)) return { parts, added: false };
+  if (part.type === "choices") return { parts: [...parts.filter((p) => p.type !== "choices"), part], added: true };
+  return { parts: [...parts, part], added: true };
+};
+
 /**
  * A reply arrives in text segments split by tool calls. Keep them all, in
  * order, but drop a segment that only restates one already kept (the model
@@ -197,9 +217,9 @@ export const formatPrice = (cents: number | null, currency = "USD") => {
   }
 };
 
-/** The embed snippet clients paste (Install tab). */
-export const embedSnippet = (apiUrl: string, siteKey: string) =>
-  `<!-- Ali Samadi Agency · AI chat -->\n<script src="${apiUrl}/widget.js" data-site="${siteKey}" async></script>`;
+/** The embed snippet clients paste (Install tab). data-key = the project id, same as the forms snippet. */
+export const embedSnippet = (apiUrl: string, projectId: string) =>
+  `<!-- Ali Samadi Agency · AI chat -->\n<script src="${apiUrl}/widget.js" data-key="${projectId}" async></script>`;
 
 export const DEV_API_SNIPPET = `// Optional: control the chat from your own code
 AgencyChat.open();                              // open the chat

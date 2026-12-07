@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import type { ChatDesign } from "@workspace/drizzle/schema";
 import { useTRPC } from "@workspace/trpc/client";
-import { COLOR_PRESETS, HEX_RE, MAX_SUGGESTIONS, assistantDisplayName, defaultWelcome } from "@workspace/trpc/lib/ai-chat/shared";
+import { COLOR_PRESETS, MAX_SUGGESTIONS, assistantDisplayName, defaultWelcome } from "@workspace/trpc/lib/ai-chat/shared";
 import type { WidgetConfig } from "@workspace/trpc/lib/ai-chat/types";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { cn } from "@workspace/ui/lib/utils";
@@ -19,6 +19,7 @@ import { SegmentedTabs } from "@/components/ds/ui/tabs";
 import { useProjectId } from "@/hooks/use-repo";
 import { handleCmsError } from "@/lib/trpc-errors";
 
+import { AccentPicker } from "./accent-picker";
 import { Toggle } from "./toggle";
 import { WidgetFrame } from "./widget-frame";
 
@@ -88,7 +89,7 @@ export function DesignTab() {
 
   return (
     <div className="flex flex-wrap items-start gap-5">
-      <fieldset disabled={!canEdit} className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">
+      <fieldset disabled={!canEdit} className="flex min-w-0 flex-[999_1_420px] flex-col gap-4">
         <Card className="flex flex-col gap-5 p-6">
           <h2 className="text-base font-semibold">Brand</h2>
           <div className="flex flex-col gap-1.5">
@@ -98,7 +99,7 @@ export function DesignTab() {
               {COLOR_PRESETS.map((c) => (
                 <button key={c} type="button" aria-label={`Color ${c}`} onClick={() => update({ accent: c })} className={cn("size-8 rounded-full ring-offset-2 ring-offset-surface transition-shadow", design.accent.toLowerCase() === c.toLowerCase() && "ring-2 ring-ink")} style={{ backgroundColor: c }} />
               ))}
-              <HexInput value={design.accent} onChange={(accent) => update({ accent })} />
+              <AccentPicker value={design.accent} onChange={(accent) => update({ accent })} logoUrl={preview?.logoUrl ?? null} />
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -175,7 +176,7 @@ export function DesignTab() {
         </Card>
       </fieldset>
 
-      <aside className="flex max-w-[380px] flex-[1_1_320px] flex-col gap-2 max-md:max-w-none md:sticky md:top-[76px] md:self-start">
+      <aside className="flex max-w-[380px] flex-[1_1_300px] flex-col gap-2 max-md:max-w-none md:sticky md:top-[76px] md:self-start">
         <div className="flex items-center justify-between text-[13px]">
           <span className="text-dim">Live preview</span>
           <span className="text-faint">{save.isPending ? "Saving…" : q.data.pending ? "Unpublished changes" : "Up to date"}</span>
@@ -209,16 +210,6 @@ const logoUrlFor = (knownUrl: string | null, key: string, knownKey: string | nul
   return null;
 };
 
-function HexInput({ value, onChange }: { value: string; onChange: (hex: string) => void }) {
-  const [text, setText] = useState(value);
-  useEffect(() => setText(value), [value]);
-  return (
-    <label className="ml-1 inline-flex h-9 items-center gap-2 rounded-control border border-line-strong bg-surface px-2.5 text-sm">
-      <span className="size-4 rounded-sm" style={{ backgroundColor: HEX_RE.test(text) ? text : value }} />
-      <input value={text} onChange={(e) => { setText(e.target.value); if (HEX_RE.test(e.target.value)) onChange(e.target.value.toUpperCase()); }} className="w-[76px] bg-transparent outline-none" aria-label="Hex color" maxLength={7} />
-    </label>
-  );
-}
 
 function BehaviorRow({ title, text, checked, onChange }: { title: string; text: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (

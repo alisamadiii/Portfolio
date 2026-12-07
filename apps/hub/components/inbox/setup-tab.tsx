@@ -19,18 +19,12 @@ import { useProjectId } from "@/hooks/use-repo";
 import { handleCmsError } from "@/lib/trpc-errors";
 
 import { InboxBar, InboxBody } from "./inbox-shell";
+import { SETUP_SECTION_LIST } from "./setup-sections";
 import { STAGES } from "./shared";
 import { TestChatSheet } from "./test-chat-sheet";
 
 // Setup: the AI assistant (on/off + links to its settings pages), where leads
 // come from, the stages, the Needs-reply rule and notifications.
-
-const SECTIONS = [
-  { id: "knowledge", title: "Knowledge", text: "Business info, website pages, products, Q&A" },
-  { id: "skills", title: "Skills", text: "Booking link, products, leads, hand off to you" },
-  { id: "design", title: "Design", text: "Color, launcher, welcome message" },
-  { id: "install", title: "Install", text: "The website code" },
-] as const;
 
 const windowLabel = (m: number) => (m < 60 ? `${m} minutes` : m === 60 ? "1 hour" : m < 1440 ? `${m / 60} hours` : m === 1440 ? "1 day" : `${m / 1440} days`);
 
@@ -100,11 +94,11 @@ export function SetupTab() {
                 </div>
                 <Toggle checked={enabled} onChange={(next) => setEnabled.mutate({ projectId, enabled: next })} label="AI assistant on" disabled={!canEdit || setEnabled.isPending} />
               </div>
-              {SECTIONS.map((sec) => (
+              {SETUP_SECTION_LIST.map((sec) => (
                 <Link key={sec.id} href={`/inbox/setup/${sec.id}`} className="flex items-center justify-between gap-4 border-t border-divider px-5 py-3.5 hover:bg-sidebar">
                   <span className="flex flex-col gap-0.5">
-                    <span className="text-sm font-semibold">{sec.title}</span>
-                    <span className="text-[13px] text-dim">{sec.text}</span>
+                    <span className="text-sm font-semibold">{sec.label}</span>
+                    <span className="text-[13px] text-dim">{sec.description}</span>
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-faint" />
                 </Link>

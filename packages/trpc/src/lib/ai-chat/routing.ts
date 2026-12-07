@@ -6,7 +6,7 @@ import { CHAT_MODELS, type ChatModelId } from "./types";
 // over for the rest of a conversation once a skill with real actions starts
 // (or the fast model fumbled tool calls twice). Pure, tested.
 
-export const ACTION_TOOLS = new Set(["search_products", "save_lead", "handoff"]);
+export const ACTION_TOOLS = new Set(["search_products", "save_lead", "handoff", "create_checkout"]);
 
 export const pickModel = (input: {
   modelMode: ChatModelMode;

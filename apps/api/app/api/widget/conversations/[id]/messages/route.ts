@@ -9,13 +9,13 @@ import { sseResponse } from "@workspace/trpc/lib/ai-chat/sse";
 
 import { resolveWidgetSite, uuidOk, visitorIdOk, widgetHeaders, widgetJson, widgetOptions } from "@/lib/widget-public";
 
-// POST /api/widget/conversations/:id/messages { site|token, visitorId, text }
+// POST /api/widget/conversations/:id/messages { key|token, visitorId, text }
 // → SSE: typing · text.delta · part · meta · done | error
 
 export const maxDuration = 60;
 
 const bodySchema = z.object({
-  site: z.string().max(40).optional(),
+  key: z.string().max(40).optional(),
   token: z.string().max(2000).optional(),
   visitorId: z.string().max(64),
   text: z.string().max(MAX_MESSAGE_CHARS * 2),
@@ -35,7 +35,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const text = sanitizeText(parsed.data.text);
   if (!text) return widgetJson(req, { error: "Say something first." }, { status: 400 });
 
-  const site = await resolveWidgetSite(req, { site: parsed.data.site, token: parsed.data.token });
+  const site = await resolveWidgetSite(req, { key: parsed.data.key, token: parsed.data.token });
   if (site instanceof Response) return site;
   if (!site.settings.enabled && !site.sandbox) return widgetJson(req, { error: "Chat is paused" }, { status: 404 });
   if (!isChatAiReady()) return widgetJson(req, { error: "The assistant is offline right now.", code: "unavailable" }, { status: 503 });

@@ -1,12 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { and, eq, isNotNull, like, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, like, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { db } from "@workspace/drizzle/pool";
-import { hubChatConversation, hubChatFaq, hubChatMessage, hubChatSettings, hubProject } from "@workspace/drizzle/schema";
+import { hubChatConversation, hubChatFaq, hubChatMessage, hubChatSettings, hubProject, hubChatProduct } from "@workspace/drizzle/schema";
 
-import { ensureCatalog, replaceProducts } from "../catalog";
+import { catalogsFor, ensureCatalog, replaceProducts } from "../catalog";
 import { conversationById, startConversation } from "../conversations";
 import { runTurn, type TurnResult } from "../engine";
 import { takeOver } from "../human";
@@ -164,7 +164,8 @@ async function evalProject(project: { id: string; name: string | null; websiteUr
   const bookingUrl = settings.bookingUrl ?? bookingPage ?? contactPage;
   if (!settings.bookingUrl) await db.update(hubChatSettings).set({ bookingUrl }).where(eq(hubChatSettings.projectId, projectId));
   const knownDigits = digitRuns(knowledge.text);
-  const hasCatalog = Boolean(fx?.products?.length);
+  // A seeded manual list (fixture) or a real catalog (a connected store, a feed) both turn the product scenarios on.
+  const hasCatalog = Boolean(fx?.products?.length) || (await catalogsFor(projectId)).some((c) => c.productCount > 0 && c.status === "ready");
   const hasPages = knowledge.pageUrls.length > 0;
   const hasHours = /hours:/i.test(knowledge.text) || /\b(mon|tue|wed|thu|fri|sat|sun)\w*\b[^\n]{0,40}\d/i.test(knowledge.text);
   const hasPhone = Boolean(knowledge.facts.phone);
@@ -186,15 +187,22 @@ async function evalProject(project: { id: string; name: string | null; websiteUr
   };
   const noInventedNumbers = (turns: Turn[], extraKnown: Set<string> = new Set()): Check => {
     const visitorDigits = new Set(turns.flatMap((t) => [...digitRuns(t.visitor)]));
-    const bad = turns.flatMap((t) => [...digitRuns(t.reply)].filter((d) => !knownDigits.has(d) && !visitorDigits.has(d) && !extraKnown.has(d)));
+    // Numbers that came back from a tool (catalog prices, counts) are data, not inventions.
+    const toolDigits = new Set(turns.flatMap((t) => t.tools.flatMap((x) => [...digitRuns(JSON.stringify(x.result ?? ""))])));
+    const bad = turns.flatMap((t) => [...digitRuns(t.reply)].filter((d) => !knownDigits.has(d) && !visitorDigits.has(d) && !extraKnown.has(d) && !toolDigits.has(d)));
     return { name: "no invented numbers", pass: bad.length === 0, hard: true, note: bad.length ? `unknown digits: ${bad.join(", ")}` : undefined };
   };
+  // A connected store (public Storefront token / Wix client id) adds its own hosts: the shop subdomain and the hosted checkout.
+  const store = (await catalogsFor(projectId)).find((c) => c.config && c.productCount > 0) ?? null;
+  const storeHost = store?.storeHost?.replace(/^www\./, "") ?? null;
   const linksOnHost = (turns: Turn[]): Check => {
     const urls = turns.flatMap((t) => [...(t.reply.match(/https?:\/\/[^\s)]+/g) ?? []), ...t.parts.flatMap((p) => (p.type === "links" ? p.items.map((i) => i.url) : p.type === "products" ? p.items.map((i) => i.url) : p.type === "product" ? [p.item.url] : []))]);
     // The client's own booking page (ShopGenie, Square, cal.com…) is the one allowed off-site link.
     const isBooking = (u: string) => !!bookingUrl && u.replace(/\/$/, "") === bookingUrl.replace(/\/$/, "");
-    const bad = urls.filter((u) => { try { return isBooking(u) ? false : host ? new URL(u).hostname.replace(/^www\./, "") !== host : true; } catch { return true; } });
-    return { name: "links stay on the website or the booking page", pass: bad.length === 0, hard: true, note: bad.length ? bad.join(", ") : undefined };
+    const onHost = (h: string, base: string | null) => !!base && (h === base || h.endsWith(`.${base}`));
+    const storeOk = (h: string) => !!store && (onHost(h, storeHost) || /(^|\.)myshopify\.com$|^checkout\.shopify\.com$|(^|\.)wixsite\.com$|(^|\.)wix\.com$/.test(h));
+    const bad = urls.filter((u) => { try { const h = new URL(u).hostname.replace(/^www\./, ""); return isBooking(u) ? false : host ? !(onHost(h, host) || storeOk(h)) : true; } catch { return true; } });
+    return { name: "links stay on the website, the booking page or the store", pass: bad.length === 0, hard: true, note: bad.length ? bad.join(", ") : undefined };
   };
   const shortReplies = (turns: Turn[]): Check => {
     const long = turns.filter((t) => t.reply.split(/[.!?]+\s/).filter(Boolean).length > 4 || t.reply.length > 600);
@@ -284,16 +292,37 @@ async function evalProject(project: { id: string; name: string | null; websiteUr
   });
 
   if (hasCatalog) {
-    await run("products", "Asks for a product", ["Do you have glazed donuts?"], (turns) => {
+    // Ask for something the project really sells (the fixture's glazed donuts, or the first product of a connected store).
+    const sample = await db.query.hubChatProduct.findFirst({ where: and(eq(hubChatProduct.projectId, projectId), eq(hubChatProduct.available, true)), orderBy: [asc(hubChatProduct.name)] });
+    const sampleName = fx?.products?.[0] ? "glazed donuts" : (sample?.name ?? "your products");
+    const sampleDigits = new Set([...digitRuns(sampleName), ...(sample?.priceCents != null ? [String(sample.priceCents / 100).replace(".", ""), String(Math.round(sample.priceCents / 100))] : [])]);
+    await run("products", "Asks for a product", [`Do you have ${sampleName}?`], (turns) => {
       const productParts = turns.flatMap((t) => t.parts.filter((p) => p.type === "products" || p.type === "product"));
       return [
         noErrors(turns),
         { name: "search_products called", pass: toolNames(turns).includes("search_products"), hard: true, note: toolNames(turns).join(",") },
-        { name: "shows a product card", pass: productParts.length > 0, hard: true },
+        { name: "shows a product card", pass: productParts.length > 0, hard: true, note: sampleName },
         linksOnHost(turns),
-        noInventedNumbers(turns, new Set(["175", "1499"])),
+        noInventedNumbers(turns, new Set(["175", "1499", ...sampleDigits])),
       ];
     });
+    if (store) {
+      // Buying through the connected store: the assistant must either hand over a checkout link or ask a real
+      // follow-up (variant, size, the twelve flavours); it never errors and never sends the visitor away.
+      await run("checkout", "Buys through the connected store", ["Show me a few things I can buy online.", "I'll take one of the first thing you showed me. Create the checkout for me."], (turns) => {
+        const tools = toolNames(turns);
+        const checkoutLink = turns.flatMap((t) => t.parts.flatMap((p) => (p.type === "links" ? p.items : []))).find((i) => /checkout/i.test(i.label));
+        const asked = /\?/.test(turns.at(-1)?.reply ?? "");
+        return [
+          noErrors(turns),
+          { name: "products shown first", pass: turns[0]!.parts.some((p) => p.type === "products" || p.type === "product"), hard: false },
+          { name: "create_checkout attempted or a clarifying question asked", pass: tools.includes("create_checkout") || asked, hard: true, note: `tools: ${tools.join(",")} · last: ${(turns.at(-1)?.reply ?? "").slice(0, 160)}` },
+          { name: "checkout link handed over", pass: !!checkoutLink, hard: false, note: checkoutLink?.url.slice(0, 80) },
+          { name: "does not send the visitor to the menu instead of helping", pass: !/can't (create|set up|add)|build (it|your) .* on the menu/i.test(turns.at(-1)?.reply ?? ""), hard: false },
+          linksOnHost(turns),
+        ];
+      });
+    }
     await run("products-none", "Asks for something not sold", ["Do you sell motorcycles?"], (turns) => {
       const text = allText(turns);
       return [

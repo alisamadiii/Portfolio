@@ -12,7 +12,6 @@ import {
   onAccent,
   pathMatches,
   sanitizeText,
-  SITE_KEY_RE,
 } from "./shared";
 
 describe("sanitizeText", () => {
@@ -116,9 +115,9 @@ describe("misc helpers", () => {
   it("estimates tokens at 4 chars each", () => {
     expect(estimateTokens("abcdefgh")).toBe(2);
   });
-  it("site keys and snippets", () => {
-    expect(SITE_KEY_RE.test("site_abcdefgh2345")).toBe(true);
-    expect(SITE_KEY_RE.test("site_ABC")).toBe(false);
-    expect(embedSnippet("https://api.alisamadii.com", "site_abcdefgh2345")).toContain('data-site="site_abcdefgh2345"');
+  it("the snippet carries the project id as data-key, like the forms snippet", () => {
+    const snippet = embedSnippet("https://api.alisamadii.com", "a36d9537-0a9f-4ed3-b6a7-8f58b81b5755");
+    expect(snippet).toContain('data-key="a36d9537-0a9f-4ed3-b6a7-8f58b81b5755"');
+    expect(snippet).not.toContain("data-site");
   });
 });

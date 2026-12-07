@@ -2,7 +2,7 @@ import { conversationForVisitor, widgetHistory } from "@workspace/trpc/lib/ai-ch
 
 import { resolveWidgetSite, uuidOk, visitorIdOk, widgetJson, widgetOptions } from "@/lib/widget-public";
 
-// GET /api/widget/conversations/:id?site=…&vid=… → the visitor's own history with parts.
+// GET /api/widget/conversations/:id?key=…&vid=… → the visitor's own history with parts.
 
 export async function OPTIONS(req: Request) {
   return widgetOptions(req);
@@ -13,7 +13,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const url = new URL(req.url);
   const vid = url.searchParams.get("vid");
   if (!uuidOk(id) || !visitorIdOk(vid)) return widgetJson(req, { error: "Bad request" }, { status: 400 });
-  const site = await resolveWidgetSite(req, { site: url.searchParams.get("site"), token: url.searchParams.get("token") });
+  const site = await resolveWidgetSite(req, { key: url.searchParams.get("key"), token: url.searchParams.get("token") });
   if (site instanceof Response) return site;
   const conversation = await conversationForVisitor(id, site.project.id, vid);
   if (!conversation) return widgetJson(req, { error: "Not found" }, { status: 404 });

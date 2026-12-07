@@ -87,18 +87,18 @@ export function InboxBar({ actions, back, title }: { actions?: ReactNode; back?:
         <h1 className="text-[20px] font-semibold tracking-[-0.01em]">{title ?? "Inbox"}</h1>
         {!title && <NeedsReplyBadge count={needs} />}
       </div>
-      {!back && <InboxTabs className="max-md:hidden" />}
       <div className="flex-1" />
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </header>
   );
 }
 
-/** Scrolling body under the bar: 24px vertical, 28px horizontal. */
-export function InboxBody({ children, className }: { children: ReactNode; className?: string }) {
+/** Scrolling body under the bar: 24px vertical, 28px horizontal. `top` renders under the phone tabs (the Setup sub-nav tabs). */
+export function InboxBody({ children, className, top }: { children: ReactNode; className?: string; top?: ReactNode }) {
   return (
     <div className="min-h-0 flex-1 overflow-auto">
       <InboxTabs compact className="border-b border-line px-4 md:hidden" />
+      {top}
       <div className={cn("flex flex-col gap-5 px-4 py-5 sm:px-7 sm:py-6", className)}>{children}</div>
     </div>
   );

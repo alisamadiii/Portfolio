@@ -4,8 +4,8 @@ import { buildSystemBlocks, rulesBlock } from "./prompt";
 import { pickModel, startsAction } from "./routing";
 import { encodeSse } from "./sse";
 import { windowKey } from "./limits";
-import { emailInText, joinSegments, phoneInText } from "./shared";
-import { partSchema, sanitizeParts } from "./types";
+import { emailInText, endsSentence, joinSegments, mergePart, phoneInText, trimToSentence } from "./shared";
+import { partSchema, sanitizeParts, type Part } from "./types";
 
 describe("model routing", () => {
   it("fast by default, smart once an action starts or after two bad tool calls", () => {
@@ -56,6 +56,7 @@ describe("system prompt", () => {
     knowledge: "<business_info>Phone: 1</business_info>",
     playbooks: "Capture leads. When: x\n1. Ask",
     hasCatalog: false,
+    store: null,
     bookingUrl: null,
     websiteHost: "harborauto.com",
     now: "Monday",
@@ -128,5 +129,43 @@ describe("contact buttons", () => {
     expect(partSchema.safeParse({ type: "contact", email: "a@b.co" }).success).toBe(true);
     expect(partSchema.safeParse({ type: "contact" }).success).toBe(false);
     expect(partSchema.safeParse({ type: "contact", email: "not-an-email" }).success).toBe(false);
+  });
+});
+
+describe("merging tool parts into one reply", () => {
+  const choices: Part = { type: "choices", options: ["Yes, add it to my request", "No, that's all"] };
+  it("drops a second identical show_choices (the model called it twice)", () => {
+    const first = mergePart<Part>([], choices);
+    const second = mergePart(first.parts, { ...choices });
+    expect(first.added).toBe(true);
+    expect(second.added).toBe(false);
+    expect(second.parts).toHaveLength(1);
+  });
+  it("a different choices set replaces the earlier one, other parts stay", () => {
+    const links: Part = { type: "links", items: [{ label: "Book", url: "https://x.com/book" }] };
+    const r = mergePart(mergePart<Part>([choices], links).parts, { type: "choices", options: ["Call me"] });
+    expect(r.parts.map((p) => p.type)).toEqual(["links", "choices"]);
+    expect((r.parts[1] as { options: string[] }).options).toEqual(["Call me"]);
+  });
+  it("identical non-choice parts are not repeated either", () => {
+    const links: Part = { type: "links", items: [{ label: "Book", url: "https://x.com/book" }] };
+    expect(mergePart<Part>([links], { ...links }).parts).toHaveLength(1);
+  });
+});
+
+describe("replies the model could not finish", () => {
+  it("max_tokens: cut at the last full sentence instead of mid-word", () => {
+    expect(trimToSentence("The team includes Mahdi and Nahid. The mentors include Leena, Asma, Er")).toBe("The team includes Mahdi and Nahid.");
+    expect(trimToSentence("Open 9 to 5! Call us anytime? Sure, Er")).toBe("Open 9 to 5! Call us anytime?");
+  });
+  it("keeps the text when there is no sentence end, and ignores decimals", () => {
+    expect(trimToSentence("Lily Jean Loveland, Er")).toBe("Lily Jean Loveland, Er");
+    expect(trimToSentence("It holds 3.5 liters and Er")).toBe("It holds 3.5 liters and Er");
+    expect(trimToSentence("  Done.  ")).toBe("Done.");
+  });
+  it("endsSentence tells a finished sentence from a dangling one", () => {
+    expect(endsSentence("I think you mean")).toBe(false);
+    expect(endsSentence('He said "yes."')).toBe(true);
+    expect(endsSentence("Really?")).toBe(true);
   });
 });

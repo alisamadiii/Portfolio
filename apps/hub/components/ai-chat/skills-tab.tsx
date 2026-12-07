@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowLeft, ArrowUp, CalendarDays, Headphones, LayoutGrid, Link2, MessageCircle, Plus, Trash2, UserPlus, Wand2 } from "lucide-react";
@@ -21,6 +21,7 @@ import { Card, CardHeader, CardTitle } from "@/components/ds/ui/card";
 import { Field, Input, Select } from "@/components/ds/ui/field";
 import { IconTile } from "@/components/ds/ui/misc";
 import { useProjectId } from "@/hooks/use-repo";
+import { parseList } from "@/lib/parse-list";
 import { handleCmsError } from "@/lib/trpc-errors";
 
 import { Toggle } from "./toggle";
@@ -147,6 +148,7 @@ function ScriptEditor({ skill, connections, onBack }: { skill: Skill; connection
 
   return (
     <WithSide
+      compact
       stickySide
       side={
         <>
@@ -217,7 +219,7 @@ function ScriptEditor({ skill, connections, onBack }: { skill: Skill; connection
                 <Input value={s.text} onChange={(e) => update(i, { text: e.target.value })} maxLength={400} />
                 <Input value={s.note ?? ""} onChange={(e) => update(i, { note: e.target.value || undefined })} placeholder="Optional note for the assistant" className="h-8 text-[13px]" maxLength={300} />
                 {s.type === "ask" && (
-                  <Input value={(s.required ?? []).join(", ")} onChange={(e) => update(i, { required: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} placeholder="Required answers, e.g. name, phone" className="h-8 text-[13px]" />
+                  <RequiredInput value={s.required ?? []} onChange={(required) => update(i, { required: required.length ? required : undefined })} />
                 )}
               </div>
             </li>
@@ -229,6 +231,24 @@ function ScriptEditor({ skill, connections, onBack }: { skill: Skill; connection
       </Card>
       {testing && <TestScriptDialog skill={{ ...skill, script: steps }} onClose={() => setTesting(false)} />}
     </WithSide>
+  );
+}
+
+/** Comma list of required answers. Local text while typing (spaces and commas stay), parsed on blur / Enter. */
+function RequiredInput({ value, onChange }: { value: string[]; onChange: (required: string[]) => void }) {
+  const [text, setText] = useState(value.join(", "));
+  const joined = value.join(", ");
+  useEffect(() => { setText((t) => (parseList(t).join(", ") === joined ? t : joined)); }, [joined]);
+  const commit = () => onChange(parseList(text));
+  return (
+    <Input
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commit(); } }}
+      placeholder="Required answers, e.g. name, phone"
+      className="h-8 text-[13px]"
+    />
   );
 }
 
@@ -268,6 +288,7 @@ function ConnectedCard({ skill, connections }: { skill: Skill; connections: Rout
       {skill.type === "handoff" && row("Email", connections.notifyEmail ? <Link href="/settings" className="font-medium text-coral-text hover:text-coral-deep">{connections.notifyEmail}</Link> : <Link href="/settings" className="font-medium text-coral-text hover:text-coral-deep">Set in Settings</Link>)}
       {skill.type === "answer" && row("Knowledge", <Link href="/inbox/setup/knowledge" className="font-medium text-coral-text hover:text-coral-deep">Open Knowledge</Link>)}
       {skill.type === "custom" && <span className="text-[13px] text-dim">Uses the same tools as the built-in skills: links, buttons, products, contacts, handoff.</span>}
+      {skill.type === "products" && <span className="text-[13px] text-dim">Checkout links turn on when a Shopify or Wix store is connected on Knowledge › Product catalog; the store skill there says how buying works.</span>}
     </Card>
   );
 }

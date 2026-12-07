@@ -8,8 +8,11 @@ import { agencyLead, hubChatUnanswered } from "@workspace/drizzle/schema";
 
 import { classifyLead } from "../agency/lead-channel";
 import { addEvent, linkConversation, matchContact, matchedBy } from "../inbox/contacts";
-import { productById, productSpecs, searchProducts, toCard } from "./catalog";
+import { productById, productSpecs, searchProducts, toCard, type CatalogRow } from "./catalog";
 import { emailInText, isEmail, normalizePhone, phoneInText, sanitizeText } from "./shared";
+import { describeOptions, resolveLine, type CheckoutItemInput } from "./stores/lines";
+import { shopifyCheckout, storefrontGql } from "./stores/shopify-storefront";
+import { visitorToken, wixApiUrl, wixCheckout, wixFetch } from "./stores/wix";
 import type { ChatTool, Part } from "./types";
 
 // The tools the model may call. Every input is validated here (zod), every
@@ -39,6 +42,27 @@ export const toolSchemas = {
     limit: z.number().int().min(1).max(10).optional(),
   }),
   get_product: z.object({ id: z.string().min(1).max(80).describe("A product id returned by search_products") }),
+  create_checkout: z.object({
+    items: z
+      .array(
+        z.object({
+          productId: z.string().max(80).optional().describe("The product id from search_products (preferred)"),
+          name: z.string().max(120).optional().describe("Exact product name when the id is not at hand"),
+          quantity: z.number().int().min(1).max(99).default(1),
+          variantId: z.string().max(120).optional().describe("Shopify / Wix Stores variant id (or its title) when the product has variants"),
+          priceVariantId: z.string().max(120).optional().describe("Wix Restaurants size id when the item comes in sizes"),
+          modifiers: z.array(z.object({ groupId: z.string().max(120), modifierIds: z.array(z.string().max(120)).max(60) })).max(10).optional().describe("Wix Restaurants choices: one modifier id per pick, repeats allowed (a dozen = 12 ids)"),
+        })
+      )
+      .min(1)
+      .max(20),
+    note: z.string().max(200).optional(),
+  }),
+  store_api: z.object({
+    method: z.enum(["GET", "POST"]),
+    path: z.string().max(300).describe("Wix: a wixapis.com path like /ecom/v1/carts/current. Shopify: ignored (always the Storefront GraphQL endpoint)."),
+    body: z.unknown().optional().describe("JSON body. Shopify: { query, variables }."),
+  }),
   save_lead: z.object({
     name: z.string().max(120).optional(),
     phone: z.string().max(40).optional(),
@@ -56,8 +80,10 @@ const descriptions: Record<ToolName, string> = {
   show_choices: "Show up to 4 tappable answer buttons under your reply. Use when a short list helps the visitor answer.",
   show_links: "Show up to 4 link buttons to pages of the business's website (URLs from <pages> / <business_info> only).",
   show_contact: "Show tap-to-call and tap-to-email buttons for the business's own phone and email (values from <business_info> / <knowledge> only). Use when the visitor wants to call, text or email the business.",
-  search_products: "Search the product catalog. Returns matching products; the widget shows them as cards. Use for any product, car or item question.",
+  search_products: "Search the product catalog. Returns matching products; the widget shows them as cards. Use for any product, car or item question. Leave query empty to list everything (\"what do you sell\", \"how many products\").",
   get_product: "Details of one product by id (from a previous search_products result).",
+  create_checkout: "Build the store's checkout link for the items the visitor chose (with their variant / size / modifier picks). Returns the link as a button; read any error back to the visitor.",
+  store_api: "Raw call to the connected store's public API, for anything the store skill describes that the other tools can't do. Shopify: Storefront GraphQL. Wix: a wixapis.com path.",
   save_lead: "Save the visitor's contact details and what they need so the team follows up. Collect name and phone first.",
   handoff: "Let the team know a person should take over this chat. Use when asked for a human, when upset, or when unsure twice.",
   report_unknown: "Record a question the knowledge couldn't answer, so the owner can add the answer later.",
@@ -93,7 +119,21 @@ export type ToolContext = {
   businessName: string;
   /** The assembled <business_info> + <knowledge> text: contact buttons may only show what is in here. */
   knowledgeText: string;
+  /** The catalog that can take orders (public store config), or null. */
+  store: CatalogRow | null;
+  websiteUrl: string | null;
 };
+
+// One Wix visitor identity per conversation for store_api, so a cart built over several turns stays one cart.
+const wixVisitors = new Map<string, { token: string; exp: number }>();
+async function wixVisitorFor(conversationId: string, clientId: string) {
+  const c = wixVisitors.get(conversationId);
+  if (c && c.exp > Date.now()) return c.token;
+  const token = await visitorToken(clientId);
+  wixVisitors.set(conversationId, { token, exp: Date.now() + 50 * 60 * 1000 });
+  if (wixVisitors.size > 5000) for (const [k, v] of wixVisitors) if (v.exp <= Date.now()) wixVisitors.delete(k);
+  return token;
+}
 
 export type ToolOutcome = {
   /** What the model reads back. */
@@ -180,13 +220,18 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext)
     case "search_products": {
       if (!ctx.hasCatalog) return { result: { error: "No product catalog is connected. Answer from knowledge instead." }, isError: true, parts: [] };
       const input = parsed.data as z.infer<typeof toolSchemas.search_products>;
-      const { items, total } = await searchProducts(ctx.projectId, input);
-      if (!items.length) return { result: { matches: 0, products: [] }, parts: [], skill: "Show products" };
+      const { items, total, catalogTotal, catalog } = await searchProducts(ctx.projectId, input);
+      if (!items.length) {
+        const note = catalog
+          ? { note: `Nothing matched "${input.query ?? ""}". The catalog has ${catalogTotal} products: ${catalog.join(", ")}. If the visitor asked what you sell or how many there are, call search_products again with an empty query to show them.` }
+          : {};
+        return { result: { ...note, matches: 0, products: [] }, parts: [], skill: "Show products" };
+      }
       if (items.length === 1) {
         const p = items[0]!;
         const card = toCard(p, ctx.catalogListingUrl);
         return {
-          result: { matches: 1, products: [summary(card, p.attrs)] },
+          result: { matches: 1, products: [summary(card, p.attrs, p.options)] },
           parts: [
             {
               type: "product",
@@ -201,7 +246,7 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext)
       }
       const cards = items.map((p) => toCard(p, ctx.catalogListingUrl));
       return {
-        result: { matches: total, products: items.map((p, i) => summary(cards[i]!, p.attrs)) },
+        result: { matches: total, products: items.map((p, i) => summary(cards[i]!, p.attrs, p.options)) },
         parts: [
           {
             type: "products",
@@ -214,13 +259,77 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext)
         skill: "Show products",
       };
     }
+    case "create_checkout": {
+      const input = parsed.data as z.infer<typeof toolSchemas.create_checkout>;
+      const store = ctx.store;
+      if (!store?.config) return { result: { error: "No store is connected, so there is no checkout. Offer the product page link or a callback instead." }, isError: true, parts: [] };
+      const lines = [];
+      for (const item of input.items as CheckoutItemInput[]) {
+        let product = item.productId && /^[0-9a-f-]{36}$/i.test(item.productId) ? await productById(ctx.projectId, item.productId) : null;
+        if (!product && (item.name || item.productId)) {
+          const { items } = await searchProducts(ctx.projectId, { query: item.name ?? item.productId, limit: 5 });
+          const exact = items.filter((p) => p.name.toLowerCase() === (item.name ?? item.productId ?? "").toLowerCase());
+          product = exact[0] ?? (items.length === 1 ? items[0]! : null);
+          if (!product && items.length > 1) return { result: { error: `"${item.name ?? item.productId}" matches several products: ${items.map((p) => `${p.name} (id ${p.id})`).join(", ")}. Pass the productId.` }, isError: true, parts: [] };
+        }
+        if (!product) return { result: { error: `Couldn't find "${item.name ?? item.productId}" in the catalog. Use search_products first.` }, isError: true, parts: [] };
+        if (product.catalogId !== store.id) return { result: { error: `${product.name} isn't in the online store, so it can't be checked out here.` }, isError: true, parts: [] };
+        const r = resolveLine({ id: product.id, name: product.name, priceCents: product.priceCents, options: product.options }, item);
+        if (!r.ok) return { result: { error: r.error }, isError: true, parts: [] };
+        lines.push({ line: r.line, product });
+      }
+      try {
+        const cfg = store.config;
+        const out =
+          cfg.kind === "shopify_storefront"
+            ? await shopifyCheckout(cfg, lines.map((l) => ({ merchandiseId: l.line.variantId ?? l.product.externalId, quantity: l.line.quantity })))
+            : await wixCheckout(
+                cfg.clientId,
+                cfg.wixKind ?? "stores",
+                lines.map((l) => ({ catalogItemId: l.product.externalId, quantity: l.line.quantity, variantId: l.line.variantId, priceVariantId: l.line.priceVariantId, operationId: l.product.options.operationId, menuId: l.product.options.menuId, sectionId: l.product.options.sectionId, modifierGroups: l.line.modifierGroups })),
+                { siteUrl: ctx.websiteUrl }
+              );
+        const estimate = lines.reduce<number | null>((n, l) => (n == null || l.line.unitCents == null ? null : n + l.line.unitCents * l.line.quantity), 0);
+        const total = out.totalCents ?? estimate;
+        const label = total != null ? `Checkout · $${(total / 100).toFixed(2)}` : "Checkout";
+        return {
+          result: { checkoutUrl: out.url, totalCents: total, items: lines.map((l) => ({ name: l.line.name, quantity: l.line.quantity, variantId: l.line.variantId, priceVariantId: l.line.priceVariantId })), ...(out.warning ? { warning: out.warning } : {}) },
+          parts: [{ type: "links", items: [{ label, url: out.url }] }, ...(ctx.sandbox ? [{ type: "meta" as const, text: "Test: checkout link (real store, nothing saved here)" }] : [])],
+          skill: "Create checkout",
+        };
+      } catch (error) {
+        return { result: { error: `The store couldn't build the checkout: ${error instanceof Error ? error.message : "unknown error"}. Offer the product page or a callback.` }, isError: true, parts: [] };
+      }
+    }
+    case "store_api": {
+      const input = parsed.data as z.infer<typeof toolSchemas.store_api>;
+      const cfg = ctx.store?.config;
+      if (!cfg) return { result: { error: "No store is connected." }, isError: true, parts: [] };
+      try {
+        let data: unknown;
+        if (cfg.kind === "shopify_storefront") {
+          const body = (input.body ?? {}) as { query?: unknown; variables?: unknown };
+          if (typeof body.query !== "string") return { result: { error: "Shopify store_api needs body.query (GraphQL) and optional body.variables." }, isError: true, parts: [] };
+          data = await storefrontGql(cfg, body.query, (body.variables as Record<string, unknown>) ?? {});
+        } else {
+          const url = wixApiUrl(input.path);
+          if (!url) return { result: { error: "Wix store_api needs a path starting with / on wixapis.com." }, isError: true, parts: [] };
+          const token = await wixVisitorFor(ctx.conversationId, cfg.clientId);
+          data = await wixFetch(url.replace("https://www.wixapis.com", ""), token, { method: input.method, ...(input.method === "POST" ? { body: JSON.stringify(input.body ?? {}) } : {}) });
+        }
+        const text = JSON.stringify(data);
+        return { result: text.length > 4000 ? { truncated: true, data: text.slice(0, 4000) } : data, parts: [] };
+      } catch (error) {
+        return { result: { error: error instanceof Error ? error.message : "Store API call failed." }, isError: true, parts: [] };
+      }
+    }
     case "get_product": {
       const input = parsed.data as z.infer<typeof toolSchemas.get_product>;
       const p = /^[0-9a-f-]{36}$/i.test(input.id) ? await productById(ctx.projectId, input.id) : null;
       if (!p) return { result: { error: "No product with that id. Use search_products first." }, isError: true, parts: [] };
       const card = toCard(p, ctx.catalogListingUrl);
       return {
-        result: summary(card, p.attrs),
+        result: summary(card, p.attrs, p.options),
         parts: [
           {
             type: "product",
@@ -330,11 +439,12 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext)
   }
 }
 
-const summary = (card: { id: string; name: string; price: string; details: string; url: string }, attrs: Record<string, unknown>) => ({
+const summary = (card: { id: string; name: string; price: string; details: string; url: string }, attrs: Record<string, unknown>, options?: Parameters<typeof describeOptions>[0]) => ({
   id: card.id,
   name: card.name,
   price: card.price || "price not listed",
   details: card.details,
   url: card.url,
   ...attrs,
+  ...(describeOptions(options) ? { choices: describeOptions(options) } : {}),
 });

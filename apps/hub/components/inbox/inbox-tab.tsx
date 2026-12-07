@@ -80,7 +80,7 @@ export function InboxTab() {
           </button>
         </div>
         <p className="-mt-1 text-[13px] text-dim">Leads and AI chats, in one place.</p>
-        <InboxTabs compact />
+        <InboxTabs compact className="md:hidden" />
         <label className="relative block">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-faint" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search people, phone, message" className="h-[34px] pl-8" aria-label="Search people" />

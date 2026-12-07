@@ -10,7 +10,7 @@ import {
   hubChatUnanswered,
   hubProject,
 } from "@workspace/drizzle/schema";
-import { syncFeedCatalog, syncShopifyCatalog } from "@workspace/trpc/lib/ai-chat/catalog";
+import { syncFeedCatalog, syncStoreCatalog } from "@workspace/trpc/lib/ai-chat/catalog";
 import { autoReturnStale } from "@workspace/trpc/lib/ai-chat/human";
 import { learnWebsite } from "@workspace/trpc/lib/ai-chat/knowledge";
 import { RETENTION_DAYS } from "@workspace/trpc/lib/ai-chat/shared";
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
     if (!allowed.has(c.projectId) || c.provider === "manual") continue;
     try {
       if (c.provider === "feed") await syncFeedCatalog(c);
-      else await syncShopifyCatalog(c);
+      else await syncStoreCatalog(c);
       synced.push(c.id);
     } catch {
       failed.push(c.id);

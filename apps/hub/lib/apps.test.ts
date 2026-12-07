@@ -4,7 +4,6 @@ import { APP_IDS, planAllowsApp } from "@workspace/trpc/lib/apps";
 import { entitlementFor } from "@workspace/trpc/lib/payment/plans";
 
 import {
-  ACCOUNT_PRODUCTS,
   accountNav,
   APPS,
   appById,
@@ -237,9 +236,6 @@ describe("workspace sidebar account group (2026-11-19)", () => {
     expect(admin.filter((i) => i.adminOnly).map((i) => i.path)).toEqual(["/client-websites", "/inspirations"]);
   });
 
-  it("points Purchases at the account billing tab", () => {
-    expect(ACCOUNT_PRODUCTS.find((i) => i.id === "purchases")?.path).toBe("/account/billing?tab=purchases");
-  });
 });
 
 describe("Orders in the core nav (2026-11-19)", () => {
@@ -481,5 +477,20 @@ describe("Inbox app (2026-12-06)", () => {
     expect(appById("inbox")?.path).toBe("inbox");
     expect(appById("leads")).toBeUndefined();
     expect(appById("ai-chat")).toBeUndefined();
+  });
+});
+
+// 2026-12-06: Motion / Purchases left the sidebar (the Purchases assertion above was removed on purpose);
+// the Inbox row lists its four sections as indented children.
+describe("Inbox sidebar children (2026-12-06)", () => {
+  it("lists Contacts · Insights · Setup under the Inbox row, each with its route", () => {
+    const row = projectNav({ members: true }).find((g) => g.id === "core")!.items.find((i) => i.id === "inbox")!;
+    // No duplicate "Inbox" child: the parent row is that page (Ali, 2026-12-06).
+    expect(row.children?.map((c) => c.label)).toEqual(["Contacts", "Insights", "Setup"]);
+    expect(row.children?.map((c) => c.path)).toEqual(["inbox/contacts", "inbox/insights", "inbox/setup"]);
+  });
+  it("no other core row has children", () => {
+    const core = projectNav({ members: true }).find((g) => g.id === "core")!.items;
+    expect(core.filter((i) => i.children).map((i) => i.id)).toEqual(["inbox"]);
   });
 });

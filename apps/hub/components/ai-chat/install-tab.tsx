@@ -56,6 +56,7 @@ export function InstallTab() {
         <Button onClick={() => void q.refetch()}>Check again</Button>
       </Card>
       <WithSide
+        compact
         side={
           <>
             <Card>
@@ -93,6 +94,7 @@ export function InstallTab() {
           <h2 className="text-base font-semibold">Add to any website</h2>
           <p className="text-[13px] text-dim">Paste this once, just before the closing &lt;/body&gt; tag. Colors and text come from the Design tab, so you never touch the code again.</p>
           <CopyBlock code={d.snippet} lang="html" />
+          <p className="mt-2 text-[13px] text-dim">Same key as the forms snippet: your project id.</p>
         </Card>
         <Card className="flex flex-col gap-3 p-6">
           <h2 className="text-base font-semibold">For developers</h2>

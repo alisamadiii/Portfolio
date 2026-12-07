@@ -11,7 +11,9 @@ import {
   Lock,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
 
+import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { RequestDialog } from "@workspace/ui/custom/request-dialog";
 import { cn } from "@workspace/ui/lib/utils";
 
@@ -158,6 +160,88 @@ export function SidebarGroupRow({
       )}
       <ChevronRight className="text-faint size-3.5 shrink-0" aria-hidden />
     </button>
+  );
+}
+
+/** Indented sub-page row right under a core item (Inbox › Contacts). 30px, no icon. */
+export function SidebarChildLink({ label, href, active, onClick }: { label: string; href: string; active?: boolean; onClick?: () => void }) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex h-[30px] w-full shrink-0 items-center rounded-control pl-[38px] pr-2.5 text-left text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral",
+        active ? "bg-selected font-medium text-ink" : "text-ink-2 hover:bg-hover hover:text-ink"
+      )}
+    >
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+    </Link>
+  );
+}
+
+/**
+ * Desktop group row: hovering (or clicking / Enter) opens the group's pages
+ * in a popover to the right, so picking a page is one move instead of a
+ * slide in and a slide back. Phones keep the sliding panel (no hover there).
+ */
+export function SidebarGroupPopover({
+  group,
+  active,
+  count,
+  newCount = 0,
+  children,
+}: {
+  group: NavGroup;
+  active?: boolean;
+  count?: number;
+  newCount?: number;
+  /** The group's SidebarLink rows. */
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const Icon = group.icon;
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        openOnHover
+        delay={0}
+        closeDelay={0}
+        aria-label={`${group.label} pages`}
+        className={cn(linkClass(active), "data-popup-open:bg-hover")}
+      >
+        <span className="flex size-5 shrink-0 items-center justify-center" aria-hidden>
+          {Icon && <Icon className={cn("size-4", active && "text-coral")} strokeWidth={active ? 2 : 1.8} />}
+        </span>
+        <span className="min-w-0 flex-1 truncate">{group.label}</span>
+        {count ? (
+          <span
+            aria-label={`${count} to do`}
+            className="border-warning bg-warning-soft text-ink ring-warning/25 ring-offset-surface inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded border px-1 text-[11px] font-semibold tabular-nums ring-2 ring-offset-1"
+          >
+            {count}
+          </span>
+        ) : (
+          newCount > 0 && (
+            <span className="bg-coral-soft text-coral-deep shrink-0 rounded px-1.5 py-px text-[11px] font-medium">
+              {newCount} new
+            </span>
+          )
+        )}
+        <ChevronRight className="text-faint size-3.5 shrink-0" aria-hidden />
+      </PopoverTrigger>
+      <PopoverContent
+        side="right"
+        align="start"
+        sideOffset={14}
+        className="w-[232px] gap-0.5 rounded-card border border-line bg-surface p-1.5 text-ink shadow-sm ring-0"
+      >
+        <span className="px-2.5 pt-1 pb-1.5 text-xs font-medium text-dim">{group.label}</span>
+        <div className="flex flex-col gap-0.5" onClick={() => setOpen(false)}>
+          {children}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
 

@@ -6,11 +6,11 @@ import { sanitizeText } from "@workspace/trpc/lib/ai-chat/shared";
 
 import { resolveWidgetSite, visitorIdOk, widgetJson, widgetOptions } from "@/lib/widget-public";
 
-// POST /api/widget/conversations { site | token, visitorId, page, identify? }
+// POST /api/widget/conversations { key | token, visitorId, page, identify? }
 // → { conversationId, messages } (reuses the visitor's open chat from the last 24 h).
 
 const bodySchema = z.object({
-  site: z.string().max(40).optional(),
+  key: z.string().max(40).optional(),
   token: z.string().max(2000).optional(),
   visitorId: z.string().max(64),
   page: z.string().max(500).nullish(),
@@ -28,7 +28,7 @@ export async function OPTIONS(req: Request) {
 export async function POST(req: Request) {
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success || !visitorIdOk(parsed.data.visitorId)) return widgetJson(req, { error: "Bad request" }, { status: 400 });
-  const site = await resolveWidgetSite(req, { site: parsed.data.site, token: parsed.data.token });
+  const site = await resolveWidgetSite(req, { key: parsed.data.key, token: parsed.data.token });
   if (site instanceof Response) return site;
   if (!site.settings.enabled && !site.sandbox) return widgetJson(req, { error: "Chat is paused" }, { status: 404 });
   if (!site.sandbox && (await overLimit("conv", `${site.project.id}:${parsed.data.visitorId}`, CONVERSATIONS_PER_VISITOR_PER_HOUR, 60 * 60 * 1000))) {

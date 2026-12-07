@@ -124,6 +124,8 @@ export const toolsForSkills = (skills: { type: ChatSkillType; enabled: boolean }
   if (skills.some((s) => s.type === "products" && s.enabled)) {
     names.add("search_products");
     names.add("get_product");
+    names.add("create_checkout");
+    names.add("store_api");
   }
   return names;
 };
