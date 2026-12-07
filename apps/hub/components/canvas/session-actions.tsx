@@ -68,13 +68,14 @@ export function SessionActions({
   const publishMutation = usePublishSession();
   const resetMutation = useMutation(
     trpc.cms.previewSession.reset.mutationOptions({
-      onSuccess: () => {
+      onSuccess: (data) => {
         invalidateSession();
         // The transcript was cleared server-side — refetch the (empty) log.
         queryClient.invalidateQueries({
           queryKey: ["preview-session-transcript", session?.id],
         });
         toast.success("Changes discarded — preview reset to your live site.");
+        if (data.warning) toast.warning(data.warning);
       },
       onError: (error) => toast.error(error.message),
     })
@@ -82,13 +83,14 @@ export function SessionActions({
 
   const restartMutation = useMutation(
     trpc.cms.previewSession.restart.mutationOptions({
-      onSuccess: () => {
+      onSuccess: (data) => {
         invalidateSession();
         // The transcript was cleared server-side — refetch the (empty) log.
         queryClient.invalidateQueries({
           queryKey: ["preview-session-transcript", session?.id],
         });
         toast.success("Restarting the preview…");
+        if (data.warning) toast.warning(data.warning);
       },
       onError: (error) => toast.error(error.message),
     })

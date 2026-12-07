@@ -179,20 +179,22 @@ export async function getImport(
 }
 
 /**
- * Links an uploaded workspace to its repo in the agency org and pushes main
- * (ensureHosted). From then on pilot treats it like any GitHub clone.
+ * Links an uploaded workspace to its repo in the agency org and reconciles
+ * main with it (ensureHosted, and before every upload session start/Restart).
+ * Pilot never force-pushes; both sides moved → CONFLICT. From then on pilot
+ * treats the workspace like any GitHub clone.
  */
 export async function attachOrigin(
   projectId: string,
   owner: string,
   repo: string
-): Promise<{ sha: string }> {
+): Promise<{ sha: string; sync?: "pushed" | "pulled" | "in-sync" }> {
   const res = await pilotFetch(`/api/v1/imports/${projectId}/origin`, {
     method: "POST",
     body: JSON.stringify({ owner, repo }),
   });
   if (!res.ok) await pilotError(res);
-  return (await res.json()) as { sha: string };
+  return (await res.json()) as { sha: string; sync?: "pushed" | "pulled" | "in-sync" };
 }
 
 /**

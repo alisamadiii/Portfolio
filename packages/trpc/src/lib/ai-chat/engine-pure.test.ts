@@ -4,7 +4,7 @@ import { buildSystemBlocks, rulesBlock } from "./prompt";
 import { pickModel, startsAction } from "./routing";
 import { encodeSse } from "./sse";
 import { chatLimitReached, nextUtcDayStart, nextUtcMonthStart, utcDayStart, utcMonthStart, windowKey } from "./limits";
-import { emailInText, endsSentence, joinSegments, mergePart, phoneInText, trimToSentence } from "./shared";
+import { emailInText, endsSentence, isRestatement, joinSegments, mergePart, phoneInText, trimToSentence } from "./shared";
 import { partSchema, sanitizeParts, type Part } from "./types";
 
 describe("model routing", () => {
@@ -191,5 +191,28 @@ describe("plan usage limits (conversations per day)", () => {
     const mid = new Date("2026-12-07T18:05:00.000Z");
     expect(utcDayStart(mid).toISOString()).toBe("2026-12-07T00:00:00.000Z");
     expect(nextUtcMonthStart(mid).toISOString()).toBe("2027-01-01T00:00:00.000Z");
+  });
+});
+
+describe("no second answer after a tool call (2026-12-07, dad-portfolio 'who is mohammad?')", () => {
+  const first =
+    "Mohammad Amin Samadi is a bathroom remodeling and handyman specialist in Jacksonville, FL, with over 25 years on the tools. He started as a senior specialist leading crews on large projects, then went independent in 2010 to run his own projects from first call to handover.";
+  const second =
+    "Mohammad Amin Samadi is the owner behind this site, a bathroom remodeling and handyman pro in Jacksonville, FL with more than 25 years of experience. He went independent in 2010 and now takes on showers, tile, carpentry and repair work for homeowners in Jacksonville and nearby.";
+
+  it("drops a paraphrased restatement and keeps the first answer", () => {
+    expect(isRestatement(first, second)).toBe(true);
+    expect(joinSegments([first, second])).toBe(first);
+  });
+  it("keeps a short follow-up that adds something new", () => {
+    expect(joinSegments([first, "Tap the link to read his full story."])).toBe(`${first} Tap the link to read his full story.`);
+    expect(joinSegments([first, "Mohammad also does tile work in Jacksonville."])).toBe(`${first} Mohammad also does tile work in Jacksonville.`);
+  });
+  it("keeps two long segments about different things", () => {
+    const hours = "We are open Monday through Friday from eight in the morning until six in the evening, and Saturday mornings by appointment for estimates and walkthroughs.";
+    expect(joinSegments([first, hours])).toBe(`${first} ${hours}`);
+  });
+  it("the prompt tells the model to answer once", () => {
+    expect(rulesBlock({ businessName: "X", languages: [], bookingUrl: null, now: "now" } as never)).toContain("Write your answer once");
   });
 });

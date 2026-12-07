@@ -191,6 +191,37 @@ export const mergePart = <P extends { type: string }>(parts: P[], part: P): { pa
  * often repeats itself after a tool result), and let a longer restatement
  * replace the shorter one.
  */
+const STOPWORDS = new Set(
+  "the and for with that this from have has are was were his her its our your you they them their what when where which who will can not but all any also does did into over then than more most just about there here very".split(" ")
+);
+
+/** Content words of a segment: lowercase, 3+ chars, no stopwords. */
+const contentWords = (s: string) =>
+  new Set(
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .split(" ")
+      .filter((w) => w.length >= 3 && !STOPWORDS.has(w))
+  );
+
+/**
+ * A later segment that says the same thing in other words (the model answered,
+ * called show_links, then answered again). Short follow-ups are never treated
+ * as restatements: "Tap the link for his full story." stays.
+ */
+export const isRestatement = (earlier: string, later: string): boolean => {
+  const a = contentWords(earlier);
+  const b = contentWords(later);
+  if (b.size < 8 || a.size < 8) return false;
+  let shared = 0;
+  for (const w of b) if (a.has(w)) shared++;
+  return shared / Math.min(a.size, b.size) >= RESTATEMENT_OVERLAP;
+};
+
+/** Share of content words two answers have in common before the later one counts as a repeat. */
+export const RESTATEMENT_OVERLAP = 0.45;
+
 export const joinSegments = (segments: string[]): string => {
   const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const kept: string[] = [];
@@ -199,6 +230,8 @@ export const joinSegments = (segments: string[]): string => {
     const n = norm(seg);
     if (!n) continue;
     if (kept.some((k) => norm(k).includes(n))) continue;
+    // Paraphrased repeat: keep the first, it is what the visitor already read.
+    if (kept.some((k) => isRestatement(k, seg))) continue;
     const shorter = kept.findIndex((k) => n.includes(norm(k)));
     if (shorter >= 0) kept[shorter] = seg;
     else kept.push(seg);

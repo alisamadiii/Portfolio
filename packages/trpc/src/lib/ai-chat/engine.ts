@@ -213,10 +213,12 @@ export async function runTurn(input: {
       });
       for await (const ev of stream) {
         if (ev.type === "text_delta") {
-          // A new segment after a tool call continues the same bubble.
-          if (!state.text && state.segments.length) emit({ type: "text.delta", text: " " });
           state.text += ev.text;
-          emit({ type: "text.delta", text: ev.text });
+          // Text written after a tool call, once an answer already streamed, is
+          // held back: the model sometimes restates its answer there. The final
+          // `done` carries joinSegments(...), which keeps a genuinely new
+          // sentence and drops a repeat; the widget reveals whatever is new.
+          if (!state.segments.length) emit({ type: "text.delta", text: ev.text });
         } else if (ev.type === "usage") {
           state.usage.model ??= ev.model;
           state.usage.input += ev.inputTokens;

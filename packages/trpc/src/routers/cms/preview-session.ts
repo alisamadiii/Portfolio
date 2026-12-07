@@ -11,7 +11,9 @@ import { isProjectOwnerOrAdmin } from "@workspace/trpc/lib/cms/authz";
 import { installationCommitAuthor } from "@workspace/trpc/lib/github-app";
 import { getBranchHeadSha } from "@workspace/trpc/lib/cms/github-cache-file";
 import { createOctokitInstance } from "@workspace/trpc/lib/cms/octokit";
+import { isBackupConfigured, linkedBackupRepo } from "@workspace/trpc/lib/github-backup";
 import {
+  attachOrigin,
   cancelPreviewMessage,
   closePreviewSession,
   createPreviewSession,
@@ -214,6 +216,30 @@ const leaveAndStart = async (
   }
 };
 
+/**
+ * Uploaded projects whose source also lives in the agency org (backup repo)
+ * get that repo linked as the workspace's origin before a session starts,
+ * restarts or discards, so the preview picks up commits pushed to GitHub
+ * outside the editor (Bunny, 2026-12-07: preview stuck on Nov 30). Pilot
+ * never force-pushes: GitHub ahead → pulled, workspace ahead → pushed, both
+ * moved → refused. Best effort: returns a message for the UI, never throws.
+ */
+async function syncUploadFromGitHub(projectId: string): Promise<string | null> {
+  if (!isBackupConfigured()) return null;
+  try {
+    const repo = await linkedBackupRepo(projectId);
+    if (!repo) return null;
+    const owner = new URL(repo.url).pathname.split("/").filter(Boolean)[0];
+    if (!owner) return null;
+    await attachOrigin(projectId, owner, repo.name);
+    return null;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`[preview-session] GitHub sync for ${projectId} failed: ${message}`);
+    return `Couldn't get the latest version from GitHub: ${message}`;
+  }
+}
+
 export const previewSessionRouter = createTRPCRouter({
   /**
    * Starts (or joins) the live-preview session for this project. Deliberately
@@ -224,6 +250,7 @@ export const previewSessionRouter = createTRPCRouter({
     // Uploaded projects: local-only workspace, commits attributed to the hub
     // user directly (there is no GitHub noreply identity to derive).
     if (ctx.source === "upload") {
+      await syncUploadFromGitHub(ctx.projectId);
       return createPreviewSession(
         ctx.projectId,
         ctx.user.name || ctx.user.email || undefined,
@@ -405,21 +432,24 @@ export const previewSessionRouter = createTRPCRouter({
     .input(z.object({ sessionId: z.string() }))
     .mutation(async ({ ctx, input }) => {
       const session = await sessionForRepo(ctx.projectId, input.sessionId);
+      const warning = ctx.source === "upload" ? await syncUploadFromGitHub(ctx.projectId) : null;
       await resetPreviewSession(session.id);
-      return { reset: true };
+      return { reset: true, warning };
     }),
 
   /**
    * Restarts the session from scratch: content-pilot stops the AI run,
-   * discards the unpublished changes + transcript (like reset) and restarts
-   * the dev server.
+   * discards the unpublished changes + transcript (like reset), fetches the
+   * latest production from GitHub, reinstalls deps when they changed and
+   * restarts the dev server.
    */
   restart: cmsWriteProcedure
     .input(z.object({ sessionId: z.string() }))
     .mutation(async ({ ctx, input }) => {
       const session = await sessionForRepo(ctx.projectId, input.sessionId);
+      const warning = ctx.source === "upload" ? await syncUploadFromGitHub(ctx.projectId) : null;
       await restartPreviewSession(session.id);
-      return { restart: true };
+      return { restart: true, warning };
     }),
 
   /** The repo's `.env.example` keys with their saved values (owner/admin). */
