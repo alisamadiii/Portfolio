@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function Page({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = await params;
   return (
-    <main className="min-h-dvh bg-white sm:bg-canvas sm:py-14">
+    <main className="min-h-dvh">
       <div data-ah-loyalty />
       <script src={`${API_URL}/loyalty-widget.js`} data-key={projectId} data-mode="page" async />
     </main>

@@ -37,6 +37,7 @@ Read all context files before starting any task.
 - Free tier without a plan: up to 5 members, 1 location, no geo, no messages (`FREE_LOYALTY_LIMITS`). Then its OWN subscription: one Stripe product "Loyalty Cards", Basic $19 / Pro $39 / Business $69 by lookup key (`scripts/seed-loyalty-product.mts`, runs on api build). Metadata `loyaltyProjectId`, NEVER `projectId` (that would replace the website plan). Limits in `lib/loyalty/plans.ts`: members cap, locations, geo (lock-screen near the shop, Apple only), messages.
 - No native app: Apple passes are signed `.pkpass` files (passkit-generator + Pass Type ID cert), Google passes a JWT save link. Envs `APPLE_PASS_*`, `APPLE_WWDR_CERT`, `GOOGLE_WALLET_*`, `LOYALTY_TOKEN_SECRET` on the api (tRPC runs there).
 - Join links/creates the Inbox contact (phone then email) + a `loyalty_joined` event. The only email is the customer-requested 6-digit "get my card back" code; joining sends nothing. No SMS.
+- Public pages (sign-up widget, card `/l/c`, scanner `/s`) use the iOS look (LOYALTY-SPEC §5: grouped rows, glass bars, sheets, Wallet-style pass, light + dark), NOT the Hub rules. Tokens: `LIGHT`/`DARK` in `loyalty-widget.js` and `components/loyalty/public/ios.module.css` (+ `ios.tsx` pieces). Find my card = the emailed 6-digit code; card page Directions = Apple Maps on `hub_project.address`, no distance.
 - "Powered by Ali Samadi Agency" always shows on the loyalty form and the chat widget; there is no setting for it (columns dropped in 0105).
 
 ## Design system (Client Hub)

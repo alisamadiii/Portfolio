@@ -5,17 +5,18 @@
  *   <div data-ah-loyalty></div>
  *   <script src="https://api.alisamadii.com/loyalty-widget.js" data-key="PROJECT_ID" defer></script>
  *
- * data-mode="button" renders a "Get my card" button that opens the form in a
- * dialog instead; data-mode="page" is the hub's hosted sign-up page (full
- * screen, no panel border). Shadow DOM, inherits the host font. The stamp
- * color drives the button and filled stamps; text on any color is ink or
- * white, whichever contrasts more.
+ * Apple style (client-hub-design/loyalty-handoff LOYALTY-SPEC §5): grouped
+ * rows like iOS Settings, a Wallet-looking pass, sheets that slide up, light
+ * and dark tokens. data-mode: "inline" (a card in the page), "button" (their
+ * button opens the form as a sheet), "page" (the hub's hosted sign-up page:
+ * glass nav + Find my card). Shadow DOM. The stamp color drives the button
+ * and filled stamps; text on any color is ink or white, whichever contrasts
+ * more.
  *
  * After joining: confetti, "You're in", Add to Apple Wallet. The browser gets
  * no event when someone taps Add in the iPhone's sheet, so the form polls
- * /wallet-status (Apple's device registration flips it) for 20 s: Added, or
- * a "Didn't see it?" fallback. An email already on the card gets the emailed
- * 6-digit code instead.
+ * /wallet-status (Apple's device registration flips it) for 20 s: Added, or a
+ * "Didn't see it?" fallback. Find my card emails a 6-digit code.
  * data-preview="1" (the hub's live preview): no network, renders each
  * {type:"ahloyalty:config", config, view?} posted to the window.
  */
@@ -31,7 +32,7 @@
   if (window.__ahLoyaltyMounted) return;
   window.__ahLoyaltyMounted = true;
 
-  var INK = "#221F1C";
+  var INK = "#1C1C1E";
   var CORAL = "#FC8464";
   var POLL_MS = 2000;
   var WAIT_MS = 20000;
@@ -49,7 +50,7 @@
     var f = function (c) { return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
     return 0.2126 * f(((n >> 16) & 255) / 255) + 0.7152 * f(((n >> 8) & 255) / 255) + 0.0722 * f((n & 255) / 255);
   };
-  // Ink or white on a color, whichever has more contrast (same as lib/loyalty/shared.ts).
+  // Ink or white on a color, whichever has more contrast (same rule as lib/loyalty/shared.ts).
   var onAccent = function (hex) {
     var l = lum(hex);
     return (l + 0.05) / (lum(INK) + 0.05) >= 1.05 / (l + 0.05) ? INK : "#FFFFFF";
@@ -77,65 +78,103 @@
     wrench: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.3-.4-.4-2.3z"/>',
     paw: '<g fill="currentColor"><ellipse cx="12" cy="16.5" rx="5" ry="4"/><circle cx="5.5" cy="10.5" r="2.2"/><circle cx="18.5" cy="10.5" r="2.2"/><circle cx="9" cy="6" r="2.2"/><circle cx="15" cy="6" r="2.2"/></g>',
   };
-  var WALLET = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18"/><path d="M16 15h2"/></g></svg>';
+  var CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var G =
     '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 
+  // iOS tokens (LOYALTY-SPEC §5): light, and dark for theme "dark" / "auto" at night.
+  var LIGHT = "--bg:#F2F2F7;--cell:#FFFFFF;--tx:#000000;--mu:#6C6C70;--te:#AEAEB2;--sep:rgba(60,60,67,.18);--fill:#E5E5EA;--link:#007AFF;--ok:#34C759;--glass:rgba(242,242,247,.82)";
+  var DARK = "--bg:#000000;--cell:#1C1C1E;--tx:#FFFFFF;--mu:#98989F;--te:#636366;--sep:rgba(84,84,88,.65);--fill:#2C2C2E;--link:#0A84FF;--ok:#30D158;--glass:rgba(22,22,24,.82)";
+  var EASE = "cubic-bezier(.32,.72,0,1)";
+
   var CSS =
-    ":host{all:initial;display:block;font-family:inherit}" +
-    "*{box-sizing:border-box;font-family:inherit}" +
-    ".w{--bg:#fff;--tx:#221F1C;--mu:#6B6560;--ln:#E7E2DC;--fl:#F7F4F0;color:var(--tx);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}" +
-    ".w.dk{--bg:#1C1A18;--tx:#F5F2EE;--mu:#A8A19A;--ln:#34302C;--fl:#262320}" +
-    "@media (prefers-color-scheme:dark){.w.au{--bg:#1C1A18;--tx:#F5F2EE;--mu:#A8A19A;--ln:#34302C;--fl:#262320}}" +
-    ".panel{position:relative;background:var(--bg);border:1px solid var(--ln);border-radius:16px;padding:24px;max-width:440px;margin:0 auto;overflow:hidden}" +
-    ".page .panel{border:0;max-width:440px;padding:28px 20px 36px}" +
-    "@media (max-width:480px){.page .panel{border-radius:0;min-height:100dvh}}" +
-    ".head{display:flex;align-items:center;gap:10px;margin-bottom:16px}" +
-    ".tile{width:32px;height:32px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:9px;letter-spacing:.02em;background:#221F1C;color:#fff;overflow:hidden}" +
-    ".tile img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}" +
-    ".bn{font-size:13px;color:var(--mu)}" +
-    "h2{margin:0 0 6px;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.015em}" +
-    "p{margin:0}.sub{color:var(--mu);font-size:14px;margin-bottom:16px}" +
-    ".card{position:relative;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 6px 18px rgba(34,31,28,.12)}" +
-    ".ct{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}" +
-    ".cs{text-align:right;line-height:1.15}.cs small{display:block;font-size:10px;opacity:.75}.cs b{font-size:18px}" +
-    ".grid{display:grid;gap:8px;margin:14px 0 12px;width:max-content}" +
-    ".st{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center}" +
-    ".st svg{width:15px;height:15px}" +
+    ":host{all:initial;display:block}" +
+    "*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif}" +
+    ".w{" + LIGHT + ";color:var(--tx);font-size:17px;line-height:1.35;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}" +
+    ".w.dk{" + DARK + "}" +
+    "@media (prefers-color-scheme:dark){.w.au{" + DARK + "}}" +
+    "p{margin:0}h2{margin:0}" +
+    // Layouts
+    ".page{background:var(--bg);min-height:100dvh;position:relative;overflow:hidden}" +
+    ".nav{position:sticky;top:0;z-index:5;height:50px;display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid var(--sep)}" +
+    ".nav .bn{font-size:16px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    ".body{max-width:440px;margin:0 auto;padding:20px 16px 32px;position:relative}" +
+    ".inl{background:var(--cell);border-radius:16px;padding:18px;max-width:440px;margin:0 auto;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);position:relative;overflow:hidden}" +
+    ".inl .grp{background:var(--bg)}" +
+    ".ih{display:flex;align-items:center;gap:10px;margin-bottom:14px}.ih b{display:block;font-size:17px;font-weight:600}.ih small{display:block;font-size:13px;color:var(--mu)}" +
+    // Type
+    ".t1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:0 0 6px}" +
+    ".t0{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0 0 8px}" +
+    ".sub{color:var(--mu);font-size:17px;margin-bottom:18px}" +
+    ".c{text-align:center}" +
+    // Logo tile
+    ".tile{width:28px;height:28px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:8px;background:#1C1C1E;color:#fff;overflow:hidden}" +
+    ".tile img{width:100%;height:100%;object-fit:cover;display:block}" +
+    // Pass
+    ".pass{position:relative;border-radius:16px;padding:16px 18px 18px;margin-bottom:22px;box-shadow:0 10px 28px rgba(0,0,0,.16)}" +
+    ".ph{display:flex;align-items:flex-start;gap:10px}.ph .pn{flex:1;font-size:16px;font-weight:600;padding-top:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    ".lb{display:block;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.78}" +
+    ".ps{text-align:right;line-height:1.1}.ps b{font-size:20px;font-weight:600}" +
+    ".grid{display:grid;gap:9px;margin:16px 0 18px;width:max-content}" +
+    ".st{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}.st svg{width:18px;height:18px}" +
     ".st.e{border:1.5px dashed currentColor;opacity:.5}" +
-    ".cb{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;font-size:13px;line-height:1.2}" +
-    ".cb small{display:block;font-size:10px;opacity:.75;margin-bottom:2px}.cb b{font-weight:600}.cb .r{text-align:right}" +
-    ".added{position:absolute;top:-10px;right:10px;background:#E6F4EC;color:#1E7A45;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600}" +
-    "label{display:block;font-size:12px;font-weight:600;margin:0 0 5px;color:var(--mu)}" +
-    ".f{margin-bottom:12px}" +
-    "input{width:100%;height:46px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);padding:0 12px;font-size:16px;outline:none}" +
-    "input:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}" +
-    ".opt{font-weight:400}" +
-    ".btn{width:100%;height:48px;border:0;border-radius:8px;background:var(--ac);color:var(--on);font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}" +
-    ".btn[disabled]{opacity:.6;cursor:default}" +
-    ".btn.blk{background:#000;color:#fff}.btn svg{width:20px;height:20px}" +
-    ".btn.out{background:var(--bg);color:var(--tx);border:1px solid var(--ln)}" +
-    ".btn.out svg{width:18px;height:18px}" +
-    ".stack{display:flex;flex-direction:column;gap:10px}" +
-    ".lk{background:none;border:0;padding:0;color:var(--tx);text-decoration:underline;text-underline-offset:3px;font-size:14px;cursor:pointer}" +
-    ".alt{margin-top:14px;text-align:center;font-size:14px;color:var(--mu)}" +
-    ".err{color:#C0392B;font-size:13px;margin:-4px 0 12px}" +
-    ".note{display:flex;gap:8px;background:#FDF6EA;color:#7A5A12;border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:14px}" +
-    ".hint{background:var(--fl);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--mu);margin-bottom:14px}" +
-    ".pw{margin-top:16px;text-align:center;font-size:12px;color:var(--mu)}.pw a{color:inherit}" +
+    ".pf{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.pf b{display:block;font-size:15px;font-weight:600;margin-top:2px}.pf .r{text-align:right}" +
+    ".added{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}" +
+    ".strip{display:flex;align-items:center;gap:10px;border-radius:12px;padding:10px 12px;margin-bottom:14px}.strip .dots{display:flex;gap:5px;flex:1;flex-wrap:wrap}.strip .dots i{width:14px;height:14px;border-radius:50%;border:1.3px dashed currentColor;opacity:.55}.strip b{font-size:15px}" +
+    // Grouped rows
+    ".gh{font-size:13px;color:var(--mu);margin:0 16px 6px}" +
+    ".gf{font-size:13px;color:var(--mu);margin:6px 16px 0}" +
+    ".grp{background:var(--cell);border-radius:12px;overflow:hidden;margin-bottom:22px}" +
+    ".grp.tight{margin-bottom:0}" +
+    ".row{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;font-size:17px;color:var(--tx);text-decoration:none;background:none;border:0;width:100%;text-align:left;cursor:pointer}" +
+    ".row+.row:before{content:'';position:absolute;top:0;right:0;left:16px;height:.5px;background:var(--sep)}" +
+    ".row .lab{width:88px;flex:none}" +
+    ".row input{flex:1;min-width:0;height:44px;border:0;background:transparent;color:var(--tx);font-size:17px;outline:none;padding:0}" +
+    ".row input::placeholder{color:var(--te)}" +
+    ".row .ic{width:28px;height:28px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:inset 0 0 0 .5px var(--sep)}.row .ic svg{width:18px;height:18px}" +
+    ".row .ic.blk{background:#000;color:#fff}" +
+    ".row .tx{flex:1;padding:11px 0}.chev{width:16px;height:16px;color:var(--te);flex:none}" +
+    // Buttons
+    ".btn{width:100%;height:50px;border:0;border-radius:14px;background:var(--ac);color:var(--on);font-size:17px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}" +
+    ".btn[disabled]{opacity:.55;cursor:default}" +
+    ".lk{background:none;border:0;padding:0;color:var(--link);font-size:17px;cursor:pointer;text-decoration:none}" +
+    ".nav .lk{font-size:16px}" +
+    ".alt{margin-top:16px;text-align:center}" +
+    ".badge{width:100%;height:54px;border:0;border-radius:12px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:inset 0 0 0 1px #A6A6A6;cursor:pointer}" +
+    ".badge[disabled]{opacity:.7;cursor:default}" +
+    ".bw{width:30px;height:24px;border-radius:5px;background:#2B2B2B;position:relative;overflow:hidden;flex:none}" +
+    ".bw i{position:absolute;left:3px;right:3px;height:4px;border-radius:2px}" +
+    ".bw i:nth-child(1){top:3px;background:#3FA9F5}.bw i:nth-child(2){top:7px;background:#F5B83F}.bw i:nth-child(3){top:11px;background:#F25C54}.bw i:nth-child(4){left:0;right:0;bottom:0;top:auto;height:10px;background:#1A1A1A;border-radius:0 0 5px 5px}" +
+    ".bt{display:flex;flex-direction:column;line-height:1.05;text-align:left}.bt small{font-size:11px}.bt b{font-size:20px;font-weight:600;letter-spacing:-.01em}" +
+    // Info cell, success
+    ".info{display:flex;gap:12px;background:var(--cell);border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:15px}" +
+    ".info .ii{width:28px;height:28px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;background:#FF9F0A;color:#fff;font-weight:700}" +
+    ".info b{display:block;font-size:17px;font-weight:600;margin-bottom:2px}.info span{color:var(--mu)}" +
+    ".ok{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:8px auto 16px;background:var(--ok);color:#fff}" +
+    ".ok svg{width:38px;height:38px}" +
+    ".err{color:#FF3B30;font-size:15px;margin:0 16px 12px}" +
+    ".pw{margin-top:18px;text-align:center;font-size:12px;color:var(--te)}.pw a{color:inherit;text-decoration:none}" +
     ".hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}" +
-    ".ok{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:8px auto 14px;background:#E6F4EC;color:#1E7A45}" +
-    ".ok svg{width:40px;height:40px}.c{text-align:center}" +
-    ".launch{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}" +
-    ".ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2147483000}" +
-    ".ov .panel{width:100%;max-height:calc(100dvh - 32px);overflow:auto}" +
-    ".x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:8px;border:0;background:transparent;color:var(--mu);font-size:22px;cursor:pointer;z-index:2}" +
-    "canvas.cf{position:absolute;left:0;top:0;width:100%;height:40%;pointer-events:none;z-index:1}";
+    // Launcher + sheets
+    ".launch{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer}" +
+    ".ov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;animation:fade .3s ease both}" +
+    ".sheet{width:100%;max-width:520px;max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg);color:var(--tx);border-radius:20px 20px 0 0;padding:8px 16px 28px;position:relative;animation:up .52s " + EASE + " both}" +
+    ".grab{width:36px;height:5px;border-radius:3px;background:var(--te);opacity:.6;margin:0 auto 6px}" +
+    ".sh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:44px;margin-bottom:8px}.sh b{font-size:17px;font-weight:600;text-align:center}.sh .lk{justify-self:start}" +
+    ".pop{animation:pop .52s " + EASE + " both}" +
+    "@keyframes up{from{transform:translateY(100%)}to{transform:none}}" +
+    "@keyframes fade{from{opacity:0}to{opacity:1}}" +
+    "@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}" +
+    ".added.pop{animation-name:popc}@keyframes popc{0%{transform:translateX(-50%) scale(.3);opacity:0}60%{transform:translateX(-50%) scale(1.15);opacity:1}100%{transform:translateX(-50%) scale(1)}}" +
+    "@media (prefers-reduced-motion:reduce){.sheet,.ov,.pop{animation:none!important}}" +
+    "canvas.cf{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}";
 
   // ─── State ────────────────────────────────────────────────────
   var cfg = null;
-  // form | exists | ask | code | signed | adding | added | nosignal
+  // Main: form | exists | signed | adding | added | nosignal
   var view = "form";
+  // Find my card sheet: null | ask | code
+  var find = null;
   var email = "";
   var name = "";
   var error = "";
@@ -160,141 +199,187 @@
   var themeClass = function () { return cfg.theme === "dark" ? " dk" : cfg.theme === "auto" ? " au" : ""; };
   var vars = function () { return "--ac:" + esc(cfg.accent) + ";--on:" + onAccent(cfg.accent); };
 
+  // ─── Pieces ───────────────────────────────────────────────────
   var tile = function () {
     if (cfg.logoUrl) return '<span class="tile"><img src="' + esc(cfg.logoUrl) + '" alt=""></span>';
     var letters = String(cfg.card.name || cfg.businessName || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase() || "•";
     return '<span class="tile">' + esc(letters) + "</span>";
   };
-  var head = function () { return '<div class="head">' + tile() + '<span class="bn">' + esc(cfg.businessName) + "</span></div>"; };
 
-  var cardHtml = function (stamps, memberName, badge) {
+  var stampDot = function (filled) {
+    return filled
+      ? '<span class="st" style="background:' + esc(cfg.accent) + ";color:" + onAccent(cfg.accent) + '"><svg viewBox="0 0 24 24">' + (ICONS[cfg.card.stampIcon] || ICONS.check) + "</svg></span>"
+      : '<span class="st e"></span>';
+  };
+
+  var pass = function (stamps, memberName, addedTag) {
     var c = cfg.card;
     var n = c.stampsRequired;
-    var fg = onAccent(c.color);
     var out = "";
-    for (var i = 0; i < n; i++) {
-      out += i < stamps
-        ? '<span class="st" style="background:' + esc(cfg.accent) + ";color:" + onAccent(cfg.accent) + '"><svg viewBox="0 0 24 24">' + (ICONS[c.stampIcon] || ICONS.check) + "</svg></span>"
-        : '<span class="st e"></span>';
-    }
-    return '<div class="card" style="background:' + esc(c.color) + ";color:" + fg + '">' + (badge ? '<span class="added">✓ Added</span>' : "") +
-      '<div class="ct">' + tile() + '<span class="cs"><small>Stamps</small><b>' + Math.min(stamps, n) + "/" + n + "</b></span></div>" +
-      '<div class="grid" style="grid-template-columns:repeat(' + perRow(n) + ',26px)">' + out + "</div>" +
-      '<div class="cb"><span><small>Reward</small><b>' + esc(c.rewardText) + '</b></span><span class="r"><small>Member</small><b>' + esc(memberName) + "</b></span></div></div>";
+    for (var i = 0; i < n; i++) out += stampDot(i < stamps);
+    return '<div class="pass" style="background:' + esc(c.color) + ";color:" + onAccent(c.color) + '">' + (addedTag ? '<span class="added pop">✓ Added</span>' : "") +
+      '<div class="ph">' + tile() + '<span class="pn">' + esc(c.name) + '</span><span class="ps"><span class="lb">Stamps</span><b>' + Math.min(stamps, n) + "/" + n + "</b></span></div>" +
+      '<div class="grid" style="grid-template-columns:repeat(' + perRow(n) + ',32px)">' + out + "</div>" +
+      '<div class="pf"><span><span class="lb">Reward</span><b>' + esc(c.rewardText) + '</b></span><span class="r"><span class="lb">Member</span><b>' + esc(memberName) + "</b></span></div></div>";
+  };
+
+  // The website card's one-line pass (screen 08 #2).
+  var strip = function () {
+    var c = cfg.card;
+    var dots = "";
+    for (var i = 0; i < c.stampsRequired; i++) dots += "<i></i>";
+    return '<div class="strip" style="background:' + esc(c.color) + ";color:" + onAccent(c.color) + '">' + tile() + '<span class="dots">' + dots + "</span><b>0/" + c.stampsRequired + "</b></div>";
   };
 
   var errLine = function () { return error ? '<p class="err" role="alert">' + esc(error) + "</p>" : ""; };
   // Always on: every customer sees who built it (Ali, 2026-12-08).
   var powered = function () { return '<p class="pw">Powered by <a href="https://www.alisamadii.com" target="_blank" rel="noopener">Ali Samadi Agency</a></p>'; };
   var who = function () { return firstName(name) || "You"; };
-  var walletBtn = function (label) {
-    return '<button class="btn blk" data-a="wallet"' + (view === "adding" ? " disabled" : "") + ">" + WALLET + esc(label) + "</button>";
-  };
-  var reviewBtn = function () {
-    return cfg.reviewUrl ? '<a class="btn out" href="' + esc(cfg.reviewUrl) + '" target="_blank" rel="noopener">' + G + "Leave us a Google review</a>" : "";
-  };
-  var openCard = function (label) { return '<a class="lk" href="' + esc(member ? member.cardUrl : "#") + '" target="_blank" rel="noopener">' + esc(label) + "</a>"; };
 
-  var body = function () {
+  var badge = function () {
+    var adding = view === "adding";
+    return '<button class="badge" data-a="wallet"' + (adding ? " disabled" : "") + ' aria-label="Add to Apple Wallet"><span class="bw" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+      '<span class="bt">' + (adding ? "<b>Adding to Wallet…</b>" : "<small>Add to</small><b>Apple Wallet</b>") + "</span></button>";
+  };
+
+  var link = function (href, label) { return '<a class="lk" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + "</a>"; };
+
+  var fields = function () {
+    return '<div class="grp tight">' +
+      '<label class="row"><span class="lab">Name</span><input name="name" autocomplete="name" required maxlength="80" placeholder="Your name" value="' + esc(name) + '"></label>' +
+      '<label class="row"><span class="lab">Email</span><input name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@email.com" value="' + esc(email) + '"></label>' +
+      (cfg.showPhone ? '<label class="row"><span class="lab">Phone</span><input name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="Optional"></label>' : "") +
+      (cfg.showBirthday ? '<label class="row"><span class="lab">Birthday</span><input name="birthday" type="date"></label>' : "") +
+      "</div>";
+  };
+
+  var joinForm = function (withFooter) {
+    return '<form data-f="join">' + (MODE === "page" ? '<p class="gh">Your details</p>' : "") + fields() +
+      (withFooter ? '<p class="gf">We\'ll email your card so you can get it back on a new phone.</p>' : "") +
+      '<div style="height:18px"></div>' + errLine() +
+      '<input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<button class="btn" type="submit"' + (busy ? " disabled" : "") + ">" + esc(busy ? "One moment…" : cfg.buttonLabel) + "</button></form>";
+  };
+
+  var infoCell = function (title, text) {
+    return '<div class="info"><span class="ii" aria-hidden="true">i</span><span><b>' + esc(title) + "</b><span>" + text + "</span></span></div>";
+  };
+
+  // ─── Views ────────────────────────────────────────────────────
+  var mainView = function () {
     if (!cfg.enabled) {
-      return head() + "<h2>Not taking new members right now</h2><p class=\"sub\">Ask the team at " + esc(cfg.businessName) + " about the loyalty card.</p>";
+      return '<h2 class="t1">' + esc(cfg.heading) + "</h2><div style=\"height:12px\"></div>" + infoCell("Not taking new members right now", "Ask the team at " + esc(cfg.businessName) + " about the loyalty card.");
     }
+    var cardHref = member ? member.cardUrl : "#";
     if (view === "signed" || view === "adding") {
       var wallet = canWallet();
-      return head() + "<h2>You're in, " + esc(who()) + "!</h2><p class=\"sub\">" +
-        (wallet ? "Your card is ready. Add it to Apple Wallet so it's always one tap away." : "Your card is ready. Open it and save the page to your home screen.") + "</p>" +
-        cardHtml(0, who()) +
+      return '<h2 class="t0">You\'re in, ' + esc(who()) + "!</h2>" +
+        '<p class="sub">' + (wallet ? "Your card is ready. Add it to Apple Wallet so it's always one tap away." : "Your card is ready. Open it and add the page to your home screen.") + "</p>" +
+        pass(0, name || "You") +
         (wallet
-          ? walletBtn(view === "adding" ? "Adding to Wallet…" : "Add to Apple Wallet") + '<p class="alt">' + openCard("Open my card instead") + "</p>"
-          : '<p class="hint">Tip: open your card, then Share → Add to Home Screen. Show it at the counter on every visit.</p><a class="btn" href="' + esc(member ? member.cardUrl : "#") + '" target="_blank" rel="noopener">Open my card</a>');
+          ? badge() + '<p class="alt">' + link(cardHref, "Open my card instead") + "</p>"
+          : '<a class="btn" href="' + esc(cardHref) + '" target="_blank" rel="noopener">Open my card</a><p class="gf" style="text-align:center;margin-top:10px">Tip: Share → Add to Home Screen. Show it at the counter on every visit.</p>');
     }
     if (view === "added") {
-      return '<div class="c"><span class="ok"><svg viewBox="0 0 24 24">' + ICONS.check + "</svg></span><h2>In your Wallet</h2><p class=\"sub\">Show it at the counter on your next visit. Stamps show up on the card by themselves.</p></div>" +
-        cardHtml(0, who(), true) + '<div class="stack">' + reviewBtn() + '<p class="alt" style="margin-top:4px"><a class="lk" href="' + esc(member ? member.passUrl : "#") + '">Open in Wallet</a></p></div>';
+      return '<div class="c"><span class="ok pop"><svg viewBox="0 0 24 24">' + ICONS.check + '</svg></span><h2 class="t1">In your Wallet</h2><p class="sub">Show it at the counter on your next visit. Stamps show up on the card by themselves.</p></div>' +
+        pass(0, name || "You", true) +
+        '<div class="grp">' +
+        (cfg.reviewUrl ? '<a class="row" href="' + esc(cfg.reviewUrl) + '" target="_blank" rel="noopener"><span class="ic">' + G + '</span><span class="tx">Leave us a Google review</span>' + CHEV + "</a>" : "") +
+        '<a class="row" href="' + esc(member ? member.passUrl : "#") + '"><span class="ic blk"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 10h16"/></g></svg></span><span class="tx">Open in Wallet</span>' + CHEV + "</a></div>";
     }
     if (view === "nosignal") {
-      return head() + "<h2>You're in, " + esc(who()) + "!</h2><p class=\"sub\">Your card is ready. Add it to Apple Wallet so it's always one tap away.</p>" + cardHtml(0, who()) +
-        '<p class="note">Didn\'t see it in Wallet? Tap the button again, or open your card here. It works the same at the counter.</p>' +
-        '<div class="stack">' + walletBtn("Try again") + '<a class="btn out" href="' + esc(member ? member.cardUrl : "#") + '" target="_blank" rel="noopener">Open my card</a></div>';
+      return '<h2 class="t0">You\'re in, ' + esc(who()) + "!</h2>" + pass(0, name || "You") +
+        infoCell("Didn't see it in Wallet?", "Tap the button again, or open your card here. It works the same at the counter.") +
+        badge() + '<p class="alt">' + link(cardHref, "Open my card") + "</p>";
     }
     if (view === "exists") {
-      return head() + "<h2>You already have a card</h2><p class=\"sub\">We can email a 6-digit code to " + esc(email) + " to open it.</p>" + errLine() +
+      return '<h2 class="t1">You already have a card</h2><p class="sub">We\'ll email a 6-digit code to ' + esc(email) + " to open it.</p>" + errLine() +
         '<button class="btn" data-a="send"' + (busy ? " disabled" : "") + ">Email me a code</button>" +
         '<p class="alt"><button class="lk" data-a="back">Use another email</button></p>';
     }
-    if (view === "ask") {
-      return head() + "<h2>Find my card</h2><p class=\"sub\">Enter the email you joined with. We'll send you a 6-digit code.</p>" + errLine() +
-        '<form data-f="ask"><div class="f"><label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email" required value="' + esc(email) + '"></div>' +
-        '<button class="btn" type="submit"' + (busy ? " disabled" : "") + ">Email me a code</button></form>" +
-        '<p class="alt"><button class="lk" data-a="back">New here? Get a card</button></p>';
-    }
-    if (view === "code") {
-      return head() + "<h2>Check your email</h2><p class=\"sub\">If " + esc(email) + " has a card, a code is on its way. It's valid for 10 minutes.</p>" + errLine() +
-        '<form data-f="code"><div class="f"><label for="c">6-digit code</label><input id="c" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div>' +
-        '<button class="btn" type="submit"' + (busy ? " disabled" : "") + ">Open my card</button></form>" +
-        '<p class="alt"><button class="lk" data-a="ask">Send a new code</button></p>';
-    }
     if (cfg.full) {
-      return head() + "<h2>" + esc(cfg.heading) + '</h2><p class="sub">New sign-ups are closed right now. Ask staff at ' + esc(cfg.businessName) + ".</p>" +
-        '<p class="alt">Already a member? <button class="lk" data-a="ask">Find my card</button></p>';
+      return '<h2 class="t1">' + esc(cfg.heading) + "</h2><div style=\"height:12px\"></div>" + infoCell("New sign-ups are closed right now", "Ask staff at " + esc(cfg.businessName) + ".") +
+        '<p class="alt"><button class="lk" data-a="find">Already a member? Find my card</button></p>';
     }
-    return head() + "<h2>" + esc(cfg.heading) + '</h2><p class="sub">' + esc(cfg.subheading) + "</p>" + cardHtml(0, "You") + errLine() +
-      '<form data-f="join"><div class="f"><label for="n">Name</label><input id="n" name="name" autocomplete="name" required maxlength="80" value="' + esc(name) + '"></div>' +
-      '<div class="f"><label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email" required maxlength="200" value="' + esc(email) + '"></div>' +
-      (cfg.showPhone ? '<div class="f"><label for="p">Phone <span class="opt">· optional</span></label><input id="p" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>' : "") +
-      (cfg.showBirthday ? '<div class="f"><label for="b">Birthday <span class="opt">· optional</span></label><input id="b" name="birthday" type="date"></div>' : "") +
-      '<input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-      '<button class="btn" type="submit"' + (busy ? " disabled" : "") + ">" + esc(busy ? "One moment…" : cfg.buttonLabel) + "</button></form>" +
-      '<p class="alt">Already a member? <button class="lk" data-a="ask">Find my card</button></p>';
+    // The form
+    if (MODE === "inline") {
+      return '<div class="ih">' + tile() + "<span><b>Join our rewards</b><small>" + cfg.card.stampsRequired + " stamps = " + esc(cfg.card.rewardText) + "</small></span></div>" +
+        strip() + joinForm(false) + '<p class="alt"><button class="lk" data-a="find" style="font-size:15px">Already a member? Find my card</button></p>';
+    }
+    return (MODE === "page" ? '<h2 class="t1">' + esc(cfg.heading) + '</h2><p class="sub">' + esc(cfg.subheading) + "</p>" : "") +
+      pass(0, "You") + joinForm(MODE === "page") +
+      (MODE === "button" ? '<p class="alt"><button class="lk" data-a="find" style="font-size:15px">Already a member? Find my card</button></p>' : "");
   };
 
-  var panel = function () {
-    return '<div class="panel" role="' + (MODE === "button" ? "dialog" : "region") + '" aria-label="' + esc(cfg.businessName) + ' loyalty card">' +
-      (MODE === "button" ? '<button class="x" data-a="close" aria-label="Close">×</button>' : "") +
-      '<div aria-live="polite">' + body() + "</div>" + powered() + "</div>";
+  var findView = function () {
+    var head = '<div class="sh"><button class="lk" data-a="cancel">Cancel</button><b>Find my card</b><span></span></div>';
+    if (find === "code") {
+      return head + '<p class="sub c" style="font-size:15px">If ' + esc(email) + " has a card, a 6-digit code is on its way. It's valid for 10 minutes.</p>" +
+        '<form data-f="code"><div class="grp tight"><label class="row"><span class="lab">Code</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="123456"></label></div><div style="height:18px"></div>' + errLine() +
+        '<button class="btn" type="submit"' + (busy ? " disabled" : "") + ">Open my card</button></form>" +
+        '<p class="alt"><button class="lk" data-a="resend" style="font-size:15px">Send a new code</button></p>';
+    }
+    return head + '<p class="sub c" style="font-size:15px">We\'ll email you a 6-digit code. Enter it here and your card opens, ready to add to Apple Wallet again.</p>' +
+      '<form data-f="ask"><div class="grp tight"><label class="row"><span class="lab">Email</span><input name="email" type="email" autocomplete="email" required placeholder="you@email.com" value="' + esc(email) + '"></label></div><div style="height:18px"></div>' + errLine() +
+      '<button class="btn" type="submit"' + (busy ? " disabled" : "") + ">Email me a code</button></form>";
+  };
+
+  var sheet = function (content) {
+    return '<div class="ov" data-a="ov"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>' + content + "</div></div>";
   };
 
   var render = function () {
     if (!cfg) return;
     hosts.forEach(function (root) {
-      var cls = "w" + themeClass() + (MODE === "page" ? " page" : "");
       var inner;
       if (MODE === "button") {
-        inner = '<button class="launch" data-a="open" style="background:' + esc(cfg.accent) + ";color:" + onAccent(cfg.accent) + '">' + esc(cfg.buttonLabel) + "</button>" + (open ? '<div class="ov" data-a="ov">' + panel() + "</div>" : "");
+        var joinSheet = '<div class="sh"><button class="lk" data-a="close">Cancel</button><b>Join our rewards</b><span></span></div><div data-cf style="position:relative" aria-live="polite">' + mainView() + powered() + "</div>";
+        inner = '<button class="launch" data-a="open" style="background:' + esc(cfg.accent) + ";color:" + onAccent(cfg.accent) + '">' + esc(cfg.buttonLabel) + "</button>" +
+          (find ? sheet(findView()) : open ? sheet(joinSheet) : "");
+      } else if (MODE === "page") {
+        var showFind = view === "form" && cfg.enabled;
+        inner = '<div class="page" data-cf><div class="nav">' + tile() + '<span class="bn">' + esc(cfg.businessName) + "</span>" + (showFind ? '<button class="lk" data-a="find">Find my card</button>' : "") + "</div>" +
+          '<div class="body" aria-live="polite">' + mainView() + powered() + "</div></div>" + (find ? sheet(findView()) : "");
       } else {
-        inner = panel();
+        inner = '<div class="inl" data-cf aria-live="polite">' + mainView() + powered() + "</div>" + (find ? sheet(findView()) : "");
       }
-      root.innerHTML = "<style>" + CSS + '</style><div class="' + cls + '" style="' + vars() + '">' + inner + "</div>";
+      root.innerHTML = "<style>" + CSS + '</style><div class="w' + themeClass() + '" style="' + vars() + '">' + inner + "</div>";
     });
     if (confetti) { var n = confetti; confetti = 0; burst(n); }
   };
 
-  // ─── Confetti (top of the panel only, never over the text; off with reduced motion) ──
+  // ─── Confetti: falls once (~1.6 s) and fades out; off with reduced motion ──
   var burst = function (count) {
     if (reduced()) return;
     hosts.forEach(function (root) {
-      var p = root.querySelector(".panel");
+      var p = root.querySelector("[data-cf]");
       if (!p) return;
       var cv = document.createElement("canvas");
       cv.className = "cf";
       p.appendChild(cv);
       var w = (cv.width = p.clientWidth * 2);
-      var h = (cv.height = Math.max(200, p.clientHeight * 0.4) * 2);
+      var h = (cv.height = p.clientHeight * 2);
       var ctx = cv.getContext("2d");
       if (!ctx) return;
       var colors = [cfg.card.color, cfg.accent, CORAL, "#F6C9B5", "#A9D8BF"];
+      // Canvas y of the content's bottom edge (the last button / link / group).
+      var all = p.querySelectorAll(".alt, .grp, .badge, .pw");
+      var last = all[all.length - 1];
+      var pr = p.getBoundingClientRect();
+      var top = Math.min(h * 0.85, Math.max(h * 0.45, last ? (last.getBoundingClientRect().bottom - pr.top) * 2 + 24 : h * 0.6));
       var bits = [];
       for (var i = 0; i < count; i++) {
-        bits.push({ x: w * (0.15 + Math.random() * 0.7), y: h * Math.random() * 0.3, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 7 - 2, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3, s: 8 + Math.random() * 10, c: colors[i % colors.length] });
+        // Burst up from below the content, then fall into the empty space (never over the text).
+        bits.push({ x: w * (0.1 + Math.random() * 0.8), y: top + 30 + Math.random() * 40, vx: (Math.random() - 0.5) * 7, vy: -1 - Math.random() * 4, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.25, s: 10 + Math.random() * 12, c: colors[i % colors.length] });
       }
       var start = performance.now();
       var tick = function (t) {
-        var k = (t - start) / 1500;
+        var k = (t - start) / 1600;
         ctx.clearRect(0, 0, w, h);
         bits.forEach(function (b) {
-          b.vy += 0.35; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+          b.vy += 0.45; b.x += b.vx; b.y += b.vy; b.r += b.vr;
           ctx.save();
-          ctx.globalAlpha = Math.max(0, 1 - k);
+          ctx.globalAlpha = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3);
           ctx.translate(b.x, b.y); ctx.rotate(b.r);
           ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2);
           ctx.restore();
@@ -306,6 +391,7 @@
   };
 
   var go = function (next, err) { view = next; error = err || ""; busy = false; render(); };
+  var goFind = function (next, err) { find = next; error = err || ""; busy = false; render(); };
 
   // ─── Wallet: tap → iPhone sheet → poll our server for Apple's registration ──
   var stopPoll = function () { if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; } };
@@ -331,15 +417,17 @@
   var joined = function (r) {
     member = { cardUrl: r.cardUrl, passUrl: r.passUrl, token: r.token };
     if (r.name) name = r.name;
+    find = null;
+    if (MODE === "button") open = true;
     if (r.walletStatus === "added") return go("added");
     confetti = 80;
     go("signed");
   };
 
   var askCode = function () {
-    if (PREVIEW) return go("code");
+    if (PREVIEW) return goFind("code");
     busy = true; error = ""; render();
-    req("POST", "/code", { email: email }).then(function (r) { go(r.__status === 200 ? "code" : "ask", r.error); }).catch(function () { go("ask", "No connection. Try again."); });
+    req("POST", "/code", { email: email }).then(function (r) { goFind(r.__status === 200 ? "code" : "ask", r.error); }).catch(function () { goFind("ask", "No connection. Try again."); });
   };
 
   var submit = function (kind, form) {
@@ -362,8 +450,8 @@
     } else if (kind === "code") {
       req("POST", "/verify", { email: email, code: (data.code || "").trim() }).then(function (r) {
         if (r.cardUrl) return joined(r);
-        go("code", r.error || "That code didn't work.");
-      }).catch(function () { go("code", "No connection. Try again."); });
+        goFind("code", r.error || "That code didn't work.");
+      }).catch(function () { goFind("code", "No connection. Try again."); });
     }
   };
 
@@ -380,13 +468,22 @@
       var a = t.getAttribute("data-a");
       if (a === "ov" && e.target !== t) return;
       if (a === "open") { open = true; render(); }
-      else if (a === "close" || a === "ov") { open = false; stopPoll(); if (view !== "form" && view !== "ask" && view !== "code") view = "form"; render(); }
+      else if (a === "ov" || a === "cancel" || a === "close") {
+        if (find) { find = null; error = ""; render(); return; }
+        open = false; stopPoll();
+        if (view === "exists") view = "form";
+        render();
+      }
       else if (a === "back") go("form");
-      else if (a === "ask") go("ask");
-      else if (a === "send" && !busy) askCode();
+      else if (a === "find") goFind("ask");
+      else if (a === "send" && !busy) { find = "ask"; askCode(); }
+      else if (a === "resend" && !busy) askCode();
       else if (a === "wallet") addToWallet();
     });
-    root.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) { open = false; render(); } });
+    root.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (find) { find = null; render(); } else if (open) { open = false; render(); }
+    });
   };
 
   var mount = function () {

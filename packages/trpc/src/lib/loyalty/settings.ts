@@ -70,12 +70,14 @@ export type LoyaltyProject = {
   logoKey: string | null;
   googleReviewUrl: string | null;
   googlePlaceId: string | null;
+  phone: string | null;
+  address: string | null;
 };
 
 export const loyaltyProject = (projectId: string) =>
   db.query.hubProject.findFirst({
     where: eq(hubProject.id, projectId),
-    columns: { id: true, name: true, websiteUrl: true, origins: true, logoKey: true, googleReviewUrl: true, googlePlaceId: true },
+    columns: { id: true, name: true, websiteUrl: true, origins: true, logoKey: true, googleReviewUrl: true, googlePlaceId: true, phone: true, address: true },
   }) as Promise<LoyaltyProject | undefined>;
 
 export const memberCount = async (projectId: string) => {

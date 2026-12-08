@@ -1,0 +1,135 @@
+/*
+ * iOS look for the customer-facing Loyalty pages (card, scanner), per
+ * client-hub-design/loyalty-handoff LOYALTY-SPEC §5. Not the Hub rules: these
+ * pages follow Apple's system colors. The hex values live only here; markup
+ * uses var(--ios-*).
+ */
+.light,
+.dark,
+.auto {
+  --ios-bg: #f2f2f7;
+  --ios-cell: #ffffff;
+  --ios-label: #000000;
+  --ios-secondary: #6c6c70;
+  --ios-tertiary: #aeaeb2;
+  --ios-sep: rgba(60, 60, 67, 0.18);
+  --ios-fill: #e5e5ea;
+  --ios-link: #007aff;
+  --ios-success: #34c759;
+  --ios-orange: #ff9f0a;
+  --ios-glass: rgba(242, 242, 247, 0.82);
+  background: var(--ios-bg);
+  color: var(--ios-label);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark {
+  --ios-bg: #000000;
+  --ios-cell: #1c1c1e;
+  --ios-label: #ffffff;
+  --ios-secondary: #98989f;
+  --ios-tertiary: #636366;
+  --ios-sep: rgba(84, 84, 88, 0.65);
+  --ios-fill: #2c2c2e;
+  --ios-link: #0a84ff;
+  --ios-success: #30d158;
+  --ios-glass: rgba(22, 22, 24, 0.82);
+}
+
+@media (prefers-color-scheme: dark) {
+  .auto {
+    --ios-bg: #000000;
+    --ios-cell: #1c1c1e;
+    --ios-label: #ffffff;
+    --ios-secondary: #98989f;
+    --ios-tertiary: #636366;
+    --ios-sep: rgba(84, 84, 88, 0.65);
+    --ios-fill: #2c2c2e;
+    --ios-link: #0a84ff;
+    --ios-success: #30d158;
+    --ios-glass: rgba(22, 22, 24, 0.82);
+  }
+}
+
+/* Glass bars (nav, scanner top bar, hint pill). */
+.glass {
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+/* Rows in a grouped section: separators inset 16px. */
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 16px;
+  height: 0.5px;
+  background: var(--ios-sep);
+}
+.rowIcon + .rowIcon::before {
+  left: 56px;
+}
+
+.sheet {
+  animation: up 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.pop {
+  animation: pop 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.scan {
+  animation: scan 1.8s ease-in-out infinite alternate;
+}
+/* The Undo ring: drains in 5 s. */
+.ring {
+  animation: ring 5s linear both;
+}
+
+@keyframes up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes scan {
+  from {
+    transform: translateY(-70px);
+  }
+  to {
+    transform: translateY(70px);
+  }
+}
+@keyframes ring {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 50.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .pop,
+  .scan,
+  .ring {
+    animation: none !important;
+  }
+}
