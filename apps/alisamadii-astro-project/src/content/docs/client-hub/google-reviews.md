@@ -1,38 +1,97 @@
 ---
-title: "Google Reviews on your website"
-description: "Save your Google reviews every day and show the 5-star ones on your own website."
+title: "Google: your reviews and replies"
+description: "Bring in every Google review, reply to them with AI in your voice, and show the best ones on your own website."
 order: 6
-updatedDate: 2026-11-18
+updatedDate: 2026-12-08
 icon: star
 ---
 
-The **Google Reviews** app keeps a copy of your Google reviews and puts the
-best ones on your website. Every review is saved, but your website only shows
-**5-star reviews with a written comment**, so every review your visitors see
-is a good one.
+The **Google** page (in the Client Hub sidebar) keeps every one of your
+Google reviews in one place. The AI writes a reply to each new review in your
+voice, and your best reviews show up on your own website.
 
-## Setting it up
+## Connecting your Google Business Profile
 
-1. In Client Hub, open **Settings** and find your business under **Google
-   listing** (search the name as it shows on Google, plus your city). Your
-   business name, address, phone and hours fill in from Google too.
-2. Go to **Apps**, add **Google Reviews** and press **Start syncing**.
+1. Open **Google** and press **Continue with Google**. Sign in with the Google
+   account that manages your business on Google Maps.
+2. Pick the business this website is for. You only ever see the businesses
+   your own Google account manages. Each website connects to one business.
+3. That's it. We bring in all your reviews right away, then check for new
+   ones all day.
 
-Right away we save your **50 newest reviews**. After that we check Google
-once a day and add any new ones. Reviews are never removed on their own.
+Once connected, everyone on your team sees the reviews in Client Hub. You can
+switch to another business later in **Google › Settings › Change business**.
 
-## Choosing what shows
+### Get access to your listing
 
-Reviews marked **On website** are the ones your site shows. Each has an eye
-button: press it to hide that review from your website. It stays in your
-list, so you can show it again later.
+If you don't see your business in step 2, your Google account isn't a manager
+of it yet. Ask whoever owns the listing to add you: in Google Maps, open the
+business, then **Business Profile settings › People and access › Add**, and
+enter your email as a **Manager**. Or press **Ask us to set it up** and we'll
+help.
 
-**Sync now** checks Google straight away instead of waiting for the daily
-check. **Change in Settings** takes you to your Google listing in Settings;
-picking a different listing there removes the reviews saved from the old one
-and starts over.
+## Replying to reviews
 
-## Adding reviews to your website
+In **Settings**, choose how the AI answers:
+
+- **Off**: no AI replies.
+- **Suggest** (where you start): the AI writes every reply, and nothing posts
+  until you press **Post reply**.
+- **Auto**: good reviews (4 and 5 stars, or only 5) get answered on their own
+  after the wait you choose. Everything else waits for you. 1 to 3 star reviews
+  never post on their own.
+
+On the **Reviews** tab, **Needs your OK** lists the replies waiting for you.
+Edit the draft, press **Try another** for a new one, or **Skip this review**.
+Editing a draft stops it from posting on its own. Replies you've posted can be
+edited or deleted any time.
+
+Add a **sign-off** (like "The Jax Auto Lab team") and a few words on **how you
+talk to customers**, and the AI also copies the tone of your past replies.
+**Test a reply** shows what the AI would write before you save. We email you
+when a reply needs your OK (you can turn that off in Settings).
+
+### Approve from the email
+
+When a review needs your OK, we email you the review and the reply the AI
+wrote. Press **Approve and post**: a page opens (no login needed) where you can
+change the wording and press **Post reply**. Nothing is posted until you press
+it. The link works for 14 days and only for that one review.
+
+When the AI answers a good review on its own (Auto mode), we email you what it
+posted, with a link to edit or delete it. Turn either email off in
+**Google › Settings**.
+
+## Choosing what shows on your website
+
+5-star reviews with written text show on your website on their own. Open any
+review and use **Show on my website** to hide it (or show it again). In
+**Website widget** you can turn off **Show new 5-star reviews automatically**,
+so only the reviews you pick appear, and choose whether your replies show.
+
+The **Review link** button gives you the link customers use to leave a review,
+plus a QR code to print.
+
+## Your reviews widget
+
+**Google › Website widget** puts your reviews on your website, already
+designed. Pick one of 10 layouts (a sliding carousel, a big quote, a floating
+rating badge, a wall of reviews and more), your brand color and light or dark,
+and watch the live preview on desktop and phone. Press **Save and publish**,
+then **Copy embed code** and add the two lines to your site (or send them to
+whoever looks after it). After that it updates by itself as new reviews come
+in.
+
+You can use more than one layout on the same site: add
+`data-layout="strip"` to a placeholder to show a slim rating line there,
+for example above your contact form.
+
+## Building your own layout
+
+If you'd rather design the reviews section yourself, use the plain script
+below instead of the widget.
+
+### Adding reviews to your website
 
 Whoever looks after your website's code adds one line to the page:
 

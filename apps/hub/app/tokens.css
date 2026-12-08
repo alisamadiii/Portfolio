@@ -60,9 +60,18 @@
   --color-info-soft: #e8f0fe;
   --color-warning: #e0a33a;
   --color-warning-soft: #fdf6ea;
+  --color-warning-text: #7a5a12; /* "Draft ready" on warning-soft */
   --color-danger: #a12c2c;
   --color-danger-soft: #fceded;
   --color-badge-neutral: #f0eeeb;
+
+  /* Reviewer avatars (Google page): picked from the name, white initial */
+  --color-avatar-1: #1f4d3a;
+  --color-avatar-2: #5a3a2e;
+  --color-avatar-3: #5b5bb5;
+  --color-avatar-4: #6b6560;
+  --color-avatar-5: #3d5a73;
+  --color-avatar-6: #7a4a6b;
 
   /* Radii */
   --radius-control: 6px; /* buttons, inputs, nav items */
@@ -71,4 +80,9 @@
 
   /* Shadow (used sparingly: segmented-tab chip only) */
   --shadow-tab: 0 1px 2px rgb(34 31 28 / 0.08);
+}
+
+:root {
+  /* Native <select> chevron (dim, 16px lucide chevron-down), drawn 12px in from the right edge. */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6560' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }

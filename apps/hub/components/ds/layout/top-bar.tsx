@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Check, ChevronDown, CircleHelp, GitBranch, Menu, Plus, Sparkles } from "lucide-react";
+import { Check, ChevronDown, CircleHelp, ClipboardList, GitBranch, Menu, Plus, Sparkles } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -22,6 +22,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { selectProject } from "@/app/actions/workspace";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { User } from "@/components/user";
+import { useAttention } from "@/hooks/use-attention";
 
 import { buttonClass, IconButton } from "../ui/button";
 import { useNavDrawer } from "./app-shell";
@@ -80,6 +81,7 @@ export function TopBar({
           <CircleHelp className="size-[18px]" />
         </span>
       </RequestDialog>
+      {project && <UpdatesAlert />}
       <NotificationBell />
       <User align="end" className="size-8" />
     </header>
@@ -87,14 +89,41 @@ export function TopBar({
 }
 
 /**
- * Detail pages (/updates/12) don't exist on another project: switching from one
- * lands on Home. Inbox section pages (/inbox/contacts, /inbox/setup/knowledge)
- * exist on every project and stay.
+ * Open Updates waiting on the client, next to the bell: links to the update
+ * (or the list when there are several). Same source as Home's attention card.
+ */
+function UpdatesAlert() {
+  const { items, counts } = useAttention();
+  const item = items.find((i) => i.id === "updates");
+  if (!item) return null;
+  const count = counts.updates ?? 0;
+  return (
+    <Link
+      href={item.href}
+      aria-label={item.title}
+      title={item.title}
+      className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-control text-ink-3 hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+    >
+      <ClipboardList className="size-[18px]" aria-hidden />
+      <span
+        aria-hidden
+        className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-coral px-1 text-[10px] font-semibold leading-none text-ink"
+      >
+        {count > 99 ? "99+" : count}
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * Detail pages (/settings/updates/12) don't exist on another project:
+ * switching from one lands on Home. Section pages (/inbox/contacts,
+ * /settings/business-info/keywords) exist on every project and stay.
  */
 const switchDestination = (pathname: string) => {
   const parts = pathname.split("/").filter(Boolean);
   if (parts.length <= 1) return pathname || "/";
-  return parts[0] === "inbox" && parts.every((p) => /^[a-z][a-z-]*$/.test(p)) ? pathname : "/";
+  return (parts[0] === "inbox" || parts[0] === "settings") && parts.every((p) => /^[a-z][a-z-]*$/.test(p)) ? pathname : "/";
 };
 
 function ProjectSwitcher({

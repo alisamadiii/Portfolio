@@ -14,7 +14,17 @@ export function Textarea({ className, ...p }: ComponentProps<"textarea">) {
   return <textarea className={cn(control, "min-h-[76px] resize-y py-2.5 leading-relaxed", className)} {...p} />;
 }
 export function Select({ className, ...p }: ComponentPropsWithoutRef<"select">) {
-  return <select className={cn(control, "h-9", className)} {...p} />;
+  // Own chevron (not the browser's), 12px in from the edge like the shadcn Select.
+  return (
+    <select
+      className={cn(
+        control,
+        "h-9 appearance-none bg-(image:--select-chevron) bg-size-[16px] bg-position-[right_12px_center] bg-no-repeat pr-9",
+        className
+      )}
+      {...p}
+    />
+  );
 }
 
 /** Label (14/600) + optional hint (13 muted) + control. Wraps in <label> so clicking the text focuses the input. */

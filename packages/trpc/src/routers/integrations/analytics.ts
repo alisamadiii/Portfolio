@@ -42,8 +42,7 @@ import { listBranchCommits, repoPath } from "../../lib/github-commits";
 import { agencyGaEmail, getAgencyGoogleToken, isAgencyGoogleConfigured } from "../../lib/google-agency";
 import { inspectSite } from "../../lib/inspect";
 import { gscSiteUrlFor } from "../../lib/search-console";
-import { listDeployments } from "../../lib/vercel";
-import { linkedProject } from "../vercel";
+import { linkedProject, listDeployments } from "../../lib/vercel";
 import { connectSearchConsole, searchPerformanceForExport } from "./search-console";
 
 // ─── Router ──────────────────────────────────────────────────────

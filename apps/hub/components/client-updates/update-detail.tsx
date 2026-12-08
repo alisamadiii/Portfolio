@@ -44,7 +44,7 @@ const sectionDone = (section: ClientUpdateSection, answers: Answers) => {
 
 const backLink = (
   <Link
-    href="/updates"
+    href="/settings/updates"
     className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-dim hover:text-ink"
   >
     <ArrowLeft className="size-4" />
@@ -141,7 +141,7 @@ function UpdateSteps({ row }: { row: Update }) {
   const finish = async () => {
     if (!(await persist())) return;
     toast.success("Thank you! Your answers are saved.");
-    router.push("/updates");
+    router.push("/settings/updates");
   };
 
   const setDone = useMutation(

@@ -90,8 +90,6 @@ The left sidebar is the map of your site. It has three parts.
 - **Templates**: reusable messages and appointment types for your leads.
 - **Members**: who can open this site and what they can do (owners and full
   access members only).
-- **Hosting**: your live website: the current deployment, recent deploys and
-  your domains.
 
 **Apps**
 

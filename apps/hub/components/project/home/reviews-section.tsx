@@ -9,23 +9,23 @@ import { KpiGrid } from "@/components/ds/ui/misc";
 
 import { SectionCard } from "./section-card";
 
-/** Google Reviews on Home: the numbers a client asks about first. */
+/** Google reviews on Home: the numbers a client asks about first. */
 export function ReviewsSection({ projectId }: { projectId: string }) {
   const trpc = useTRPC();
   const reviews = useQuery(
-    trpc.googleReviews.get.queryOptions({ projectId }, { retry: false, staleTime: 5 * 60_000 })
+    trpc.google.get.queryOptions({ projectId }, { retry: false, staleTime: 5 * 60_000 })
   );
-  const source = reviews.data?.source ?? null;
+  const listing = reviews.data?.connection ?? reviews.data?.apify ?? null;
   const items = [
-    { label: "Google rating", value: source?.rating != null ? source.rating.toFixed(1) : "—" },
-    { label: "Google reviews", value: source?.totalReviews != null ? String(source.totalReviews) : "—" },
+    { label: "Google rating", value: listing?.rating != null ? listing.rating.toFixed(1) : "—" },
+    { label: "Google reviews", value: listing?.total != null ? String(listing.total) : "—" },
   ];
   return (
     <SectionCard
       title="Reviews"
       icon={<Star className="size-4" strokeWidth={1.8} />}
-      href="/google-reviews"
-      linkLabel="Open Reviews"
+      href="/google"
+      linkLabel="Open Google"
       loading={reviews.isPending}
       className="xl:col-span-2"
     >

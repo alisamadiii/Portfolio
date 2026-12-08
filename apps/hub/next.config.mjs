@@ -49,6 +49,15 @@ const nextConfig = {
       // Inbox (2026-12-06): Leads and the AI chat Conversations tab merged into
       // /inbox; the AI chat settings tabs live under /inbox/setup. Old lead and
       // hand-off emails carry ?c=<conversation uuid>.
+      // Settings (2026-12-08): Business info, Updates, Templates, Members,
+      // Speed and the project Plan page moved under /settings with header tabs.
+      // /billing is also Stripe's old return URL (?purchase=success is kept).
+      { source: "/business-info/:path*", destination: "/settings/business-info/:path*", permanent: false },
+      { source: "/updates/:path*", destination: "/settings/updates/:path*", permanent: false },
+      { source: "/templates", destination: "/settings/templates", permanent: false },
+      { source: "/members", destination: "/settings/members", permanent: false },
+      { source: "/speed", destination: "/settings/speed", permanent: false },
+      { source: "/billing", destination: "/settings/plan", permanent: false },
       { source: "/leads", destination: "/inbox/contacts", permanent: false },
       { source: "/leads/:leadId(\\d+)", destination: "/inbox?c=lead-:leadId", permanent: false },
       { source: "/p/:projectId/leads", destination: "/p/:projectId/inbox/contacts", permanent: false },
@@ -78,9 +87,16 @@ const nextConfig = {
       { source: "/p/:projectId/reports", destination: "/p/:projectId", permanent: false },
       { source: "/p/:projectId/settings/danger", destination: "/p/:projectId/billing", permanent: false },
       { source: "/p/:projectId/settings/:section(billing|domain|speed)", destination: "/p/:projectId/:section", permanent: false },
-      // Hosting (2026-12-04): the Vercel pages were renamed.
-      { source: "/vercel", destination: "/hosting", permanent: false },
-      { source: "/vercel/:path*", destination: "/hosting/:path*", permanent: false },
+      // Google (2026-12-08): Reviews and Review replies became one page,
+      // Grow → Google (/p/<id>/… links reach these after the prefix is stripped).
+      { source: "/google-reviews", destination: "/google", permanent: false },
+      { source: "/reviews-ai", destination: "/google", permanent: false },
+      // Hosting pages removed (2026-12-08); old publish notifications link
+      // to /hosting/deployments.
+      { source: "/vercel", destination: "/", permanent: false },
+      { source: "/vercel/:path*", destination: "/", permanent: false },
+      { source: "/hosting", destination: "/", permanent: false },
+      { source: "/hosting/:path*", destination: "/", permanent: false },
       // No more installing apps (2026-12-04): every tool is in the sidebar,
       // delivery apps live under Orders. Query strings (OAuth results) carry over.
       { source: "/apps", destination: "/", permanent: false },

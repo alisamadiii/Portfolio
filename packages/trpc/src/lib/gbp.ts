@@ -3,7 +3,7 @@ import "server-only";
 import { TRPCError } from "@trpc/server";
 
 import { getIntegrationAccessToken, reconnectError } from "./integrations";
-import type { GbpReview } from "./reviews-ai-shared";
+import { formatGbpAddress, type GbpLocationRaw, type GbpReview } from "./reviews-ai-shared";
 
 // ─── Google Business Profile API ─────────────────────────────────
 // Raw fetch wrappers for Reviews AI. Tokens are the connecting user's Google
@@ -48,7 +48,9 @@ async function gbp<T>(url: string, token: string, init?: RequestInit): Promise<T
       message: `Google Business Profile API error (${res.status}): ${detail.slice(0, 300)}`,
     });
   }
-  return (await res.json()) as T;
+  // DELETE answers with an empty body.
+  const body = await res.text();
+  return (body ? JSON.parse(body) : {}) as T;
 }
 
 export type GbpLocation = {
@@ -58,13 +60,31 @@ export type GbpLocation = {
   location: string;
   title: string;
   accountName: string;
+  /** "8802 Corporate Square Ct, Jacksonville, FL" or "Service area · Jacksonville, FL". */
+  address: string | null;
+  websiteUri: string | null;
+  mapsUri: string | null;
+  newReviewUri: string | null;
 };
 
 /** Every location the token's user manages, across all their GBP accounts. */
 export async function listGbpLocations(token: string): Promise<GbpLocation[]> {
-  if (MOCK) return [{ account: "accounts/1", location: "locations/1", title: "Mock Bakery", accountName: "Mock" }];
+  if (MOCK) {
+    return [
+      {
+        account: "accounts/1",
+        location: "locations/1",
+        title: "Mock Bakery",
+        accountName: "Mock",
+        address: "12 Main St, Jacksonville, FL",
+        websiteUri: "https://mockbakery.com",
+        mapsUri: "https://maps.google.com/?cid=1",
+        newReviewUri: "https://search.google.com/local/writereview?placeid=mock",
+      },
+    ];
+  }
   type Accounts = { accounts?: { name: string; accountName?: string }[]; nextPageToken?: string };
-  type Locations = { locations?: { name: string; title?: string }[]; nextPageToken?: string };
+  type Locations = { locations?: GbpLocationRaw[]; nextPageToken?: string };
 
   const accounts: { name: string; accountName?: string }[] = [];
   let pageToken = "";
@@ -82,7 +102,7 @@ export async function listGbpLocations(token: string): Promise<GbpLocation[]> {
     let next = "";
     do {
       const data = await gbp<Locations>(
-        `${INFO_BASE}/${account.name}/locations?readMask=name,title&pageSize=100${next ? `&pageToken=${next}` : ""}`,
+        `${INFO_BASE}/${account.name}/locations?readMask=name,title,storefrontAddress,serviceArea,websiteUri,metadata&pageSize=100${next ? `&pageToken=${next}` : ""}`,
         token
       );
       for (const loc of data.locations ?? []) {
@@ -91,6 +111,10 @@ export async function listGbpLocations(token: string): Promise<GbpLocation[]> {
           location: loc.name,
           title: loc.title ?? loc.name,
           accountName: account.accountName ?? "",
+          address: formatGbpAddress(loc),
+          websiteUri: loc.websiteUri ?? null,
+          mapsUri: loc.metadata?.mapsUri ?? null,
+          newReviewUri: loc.metadata?.newReviewUri ?? null,
         });
       }
       next = data.nextPageToken ?? "";
@@ -99,23 +123,80 @@ export async function listGbpLocations(token: string): Promise<GbpLocation[]> {
   return out;
 }
 
-/** The newest reviews of a location (one page, most recently updated first). */
+export type GbpReviewPage = {
+  reviews: GbpReview[];
+  averageRating: number | null;
+  totalReviewCount: number | null;
+  nextPageToken: string | null;
+};
+
+/** One page of a location's reviews, most recently updated first (50 max per page). */
 export async function listGbpReviews(
   token: string,
   account: string,
-  location: string
-): Promise<{ reviews: GbpReview[]; averageRating: number | null; totalReviewCount: number | null }> {
-  if (MOCK) return mockReviews(account, location);
-  type Resp = { reviews?: GbpReview[]; averageRating?: number; totalReviewCount?: number };
+  location: string,
+  { pageToken, pageSize = 50 }: { pageToken?: string | null; pageSize?: number } = {}
+): Promise<GbpReviewPage> {
+  if (MOCK) return { ...mockReviews(account, location), nextPageToken: null };
+  type Resp = { reviews?: GbpReview[]; averageRating?: number; totalReviewCount?: number; nextPageToken?: string };
   const data = await gbp<Resp>(
-    `${V4_BASE}/${account}/${location}/reviews?pageSize=50&orderBy=${encodeURIComponent("updateTime desc")}`,
+    `${V4_BASE}/${account}/${location}/reviews?pageSize=${pageSize}&orderBy=${encodeURIComponent("updateTime desc")}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`,
     token
   );
   return {
     reviews: data.reviews ?? [],
     averageRating: data.averageRating ?? null,
     totalReviewCount: data.totalReviewCount ?? null,
+    nextPageToken: data.nextPageToken ?? null,
   };
+}
+
+/** Remove the owner's public reply. */
+export async function deleteGbpReply(token: string, reviewName: string) {
+  if (MOCK) {
+    console.log(`[gbp mock] delete reply on ${reviewName}`);
+    return;
+  }
+  await gbp<unknown>(`${V4_BASE}/${reviewName}/reply`, token, { method: "DELETE" });
+}
+
+const NOTIFICATIONS_BASE = "https://mybusinessnotifications.googleapis.com/v1";
+
+/**
+ * Ask Google to publish NEW_REVIEW / UPDATED_REVIEW for this account's
+ * listings to our Pub/Sub topic (GBP_PUBSUB_TOPIC, "projects/<id>/topics/<name>").
+ * The push subscription delivers them to apps/api /api/webhook/gbp. One setting
+ * per Google account (not per listing). No topic configured = nothing to do;
+ * the cron keeps polling either way. Deletions never come this way: the sync
+ * finds those (needsFullSync).
+ */
+export async function setGbpNotifications(token: string, account: string) {
+  const topic = process.env.GBP_PUBSUB_TOPIC;
+  if (MOCK || !topic) return false;
+  await gbp<unknown>(
+    `${NOTIFICATIONS_BASE}/${account}/notificationSetting?updateMask=pubsubTopic,notificationTypes`,
+    token,
+    {
+      method: "PATCH",
+      body: JSON.stringify({
+        name: `${account}/notificationSetting`,
+        pubsubTopic: topic,
+        notificationTypes: ["NEW_REVIEW", "UPDATED_REVIEW"],
+      }),
+    }
+  );
+  return true;
+}
+
+/** The Google account's email ("Signed in as …"), null when Google won't say. */
+export async function gbpEmail(token: string): Promise<string | null> {
+  if (MOCK) return "owner@mockbakery.com";
+  const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return null;
+  const data = (await res.json()) as { email?: string };
+  return data.email ?? null;
 }
 
 /** Post (or replace) the owner's public reply. reviewName = accounts/…/locations/…/reviews/…. */

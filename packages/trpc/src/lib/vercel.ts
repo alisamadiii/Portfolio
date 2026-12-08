@@ -1,4 +1,8 @@
 import { TRPCError } from "@trpc/server";
+import { eq } from "drizzle-orm";
+
+import { db } from "@workspace/drizzle/pool";
+import { hubProject } from "@workspace/drizzle/schema";
 
 // Vercel hosting for agency-hosted projects. Every upload gets a repo in
 // GITHUB_BACKUP_ORG and a Vercel project linked to it (the Vercel GitHub
@@ -279,126 +283,31 @@ export async function listDeployments(
   };
 }
 
-/** A deployment's owner project, so a caller can't read another project's deploy. */
-export async function deploymentProjectId(id: string): Promise<string | null> {
-  const data = await vercel<RawDeployment>(`/v13/deployments/${encodeURIComponent(id)}`).catch(() => null);
-  return data?.projectId ?? null;
-}
-
-export type BuildLogLine = { at: number; text: string; level: "error" | "warning" | null };
-
-/** The build output, oldest line first. */
-export async function deploymentEvents(id: string): Promise<BuildLogLine[]> {
-  type Event = {
-    type?: string;
-    created?: number;
-    date?: number;
-    text?: string;
-    level?: string;
-    payload?: { text?: string; date?: number };
-  };
-  const events = await call(() =>
-    vercel<Event[]>(`/v3/deployments/${encodeURIComponent(id)}/events?builds=1&limit=-1&direction=forward`)
-  );
-  return (Array.isArray(events) ? events : [])
-    .filter((e) => e.type === "stdout" || e.type === "stderr" || e.type === "command" || e.type === "fatal")
-    .map((e) => ({
-      at: e.payload?.date ?? e.date ?? e.created ?? 0,
-      text: (e.payload?.text ?? e.text ?? "").replace(/\u001b\[[0-9;]*m/g, ""),
-      level:
-        e.level === "error" || e.type === "fatal"
-          ? ("error" as const)
-          : e.level === "warning"
-            ? ("warning" as const)
-            : null,
-    }))
-    .filter((l) => l.text.length > 0);
-}
-
-export type VercelDomain = {
-  name: string;
-  apexName: string;
-  verified: boolean;
-  verification: { type: string; domain: string; value: string; reason: string }[];
-  redirect: string | null;
-  gitBranch: string | null;
-};
-
-export async function listDomains(projectId: string): Promise<VercelDomain[]> {
-  const data = await call(() =>
-    vercel<{ domains?: (VercelDomain & { redirect?: string | null; gitBranch?: string | null })[] }>(
-      `/v9/projects/${encodeURIComponent(projectId)}/domains?limit=100`
-    )
-  );
-  return (data.domains ?? []).map((d) => ({
-    name: d.name,
-    apexName: d.apexName,
-    verified: d.verified,
-    verification: d.verification ?? [],
-    redirect: d.redirect ?? null,
-    gitBranch: d.gitBranch ?? null,
-  }));
-}
-
-export type DomainConfig = {
-  misconfigured: boolean;
-  configuredBy: string | null;
-  ipv4: string | null;
-  cname: string | null;
-};
-
-/** How Vercel sees the domain's DNS, and the record values it wants. */
-export async function domainConfig(domain: string, projectId: string): Promise<DomainConfig | null> {
-  type Raw = {
-    misconfigured?: boolean;
-    configuredBy?: string | null;
-    recommendedIPv4?: { rank: number; value: string[] }[];
-    recommendedCNAME?: { rank: number; value: string }[];
-  };
-  const data = await vercel<Raw>(
-    `/v6/domains/${encodeURIComponent(domain)}/config?projectIdOrName=${encodeURIComponent(projectId)}`
-  ).catch(() => null);
-  if (!data) return null;
-  const best = <T extends { rank: number }>(list?: T[]) => list?.slice().sort((a, b) => a.rank - b.rank)[0];
-  return {
-    misconfigured: Boolean(data.misconfigured),
-    configuredBy: data.configuredBy ?? null,
-    ipv4: best(data.recommendedIPv4)?.value[0] ?? null,
-    cname: best(data.recommendedCNAME)?.value?.replace(/\.$/, "") ?? null,
-  };
-}
-
-export async function addDomain(projectId: string, name: string, redirect?: string | null): Promise<void> {
-  await call(() =>
-    vercel(`/v10/projects/${encodeURIComponent(projectId)}/domains`, {
-      method: "POST",
-      body: JSON.stringify(redirect ? { name, redirect, redirectStatusCode: 308 } : { name }),
-    })
-  );
-}
-
-export async function removeDomain(projectId: string, name: string): Promise<void> {
-  await call(() =>
-    vercel(`/v9/projects/${encodeURIComponent(projectId)}/domains/${encodeURIComponent(name)}`, { method: "DELETE" })
-  );
-}
-
-/** Re-checks the TXT verification. Vercel 400s while it still fails; that's a normal "not yet". */
-export async function verifyDomain(projectId: string, name: string): Promise<boolean> {
-  try {
-    const data = await vercel<{ verified?: boolean }>(
-      `/v9/projects/${encodeURIComponent(projectId)}/domains/${encodeURIComponent(name)}/verify`,
-      { method: "POST" }
-    );
-    return Boolean(data?.verified);
-  } catch (error) {
-    if (error instanceof VercelError && error.status < 500) return false;
-    throw toTrpc(error);
-  }
-}
-
 function toTrpc(error: unknown) {
   if (error instanceof TRPCError) return error;
   const message = error instanceof Error ? error.message : "Vercel request failed.";
   return new TRPCError({ code: "BAD_GATEWAY", message: `Vercel: ${message}` });
 }
+
+/**
+ * The Vercel project linked to a hub project's GitHub repo (found by repo id,
+ * or the backup repo id, in the agency team), or null. Analytics reads its
+ * deploys as change markers. The client never sends a Vercel id.
+ */
+export const linkedProject = async (projectId: string) => {
+  if (!isVercelConfigured()) return null;
+  const row = await db.query.hubProject.findFirst({
+    where: eq(hubProject.id, projectId),
+    columns: { repoId: true, backupRepoId: true, vercelProjectId: true },
+  });
+  // Uploads not yet moved to their org repo keep it in backupRepoId (the repo
+  // the GitHub dialog shows); it's the one Vercel is linked to.
+  const repoId = row?.repoId ?? row?.backupRepoId;
+  if (repoId) {
+    const project = await findProjectByRepoId(repoId, row?.vercelProjectId);
+    if (project || !row?.backupRepoId || row.backupRepoId === repoId) return project;
+    return findProjectByRepoId(row.backupRepoId, row.vercelProjectId);
+  }
+  if (row?.vercelProjectId) return getProject(row.vercelProjectId);
+  return null;
+};

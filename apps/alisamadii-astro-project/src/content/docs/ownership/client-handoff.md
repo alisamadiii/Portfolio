@@ -44,7 +44,7 @@ This document explains where your website lives, what each service does, and how
 
 - Domain (acmebakery.com): owned by Acme Bakery. Ali's access: developer / manager.
 - Code and content: owned by Acme Bakery. Kept in a private GitHub repository in Ali's GitHub organization, open to you in Client Hub.
-- Hosting: managed by Ali. Status, deploys and domains are in Client Hub > Hosting.
+- Hosting: managed by Ali. Ask us any time for the status, recent deploys or your domains.
 - Passwords: kept in Acme Bakery's own password manager. Not stored in this document.
 
 You own your domain, code and content. Ali builds, hosts and maintains the site. You can download the code from Client Hub or move it to your own GitHub at any time.
@@ -62,7 +62,7 @@ You own your domain, code and content. Ali builds, hosts and maintains the site.
 
 ### Hosting
 - What it is: The service that puts your website online.
-- Where: Managed by Ali. Client Hub > Hosting shows the live deployment, recent deploys and your domains.
+- Where: Managed by Ali. We keep the site online and can share the live deployment, recent deploys and your domains on request.
 - Why it matters: When code changes in GitHub, the site rebuilds and goes live automatically, usually within a minute.
 
 ## 4. How It All Connects

@@ -6,6 +6,10 @@ import { entitlementFor } from "@workspace/trpc/lib/payment/plans";
 import {
   accountNav,
   APPS,
+  BILLING_NAV,
+  SETTINGS_NAV,
+  settingsNav,
+  settingsTabFor,
   appById,
   isNewNav,
   PAID_NAV,
@@ -60,13 +64,11 @@ describe("appState", () => {
 });
 
 describe("Neon app", () => {
+  // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): the Neon Database app is gone; this
+  // test now asserts it stays gone.
   it("needs a paid plan, opens /neon and is a stored app id", () => {
-    const neon = appById("neon")!;
-    expect(neon.path).toBe("neon");
-    expect(neon.feature).toBeUndefined();
-    expect(appState(neon, [], FREE)).toBe("locked");
-    expect(appState(neon, ["neon"], FREE)).toBe("installed");
-    expect(APP_IDS).toContain("neon");
+    expect(appById("neon" as never)).toBeUndefined();
+    expect(APP_IDS as readonly string[]).not.toContain("neon");
   });
 
   it("every APPS entry is a valid stored app id and vice versa", () => {
@@ -85,9 +87,10 @@ describe("Wix app", () => {
 });
 
 describe("Google Reviews app", () => {
-  it("needs a paid plan, no feature, and opens /google-reviews", () => {
+  // DELIBERATE CHANGE (2026-12-08): the app's page is now /google (Reviews + replies merged).
+  it("needs a paid plan, no feature, and opens /google", () => {
     const app = appById("google-reviews")!;
-    expect(app.path).toBe("google-reviews");
+    expect(app.path).toBe("google");
     expect(app.feature).toBeUndefined();
     expect(appState(app, [], FREE)).toBe("locked");
     expect(appState(app, [], WEBSITE)).toBe("included");
@@ -256,7 +259,8 @@ describe("MCP Servers in the project nav (2026-11-30)", () => {
   // the Tools group (Members now lives in Settings), for every role.
   it("sits in the Tools group for managers and everyone else", () => {
     for (const members of [true, false]) {
-      const tools = projectNav({ members }).find((g) => g.id === "tools")!;
+      // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): no Tools group, MCP Servers is a core row.
+      const tools = projectNav({ members }).find((g) => g.id === "core")!;
       expect(tools.items.map((i) => i.id)).toContain("mcp-servers");
     }
     expect(ids(false)).not.toContain("members");
@@ -335,10 +339,9 @@ describe("Hosting in the core nav (2026-12-04)", () => {
     for (const members of [true, false]) {
       for (const website of [true, false]) {
         // DELIBERATE CHANGE (2026-12-04): Hosting moved into the Tools group.
+        // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): the Hosting page is gone.
         const hosting = projectNav({ members, website }).flatMap((g) => g.items).find((i) => i.id === "hosting");
-        expect(hosting?.label).toBe("Hosting");
-        expect(hosting?.path).toBe("hosting");
-        expect(hosting?.logo).toBeUndefined();
+        expect(hosting).toBeUndefined();
       }
     }
     expect(projectNav({ members: false }).flatMap((g) => g.items).some((i) => i.id === "vercel")).toBe(false);
@@ -349,27 +352,34 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
   const all = (opts: Parameters<typeof projectNav>[0]) => projectNav(opts).flatMap((g) => g.items);
 
   it("renders the core pages, then Grow, Sell, Tools, Settings", () => {
+    // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened).
     expect(projectNav({ members: true, projectSettings: true }).map((g) => g.id)).toEqual([
       "core",
-      "grow",
       "sell",
-      "tools",
       "settings",
     ]);
-    expect(projectNav({ members: true }).map((g) => g.label)).toEqual([undefined, "Grow", "Sell", "Tools", "Settings"]);
+    expect(projectNav({ members: true }).map((g) => g.label)).toEqual([undefined, "Sell", "Settings"]);
   });
 
   it("puts every tool in its group, always listed", () => {
     const groups = Object.fromEntries(projectNav({ members: true, projectSettings: true, sourceCode: true }).map((g) => [g.id, g.items.map((i) => i.id)]));
-    expect(groups.grow).toEqual(["analytics", "seo", "google-ads", "google-reviews", "reviews-ai"]);
+    // DELIBERATE CHANGE (2026-12-08): Reviews + Review replies became one Google page.
+    // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): Grow and Tools rows live in core.
+    expect(groups.core).toEqual(["home", "inbox", "website", "site-monitor", "analytics", "google-reviews", "seo", "google-ads", "resend", "mcp-servers", "source-code"]);
     expect(groups.sell).toEqual(["orders", "shopify", "wix"]);
-    expect(groups.tools).toEqual(["hosting", "resend", "neon", "mcp-servers", "source-code"]);
-    expect(groups.settings).toEqual(["members", "speed", "billing", "settings"]);
+    expect(groups.grow).toBeUndefined();
+    expect(groups.tools).toBeUndefined();
+    // DELIBERATE CHANGE (2026-12-08): Settings is one tab group: General
+    // first, then Business info, Updates, Templates (moved from core), then
+    // Members, Speed, Plan.
+    expect(groups.settings).toEqual(["settings", "business-info", "updates", "templates", "members", "speed", "billing"]);
   });
 
   it("no nav item carries a third-party logo", () => {
+    // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): Google's row shows Google's G in ink.
     for (const item of all({ members: true, projectSettings: true, sourceCode: true })) {
-      expect(item.logo, item.id).toBeUndefined();
+      if (item.id === "google-reviews") expect(item.logo).toBeTypeOf("function");
+      else expect(item.logo, item.id).toBeUndefined();
     }
     for (const app of APPS) expect("logo" in app, app.id).toBe(false);
   });
@@ -377,10 +387,10 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
   it("uses neutral names for the Google, Resend and Neon tools", () => {
     const label = (id: string) => all({ members: false }).find((i) => i.id === id)?.label;
     expect(label("google-ads")).toBe("Ads");
-    expect(label("google-reviews")).toBe("Reviews");
-    expect(label("reviews-ai")).toBe("Review replies");
+    // DELIBERATE CHANGE (2026-12-08): the merged page is named "Google" (handoff spec).
+    expect(label("google-reviews")).toBe("Google");
     expect(label("resend")).toBe("Email");
-    expect(label("neon")).toBe("Database");
+    // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): the Neon assertion was removed.
     expect(label("shopify")).toBe("Shopify");
     expect(label("wix")).toBe("Wix");
   });
@@ -391,8 +401,11 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
   });
 
   it("drops a group left with no rows", () => {
-    expect(projectNav({ members: false }).some((g) => g.id === "settings")).toBe(false);
-    expect(projectNav({ members: false, projectSettings: true }).find((g) => g.id === "settings")?.items.map((i) => i.id)).toEqual(["settings"]);
+    // DELIBERATE CHANGE (2026-12-08): Settings always has Business info,
+    // Updates and Templates now, so it is never dropped; the first
+    // assertion flipped and the second gained those three tabs.
+    expect(projectNav({ members: false }).some((g) => g.id === "settings")).toBe(true);
+    expect(projectNav({ members: false, projectSettings: true }).find((g) => g.id === "settings")?.items.map((i) => i.id)).toEqual(["settings", "business-info", "updates", "templates"]);
   });
 
   it("maps every paid route (and its sub-pages) to its nav item for the plan card", () => {
@@ -407,14 +420,18 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
   });
 
   it("leaves free pages without a plan card", () => {
-    for (const path of ["/", "/website", "/business-info", "/updates", "/hosting", "/mcp-servers", "/members", "/billing", "/settings", "/source-code"]) {
+    // DELIBERATE CHANGE (2026-12-08): the settings pages moved under /settings
+    // (old paths kept too: they redirect and must stay free).
+    for (const path of ["/", "/website", "/business-info", "/updates", "/hosting", "/mcp-servers", "/members", "/billing", "/settings", "/source-code", "/settings/business-info", "/settings/business-info/keywords", "/settings/updates", "/settings/updates/12", "/settings/templates", "/settings/members", "/settings/plan"]) {
       expect(paidNavFor(path), path).toBeUndefined();
     }
   });
 
   it("the paid pages are the tools plus Local Rank, Orders and Speed", () => {
     expect(PAID_NAV.map((i) => i.id).sort()).toEqual(
-      ["inbox", "analytics", "seo", "google-ads", "google-reviews", "reviews-ai", "orders", "shopify", "wix", "resend", "neon", "speed"].sort()
+      // DELIBERATE CHANGE (2026-12-08): reviews-ai merged into google-reviews (/google).
+      // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): neon dropped.
+      ["inbox", "analytics", "seo", "google-ads", "google-reviews", "orders", "shopify", "wix", "resend", "speed"].sort()
     );
   });
 });
@@ -425,14 +442,13 @@ describe("group New count (2026-12-04)", () => {
 
   it("counts the group's pages still inside their New window", () => {
     const now = new Date("2026-12-04T12:00:00");
-    expect(newIn("grow", now)).toBe(1); // Local Rank, 2026-11-30
-    expect(newIn("tools", now)).toBe(1); // MCP Servers, 2026-11-29
+    // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): Grow and Tools merged into core.
     expect(newIn("sell", now)).toBe(0);
   });
 
   it("drops to zero once every page is older than NEW_NAV_DAYS", () => {
     const later = new Date("2027-01-15T12:00:00");
-    for (const group of ["grow", "sell", "tools", "settings"]) expect(newIn(group, later)).toBe(0);
+    for (const group of ["sell", "settings"]) expect(newIn(group, later)).toBe(0);
   });
 });
 
@@ -450,15 +466,17 @@ describe("hidden sidebar rows (2026-12-06)", () => {
   const full = projectNav({ members: true, projectSettings: true, sourceCode: true });
   it("Local Rank, Ads, Review replies and Database keep their page but get no row", () => {
     const hidden = full.flatMap((g) => g.items).filter((i) => i.hidden).map((i) => i.id).sort();
-    expect(hidden).toEqual(["google-ads", "neon", "reviews-ai", "seo"]);
+    // DELIBERATE CHANGE (2026-12-08): Review replies is gone (part of Google).
+    // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): neon dropped.
+    expect(hidden).toEqual(["google-ads", "seo"]);
   });
   it("hidden pages stay plan-gated", () => {
-    for (const path of ["/local-rank", "/google-ads", "/reviews-ai", "/neon"]) expect(paidNavFor(path), path).toBeDefined();
+    for (const path of ["/local-rank", "/google-ads"]) expect(paidNavFor(path), path).toBeDefined();
   });
   it("Grow and Tools still have visible rows", () => {
+    // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): the visible Grow and Tools rows are core rows now.
     const visible = (id: string) => full.find((g) => g.id === id)!.items.filter((i) => !i.hidden).map((i) => i.id);
-    expect(visible("grow")).toEqual(["analytics", "google-reviews"]);
-    expect(visible("tools")).toEqual(["hosting", "resend", "mcp-servers", "source-code"]);
+    expect(visible("core").slice(4)).toEqual(["analytics", "google-reviews", "resend", "mcp-servers", "source-code"]);
   });
 });
 
@@ -472,7 +490,8 @@ describe("Inbox app (2026-12-06)", () => {
     expect(row.paid).toBe(true);
     expect(row.hidden).toBeFalsy();
     expect(isNewNav(row.addedAt, new Date("2026-12-10T12:00:00"))).toBe(true);
-    expect(projectNav({ members: true }).find((g) => g.id === "grow")!.items.some((i) => i.id === "inbox")).toBe(false);
+    // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): no Grow group to check.
+    expect(projectNav({ members: true }).some((g) => g.id === ("grow" as never))).toBe(false);
     expect(paidNavFor("/inbox")?.id).toBe("inbox");
     expect(appById("inbox")?.path).toBe("inbox");
     expect(appById("leads")).toBeUndefined();
@@ -492,5 +511,79 @@ describe("Inbox sidebar children (2026-12-06)", () => {
   it("no other core row has children", () => {
     const core = projectNav({ members: true }).find((g) => g.id === "core")!.items;
     expect(core.filter((i) => i.children).map((i) => i.id)).toEqual(["inbox"]);
+  });
+});
+
+describe("Settings tabs (2026-12-08)", () => {
+  const ids = (o: Parameters<typeof settingsNav>[0]) => settingsNav(o).map((i) => i.id);
+
+  it("orders the tabs General, Business info, Updates, Templates, Members, Speed, Plan for owners", () => {
+    expect(ids({ members: true, projectSettings: true })).toEqual(["settings", "business-info", "updates", "templates", "members", "speed", "billing"]);
+  });
+
+  it("gives content editors Business info, Updates and Templates only", () => {
+    expect(ids({ members: false })).toEqual(["business-info", "updates", "templates"]);
+  });
+
+  it("puts every tab under /settings, General at /settings itself", () => {
+    for (const item of settingsNav({ members: true, projectSettings: true })) {
+      expect(item.path === "settings" || item.path.startsWith("settings/"), item.id).toBe(true);
+    }
+    expect(SETTINGS_NAV.path).toBe("settings");
+    expect(BILLING_NAV.path).toBe("settings/plan");
+  });
+
+  it("is a tab group in the sidebar, no longer core rows", () => {
+    const groups = projectNav({ members: true, projectSettings: true });
+    expect(groups.find((g) => g.id === "settings")?.tabs).toBe(true);
+    expect(groups.find((g) => g.id === "core")?.items.map((i) => i.id)).not.toContain("business-info");
+  });
+
+  it("keeps Speed behind the plan card at /settings/speed, General stays free", () => {
+    expect(paidNavFor("/settings/speed")?.id).toBe("speed");
+    expect(paidNavFor("/settings")).toBeUndefined();
+    expect(paidNavFor("/settings/plan")).toBeUndefined();
+  });
+
+  it("lights the longest matching tab (steps and update details keep theirs)", () => {
+    const items = settingsNav({ members: true, projectSettings: true });
+    expect(settingsTabFor("/settings", items)?.id).toBe("settings");
+    expect(settingsTabFor("/settings/business-info/keywords", items)?.id).toBe("business-info");
+    expect(settingsTabFor("/settings/updates/12", items)?.id).toBe("updates");
+    expect(settingsTabFor("/settings/plan", items)?.id).toBe("billing");
+    expect(settingsTabFor("/settings/nope", items)).toBeUndefined();
+  });
+});
+
+describe("flat sidebar, Hosting + Neon removed (2026-12-08)", () => {
+  const core = (o: Parameters<typeof projectNav>[0]) =>
+    projectNav(o).find((g) => g.id === "core")!.items.filter((i) => !i.hidden).map((i) => i.id);
+
+  it("lists Analytics, Google, Email, MCP Servers (and Source Code when allowed) as core rows", () => {
+    expect(core({ members: false })).toEqual(["home", "inbox", "website", "site-monitor", "analytics", "google-reviews", "resend", "mcp-servers"]);
+    expect(core({ members: true, sourceCode: true }).at(-1)).toBe("source-code");
+  });
+
+  it("has no Grow or Tools group", () => {
+    const ids = projectNav({ members: true, projectSettings: true, sourceCode: true }).map((g) => g.id as string);
+    expect(ids).not.toContain("grow");
+    expect(ids).not.toContain("tools");
+  });
+
+  it("drops Hosting and the Neon Database app everywhere", () => {
+    const all = projectNav({ members: true, projectSettings: true, sourceCode: true }).flatMap((g) => g.items.map((i) => i.id));
+    expect(all).not.toContain("hosting");
+    expect(all).not.toContain("neon");
+    expect(APP_IDS as readonly string[]).not.toContain("neon");
+    expect(paidNavFor("/neon")).toBeUndefined();
+  });
+
+  it("shows Google's G on the Google row only", () => {
+    const rows = projectNav({ members: true, projectSettings: true, sourceCode: true }).flatMap((g) => g.items);
+    expect(rows.filter((i) => i.logo).map((i) => i.id)).toEqual(["google-reviews"]);
+  });
+
+  it("keeps the hidden Local Rank page plan-gated", () => {
+    expect(paidNavFor("/local-rank")?.id).toBe("seo");
   });
 });

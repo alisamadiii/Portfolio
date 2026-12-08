@@ -83,7 +83,7 @@ export function UsageMeter({ projectId, className }: { projectId: string; classN
             <Link href="/mcp-servers" className="text-coral-text hover:underline">
               Use your own AI
             </Link>
-            <Link href="/billing" className="text-coral-text hover:underline">
+            <Link href="/settings/plan" className="text-coral-text hover:underline">
               Billing
             </Link>
           </span>
@@ -102,7 +102,7 @@ export function UsageMeter({ projectId, className }: { projectId: string; classN
 export function UpgradeCta({ upgradeTo, className }: { upgradeTo: string | null; className?: string }) {
   if (upgradeTo) {
     return (
-      <Link href="/billing" className={buttonClass("primary", "sm", className)}>
+      <Link href="/settings/plan" className={buttonClass("primary", "sm", className)}>
         Upgrade
       </Link>
     );

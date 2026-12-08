@@ -9,7 +9,6 @@ import {
   ClipboardList,
   Code,
   CreditCard,
-  Database,
   FileText,
   Gauge,
   Globe,
@@ -20,27 +19,24 @@ import {
   LayoutGrid,
   MapPinned,
   Megaphone,
-  MessageSquareReply,
   MonitorSmartphone,
   Plug,
   ReceiptText,
   Send,
-  Server,
   Settings,
   Settings2,
   ShoppingBag,
   Star,
-  TrendingUp,
   User,
   Users,
   UtensilsCrossed,
-  Wrench,
 } from "lucide-react";
 
 
 import type { AppId } from "@workspace/trpc/lib/apps";
 import type { Feature } from "@workspace/trpc/lib/payment/plans";
 
+import { GoogleMonoLogo } from "@/components/ds/brand-logos";
 import { docsUrl } from "@/lib/docs-links";
 
 export type { AppId };
@@ -49,8 +45,9 @@ export type { AppId };
  * Every paid tool a project gets with a monthly plan. Nothing is installed:
  * each one is always in the sidebar (projectNav) and its page shows the
  * "needs an active plan" card until the project subscribes. Names stay
- * neutral, like Hosting for Vercel: no third-party brand logos. Shopify and
- * Wix keep their names because the client connects their own account there.
+ * neutral (Email, not Resend). Shopify and Wix keep their names because the
+ * client connects their own account there; the Google row shows Google's G in
+ * ink (Ali, 2026-12-08).
  *
  * Calls, ad campaigns and reports live in GoHighLevel, not here. Don't add
  * pages for them. The AI chat app (website assistant + its conversations) is
@@ -97,17 +94,10 @@ export const APPS: AppDef[] = [
   },
   {
     id: "google-reviews",
-    name: "Reviews",
-    description: "Save your Google reviews every day and show the 5-star ones on your website.",
+    name: "Google",
+    description: "Your Google reviews in one place: AI replies in your voice, and the best ones on your website.",
     icon: Star,
-    path: "google-reviews",
-  },
-  {
-    id: "reviews-ai",
-    name: "Review replies",
-    description: "AI replies to your new Google reviews in your voice. Good ones post on their own, the rest wait for your OK.",
-    icon: MessageSquareReply,
-    path: "reviews-ai",
+    path: "google",
   },
   {
     id: "uber-eats",
@@ -145,13 +135,6 @@ export const APPS: AppDef[] = [
     description: "Connect the email account your website sends from and see every message it sent.",
     icon: Send,
     path: "resend",
-  },
-  {
-    id: "neon",
-    name: "Database",
-    description: "Your website's database: projects, branches and connection strings.",
-    icon: Database,
-    path: "neon",
   },
   {
     id: "wix",
@@ -228,17 +211,25 @@ export const PROJECT_CORE: NavItem[] = [
     path: "site-monitor",
     addedAt: "2026-11-20",
   },
-  {
-    id: "business-info",
-    label: "Business info",
-    icon: Building2,
-    path: "business-info",
-  },
-  // Admin-written pages (notes, comparisons, questions) the client answers.
-  { id: "updates", label: "Updates", icon: ClipboardList, path: "updates", addedAt: "2026-12-02" },
-  // Appointment templates + "/" snippets with [[placeholders]].
-  { id: "templates", label: "Templates", icon: FileText, path: "templates" },
 ];
+
+// Business info, Updates and Templates moved under Settings (Ali, 2026-12-08).
+export const BUSINESS_INFO_NAV: NavItem = {
+  id: "business-info",
+  label: "Business info",
+  icon: Building2,
+  path: "settings/business-info",
+};
+/** Admin-written pages (notes, comparisons, questions) the client answers. */
+export const UPDATES_NAV: NavItem = {
+  id: "updates",
+  label: "Updates",
+  icon: ClipboardList,
+  path: "settings/updates",
+  addedAt: "2026-12-02",
+};
+/** Appointment templates + "/" snippets with [[placeholders]]. */
+export const TEMPLATES_NAV: NavItem = { id: "templates", label: "Templates", icon: FileText, path: "settings/templates" };
 
 /** A paid tool as a sidebar row. */
 const appNav = (id: AppId, extra?: Partial<NavItem>): NavItem => {
@@ -262,7 +253,7 @@ export const MEMBERS_NAV: NavItem = {
   id: "members",
   label: "Members",
   icon: Users,
-  path: "members",
+  path: "settings/members",
 };
 /** Connect Claude / ChatGPT / Gemini to the Content Pilot MCP server for this project; lists the apps that can edit it. */
 export const MCP_SERVERS_NAV: NavItem = {
@@ -282,24 +273,16 @@ export const ORDERS_NAV: NavItem = {
   description: "Every Uber Eats, DoorDash, Grubhub and Shopify order in one list, with a Pause button for busy nights.",
 };
 
-/** The website's hosting: deploys and domains, or how to publish it. Always shown. */
-export const HOSTING_NAV: NavItem = {
-  id: "hosting",
-  label: "Hosting",
-  icon: Server,
-  path: "hosting",
-};
-
 export const SPEED_NAV: NavItem = {
   id: "speed",
   label: "Speed",
   icon: Gauge,
-  path: "speed",
+  path: "settings/speed",
   paid: true,
   description: "Real performance scores for your website, with clear fixes so visitors never wait.",
 };
 /** This website's plan + upgrade. Invoices and purchases live on account Billing (renamed 2026-12-06). */
-export const BILLING_NAV: NavItem = { id: "billing", label: "Plan", icon: CreditCard, path: "billing" };
+export const BILLING_NAV: NavItem = { id: "billing", label: "Plan", icon: CreditCard, path: "settings/plan" };
 
 /** Download the site's code. Owner and admins, once Website Setup is paid (admins always). */
 export const SOURCE_CODE_NAV: NavItem = {
@@ -309,12 +292,34 @@ export const SOURCE_CODE_NAV: NavItem = {
   path: "source-code",
 };
 
-/** Project Settings (name, logo, website, domains, delete). Owner and admins only. */
+/** Project Settings (name, logo, website, domains, delete). Owner and admins only. "General" as a tab. */
 export const SETTINGS_NAV: NavItem = {
   id: "settings",
-  label: "Settings",
+  label: "General",
   icon: Settings,
   path: "settings",
+};
+
+/**
+ * The Settings tabs, in order (Ali, 2026-12-08): one sidebar row opens the
+ * first one, the page header switches between them. General is owner/admin
+ * only; Business info, Updates and Templates are for everyone; Members, Speed
+ * and Plan need full access.
+ */
+export const settingsNav = ({ members, projectSettings = false }: { members: boolean; projectSettings?: boolean }): NavItem[] => [
+  ...(projectSettings ? [SETTINGS_NAV] : []),
+  BUSINESS_INFO_NAV,
+  UPDATES_NAV,
+  TEMPLATES_NAV,
+  ...(members ? [MEMBERS_NAV, SPEED_NAV, BILLING_NAV] : []),
+];
+
+/** The Settings tab a path belongs to: the longest matching tab path (General only on /settings itself). */
+export const settingsTabFor = (pathname: string, items: NavItem[]): NavItem | undefined => {
+  const path = pathname.replace(/^\/+|\/+$/g, "");
+  return items
+    .filter((i) => path === i.path || (i.path !== "settings" && path.startsWith(`${i.path}/`)))
+    .sort((a, b) => b.path.length - a.path.length)[0];
 };
 
 /** Top sidebar group: the core pages (Website only when one is attached). */
@@ -323,10 +328,12 @@ export const projectCoreNav = ({ website = true }: { website?: boolean } = {}): 
 
 /** A sidebar group. Labelled groups open as their own panel; `icon` is the group row's icon. */
 export type NavGroup = {
-  id: "core" | "grow" | "sell" | "tools" | "settings";
+  id: "core" | "sell" | "settings";
   label?: string;
   icon?: LucideIcon;
   items: NavItem[];
+  /** One sidebar row to the first item; the pages switch with header tabs (Settings). */
+  tabs?: boolean;
 };
 
 /**
@@ -351,40 +358,29 @@ export const projectNav = ({
 }): NavGroup[] =>
   (
     [
-      { id: "core", items: projectCoreNav({ website }) },
+      // Grow and Tools are gone (Ali, 2026-12-08): their pages are plain
+      // rows under the core pages. Hosting and the Neon Database app were
+      // removed; Local Rank and Ads stay routable but hidden.
       {
-        id: "grow",
-        label: "Grow",
-        icon: TrendingUp,
+        id: "core",
         items: [
+          ...projectCoreNav({ website }),
           appNav("analytics"),
+          appNav("google-reviews", { logo: GoogleMonoLogo }),
           { ...LOCAL_RANK_NAV, hidden: true },
           appNav("google-ads", { hidden: true }),
-          appNav("google-reviews"),
-          appNav("reviews-ai", { hidden: true }),
-        ],
-      },
-      { id: "sell", label: "Sell", icon: ShoppingBag, items: [ORDERS_NAV, appNav("shopify"), appNav("wix")] },
-      {
-        id: "tools",
-        label: "Tools",
-        icon: Wrench,
-        items: [
-          HOSTING_NAV,
           appNav("resend"),
-          appNav("neon", { hidden: true }),
           MCP_SERVERS_NAV,
           ...(sourceCode ? [SOURCE_CODE_NAV] : []),
         ],
       },
+      { id: "sell", label: "Sell", icon: ShoppingBag, items: [ORDERS_NAV, appNav("shopify"), appNav("wix")] },
       {
         id: "settings",
         label: "Settings",
         icon: Settings2,
-        items: [
-          ...(members ? [MEMBERS_NAV, SPEED_NAV, BILLING_NAV] : []),
-          ...(projectSettings ? [SETTINGS_NAV] : []),
-        ],
+        tabs: true,
+        items: settingsNav({ members, projectSettings }),
       },
     ] satisfies NavGroup[]
   ).filter((g) => g.items.length > 0);
@@ -395,12 +391,17 @@ export const PAID_NAV: NavItem[] = projectNav({ members: true, projectSettings: 
   .filter((i) => i.paid);
 
 /**
- * The paid page a project path belongs to (first segment wins: /orders/uber-eats
- * is Orders, /inbox/contacts is Inbox), or undefined for a free page.
+ * The paid page a project path belongs to (/orders/uber-eats is Orders,
+ * /inbox/contacts is Inbox, /settings/speed is Speed), or undefined for a free
+ * page. Settings pages match on their two segments; others on the first.
  */
 export const paidNavFor = (pathname: string): NavItem | undefined => {
-  const first = pathname.replace(/^\/+/, "").split("/")[0] ?? "";
-  return PAID_NAV.find((i) => i.path.split("/")[0] === first);
+  const segs = pathname.replace(/^\/+/, "").split("/");
+  const key = (segs[0] === "settings" ? segs.slice(0, 2) : segs.slice(0, 1)).join("/");
+  return PAID_NAV.find((i) => {
+    const s = i.path.split("/");
+    return (s[0] === "settings" ? s.slice(0, 2) : s.slice(0, 1)).join("/") === key;
+  });
 };
 
 /** Account group of the workspace sidebar (below the project pages). Client websites, Inspirations: admins only. */

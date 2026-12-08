@@ -155,9 +155,9 @@ export interface BusinessStep {
   prompts?: PromptSpec[];
 }
 
-/** The overview lives at /business-info (focused project); every step has its own slug. */
+/** The overview lives at /settings/business-info (focused project); every step has its own slug. */
 export function businessInfoUrl(): string {
-  return "/business-info";
+  return "/settings/business-info";
 }
 
 export function sectionUrl(key: string): string {

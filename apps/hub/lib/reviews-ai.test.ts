@@ -8,6 +8,11 @@ import {
   cleanComment,
   decideAction,
   dueAt,
+  formatGbpAddress,
+  gbpReviewId,
+  needsFullSync,
+  parseGbpNotification,
+  pickLocation,
   isAnswerable,
   reviewerName,
   starRating,
@@ -30,10 +35,12 @@ const review = (over: Partial<GbpReview> = {}): GbpReview => ({
 });
 
 describe("reviews-ai app registry", () => {
-  it("is a paid-plan app at /reviews-ai", () => {
-    expect(APP_IDS).toContain("reviews-ai");
-    const app = appById("reviews-ai")!;
-    expect(app.path).toBe("reviews-ai");
+  // DELIBERATE CHANGE (2026-12-08): Review replies merged into the Google page
+  // (app id google-reviews, path /google); /reviews-ai redirects there.
+  it("is part of the paid Google page at /google", () => {
+    expect(APP_IDS).not.toContain("reviews-ai");
+    const app = appById("google-reviews")!;
+    expect(app.path).toBe("google");
     expect(app.feature).toBeUndefined();
   });
 });
@@ -168,5 +175,92 @@ describe("buildReplyPrompt", () => {
     expect(buildReplyPrompt({ businessName: "X", rating: 5, reviewer: "A", comment: null, toneExamples: [] }).user).toContain(
       "rating only"
     );
+  });
+  // 2026-12-08: a 5★ "web developer" review got "If you meant to leave this review for a different business".
+  it("never lets the reply question whether the review belongs to the business", () => {
+    expect(prompt.system).toContain("Never suggest the reviewer meant a different business");
+  });
+});
+
+// 2026-12-08 Google page: Connect step 2 pre-selects the listing for this website.
+describe("pickLocation", () => {
+  const loc = (location: string, title: string, websiteUri: string | null) => ({ location, title, websiteUri });
+  const list = [
+    loc("locations/1", "Ali Samadi Agency", "https://alisamadii.com"),
+    loc("locations/2", "Jax Auto Lab & Repair Shop", "https://www.jaxautorepairlab.com/"),
+  ];
+  it("matches the listing's website to the project's domain (www-insensitive)", () => {
+    expect(pickLocation(list, { domain: "jaxautorepairlab.com", name: null })?.location).toBe("locations/2");
+  });
+  it("falls back to the closest name, then the first listing", () => {
+    expect(pickLocation(list, { domain: null, name: "Jax Auto Lab & Repair" })?.location).toBe("locations/2");
+    expect(pickLocation(list, { domain: null, name: "Something else" })?.location).toBe("locations/1");
+  });
+  it("is null with no listings", () => {
+    expect(pickLocation([], { domain: "x.com", name: "X" })).toBeNull();
+  });
+});
+
+describe("formatGbpAddress", () => {
+  it("joins the street and city", () => {
+    expect(
+      formatGbpAddress({ storefrontAddress: { addressLines: ["8802 Corporate Square Ct #205"], locality: "Jacksonville", administrativeArea: "FL" } })
+    ).toBe("8802 Corporate Square Ct #205, Jacksonville, FL");
+  });
+  it("shows Service area for businesses without a storefront", () => {
+    expect(formatGbpAddress({ serviceArea: { places: { placeInfos: [{ placeName: "Jacksonville, FL" }] } } })).toBe(
+      "Service area · Jacksonville, FL"
+    );
+  });
+});
+
+describe("gbpReviewId", () => {
+  it("is the last segment of the GBP review name", () => {
+    expect(gbpReviewId("accounts/1/locations/2/reviews/AbC")).toBe("AbC");
+  });
+});
+
+// 2026-12-08: 1 to 3 star reviews never auto-post, whatever the setting.
+describe("decideAction never auto-posts low ratings", () => {
+  it("waits for the owner on 1 to 3 stars in Auto", () => {
+    for (const rating of [1, 2, 3]) expect(decideAction("auto", 4, rating)).toBe("approve");
+  });
+});
+
+// 2026-12-08: a review deleted on Google stayed on the page and the website
+// (incremental syncs never saw it). Google's total below what we saved = read everything.
+describe("needsFullSync", () => {
+  it("reads every page when Google counts fewer reviews than we saved", () => {
+    expect(needsFullSync(4, 5)).toBe(true);
+  });
+  it("stays incremental when the counts match or Google has more", () => {
+    expect(needsFullSync(5, 5)).toBe(false);
+    expect(needsFullSync(6, 5)).toBe(false);
+  });
+  it("stays incremental when Google gives no total", () => {
+    expect(needsFullSync(null, 5)).toBe(false);
+  });
+});
+
+// 2026-12-08: Google Business Profile notifications through Pub/Sub (/api/webhook/gbp).
+describe("parseGbpNotification", () => {
+  const push = (data: unknown) => ({ message: { data: btoa(JSON.stringify(data)), messageId: "1" } });
+  it("reads a new review's listing as locations/<id>", () => {
+    expect(
+      parseGbpNotification(
+        push({ type: "NEW_REVIEW", location: "accounts/1/locations/2043", review: "accounts/1/locations/2043/reviews/abc" }),
+        atob
+      )
+    ).toEqual({ type: "NEW_REVIEW", location: "locations/2043", review: "accounts/1/locations/2043/reviews/abc" });
+  });
+  it("takes the listing from the review name when location is missing", () => {
+    expect(parseGbpNotification(push({ type: "UPDATED_REVIEW", review: "accounts/1/locations/9/reviews/x" }), atob)?.location).toBe(
+      "locations/9"
+    );
+  });
+  it("ignores other notification types and junk", () => {
+    expect(parseGbpNotification(push({ type: "NEW_QUESTION", location: "accounts/1/locations/2" }), atob)).toBeNull();
+    expect(parseGbpNotification({ message: { data: "not base64 json" } }, atob)).toBeNull();
+    expect(parseGbpNotification(null, atob)).toBeNull();
   });
 });

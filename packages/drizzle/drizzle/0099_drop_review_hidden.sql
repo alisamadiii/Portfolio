@@ -1,0 +1,1 @@
+ALTER TABLE "hub_review" DROP COLUMN "hidden";

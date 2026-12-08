@@ -63,7 +63,7 @@ export function AnalyticsSection({ projectId, range }: { projectId: string; rang
           icon={<BarChart3 className="size-5" />}
           title="Analytics isn't in this site's plan"
           text="Upgrade the site's plan to see its traffic here."
-          action={<ButtonLink variant="dark" size="sm" href="/billing">View plan</ButtonLink>}
+          action={<ButtonLink variant="dark" size="sm" href="/settings/plan">View plan</ButtonLink>}
         />
       ) : connected && report.isError ? (
         <EmptyState

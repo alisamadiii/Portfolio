@@ -77,7 +77,7 @@ export function useAttention() {
       id: "billing",
       title: "Your last payment didn't go through",
       detail: "Update your payment method to keep your plan active.",
-      href: "/billing",
+      href: "/settings/plan",
       cta: "Fix billing",
       urgent: true,
     });
@@ -95,7 +95,7 @@ export function useAttention() {
         open.length === 1
           ? `${first.title}: ${left} ${left === 1 ? "question" : "questions"} left.`
           : `${left} questions left, starting with ${first.title}.`,
-      href: open.length === 1 ? `/updates/${first.id}` : "/updates",
+      href: open.length === 1 ? `/settings/updates/${first.id}` : "/settings/updates",
       cta: first.answered > 0 ? "Continue" : "Answer now",
       urgent: open.some((u) => !u.answeredAt),
     });
@@ -110,7 +110,7 @@ export function useAttention() {
         id: "business-info",
         title: "Finish your business info",
         detail: `${done} of ${BUSINESS_STEPS.length} sections done. We use it to write your pages and ads.`,
-        href: "/business-info",
+        href: "/settings/business-info",
         cta: done > 0 ? "Continue" : "Start",
       });
       counts["business-info"] = left;

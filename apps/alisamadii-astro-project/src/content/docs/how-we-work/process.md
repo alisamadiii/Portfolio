@@ -47,8 +47,7 @@ the server" step, and no server for you to maintain.
 You edit content  ->  saved to GitHub  ->  hosting rebuilds  ->  live site updates
 ```
 
-Your domain stays in your name. **Hosting** in your Client Hub shows the live
-deployment, recent deploys and your domains.
+Your domain stays in your name. We host the site and keep it online for you.
 
 ## Step 3: Your Client Hub does the rest
 

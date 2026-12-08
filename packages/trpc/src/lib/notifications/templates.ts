@@ -91,7 +91,7 @@ export const notificationTemplates = {
     (p: { subscriptionId: string; plan: string; amountCents: number | null; currency: string }) => ({
       title: `${p.plan} is active`,
       body: p.amountCents ? `${money(p.amountCents, p.currency)} a month. Thanks for subscribing.` : "Thanks for subscribing.",
-      href: "/billing",
+      href: "/settings/plan",
       dedupeKey: `sub:${p.subscriptionId}:active`,
     })
   ),
@@ -102,7 +102,7 @@ export const notificationTemplates = {
     (p: { subscriptionId: string; plan: string; endsAt: string | null }) => ({
       title: `${p.plan} will cancel`,
       body: p.endsAt ? `It stays active until ${new Date(p.endsAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.` : null,
-      href: "/billing",
+      href: "/settings/plan",
       dedupeKey: `sub:${p.subscriptionId}:cancel_at_period_end`,
     })
   ),
@@ -113,7 +113,7 @@ export const notificationTemplates = {
     (p: { subscriptionId: string; plan: string }) => ({
       title: `${p.plan} was canceled`,
       body: "Paid features are off for this site. You can subscribe again from Billing.",
-      href: "/billing",
+      href: "/settings/plan",
       dedupeKey: `sub:${p.subscriptionId}:canceled`,
     })
   ),
@@ -124,7 +124,7 @@ export const notificationTemplates = {
     (p: { subscriptionId: string; plan: string }) => ({
       title: "Payment failed",
       body: `We couldn't charge the card for ${p.plan}. Update the payment method to keep it active.`,
-      href: "/billing",
+      href: "/settings/plan",
       dedupeKey: `sub:${p.subscriptionId}:past_due`,
     })
   ),
@@ -135,7 +135,7 @@ export const notificationTemplates = {
     (p: { invoiceId: string; amountCents: number; currency: string }) => ({
       title: `Payment received: ${money(p.amountCents, p.currency)}`,
       body: "Your plan renewed.",
-      href: "/billing",
+      href: "/settings/plan",
       dedupeKey: `invoice:${p.invoiceId}:paid`,
     })
   ),
@@ -159,7 +159,7 @@ export const notificationTemplates = {
     (p: { count: number; latestAuthor: string | null; latestRating: number | null; firstId: string }) => ({
       title: p.count === 1 ? "New Google review" : `${p.count} new Google reviews`,
       body: [p.latestAuthor, stars(p.latestRating)].filter(Boolean).join(", ") || null,
-      href: "/google-reviews",
+      href: "/google",
       dedupeKey: `reviews:${p.firstId}`,
     })
   ),
@@ -170,7 +170,7 @@ export const notificationTemplates = {
     (p: { replyId: number | string; reviewer: string | null; rating: number | null; draft: string | null }) => ({
       title: `Approve the reply to ${p.reviewer ?? "a review"}${p.rating ? ` (${stars(p.rating)})` : ""}`,
       body: p.draft,
-      href: "/reviews-ai",
+      href: "/google?f=needs_ok",
       dedupeKey: `review-ai:${p.replyId}:awaiting`,
     })
   ),
@@ -181,7 +181,7 @@ export const notificationTemplates = {
     (p: { replyId: number | string; reviewer: string | null; rating: number | null; reply: string | null }) => ({
       title: `Replied to ${p.reviewer ?? "a review"}${p.rating ? ` (${stars(p.rating)})` : ""}`,
       body: p.reply,
-      href: "/reviews-ai",
+      href: "/google?f=replied",
       dedupeKey: `review-ai:${p.replyId}:posted`,
     })
   ),
@@ -191,19 +191,19 @@ export const notificationTemplates = {
     { replyId: 1, reviewer: "Sam Carter" as string | null },
     (p: { replyId: number | string; reviewer: string | null }) => ({
       title: `Couldn't write a reply to ${p.reviewer ?? "a review"}`,
-      body: "Open Reviews AI to write it yourself or try again.",
-      href: "/reviews-ai",
+      body: "Open Google to write it yourself or try again.",
+      href: "/google?f=needs_ok",
       dedupeKey: `review-ai:${p.replyId}:failed`,
     })
   ),
   "review.error": template(
     "review.error",
-    "Reviews AI stopped",
+    "Google sync paused",
     { projectId: "00000000-0000-0000-0000-000000000000", day: "2026-12-07" },
     (p: { projectId: string; day: string }) => ({
-      title: "Reviews AI can't reach your Google profile",
-      body: "Reconnect Google in Reviews AI so replies keep going out.",
-      href: "/reviews-ai",
+      title: "We can't reach your Google profile",
+      body: "Reconnect Google so new reviews and replies keep coming.",
+      href: "/google/settings",
       dedupeKey: `reviews-ai-err:${p.projectId}:${p.day}`,
     })
   ),
@@ -216,7 +216,7 @@ export const notificationTemplates = {
     (p: { sessionId: string; by: string | null }) => ({
       title: `Site published${p.by ? ` by ${p.by}` : ""}`,
       body: "The changes are going live now.",
-      href: "/hosting/deployments",
+      href: "/website",
       dedupeKey: `publish:${p.sessionId}`,
     })
   ),
@@ -227,7 +227,7 @@ export const notificationTemplates = {
     (p: { projectId: string; used: number; limit: number; day: string }) => ({
       title: "Website chat is at 80% of today's limit",
       body: `${p.used} of ${p.limit} conversations used. It resets at midnight UTC.`,
-      href: "/billing",
+      href: "/settings/plan",
       dedupeKey: `chat-warn:${p.projectId}:${p.day}`,
     })
   ),
@@ -238,7 +238,7 @@ export const notificationTemplates = {
     (p: { projectId: string; limit: number; day: string }) => ({
       title: "Website chat hit today's limit",
       body: `All ${p.limit} conversations are used; new visitors can't start a chat until midnight UTC.`,
-      href: "/billing",
+      href: "/settings/plan",
       dedupeKey: `chat-cap:${p.projectId}:${p.day}`,
     })
   ),
@@ -249,7 +249,7 @@ export const notificationTemplates = {
     (p: { projectId: string; used: number; limit: number; period: string }) => ({
       title: "AI edits are at 80% of your limit",
       body: `${p.used} of ${p.limit} edits used.`,
-      href: "/billing",
+      href: "/settings/plan",
       dedupeKey: `edits-warn:${p.projectId}:${p.period}`,
     })
   ),
@@ -260,7 +260,7 @@ export const notificationTemplates = {
     (p: { projectId: string; limit: number; period: string }) => ({
       title: "AI edits hit the limit",
       body: `All ${p.limit} edits are used. Upgrade or wait for the reset.`,
-      href: "/billing",
+      href: "/settings/plan",
       dedupeKey: `edits-full:${p.projectId}:${p.period}`,
     })
   ),
@@ -272,7 +272,7 @@ export const notificationTemplates = {
     { projectId: "00000000-0000-0000-0000-000000000000", userId: "test-user", who: "Sam Carter" },
     (p: { projectId: string; userId: string; who: string }) => ({
       title: `${p.who} joined the team`,
-      href: "/members",
+      href: "/settings/members",
       dedupeKey: `member-joined:${p.projectId}:${p.userId}`,
     })
   ),
@@ -303,7 +303,7 @@ export const notificationTemplates = {
     { projectId: "00000000-0000-0000-0000-000000000000", newOwnerId: "test-user", who: "Sam Carter" },
     (p: { projectId: string; newOwnerId: string; who: string }) => ({
       title: `${p.who} is now the owner`,
-      href: "/members",
+      href: "/settings/members",
       dedupeKey: `owner:${p.projectId}:${p.newOwnerId}`,
     })
   ),
@@ -340,7 +340,7 @@ export const notificationTemplates = {
     (p: { updateId: string; title: string; answered: number; total: number }) => ({
       title: `Reminder: ${p.title}`,
       body: p.total > 0 ? `${p.answered} of ${p.total} answered. Answer what you can and save.` : null,
-      href: `/updates/${p.updateId}`,
+      href: `/settings/updates/${p.updateId}`,
     })
   ),
 

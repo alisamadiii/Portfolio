@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { gaPrompt, gtagSnippet, leadsPrompt, reviewsPrompt } from "@/lib/embed-prompts";
+import { gaPrompt, gtagSnippet, leadsPrompt, reviewsPrompt, reviewsWidgetPrompt } from "@/lib/embed-prompts";
 
 const args = { apiUrl: "https://api.example.test", projectId: "3f2a1b4c-0000-4000-8000-123456789abc" };
 
@@ -196,5 +196,18 @@ describe("prompt length", () => {
     expect(leadsPrompt(args).split("\n").length).toBeLessThanOrEqual(90);
     expect(reviewsPrompt(args).split("\n").length).toBeLessThanOrEqual(65);
     expect(gaPrompt({ measurementId: "G-ABC123XYZ" }).split("\n").length).toBeLessThanOrEqual(65);
+  });
+});
+
+// 2026-12-08: the reviews widget (Google → Website widget) prompt.
+describe("reviewsWidgetPrompt", () => {
+  const prompt = reviewsWidgetPrompt(args);
+  it("installs reviews-widget.js with the project key and one placeholder", () => {
+    expect(prompt).toContain(`<script src="${args.apiUrl}/reviews-widget.js" data-key="${args.projectId}" defer></script>`);
+    expect(prompt).toContain("<div data-ah-reviews></div>");
+  });
+  it("stays short and has no em dash", () => {
+    expect(prompt.split("\n").length).toBeLessThanOrEqual(65);
+    expect(prompt).not.toContain("—");
   });
 });

@@ -144,9 +144,22 @@ export function pickReviews(items: ApifyReviewItem[]): SavedReview[] {
     .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
 }
 
-/** What the website feed shows: 5 stars, written text, not hidden. */
-export const isFeedReview = (r: { rating: number; text: string | null; hidden: boolean }) =>
-  r.rating === 5 && !!r.text?.trim() && !r.hidden;
+/** Reviews the website rule picks on its own: 5 stars with written text. */
+export const isAutoShowReview = (r: { rating: number; text: string | null }) => r.rating === 5 && !!r.text?.trim();
+
+/**
+ * What the website feed shows. showOnSite true/false is the owner's choice
+ * per review; null follows the rule (5 stars with text) while autoShow is on.
+ * Reviews gone from Google never show.
+ */
+export const isFeedReview = (
+  r: { rating: number; text: string | null; showOnSite: boolean | null; deletedOnGoogle?: boolean },
+  autoShow = true
+) => {
+  if (r.deletedOnGoogle) return false;
+  if (r.showOnSite !== null) return r.showOnSite;
+  return autoShow && isAutoShowReview(r);
+};
 
 /** Listing info from the first item that has it. */
 export function placeInfo(items: ApifyReviewItem[]) {

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@workspace/ui/lib/utils";
 
 /** Small status label: 22px tall, 4px radius, 12px/500. Square-ish, not a pill. */
-export type BadgeTone = "success" | "neutral" | "coral" | "info" | "warning";
+export type BadgeTone = "success" | "neutral" | "coral" | "info" | "warning" | "amber";
 
 const tones: Record<BadgeTone, string> = {
   success: "bg-success-soft text-success-text",
@@ -11,6 +11,7 @@ const tones: Record<BadgeTone, string> = {
   coral: "bg-coral-soft text-coral-deep",
   info: "bg-info-soft text-info-text",
   warning: "bg-warning-soft text-ink-3",
+  amber: "bg-warning-soft text-warning-text",
 };
 const dots: Record<BadgeTone, string> = {
   success: "bg-success",
@@ -18,6 +19,7 @@ const dots: Record<BadgeTone, string> = {
   coral: "bg-coral",
   info: "bg-info",
   warning: "bg-warning",
+  amber: "bg-warning",
 };
 
 export function Badge({

@@ -24,6 +24,7 @@
     "@workspace/ui": "workspace:*",
     "better-auth": "^1.5.4",
     "drizzle-orm": "^0.45.1",
+    "jose": "6.2.4",
     "next": "16.1.6",
     "pg": "^8.23.1",
     "react": "^19.2.4",

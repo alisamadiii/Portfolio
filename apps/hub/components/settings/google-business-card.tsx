@@ -27,7 +27,7 @@ export function GoogleBusinessCard({ projectId }: { projectId: string }) {
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: trpc.project.business.pathKey() }),
-      queryClient.invalidateQueries({ queryKey: trpc.googleReviews.pathKey() }),
+      queryClient.invalidateQueries({ queryKey: trpc.google.pathKey() }),
     ]);
   const setPlace = useMutation(
     trpc.project.business.setPlace.mutationOptions({

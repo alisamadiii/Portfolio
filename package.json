@@ -54,6 +54,9 @@
       "@types/minimatch": "npm:@types/minimatch@5.1.2",
       "react": "19.2.7",
       "react-dom": "19.2.7"
+    },
+    "patchedDependencies": {
+      "@better-auth/core@1.6.25": "patches/@better-auth__core@1.6.25.patch"
     }
   },
   "dependencies": {

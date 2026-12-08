@@ -1,19 +1,22 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/pool";
-import { hubProject, hubReview, hubReviewsSource } from "@workspace/drizzle/schema";
+import { hubProject, hubReview } from "@workspace/drizzle/schema";
 import { cleanReviewText } from "@workspace/trpc/lib/google-reviews-shared";
-import { reviewTargetUrl } from "@workspace/trpc/lib/project-business-shared";
+import { feedReviewWhere, reviewsListing } from "@workspace/trpc/lib/review-widget";
 import { projectsAllowingApp } from "@workspace/trpc/lib/payment/entitlements";
 
 import { corsHeaders, isAllowedOrigin, parseProjectIdParam } from "@/lib/agency-public";
 
 // ─── Google Reviews feed ────────────────────────────────────────
 // Public endpoint behind public/reviews.js on clients' websites: the listing's
-// rating and the newest visible 5-star reviews with text (isFeedReview) out of
-// every review the Google Reviews app saved. Only the project's own domains (hub_project.origins + website URL) may
-// read it, same check as the lead capture script.
+// rating and the newest reviews the website shows (isFeedReview: the owner's
+// per-review choice, else 5 stars with text while "Show new reviews
+// automatically" is on) out of every saved review, from the Business Profile
+// API (connected) or Apify. Only the project's own domains
+// (hub_project.origins + website URL) may read it, same check as the lead
+// capture script.
 
 const METHODS = "GET, OPTIONS";
 const DEFAULT_LIMIT = 20;
@@ -57,26 +60,15 @@ export async function GET(
     return NextResponse.json({ error: "Origin not allowed" }, { status: 403, headers });
   }
 
-  const source = await db.query.hubReviewsSource.findFirst({
-    where: and(eq(hubReviewsSource.projectId, projectId), eq(hubReviewsSource.provider, "google")),
-  });
-  if (!source) return notFound();
+  const listing = await reviewsListing(projectId);
+  if (!listing) return notFound();
 
   const requested = Number(new URL(req.url).searchParams.get("limit"));
   const limit = Number.isInteger(requested) && requested > 0 ? Math.min(requested, MAX_LIMIT) : DEFAULT_LIMIT;
   const reviews = await db
     .select()
     .from(hubReview)
-    .where(
-      and(
-        eq(hubReview.projectId, projectId),
-        eq(hubReview.provider, "google"),
-        eq(hubReview.rating, 5),
-        isNotNull(hubReview.text),
-        ne(sql`trim(${hubReview.text})`, ""),
-        eq(hubReview.hidden, false)
-      )
-    )
+    .where(feedReviewWhere(projectId, listing.autoShow))
     .orderBy(desc(hubReview.publishedAt))
     .limit(limit);
 
@@ -84,14 +76,10 @@ export async function GET(
     {
       business: {
         name: project.name,
-        rating: source.rating,
-        totalReviews: source.totalReviews,
-        // The pasted Business Profile link first, else the place id link.
-        writeReviewUrl: reviewTargetUrl({
-          googlePlaceId: project.googlePlaceId ?? source.externalId,
-          googleReviewUrl: project.googleReviewUrl,
-        }),
-        mapsUrl: source.url,
+        rating: listing.rating,
+        totalReviews: listing.total,
+        writeReviewUrl: listing.writeReviewUrl,
+        mapsUrl: listing.mapsUrl,
       },
       reviews: reviews.map((r) => ({
         id: r.id,
@@ -101,7 +89,7 @@ export async function GET(
         // Rows saved before cleanReviewText existed may still hold <br> tags.
         text: cleanReviewText(r.text) ?? "",
         publishedAt: r.publishedAt.toISOString(),
-        reply: cleanReviewText(r.ownerReply),
+        reply: listing.showReplies ? cleanReviewText(r.ownerReply) : null,
         url: r.reviewUrl,
       })),
     },

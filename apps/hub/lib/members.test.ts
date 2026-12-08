@@ -58,17 +58,16 @@ describe("projectCoreNav", () => {
   // page now, was in the account group).
   it("Members sits right below Business info for managers", () => {
     // DELIBERATE CHANGE (2026-12-06): Inbox sits between Home and Website.
+    // DELIBERATE CHANGE (2026-12-08): Business info, Updates and Templates
+    // left core for the Settings tabs; Members follows them there.
     expect(projectCoreNav().map((i) => i.id)).toEqual([
       "home",
       "inbox",
       "website",
       "site-monitor",
-      "business-info",
-      "updates",
-      "templates",
     ]);
     const settings = projectNav({ members: true }).find((g) => g.id === "settings")!;
-    expect(settings.items[0]?.id).toBe("members");
+    expect(settings.items.map((i) => i.id).slice(0, 4)).toEqual(["business-info", "updates", "templates", "members"]);
     // DELIBERATE CHANGE (2026-12-02): the Netlify page is gone, so the
     // second (Netlify-linked) assertion was removed.
   });

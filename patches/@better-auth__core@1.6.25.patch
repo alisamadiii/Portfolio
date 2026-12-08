@@ -1,0 +1,15 @@
+diff --git a/dist/social-providers/google.mjs b/dist/social-providers/google.mjs
+index 35d1101bba93871933b7eb9b31bb8839ec90eb65..827e6daf7eab20c253ddffc0abba3fd0ef571781 100644
+--- a/dist/social-providers/google.mjs
++++ b/dist/social-providers/google.mjs
+@@ -68,7 +68,9 @@ const google = (options) => {
+ 				display: display || options.display,
+ 				loginHint,
+ 				hd: options.hd,
+-				additionalParams: { include_granted_scopes: "true" }
++				// Off for now: Google merged every scope this account ever granted
++				// (Calendar, Ads) into the consent screen.
++				// additionalParams: { include_granted_scopes: "true" }
+ 			});
+ 		},
+ 		validateAuthorizationCode: async ({ code, codeVerifier, redirectURI }) => {

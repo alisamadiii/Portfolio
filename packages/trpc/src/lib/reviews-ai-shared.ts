@@ -19,12 +19,99 @@ export const starRating = (value: string | null | undefined): number | null =>
 /** A review as the GBP v4 reviews.list endpoint returns it (fields we read). */
 export type GbpReview = {
   name: string;
-  reviewer?: { displayName?: string; isAnonymous?: boolean };
+  reviewer?: { displayName?: string; profilePhotoUrl?: string; isAnonymous?: boolean };
   starRating?: string;
   comment?: string;
   createTime: string;
   updateTime?: string;
   reviewReply?: { comment?: string; updateTime?: string };
+};
+
+/**
+ * Google's total is below what we saved: a review was deleted on Google, so
+ * this sync reads every page (incremental syncs never see deletions).
+ */
+export const needsFullSync = (googleTotal: number | null, saved: number) => googleTotal !== null && googleTotal < saved;
+
+export type GbpNotification = { type: string; location: string; review: string | null };
+
+/**
+ * A Pub/Sub push body from Google Business Profile notifications:
+ * { message: { data: base64 JSON { type, location: "accounts/…/locations/…", review? } } }.
+ * Returns the listing as "locations/<id>" (how hub_review_ai stores it), or
+ * null for anything we don't act on. Base64 decoding is passed in so this
+ * stays pure (Node Buffer on the server, atob in tests).
+ */
+export function parseGbpNotification(body: unknown, decode: (b64: string) => string): GbpNotification | null {
+  const data = (body as { message?: { data?: unknown } } | null)?.message?.data;
+  if (typeof data !== "string") return null;
+  let msg: { type?: unknown; location?: unknown; review?: unknown };
+  try {
+    msg = JSON.parse(decode(data));
+  } catch {
+    return null;
+  }
+  if (msg.type !== "NEW_REVIEW" && msg.type !== "UPDATED_REVIEW") return null;
+  const source = typeof msg.location === "string" ? msg.location : typeof msg.review === "string" ? msg.review : "";
+  const id = /locations\/([^/]+)/.exec(source)?.[1];
+  if (!id) return null;
+  return { type: msg.type, location: `locations/${id}`, review: typeof msg.review === "string" ? msg.review : null };
+}
+
+/** The GBP review id: the last segment of accounts/…/locations/…/reviews/<id>. */
+export const gbpReviewId = (name: string) => name.split("/").pop() ?? name;
+
+/** A location as the Business Information API returns it (readMask fields we read). */
+export type GbpLocationRaw = {
+  name: string;
+  title?: string;
+  websiteUri?: string;
+  storefrontAddress?: { addressLines?: string[]; locality?: string; administrativeArea?: string };
+  serviceArea?: { places?: { placeInfos?: { placeName?: string }[] } };
+  metadata?: { mapsUri?: string; newReviewUri?: string };
+};
+
+/** "8802 Corporate Square Ct, Jacksonville, FL", or "Service area · Jacksonville, FL" without a storefront. */
+export const formatGbpAddress = (loc: Pick<GbpLocationRaw, "storefrontAddress" | "serviceArea">): string | null => {
+  const a = loc.storefrontAddress;
+  const city = [a?.locality, a?.administrativeArea].filter(Boolean).join(", ");
+  const street = a?.addressLines?.filter(Boolean).join(" ");
+  if (street || city) return [street, city].filter(Boolean).join(", ");
+  const place = loc.serviceArea?.places?.placeInfos?.find((p) => p.placeName)?.placeName;
+  return place ? `Service area · ${place}` : loc.serviceArea ? "Service area" : null;
+};
+
+const host = (url: string | null | undefined) => {
+  if (!url) return null;
+  try {
+    return new URL(url.includes("://") ? url : `https://${url}`).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Connect step 2: the listing to pre-select for this website. Its websiteUri
+ * host matches the project's domain, else the closest title match, else the
+ * first. Never connects on its own; the client still presses Connect.
+ */
+export const pickLocation = <T extends { location: string; title: string; websiteUri: string | null }>(
+  locations: T[],
+  project: { domain: string | null; name: string | null }
+): T | null => {
+  if (!locations.length) return null;
+  const domain = host(project.domain);
+  const byHost = domain ? locations.find((l) => host(l.websiteUri) === domain) : undefined;
+  if (byHost) return byHost;
+  const words = (s: string) => new Set(s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2));
+  const want = words(project.name ?? "");
+  let best: T | null = null;
+  let bestScore = 0;
+  for (const l of locations) {
+    const score = [...words(l.title)].filter((w) => want.has(w)).length;
+    if (score > bestScore) [best, bestScore] = [l, score];
+  }
+  return best ?? locations[0]!;
 };
 
 /**
@@ -94,6 +181,7 @@ const SYSTEM_RULES = [
   "Keep it short: 2 to 4 sentences, under 80 words.",
   "Sound like a real local business owner, warm and specific. Mention one concrete thing the reviewer said when there is one. Use the reviewer's first name when it looks like a real name.",
   "Never invent facts, names, prices, discounts, offers or promises. Never mention AI.",
+  "Every review is about this business. Never suggest the reviewer meant a different business or question whether the review belongs here, even when it mentions things you don't know the business does.",
   "Do not use em dashes. Use commas, colons or periods instead.",
   "Write in the language of the review.",
   "For 1 to 3 stars: thank them, acknowledge the problem without arguing or blaming, apologize where it fits, and invite them to contact the business directly so it can be made right. Never repeat private details.",

@@ -31,6 +31,18 @@ export function GoogleLogo({ className }: LogoProps) {
   );
 }
 
+/** Google's G in one colour (currentColor): the sidebar's Google row. */
+export function GoogleMonoLogo({ className }: LogoProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z" />
+      <path d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z" />
+      <path d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z" />
+      <path d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z" />
+    </svg>
+  );
+}
+
 export function GoogleAdsLogo({ className }: LogoProps) {
   return (
     <svg className={className} viewBox="0 0 256 230" aria-hidden>
@@ -58,19 +70,6 @@ export function ResendLogo({ className }: LogoProps) {
   );
 }
 
-export function NeonLogo({ className }: LogoProps) {
-  return (
-    <svg className={className} viewBox="0 0 36 36" aria-hidden>
-      <path
-        fill="#00E599"
-        fillRule="evenodd"
-        d="M0 6.207A6.207 6.207 0 0 1 6.207 0h23.586A6.207 6.207 0 0 1 36 6.207v20.06c0 3.546-4.488 5.085-6.664 2.286l-6.805-8.754v10.615A5.586 5.586 0 0 1 16.945 36H6.207A6.207 6.207 0 0 1 0 29.793V6.207Zm6.207-1.241c-.686 0-1.241.555-1.241 1.24v23.587c0 .686.555 1.242 1.241 1.242h10.862c.343 0 .5-.278.5-.621V16.18c0-3.547 4.488-5.086 6.665-2.286l6.805 8.753V6.207c0-.686.064-1.241-.621-1.241H6.207Z"
-      />
-    </svg>
-  );
-}
-
-// Same mark as the agency landing page's platform cards (simple-icons Wix, #0C6EFC).
 export function WixLogo({ className }: LogoProps) {
   return (
     <svg className={className} viewBox="0 7 24 10" aria-hidden>

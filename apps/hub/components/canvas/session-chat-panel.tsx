@@ -1325,7 +1325,7 @@ function LimitPane({
       </p>
       <div className="flex items-center gap-2">
         {upgradeTo ? (
-          <Button size="sm" nativeButton={false} render={<Link href="/billing" />}>
+          <Button size="sm" nativeButton={false} render={<Link href="/settings/plan" />}>
             Upgrade
           </Button>
         ) : (

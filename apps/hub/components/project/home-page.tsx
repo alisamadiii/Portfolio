@@ -64,7 +64,7 @@ export function HomePage() {
   const paid = plans.isAdmin || (!plans.isLoading && entitlement.plan !== FREE_PLAN);
   const stores = useConnectedStores(paid ? projectId : "");
   const reviews = useQuery(
-    trpc.googleReviews.get.queryOptions({ projectId }, { enabled: paid && !!projectId, retry: false, staleTime: 5 * 60_000 })
+    trpc.google.get.queryOptions({ projectId }, { enabled: paid && !!projectId, retry: false, staleTime: 5 * 60_000 })
   );
   // A just-created upload or placeholder site is hosted in the background
   // (org repo + Vercel). Until the row says hosted, re-read it every 3 s so
@@ -218,7 +218,7 @@ export function HomePage() {
   const deliveryApps = installedDeliveryApps(stores.connected);
   const showLeads = agency != null;
   const showAnalytics = paid;
-  const showReviews = paid && Boolean(reviews.data?.source);
+  const showReviews = paid && Boolean(reviews.data?.connection || reviews.data?.apify);
   const showLocalRank = Boolean(localRank.data?.config);
   const hasDashboard =
     showLeads ||

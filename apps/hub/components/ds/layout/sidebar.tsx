@@ -67,7 +67,8 @@ export function SidebarLink({
         aria-hidden
       >
         {Logo ? (
-          <Logo className="size-[19px]" />
+          // Single-colour marks (Google's G) follow the icon colours: row text, coral when active.
+          <Logo className={cn("size-[15px]", active && "text-coral")} />
         ) : item.tile && Icon ? (
           <span className="bg-coral flex size-[19px] items-center justify-center rounded-[5px] text-white">
             <Icon className="size-3.5" strokeWidth={2.2} />

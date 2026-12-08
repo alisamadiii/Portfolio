@@ -27,6 +27,7 @@ const nextConfig = {
     const widgetCache = [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=86400" }];
     return [
       { source: "/chat-widget.js", headers: widgetCache },
+      { source: "/reviews-widget.js", headers: widgetCache },
       // Sites that pasted the original snippet keep working.
       { source: "/widget.js", headers: widgetCache },
     ];

@@ -1,0 +1,2 @@
+ALTER TABLE "hub_review_ai" ADD COLUMN "email_on_auto_reply" boolean DEFAULT true NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "uq_hub_review_ai_location" ON "hub_review_ai" USING btree ("gbp_location") WHERE "hub_review_ai"."gbp_location" is not null;

@@ -14,6 +14,21 @@ Read all context files before starting any task.
 ## System map
 - `docs/system-map/index.html` documents every feature, page, procedure, endpoint, table and notification (hub + content-pilot). After adding or changing one, run `pnpm system-map` and add/extend its entry in the `NOTES` block until the drift report is clean.
 
+## Google page (reviews + replies + settings)
+- Spec: `client-hub-design/google-handoff/` (README, GOOGLE-SPEC, DATA-AND-LOGIC, CHECKLIST, reference/screens). Code: `apps/hub/components/google/`, router `google`, `packages/trpc/src/lib/{google-sync,reviews-ai,gbp}.ts`.
+- One page at Grow → Google (`/google`, `/google/settings`, `/google/connect`) with Reviews and Settings tabs; it replaced Reviews and Review replies (2026-12-08). Not connected and no scraped reviews = the Connect flow.
+- Each project connects to exactly ONE Google business listing (and a listing to one project), chosen in Connect step 2 from the signed-in person's OWN Google listings. Never auto-pick. Once connected, everyone in the project sees it.
+- Every review (API or Apify) is saved in `hub_review`; the page, stats, Home and the website feed read from there, never live from Google. Projects not connected keep the Apify scraper (no replies).
+- Reply modes: Off / Suggest (default after connecting) / Auto. Auto only posts the star ratings chosen in Settings, after the wait; 1–3★ and edited drafts always wait for the client's OK. Never post to Google without a matching setting or a click from the client.
+- Full width, full height, no max-width on the page. Each pane scrolls on its own. Never invent numbers; show "—" when unknown.
+
+## Google reviews widget (Google → Website widget)
+- Spec: `client-hub-design/reviews-widgets-handoff/` (README, WIDGETS-SPEC, DATA-AND-LOGIC, CHECKLIST, prototype/). Script: `apps/api/public/reviews-widget.js` (vanilla, Shadow DOM, no build), data: `/api/agency/reviews-widget/[projectId]`, settings: `hub_review_widget`, hub: `components/google/widget-tab.tsx` (preview = the real script in an iframe).
+- 10 layouts: carousel, masonry, quote, marquee, badge, summary, bubbles, spotlight, strip, photo-cards (+ strip-mini via data-layout).
+- ONE primary color drives stars, buttons and highlights. Text on it is ink #221F1C or white, whichever has more contrast (`onAccent`, re-implemented in the script). Never use the primary color for body text.
+- Layouts respond to their CONTAINER width (container queries, 600 / 820 / 900px), not the screen. Radii: cards 12px, buttons 8px, panels 16px.
+- Google "G" logo unchanged on a white circle, light and dark. Only reviews the Google page shows on the website; rating and total come from Google, never counted.
+
 ## Design system (Client Hub)
 - Source of truth: `client-hub-design/` (DESIGN.md, SCREENS.md, CHECKLIST.md, reference/screens). Primitives live in `apps/hub/components/ds/`, tokens in `apps/hub/app/tokens.css`.
 - Use the tokens (`bg-canvas`, `bg-surface`, `border-line`, `text-ink`, `text-dim`, `bg-coral`, …). No raw hex in components. `muted` is shadcn's background token; the design's muted text is `dim`.

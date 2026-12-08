@@ -13,8 +13,7 @@ import { cmsRouter } from "./cms/index";
 import { contactRouter } from "./contact";
 import { deployRouter } from "./deploy";
 import { emailsRouter } from "./emails";
-import { googleReviewsRouter } from "./google-reviews";
-import { reviewsAiRouter } from "./reviews-ai";
+import { googleRouter } from "./google";
 import { inspirationRouter } from "./inspiration";
 import { integrationsRouter } from "./integrations/index";
 import { leadsRouter } from "./leads";
@@ -26,7 +25,6 @@ import { plansRouter } from "./plans";
 import { usageRouter } from "./usage";
 import { productsRouter } from "./products";
 import { projectRouter } from "./project";
-import { neonRouter } from "./neon";
 import { notificationsRouter } from "./notifications";
 import { workspaceRouter } from "./workspace";
 import { resendRouter } from "./resend";
@@ -39,7 +37,6 @@ import { wixRouter } from "./wix";
 import { sourcesRouter } from "./sources";
 import { statsRouter } from "./stats";
 import { uploadsRouter } from "./uploads";
-import { vercelRouter } from "./vercel";
 import { usersRouter } from "./users";
 import { websitesRouter } from "./stripe/websites";
 
@@ -70,20 +67,17 @@ export const appRouter = createTRPCRouter({
   leads: leadsRouter,
   agency: agencyRouter,
   resend: resendRouter,
-  neon: neonRouter,
   wix: wixRouter,
   clientUpdates: clientUpdatesRouter,
   clientWebsites: clientWebsitesRouter,
   inspiration: inspirationRouter,
-  googleReviews: googleReviewsRouter,
-  reviewsAi: reviewsAiRouter,
+  google: googleRouter,
   localRank: localRankRouter,
   uberEats: uberEatsRouter,
   shopify: shopifyRouter,
   doordash: doordashRouter,
   grubhub: grubhubRouter,
   siteMonitor: siteMonitorRouter,
-  vercel: vercelRouter,
   mcp: mcpRouter,
 });
 

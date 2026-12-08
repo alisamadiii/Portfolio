@@ -261,7 +261,7 @@ export async function createOffer(input: OfferInput) {
     allow_promotion_codes: true,
     after_completion: {
       type: "redirect",
-      redirect: { url: `${urls.cms}/p/${input.projectId}/billing?purchase=success` },
+      redirect: { url: `${urls.cms}/p/${input.projectId}/settings/plan?purchase=success` },
     },
     ...(recurringLink
       ? { subscription_data: { metadata } }

@@ -1,6 +1,6 @@
 ---
 title: "Apps"
-description: "Add apps to your site: Analytics, Google Ads, Google Reviews, Resend, Neon, Wix and your delivery platforms."
+description: "Add apps to your site: Analytics, Google Ads, Google Reviews, Resend, Wix and your delivery platforms."
 order: 3
 updatedDate: 2026-11-28
 icon: apps
@@ -22,7 +22,7 @@ Click **Add apps** at the bottom of the Apps list in the sidebar.
 
 <img
   src="/docs-media/client-hub/apps.webp"
-  alt="The Apps page with cards for Leads, Analytics, Google Ads, Google Reviews, Resend, Neon and Wix"
+  alt="The Apps page with cards for Leads, Analytics, Google Ads, Google Reviews, Resend and Wix"
   width="1440"
   height="900"
   loading="lazy"
@@ -35,10 +35,10 @@ every form submission, chat and manual lead in one place, one timeline per
 person. See [Inbox](/docs/client-hub/inbox) and
 [AI chat for your website](/docs/client-hub/ai-chat).
 
-## Google Reviews
+## Google
 
-Your Google reviews saved every day, with the 5-star ones ready to show on
-your website. See [Google Reviews](/docs/client-hub/google-reviews).
+Every Google review in one place, AI replies in your voice, and the 5-star
+ones on your website. See [Google](/docs/client-hub/google-reviews).
 
 ## Analytics
 
@@ -87,11 +87,6 @@ Ads account linked yet" with a button to contact us.
 If your website sends email through Resend (contact form confirmations, for
 example), connect your Resend account here to see your sending domains and the
 emails your site sent, and to create API keys.
-
-## Neon
-
-For sites with a database on Neon: connect your Neon account to see your
-projects, branches and connection details.
 
 ## Wix
 

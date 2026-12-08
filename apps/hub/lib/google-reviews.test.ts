@@ -47,10 +47,14 @@ describe("pickReviews", () => {
 });
 
 describe("isFeedReview", () => {
-  const r = (over: Partial<{ rating: number; text: string | null; hidden: boolean }>) => ({
+  // DELIBERATE CHANGE 2026-12-08 (migration 0099): hub_review.hidden became
+  // show_on_site (null = follow the rule). "hidden: true" is now showOnSite: false.
+  const r = (
+    over: Partial<{ rating: number; text: string | null; showOnSite: boolean | null; deletedOnGoogle: boolean }>
+  ) => ({
     rating: 5,
     text: "Great",
-    hidden: false,
+    showOnSite: null as boolean | null,
     ...over,
   });
   it("only 5 stars with text, not hidden, go to the website", () => {
@@ -58,7 +62,17 @@ describe("isFeedReview", () => {
     expect(isFeedReview(r({ rating: 4 }))).toBe(false);
     expect(isFeedReview(r({ text: null }))).toBe(false);
     expect(isFeedReview(r({ text: "   " }))).toBe(false);
-    expect(isFeedReview(r({ hidden: true }))).toBe(false);
+    expect(isFeedReview(r({ showOnSite: false }))).toBe(false);
+  });
+  it("the owner can show any review, even under 5 stars", () => {
+    expect(isFeedReview(r({ rating: 3, showOnSite: true }))).toBe(true);
+  });
+  it("with the automatic rule off, only reviews the owner picked show", () => {
+    expect(isFeedReview(r({}), false)).toBe(false);
+    expect(isFeedReview(r({ showOnSite: true }), false)).toBe(true);
+  });
+  it("reviews deleted on Google never show", () => {
+    expect(isFeedReview(r({ showOnSite: true, deletedOnGoogle: true }))).toBe(false);
   });
 });
 

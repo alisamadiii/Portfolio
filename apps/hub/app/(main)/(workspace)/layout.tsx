@@ -8,16 +8,17 @@ import { WorkspaceShell } from "@/components/ds/layout/workspace-shell";
 export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "";
   // Dashboards (Home, Orders) and the Business info steps use the full width.
-  const wide = pathname === "/" || pathname === "/orders" || pathname.includes("/business-info/");
+  const wide = pathname === "/" || pathname === "/orders" || pathname.startsWith("/settings/business-info/");
   // Edge to edge, scrolling inside: the Source Code browser, a client
   // website preview, the Local Rank map, Analytics (full-height charts), the
-  // Hosting pages (own nav column) and the Inbox (three panes, own slim bar).
+  // Inbox (three panes, own slim bar) and Google (business bar + list | open
+  // review).
   const bleed =
     pathname === "/inbox" ||
     pathname.startsWith("/inbox/") ||
+    pathname === "/google" ||
+    pathname.startsWith("/google/") ||
     pathname.endsWith("/source-code") ||
-    pathname === "/hosting" ||
-    pathname.startsWith("/hosting/") ||
     pathname === "/local-rank" ||
     pathname === "/analytics" ||
     /^\/client-websites\/[^/]+/.test(pathname);

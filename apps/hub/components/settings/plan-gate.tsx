@@ -37,7 +37,7 @@ export function PlanRequired({ item }: { item: NavItem }) {
             page opens right away.
           </p>
         </div>
-        <ButtonLink variant="primary" href="/billing" trailingIcon={<ArrowRight className="size-4" />}>
+        <ButtonLink variant="primary" href="/settings/plan" trailingIcon={<ArrowRight className="size-4" />}>
           View plan
         </ButtonLink>
       </Card>

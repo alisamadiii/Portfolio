@@ -36,9 +36,10 @@ describe("projectLink", () => {
 });
 
 describe("business info urls", () => {
+  // DELIBERATE CHANGE (2026-12-08): Business info moved under /settings.
   it("lives at the top level of the workspace", () => {
-    expect(businessInfoUrl()).toBe("/business-info");
-    expect(sectionUrl("keywords")).toBe("/business-info/keywords");
+    expect(businessInfoUrl()).toBe("/settings/business-info");
+    expect(sectionUrl("keywords")).toBe("/settings/business-info/keywords");
   });
 });
 

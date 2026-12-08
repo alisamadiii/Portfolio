@@ -33,7 +33,7 @@ const inter = (weight: 400 | 600 | 700) =>
     join(process.cwd(), "node_modules/@fontsource/inter/files", `inter-latin-${weight}-normal.woff`)
   );
 
-const NAV = ["Home", "Website", "Hosting", "Leads", "Reviews", "Settings"];
+const NAV = ["Home", "Website", "Inbox", "Analytics", "Google", "Settings"];
 
 export default async function OpengraphImage() {
   const [regular, semibold, bold, icon] = await Promise.all([

@@ -31,6 +31,7 @@ import {
  * sub-pages as indented rows), then one row per labelled group (Grow, Sell,
  * Tools, Settings; every tool always listed, roles hide rows), then the
  * account pages. Desktop: hovering a group opens its pages in a popover.
+ * Settings is a tab group: one row, its pages switch with the header tabs.
  * Phones (the drawer): tapping a group slides its pages in from the right
  * with a Back row on top. With no project yet, only the account part renders.
  * `showSettings` (full access) gates Members, Speed and Billing.
@@ -70,10 +71,10 @@ export function WorkspaceSidebar({
   const visible = (g: NavGroup) => g.items.filter((i) => !i.hidden);
   const core = groups.find((g) => !g.label);
   const labelled = groups.filter((g) => g.label && visible(g).length > 0);
-  // The labelled group holding the current page, if any.
-  const activeGroup = labelled.find((g) =>
-    visible(g).some((i) => isActive(url(i.path), i.path === ""))
-  )?.id;
+  const inGroup = (g: NavGroup) => visible(g).some((i) => isActive(url(i.path), i.path === ""));
+  // The labelled group holding the current page, if any. Tab groups
+  // (Settings) never open a panel: they are one row.
+  const activeGroup = labelled.find((g) => !g.tabs && inGroup(g))?.id;
 
   // Which panel shows: null = root, else a group's pages. Follows the page
   // on every navigation; Back overrides until the next navigation.
@@ -128,7 +129,16 @@ export function WorkspaceSidebar({
                 ))}
                 {labelled.length > 0 && <div className="h-2 shrink-0" />}
                 {labelled.map((group) =>
-                  mobile ? (
+                  group.tabs ? (
+                    // Settings: one row to the first tab; the page header switches tabs.
+                    <SidebarLink
+                      key={group.id}
+                      item={{ id: group.id, label: group.label ?? "", icon: group.icon, path: visible(group)[0]!.path }}
+                      href={url(visible(group)[0]!.path)}
+                      active={inGroup(group)}
+                      count={sumCounts(group)}
+                    />
+                  ) : mobile ? (
                     <SidebarGroupRow
                       key={group.id}
                       group={group}

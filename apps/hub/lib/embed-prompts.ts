@@ -144,6 +144,31 @@ When you are done, tell me:
 2. Which page and section shows the reviews, and which data-review fields the template uses.
 3. Anything you could not do (a page builder that strips <template>, a slider that needs the reviews:render event) and what I should do about it.`;
 
+export const reviewsWidgetPrompt = ({ apiUrl, projectId }: Embed) =>
+  `You are editing my website. Add my Google reviews widget from my hub.
+
+1. Add this script tag once (in <head>, or before </body>). With client-side navigation such as Astro's ClientRouter, put it in the shared layout; it renders again after each astro:after-swap:
+<script src="${apiUrl}/reviews-widget.js" data-key="${projectId}" defer></script>
+
+2. Add an empty placeholder where the reviews should appear, usually a section on the home page:
+<div data-ah-reviews></div>
+The widget draws the layout, colors and text I picked in my hub inside it, including its own heading, so do not add a heading or a wrapper section around it.
+
+3. Optional: more than one placement is fine. data-layout on a placeholder overrides the layout for that spot only, for example a slim line above the contact form:
+<div data-ah-reviews data-layout="strip"></div>
+Layouts: carousel, masonry, quote, marquee, badge, summary, bubbles, spotlight, strip, strip-mini, photo-cards. "badge" floats in a corner of the page, so its placeholder can go anywhere.
+
+Rules:
+- Do not style the inside of the widget; it renders in a Shadow DOM and takes the page's font. Give the placeholder width (full width of the content column) and nothing else.
+- Do not call the API endpoint or write your own fetch; the script loads everything.
+- If there are no reviews to show, the placeholder stays empty and takes no space. That is expected.
+- The script only works on my site's allowed domains (set in my hub under Settings), so it shows nothing on a random local preview URL.
+
+When you are done, tell me:
+1. Which files you changed and where the script tag was added.
+2. Which page and section each placeholder is on, with any data-layout you used.
+3. Anything you could not do and what I should do about it.`;
+
 /** The standard Google tag for a GA4 web stream, exactly as Google prints it. */
 export const gtagSnippet = (measurementId: string) =>
   `<!-- Google tag (gtag.js) -->

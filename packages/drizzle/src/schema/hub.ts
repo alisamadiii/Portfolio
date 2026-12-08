@@ -186,13 +186,6 @@ export const hubProject = pgTable(
     // project's Resend page right after the OAuth consent.
     resendConnectedUserId: text("resend_connected_user_id"),
     resendAccountId: text("resend_account_id"),
-    // The project's Neon app: the Better Auth user.id who linked Neon + their
-    // Neon user id (account.account_id for provider "neon"), and the Neon
-    // project bound to this hub project (+ its org, for org-owned projects).
-    neonConnectedUserId: text("neon_connected_user_id"),
-    neonAccountId: text("neon_account_id"),
-    neonProjectId: text("neon_project_id"),
-    neonOrgId: text("neon_org_id"),
     // The project's Wix app: the Wix app instance installed on the client's
     // Wix site (the credential for client-credentials tokens), that site's id,
     // and the Better Auth user.id who installed it from the hub.
@@ -227,10 +220,6 @@ export const hubProject = pgTable(
     uqHubProjectResendAccount: uniqueIndex("uq_hub_project_resend_account")
       .on(table.resendAccountId)
       .where(sql`${table.resendAccountId} is not null`),
-    // A Neon project belongs to exactly one hub project.
-    uqHubProjectNeonProject: uniqueIndex("uq_hub_project_neon_project")
-      .on(table.neonProjectId)
-      .where(sql`${table.neonProjectId} is not null`),
     // A Wix site (app instance) belongs to exactly one hub project.
     uqHubProjectWixInstance: uniqueIndex("uq_hub_project_wix_instance")
       .on(table.wixInstanceId)
@@ -342,9 +331,14 @@ export const hubReviewsSource = pgTable(
   })
 );
 
-// Every scraped review, any rating. Never replaced: each sync only inserts
-// reviews it hasn't seen (unique project + provider + review id). The public
-// website feed picks from these (5 stars with text); hidden = left out of it.
+// Every saved Google review, any rating: scraped by Apify (source "apify") or
+// read from the Google Business Profile API once the project connects
+// (source "gbp", review_id = the GBP review id, updated when Google's
+// updateTime changes). The Google page, stats, Home and the public website
+// feed all read from here, never live from Google.
+export const REVIEW_SOURCES = ["apify", "gbp"] as const;
+export type ReviewSource = (typeof REVIEW_SOURCES)[number];
+
 export const hubReview = pgTable(
   "hub_review",
   {
@@ -361,7 +355,15 @@ export const hubReview = pgTable(
     ownerReply: text("owner_reply"),
     ownerReplyAt: timestamp("owner_reply_at"),
     reviewUrl: text("review_url"),
-    hidden: boolean("hidden").notNull().default(false),
+    source: text("source").$type<ReviewSource>().notNull().default("apify"),
+    // GBP review resource name (accounts/…/locations/…/reviews/…), null for Apify.
+    reviewName: text("review_name"),
+    updatedOnGoogle: timestamp("updated_on_google"),
+    // Gone from Google on the last full sync: kept, never shown on the site.
+    deletedOnGoogle: boolean("deleted_on_google").notNull().default(false),
+    // Website feed override: true = always show, false = never, null = the
+    // rule (5 stars with text, when hub_review_ai.auto_show_on_site is on).
+    showOnSite: boolean("show_on_site"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (table) => ({
@@ -378,12 +380,14 @@ export const hubReview = pgTable(
 );
 
 // ─── Reviews AI app ─────────────────────────────────────────────
-// AI replies to Google reviews through the Google Business Profile API
-// (business.manage, the connecting user's Google token). One settings row per
-// project; apps/api /api/cron/reviews-ai polls every 10 minutes. Only reviews
-// created after enabled_at are answered, so connecting never mass-replies old
-// reviews. auto mode posts replies for ratings >= auto_min_rating after the
-// wait; everything else waits as a draft for the owner (emailed once).
+// The project's Google Business Profile connection + reply settings (the
+// Google page). business.manage, the connecting user's Google token. One row
+// per project, one project per location. apps/api /api/cron/reviews-ai syncs
+// every 10 minutes while replies are on. Only reviews created after
+// enabled_at are answered, so connecting never mass-replies old reviews. A
+// draft is written as soon as a review is queued: pending = scheduled to
+// auto-post at due_at (auto mode, ratings >= auto_min_rating), awaiting =
+// waits for the owner's OK (emailed once when email_on_needs_ok).
 export const REVIEW_AI_MODES = ["off", "suggest", "auto"] as const;
 export type ReviewAiMode = (typeof REVIEW_AI_MODES)[number];
 
@@ -402,7 +406,7 @@ export const hubReviewAi = pgTable("hub_review_ai", {
   gbpAccount: text("gbp_account"),
   gbpLocation: text("gbp_location"),
   locationTitle: text("location_title"),
-  mode: text("mode").$type<ReviewAiMode>().notNull().default("auto"),
+  mode: text("mode").$type<ReviewAiMode>().notNull().default("suggest"),
   autoMinRating: smallint("auto_min_rating").notNull().default(4),
   waitMinutes: integer("wait_minutes").notNull().default(30),
   footer: text("footer"),
@@ -412,9 +416,30 @@ export const hubReviewAi = pgTable("hub_review_ai", {
   enabledAt: timestamp("enabled_at"),
   lastPolledAt: timestamp("last_polled_at"),
   lastError: text("last_error"),
+  // The connected listing, as Google reports it (Connect step 2 + every sync).
+  googleEmail: text("google_email"),
+  address: text("address"),
+  mapsUri: text("maps_uri"),
+  newReviewUri: text("new_review_uri"),
+  websiteUri: text("website_uri"),
+  averageRating: real("average_rating"),
+  totalReviewCount: integer("total_review_count"),
+  lastSyncedAt: timestamp("last_synced_at"),
+  // Reviews on the website: show new 5-star reviews with text on their own,
+  // and the owner's reply under each one.
+  autoShowOnSite: boolean("auto_show_on_site").notNull().default(true),
+  showReplyOnSite: boolean("show_reply_on_site").notNull().default(true),
+  emailOnNeedsOk: boolean("email_on_needs_ok").notNull().default(true),
+  // Email the owner each reply the AI posted on its own (Auto mode).
+  emailOnAutoReply: boolean("email_on_auto_reply").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}, (table) => ({
+  // One Google listing belongs to one project, enforced by the database too.
+  uqLocation: uniqueIndex("uq_hub_review_ai_location")
+    .on(table.gbpLocation)
+    .where(sql`${table.gbpLocation} is not null`),
+}));
 
 export const hubReviewAiReply = pgTable(
   "hub_review_ai_reply",
@@ -431,6 +456,8 @@ export const hubReviewAiReply = pgTable(
     draft: text("draft"),
     // AI drafts written for this review (first one + regenerations), capped.
     generations: smallint("generations").notNull().default(0),
+    // The owner changed the draft: never auto-posts, waits for their click.
+    edited: boolean("edited").notNull().default(false),
     dueAt: timestamp("due_at").notNull(),
     postedAt: timestamp("posted_at"),
     // "ai", "owner" (answered outside the hub) or the hub user id who sent it.
@@ -450,6 +477,45 @@ export const hubReviewAiReply = pgTable(
     ),
   })
 );
+
+// ─── Google reviews website widget ──────────────────────────────
+// How the project's reviews look on its website (Google → Website widget):
+// one of 10 layouts, one primary color, light or dark. apps/api
+// public/reviews-widget.js renders it from /api/agency/reviews-widget/[id];
+// which reviews show and whether replies show live on hub_review +
+// hub_review_ai (the Google page), not here. version bumps on every save
+// so the public endpoint's cache is skipped.
+export const REVIEW_WIDGET_LAYOUTS = [
+  "carousel",
+  "masonry",
+  "quote",
+  "marquee",
+  "badge",
+  "summary",
+  "bubbles",
+  "spotlight",
+  "strip",
+  "photo-cards",
+] as const;
+export type ReviewWidgetLayout = (typeof REVIEW_WIDGET_LAYOUTS)[number];
+export const REVIEW_WIDGET_THEMES = ["light", "dark", "auto"] as const;
+export type ReviewWidgetTheme = (typeof REVIEW_WIDGET_THEMES)[number];
+
+export const hubReviewWidget = pgTable("hub_review_widget", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id").notNull().unique(),
+  layout: text("layout").$type<ReviewWidgetLayout>().notNull().default("carousel"),
+  // Null = the AI chat accent when set, else coral.
+  accent: text("accent"),
+  // light | dark | auto (follows the visitor's device).
+  theme: text("theme").$type<ReviewWidgetTheme>().notNull().default("light"),
+  // Reviews shown: 6, 12, or 0 = all (up to 50).
+  count: smallint("count").notNull().default(12),
+  title: text("title").notNull().default("What our customers say"),
+  badgeSide: text("badge_side").$type<"left" | "right">().notNull().default("left"),
+  version: integer("version").notNull().default(1),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
 
 // ─── Local Rank app ─────────────────────────────────────────────
 // Geo-grid Google Maps rank tracking (Local Falcon style). One config per

@@ -152,7 +152,7 @@ export function UpdatesPage() {
             columns={columns}
             rows={list.data ?? []}
             rowKey={(r) => r.id}
-            onRowClick={(r) => router.push(`/updates/${r.id}`)}
+            onRowClick={(r) => router.push(`/settings/updates/${r.id}`)}
             minWidth={560}
             empty={
               <EmptyState

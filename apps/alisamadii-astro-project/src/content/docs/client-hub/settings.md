@@ -105,12 +105,6 @@ asks us to change your plan.
   loading="lazy"
 />
 
-## Hosting
-
-We host your website. **Hosting** in the sidebar shows your live address, the
-current production deployment, recent deploys and your domains, each on its
-own tab: **Overview**, **Deployments** and **Domains**.
-
 ## Integrations
 
 Open **Integrations** from the account section of the sidebar. It lists the

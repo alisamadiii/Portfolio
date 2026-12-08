@@ -1,6 +1,7 @@
-// Google Reviews app: scrapes a project's Google listing with Apify
-// (compass/google-maps-reviews-scraper) and saves every new review. The
-// website feed picks the 5-star ones.
+// Google reviews without a Business Profile connection: scrapes the project's
+// Google listing with Apify (compass/google-maps-reviews-scraper) and saves
+// every new review in hub_review (source "apify"). Projects connected through
+// the API (./google-sync) are skipped. The website feed picks what to show.
 // Called by the hub (connect, Sync now) and the daily cron in apps/api.
 
 import { and, eq, sql } from "drizzle-orm";
@@ -17,6 +18,7 @@ import {
   pickReviews,
   placeInfo,
 } from "./google-reviews-shared";
+import { gbpConnectedProjectIds } from "./google-sync";
 import { getPlaceDetails } from "./places";
 import { setProjectBusiness } from "./project-business";
 import { notify } from "./notifications/notify";
@@ -142,6 +144,8 @@ export async function syncGoogleReviews(projectId: string): Promise<SyncResult> 
     ),
   });
   if (!source) return { ok: false, error: "No Google listing connected." };
+  // Connected through the Business Profile API: the scraper stays out.
+  if ((await gbpConnectedProjectIds([projectId])).has(projectId)) return { ok: true, added: 0 };
 
   const firstRun = !source.firstSyncedAt;
   const startedAt = new Date();
