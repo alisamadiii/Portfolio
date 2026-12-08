@@ -11,7 +11,7 @@ import "server-only";
 import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/pool";
-import { hubReview, hubReviewAi, hubReviewAiReply, hubReviewsSource } from "@workspace/drizzle/schema";
+import { hubReview, hubReviewAi, hubReviewsSource } from "@workspace/drizzle/schema";
 
 import { gbpToken, listGbpReviews, setGbpNotifications } from "./gbp";
 import { notify } from "./notifications/notify";
@@ -127,33 +127,31 @@ async function savedGbpCount(projectId: string) {
   const [row] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(hubReview)
-    .where(and(eq(hubReview.projectId, projectId), eq(hubReview.source, "gbp")));
+    .where(and(eq(hubReview.projectId, projectId), eq(hubReview.source, "gbp"), eq(hubReview.deletedOnGoogle, false)));
   return row?.n ?? 0;
 }
 
 /**
  * After a complete read: reviews Google no longer returns were deleted there.
- * Remove them (and their reply queue rows) so they leave the page, the stats
- * and the website. Only called with a non-empty, complete list, so an empty or
- * failed API answer can never wipe a project.
+ * Hide them (deleted_on_google) so they leave the page, the stats and the
+ * website. Never a hard delete: Google's list sometimes leaves out a review it
+ * is still checking, and the next sync brings it back. The upsert clears the
+ * flag, and the kept reply queue row stops a second draft, bell and email.
+ * Only called with a non-empty, complete list, so an empty or failed API
+ * answer can never hide a whole project.
  */
 async function removeDeleted(projectId: string, reviews: GbpReview[]) {
-  const gone = await db
-    .delete(hubReview)
+  await db
+    .update(hubReview)
+    .set({ deletedOnGoogle: true })
     .where(
       and(
         eq(hubReview.projectId, projectId),
         eq(hubReview.source, "gbp"),
+        eq(hubReview.deletedOnGoogle, false),
         notInArray(hubReview.reviewId, reviews.map((r) => gbpReviewId(r.name)))
       )
-    )
-    .returning({ reviewName: hubReview.reviewName });
-  const names = gone.map((g) => g.reviewName).filter((n): n is string => !!n);
-  if (names.length) {
-    await db
-      .delete(hubReviewAiReply)
-      .where(and(eq(hubReviewAiReply.projectId, projectId), inArray(hubReviewAiReply.reviewName, names)));
-  }
+    );
 }
 
 export type GbpSyncResult = { ok: true; added: number } | { ok: false; error: string };

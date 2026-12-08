@@ -5,7 +5,7 @@
 // over (unless the owner edited it). Everything else = "awaiting" the owner's
 // OK (bell + an email when email_on_needs_ok). 1 to 3 stars never auto-post.
 
-import { and, eq, inArray, lte } from "drizzle-orm";
+import { and, eq, inArray, lte, sql } from "drizzle-orm";
 
 import { email } from "@workspace/email";
 import ReviewReplyApprovalEmail from "@workspace/email/emails/review-reply-approval";
@@ -246,7 +246,9 @@ export async function processDue(settings: ReviewAiSettings, token: string) {
       and(
         eq(hubReviewAiReply.projectId, settings.projectId),
         eq(hubReviewAiReply.status, "pending"),
-        lte(hubReviewAiReply.dueAt, new Date())
+        lte(hubReviewAiReply.dueAt, new Date()),
+        // Hidden because Google's list left it out: never post to it.
+        sql`not exists (select 1 from hub_review h where h.project_id = ${hubReviewAiReply.projectId} and h.review_name = ${hubReviewAiReply.reviewName} and h.deleted_on_google)`
       )
     );
 
