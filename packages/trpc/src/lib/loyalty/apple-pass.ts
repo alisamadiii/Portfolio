@@ -91,21 +91,27 @@ const png = (svg: string, width?: number) => {
   return (width ? img.resize({ width }) : img).png().toBuffer();
 };
 
-/** The business logo fitted into the pass logo slot (max 320×100 @2x), or null. */
-async function logoPng(logoKey: string | null): Promise<Buffer | null> {
+/** The business logo file, or null. */
+async function logoSource(logoKey: string | null): Promise<Buffer | null> {
   const url = publicObjectUrl(logoKey);
   if (!url) return null;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
-    if (!res.ok) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    return await sharp(buf).resize({ width: 320, height: 100, fit: "inside", withoutEnlargement: true }).png().toBuffer();
+    return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
   } catch {
     return null;
   }
 }
 
-/** A plain rounded icon from the first letter (Wallet requires icon.png; it shows in notifications). */
+/** The logo fitted into the pass logo slot (max 320×100 @2x). */
+const logoPng = (src: Buffer) =>
+  sharp(src).resize({ width: 320, height: 100, fit: "inside", withoutEnlargement: true }).png().toBuffer().catch(() => null);
+
+/** The notification / lock-screen icon from the logo: square, on white (transparent logos stay readable). */
+const logoIcon = (src: Buffer) =>
+  sharp(src).resize({ width: 87, height: 87, fit: "contain", background: "#FFFFFF" }).flatten({ background: "#FFFFFF" }).png().toBuffer().catch(() => null);
+
+/** No logo: the first letter on the stamp color (Wallet requires icon.png; it shows in notifications). */
 const iconSvg = (letter: string, color: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="87" height="87"><rect width="87" height="87" rx="18" fill="${color}"/><text x="50%" y="50%" dy=".35em" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="44" fill="${onAccent(color)}">${letter}</text></svg>`;
 
@@ -126,10 +132,11 @@ export async function buildApplePass(input: {
   const stamps = Math.min(member.stamps, design.stampsRequired);
   const full = member.stamps >= design.stampsRequired;
 
-  const logo = await logoPng(design.logoKey ?? project.logoKey);
+  const src = await logoSource(design.logoKey ?? project.logoKey);
+  const logo = src ? await logoPng(src) : null;
   const strip2x = await png(stripSvg(design, stamps));
   const strip1x = await sharp(strip2x).resize({ width: 375 }).png().toBuffer();
-  const icon3x = await png(iconSvg(letter, design.cardColor));
+  const icon3x = (src && (await logoIcon(src))) || (await png(iconSvg(letter, design.accent)));
 
   const buffers: Record<string, Buffer> = {
     "icon.png": await sharp(icon3x).resize({ width: 29 }).png().toBuffer(),
