@@ -148,6 +148,12 @@ export const subscriptions = pgTable(
     uqSubscriptionMetaProject: uniqueIndex("uq_subscription_meta_project")
       .on(sql`(${table.metadata} ->> 'projectId')`)
       .where(sql`${table.metadata} ->> 'projectId' is not null`),
+    // Loyalty app subscriptions (lib/loyalty/plans.ts): their own key so they
+    // never collide with the website plan above. Not unique: a canceled row
+    // stays when the project subscribes again.
+    idxSubscriptionMetaLoyalty: index("idx_subscription_meta_loyalty")
+      .on(sql`(${table.metadata} ->> 'loyaltyProjectId')`)
+      .where(sql`${table.metadata} ->> 'loyaltyProjectId' is not null`),
   })
 );
 

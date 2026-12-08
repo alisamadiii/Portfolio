@@ -50,6 +50,7 @@
     "nuqs": "^2.8.9",
     "pg": "^8.23.1",
     "posthog-js": "^1.457.12",
+    "qr-scanner": "1.4.2",
     "qrcode.react": "^4.2.0",
     "radix-ui": "^1.4.3",
     "react": "^19.2.4",

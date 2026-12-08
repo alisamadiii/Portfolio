@@ -163,6 +163,8 @@ export const eventText = (e: { kind: ContactEventType; data: ContactEventData; a
       return `Saved to contact: ${e.data.need ?? ""}`;
     case "form":
       return `Website form${e.data.formName ? ` · ${e.data.formName}` : ""}`;
+    case "loyalty_joined":
+      return "Joined the loyalty card";
   }
 };
 

@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
-    "build": "pnpm --filter @workspace/drizzle migrate && pnpm --filter @workspace/trpc stripe:sync-plans && next build",
+    "build": "pnpm --filter @workspace/drizzle migrate && pnpm --filter @workspace/trpc stripe:sync-plans && pnpm --filter @workspace/trpc stripe:sync-loyalty && next build",
     "start": "next start",
     "lint": "next lint",
     "lint:fix": "next lint --fix",
@@ -26,9 +26,11 @@
     "drizzle-orm": "^0.45.1",
     "jose": "6.2.4",
     "next": "16.1.6",
+    "passkit-generator": "3.7.1",
     "pg": "^8.23.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "sharp": "0.34.5",
     "stripe": "^22.1.1",
     "zod": "^4.3.6"
   },

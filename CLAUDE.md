@@ -29,6 +29,12 @@ Read all context files before starting any task.
 - Layouts respond to their CONTAINER width (container queries, 600 / 820 / 900px), not the screen. Radii: cards 12px, buttons 8px, panels 16px.
 - Google "G" logo unchanged on a white circle, light and dark. Only reviews the Google page shows on the website; rating and total come from Google, never counted.
 
+## Loyalty (Wallet stamp cards)
+- Hub `/loyalty` (Card, Sign-up form, Share, Members, Billing) → `apps/hub/components/loyalty/`, router `loyalty`, server `packages/trpc/src/lib/loyalty/`, tables `hub_loyalty_*` (0103). Public: hosted form `/l/<projectId>`, card `/l/c/<token>`, staff scanner `/s/<token>` (signed links, no login), embed `apps/api/public/loyalty-widget.js`, api `/api/loyalty/[projectId]/*` + `/api/wallet/*` (Apple pass web service, Google save link).
+- Its OWN subscription: one Stripe product "Loyalty Cards", Basic $19 / Pro $39 / Business $69 by lookup key (`scripts/seed-loyalty-product.mts`, runs on api build). Metadata `loyaltyProjectId`, NEVER `projectId` (that would replace the website plan). Limits in `lib/loyalty/plans.ts`: members cap, locations, geo (lock-screen near the shop, Apple only).
+- No native app: Apple passes are signed `.pkpass` files (passkit-generator + Pass Type ID cert), Google passes a JWT save link. Envs `APPLE_PASS_*`, `APPLE_WWDR_CERT`, `GOOGLE_WALLET_*`, `LOYALTY_TOKEN_SECRET` on the api (tRPC runs there).
+- Join links/creates the Inbox contact (phone then email) + a `loyalty_joined` event. The only email is the customer-requested 6-digit "get my card back" code; joining sends nothing. No SMS.
+
 ## Design system (Client Hub)
 - Source of truth: `client-hub-design/` (DESIGN.md, SCREENS.md, CHECKLIST.md, reference/screens). Primitives live in `apps/hub/components/ds/`, tokens in `apps/hub/app/tokens.css`.
 - Use the tokens (`bg-canvas`, `bg-surface`, `border-line`, `text-ink`, `text-dim`, `bg-coral`, …). No raw hex in components. `muted` is shadcn's background token; the design's muted text is `dim`.

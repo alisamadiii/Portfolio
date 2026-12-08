@@ -26,6 +26,7 @@ import {
   Settings,
   Settings2,
   ShoppingBag,
+  Stamp,
   Star,
   User,
   Users,
@@ -248,6 +249,18 @@ export const LOCAL_RANK_NAV: NavItem = {
   description: "Where your business shows up on Google Maps, block by block around you.",
 };
 
+/**
+ * Loyalty stamp cards in Apple / Google Wallet. Its own subscription
+ * (Basic / Pro / Business), so not `paid`: the page shows its own plan cards.
+ */
+export const LOYALTY_NAV: NavItem = {
+  id: "loyalty",
+  label: "Loyalty",
+  icon: Stamp,
+  path: "loyalty",
+  addedAt: "2026-12-08",
+};
+
 /** Who has access to the project. Full-access only (the server 403s anyone else). */
 export const MEMBERS_NAV: NavItem = {
   id: "members",
@@ -367,6 +380,7 @@ export const projectNav = ({
           ...projectCoreNav({ website }),
           appNav("analytics"),
           appNav("google-reviews", { logo: GoogleMonoLogo }),
+          LOYALTY_NAV,
           { ...LOCAL_RANK_NAV, hidden: true },
           appNav("google-ads", { hidden: true }),
           appNav("resend"),

@@ -6,7 +6,8 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "stripe:sync-plans": "tsx scripts/sync-stripe-plans.mts"
+    "stripe:sync-plans": "tsx scripts/sync-stripe-plans.mts",
+    "stripe:sync-loyalty": "tsx scripts/seed-loyalty-product.mts"
   },
   "keywords": [],
   "author": "",
@@ -31,11 +32,14 @@
     "drizzle-orm": "^0.45.1",
     "fflate": "^0.8.3",
     "html-to-text": "^9.0.5",
+    "jose": "6.2.4",
     "lru-cache": "^11.2.6",
+    "passkit-generator": "3.7.1",
     "pdf-parse": "^1.1.1",
     "pg": "^8.23.1",
     "postal-mime": "^4.2.1",
     "server-only": "^0.0.1",
+    "sharp": "0.34.5",
     "stripe": "^22.1.1",
     "yaml": "^2.4.2",
     "zod": "^4.3.6"

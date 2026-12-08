@@ -6,3 +6,4 @@ export * from "./leads";
 export * from "./agency";
 export * from "./partner";
 export * from "./ai-chat";
+export * from "./loyalty";

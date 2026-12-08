@@ -18,6 +18,7 @@ import { inspirationRouter } from "./inspiration";
 import { integrationsRouter } from "./integrations/index";
 import { leadsRouter } from "./leads";
 import { localRankRouter } from "./local-rank";
+import { loyaltyRouter } from "./loyalty";
 import { mcpRouter } from "./mcp";
 import { partnersRouter } from "./partners";
 import { paymentsRouter } from "./payments";
@@ -73,6 +74,7 @@ export const appRouter = createTRPCRouter({
   inspiration: inspirationRouter,
   google: googleRouter,
   localRank: localRankRouter,
+  loyalty: loyaltyRouter,
   uberEats: uberEatsRouter,
   shopify: shopifyRouter,
   doordash: doordashRouter,

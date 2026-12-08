@@ -12,6 +12,8 @@ const nextConfig = {
   skipTrailingSlashRedirect: true,
   // Shared tRPC routers use the "use cache" directive.
   cacheComponents: true,
+  // Apple Wallet passes (lib/loyalty/apple-pass.ts): node-forge signing, keep it out of the bundle.
+  serverExternalPackages: ["passkit-generator"],
   transpilePackages: [
     "@workspace/ui",
     "@workspace/auth",
@@ -28,6 +30,7 @@ const nextConfig = {
     return [
       { source: "/chat-widget.js", headers: widgetCache },
       { source: "/reviews-widget.js", headers: widgetCache },
+      { source: "/loyalty-widget.js", headers: widgetCache },
       // Sites that pasted the original snippet keep working.
       { source: "/widget.js", headers: widgetCache },
     ];

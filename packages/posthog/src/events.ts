@@ -33,6 +33,16 @@ export interface PostHogEvents {
    * client changed the AI's wording before it posted.
    */
   review_reply_posted: { project_id: string; via: ReplyVia; rating: number; edited: boolean };
+  /** A hub user opened Stripe Checkout for a Loyalty plan. */
+  loyalty_checkout_started: { project_id: string; tier: "basic" | "pro" | "business" };
+  /** A hub user published the Loyalty card / sign-up form design. */
+  loyalty_form_published: { project_id: string };
+  /** A customer joined a project's loyalty card (embed or hosted page). */
+  loyalty_member_joined: { project_id: string; via: "embed" | "page" };
+  /** Staff added a stamp from the scanner. */
+  loyalty_stamp_added: { project_id: string };
+  /** Staff gave a customer their reward from the scanner. */
+  loyalty_reward_redeemed: { project_id: string };
   /** An MCP host (Claude / ChatGPT / Gemini) initialized a connection. content-pilot. */
   mcp_connected: { surface: "mcp"; client: string; project_id: null; project_ids: string[] };
   /** An MCP tool call. project_id from its projectId / sessionId arg; null for account-level tools (list_projects). content-pilot. */
@@ -54,6 +64,11 @@ export type ServerEventName =
   | "chat_started"
   | "form_submitted"
   | "google_connected"
-  | "review_reply_posted";
+  | "review_reply_posted"
+  | "loyalty_checkout_started"
+  | "loyalty_form_published"
+  | "loyalty_member_joined"
+  | "loyalty_stamp_added"
+  | "loyalty_reward_redeemed";
 /** Sent from the hub browser (signed-in users). */
 export type HubEventName = "editor_message_sent";

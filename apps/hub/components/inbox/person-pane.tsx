@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, FileText, Hand, Headphones, Info, MessageCircle, Phone, Sparkles, StickyNote, Zap } from "lucide-react";
+import { ChevronLeft, FileText, Hand, Headphones, Info, MessageCircle, Phone, Sparkles, Stamp, StickyNote, Zap } from "lucide-react";
 import { toast } from "sonner";
 
 import { useTRPC } from "@workspace/trpc/client";
@@ -296,7 +296,7 @@ function TimelineRow({ item }: { item: TimelineItem }) {
 }
 
 const eventIcon = (kind: Extract<TimelineItem, { type: "event" }>["kind"]) =>
-  kind === "call" ? <Phone className="size-3" /> : kind === "chat_need" || kind === "chat_linked" ? <Zap className="size-3" /> : kind === "replied" ? <Headphones className="size-3" /> : kind === "stage" || kind === "value" ? <Sparkles className="size-3" /> : <Hand className="size-3" />;
+  kind === "call" ? <Phone className="size-3" /> : kind === "chat_need" || kind === "chat_linked" ? <Zap className="size-3" /> : kind === "replied" ? <Headphones className="size-3" /> : kind === "stage" || kind === "value" ? <Sparkles className="size-3" /> : kind === "loyalty_joined" ? <Stamp className="size-3" /> : <Hand className="size-3" />;
 
 export const eventLabel = (e: Extract<TimelineItem, { type: "event" }>): string => {
   const by = e.actorName ? ` by ${e.actorName}` : "";
@@ -324,6 +324,8 @@ export const eventLabel = (e: Extract<TimelineItem, { type: "event" }>): string 
       return d.text ?? "";
     case "form":
       return "Website form";
+    case "loyalty_joined":
+      return "Joined the loyalty card";
   }
 };
 
