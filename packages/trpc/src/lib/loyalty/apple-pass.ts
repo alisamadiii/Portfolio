@@ -7,7 +7,7 @@ import type { LoyaltyDesign } from "@workspace/drizzle/schema";
 
 import { publicObjectUrl } from "../r2";
 import type { LoyaltyLimits } from "./plans";
-import { STAMP_ICON_SVG, defaultNearbyText, onAccent, rewardInSentence } from "./shared";
+import { STAMP_ICON_SVG, defaultNearbyText, onAccent, rewardInSentence, stampsPerRow } from "./shared";
 import type { LoyaltyProject } from "./settings";
 import { API_URL, cardUrl } from "./token";
 
@@ -60,19 +60,19 @@ export function stripSvg(design: Pick<LoyaltyDesign, "stampsRequired" | "stampIc
   const W = 750;
   const H = 246;
   const n = design.stampsRequired;
-  const perRow = n <= 6 ? n : Math.ceil(n / 2);
+  const perRow = stampsPerRow(n);
   const rows = Math.ceil(n / perRow);
   const gap = 18;
   const size = Math.min(84, Math.floor((W - 60 - gap * (perRow - 1)) / perRow), Math.floor((H - 40 - gap * (rows - 1)) / rows));
   const fg = onAccent(design.cardColor);
   const onStamp = onAccent(design.accent);
   const startY = (H - (rows * size + (rows - 1) * gap)) / 2;
+  // Rows start at the same left edge (6 = 4 + 2), the grid is centered.
+  const startX = (W - (perRow * size + (perRow - 1) * gap)) / 2;
   let out = "";
   for (let i = 0; i < n; i++) {
     const row = Math.floor(i / perRow);
-    const inRow = Math.min(perRow, n - row * perRow);
-    const rowW = inRow * size + (inRow - 1) * gap;
-    const x = (W - rowW) / 2 + (i % perRow) * (size + gap);
+    const x = startX + (i % perRow) * (size + gap);
     const y = startY + row * (size + gap);
     const r = size / 2;
     if (i < stamps) {
@@ -115,8 +115,10 @@ export async function buildApplePass(input: {
   project: LoyaltyProject;
   limits: LoyaltyLimits | null;
   reviewUrl: string | null;
+  /** The newest Wallet message (Messages tab). A new value shows as a lock-screen notification. */
+  latestMessage?: string | null;
 }): Promise<Buffer> {
-  const { member, design, project, limits, reviewUrl } = input;
+  const { member, design, project, limits, reviewUrl, latestMessage } = input;
   const businessName = project.name?.trim() || "Loyalty card";
   const cardName = design.cardName.trim() || businessName;
   const letter = (businessName[0] ?? "L").toUpperCase();
@@ -171,8 +173,12 @@ export async function buildApplePass(input: {
       value: design.rewardText,
       changeMessage: full ? "Your reward is ready: %@" : undefined,
     },
-    { key: "member", label: "MEMBER", value: member.name, textAlignment: "PKTextAlignmentRight" }
+    { key: "member", label: "MEMBER", value: member.name.trim().split(/\s+/)[0] || member.name, textAlignment: "PKTextAlignmentRight" }
   );
+  // changeMessage "%@" = Wallet shows the new text itself as the notification.
+  // Always on the pass (even before the first message), so the first message
+  // is a change Wallet notifies about rather than a brand-new field.
+  pass.backFields.push({ key: "latest", label: `News from ${businessName}`, value: latestMessage?.trim() || "Nothing new yet.", changeMessage: "%@" });
   pass.backFields.push(
     {
       key: "how",

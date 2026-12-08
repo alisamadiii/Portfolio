@@ -1,10 +1,12 @@
 // Pure stamp-card rules, shared by the scanner procedures and the tests.
 // A member collects `stamps` up to `required`; a full card is a reward ready
 // to redeem (redeeming empties the card). Undo reverts the last stamp or
-// redemption within UNDO_WINDOW_MS.
+// redemption within UNDO_WINDOW_MS (the UI offers it for UNDO_UI_MS; the
+// server allows longer so a slow tap still lands).
 
-export const STAMP_COOLDOWN_MS = 30_000;
+export const STAMP_COOLDOWN_MS = 60_000;
 export const UNDO_WINDOW_MS = 30_000;
+export const UNDO_UI_MS = 5_000;
 
 export type CardState = { stamps: number; rewardsEarned: number; rewardsRedeemed: number };
 
@@ -50,3 +52,9 @@ export function undo(s: CardState, type: "stamp" | "redeem", required: number): 
 }
 
 export const canUndo = (at: Date, now: Date = new Date()) => now.getTime() - at.getTime() <= UNDO_WINDOW_MS;
+
+/** Publishing a smaller card: members keep their stamps, capped to the new size. */
+export const capStamps = (stamps: number, required: number) => Math.min(stamps, required);
+
+/** Members filters: close = 1 or 2 stamps away (N-2 <= stamps < N). */
+export const isCloseToReward = (stamps: number, required: number) => stamps >= required - 2 && stamps < required;

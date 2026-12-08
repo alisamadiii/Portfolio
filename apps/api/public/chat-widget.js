@@ -28,7 +28,7 @@
     enabled: true, name: "Assistant", initial: "A", logoUrl: null, status: "Usually replies instantly",
     accent: "#2563EB", theme: "auto", position: "right", launcherStyle: "round", launcherLabel: "",
     welcome: "Hi! How can I help?", suggestions: [], bookingUrl: null,
-    behavior: { autoOpenAfterSec: null, askContactFirst: false, sound: true, poweredBy: true },
+    behavior: { autoOpenAfterSec: null, askContactFirst: false, sound: true },
   };
 
   /* ---------- storage (never throws) ---------- */
@@ -272,7 +272,7 @@
         '<div class="log" aria-live="polite"><span class="stamp">Today</span><div class="msgs" style="display:contents"></div></div>' +
         '<div class="quick"></div>' +
         '<footer><form data-composer><label class="field"><input name="q" placeholder="Message" aria-label="Message" autocomplete="off" enterkeyhint="send" maxlength="2000"></label><button class="send press" aria-label="Send">' + ICON.up + "</button></form>" +
-        (config.behavior.poweredBy ? '<span class="powered">AI assistant \u00b7 Powered by <a href="https://www.alisamadii.com" target="_blank" rel="noopener">Ali Samadi Agency</a></span>' : "") + "</footer></section>" : "") +
+        '<span class="powered">AI assistant \u00b7 Powered by <a href="https://www.alisamadii.com" target="_blank" rel="noopener">Ali Samadi Agency</a></span>' + "</footer></section>" : "") +
       (hidden ? "" : '<span class="label press" data-toggle></span><button class="launch press" data-toggle><span class="ic ic-chat">' + ICON.chat + '</span><span class="ic ic-down">' + ICON.down(22) + "</span></button>");
     if (open) { var log = shadow.querySelector(".msgs"); if (log) log.innerHTML = messages.map(function (m, i) { return renderMessage(m, false); }).join(""); }
   }

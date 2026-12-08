@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { capture } from "@workspace/posthog/server";
 import { joinLoyalty } from "@workspace/trpc/lib/loyalty/members";
-import { cardUrl, readMemberToken } from "@workspace/trpc/lib/loyalty/token";
+import { applePassUrl, cardUrl, readMemberToken } from "@workspace/trpc/lib/loyalty/token";
 
 import { clientIp, isRateLimited } from "@/lib/agency-public";
 import { loyaltyJson, loyaltyOptions, resolveLoyaltySite } from "@/lib/loyalty-public";
@@ -39,7 +39,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ project
   if (!parsed.success) return loyaltyJson(req, { error: "Check your name and email." }, { status: 400 });
   if (parsed.data.hp) return loyaltyJson(req, { status: "off" });
 
-  const result = await joinLoyalty(site.projectId, { ...parsed.data, birthday: parsed.data.birthday || null });
+  const result = await joinLoyalty(site.projectId, {
+    ...parsed.data,
+    birthday: parsed.data.birthday || null,
+    source: site.viaHub ? "signup_page" : "website_form",
+  });
   if (result.status !== "joined") return loyaltyJson(req, { status: result.status });
 
   capture({
@@ -49,5 +53,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ project
     properties: { project_id: site.projectId, via: site.viaHub ? "page" : "embed" },
   });
   const memberId = readMemberToken(result.token)!.memberId;
-  return loyaltyJson(req, { status: "joined", cardUrl: cardUrl(memberId) });
+  // token = what the form polls wallet-status with after "Add to Apple Wallet".
+  return loyaltyJson(req, {
+    status: "joined",
+    name: parsed.data.name,
+    cardUrl: cardUrl(memberId),
+    passUrl: applePassUrl(memberId),
+    token: result.token,
+  });
 }

@@ -111,7 +111,6 @@ const designSchema = z.object({
   autoOpenAfterSec: z.number().int().min(0).max(600).nullable(),
   askContactFirst: z.boolean(),
   sound: z.boolean(),
-  poweredBy: z.boolean(),
 }) satisfies z.ZodType<ChatDesign>;
 
 const stepSchema = z.object({

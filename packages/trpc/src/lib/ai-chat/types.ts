@@ -163,6 +163,5 @@ export type WidgetConfig = {
     autoOpenAfterSec: number | null;
     askContactFirst: boolean;
     sound: boolean;
-    poweredBy: boolean;
   };
 };

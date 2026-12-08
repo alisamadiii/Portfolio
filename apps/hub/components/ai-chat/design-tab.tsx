@@ -66,7 +66,7 @@ export function DesignTab() {
       launcherLabel: design.launcherLabel,
       welcome: design.welcome || defaultWelcome(q.data.businessName),
       suggestions: design.suggestions,
-      behavior: { autoOpenAfterSec: design.autoOpenAfterSec, askContactFirst: design.askContactFirst, sound: design.sound, poweredBy: design.poweredBy },
+      behavior: { autoOpenAfterSec: design.autoOpenAfterSec, askContactFirst: design.askContactFirst, sound: design.sound },
     };
   }, [design, q.data]);
 
@@ -172,7 +172,6 @@ export function DesignTab() {
           <BehaviorRow title="Open by itself on first visit" text="After 20 seconds, once per visitor." checked={design.autoOpenAfterSec != null} onChange={(v) => update({ autoOpenAfterSec: v ? 20 : null })} />
           <BehaviorRow title="Ask for contact details first" text="Name and phone before the chat starts. Fewer chats, more leads." checked={design.askContactFirst} onChange={(v) => update({ askContactFirst: v })} />
           <BehaviorRow title="Play a sound on new replies" text="Only while the chat is open." checked={design.sound} onChange={(v) => update({ sound: v })} />
-          <BehaviorRow title="Show “Powered by Ali Samadi Agency”" text="Small line under the message box." checked={design.poweredBy} onChange={(v) => update({ poweredBy: v })} />
         </Card>
       </fieldset>
 

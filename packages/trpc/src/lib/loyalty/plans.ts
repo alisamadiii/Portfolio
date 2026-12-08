@@ -13,6 +13,8 @@ export type LoyaltyLimits = {
   locations: number;
   /** The pass shows on the lock screen near a location (Apple Wallet). */
   geo: boolean;
+  /** Wallet messages (lock-screen notifications to every card), one a day. */
+  messages: boolean;
 };
 
 export type LoyaltyPlan = {
@@ -29,26 +31,26 @@ export const LOYALTY_PLANS: Record<LoyaltyTier, LoyaltyPlan> = {
     label: "Basic",
     amount: 1900,
     lookupKey: "loyalty_basic_monthly",
-    limits: { members: 300, locations: 1, geo: false },
+    limits: { members: 300, locations: 1, geo: false, messages: false },
   },
   pro: {
     tier: "pro",
     label: "Pro",
     amount: 3900,
     lookupKey: "loyalty_pro_monthly",
-    limits: { members: 2000, locations: 3, geo: true },
+    limits: { members: 2000, locations: 3, geo: true, messages: true },
   },
   business: {
     tier: "business",
     label: "Business",
     amount: 6900,
     lookupKey: "loyalty_business_monthly",
-    limits: { members: null, locations: 10, geo: true },
+    limits: { members: null, locations: 10, geo: true, messages: true },
   },
 };
 
 /** Every project without a Loyalty plan: try it with up to 5 members (Ali, 2026-12-08). */
-export const FREE_LOYALTY_LIMITS: LoyaltyLimits = { members: 5, locations: 1, geo: false };
+export const FREE_LOYALTY_LIMITS: LoyaltyLimits = { members: 5, locations: 1, geo: false, messages: false };
 
 /** Admins (no subscription) get the top tier's limits. */
 export const ADMIN_LOYALTY_LIMITS: LoyaltyLimits = LOYALTY_PLANS.business.limits;
@@ -67,4 +69,5 @@ export const LOYALTY_INCLUDED = [
   "Staff scanner on any phone",
   "Counter poster with QR code",
   "Google review link on the card",
+  "Members in your Inbox",
 ];

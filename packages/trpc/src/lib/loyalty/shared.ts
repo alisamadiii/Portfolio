@@ -5,9 +5,9 @@ import type { LoyaltyDesign } from "@workspace/drizzle/schema";
 
 export const DEFAULT_LOYALTY_DESIGN: LoyaltyDesign = {
   cardName: "",
-  stampsRequired: 10,
+  stampsRequired: 8,
   rewardText: "A free coffee",
-  stampIcon: "star",
+  stampIcon: "check",
   cardColor: "#221F1C",
   locations: [],
   nearbyText: "",
@@ -19,13 +19,21 @@ export const DEFAULT_LOYALTY_DESIGN: LoyaltyDesign = {
   buttonLabel: "Get my card",
   showPhone: false,
   showBirthday: false,
-  poweredBy: true,
 };
 
 export const LOYALTY_DESIGN_KEYS = Object.keys(DEFAULT_LOYALTY_DESIGN) as (keyof LoyaltyDesign)[];
 
 export const MIN_STAMPS = 3;
 export const MAX_STAMPS = 20;
+/** The Design tab's "Stamps to fill" choices. */
+export const STAMP_CHOICES = [6, 8, 10, 12] as const;
+
+/** Stamps per row on every card (pass, hub, web): 4 up to 8 (6 = 4+2), 5 for 10, 6 for 12. */
+export const stampsPerRow = (n: number) => (n <= 4 ? n : n <= 8 ? 4 : Math.ceil(n / 2));
+
+/** A lock-screen message is short: Wallet cuts long ones. */
+export const MESSAGE_MAX = 120;
+export const NEARBY_MAX = 80;
 
 /** The heading on the form when the client left it empty. */
 export const defaultHeading = (businessName: string | null) =>
@@ -74,6 +82,8 @@ export const STAMP_ICON_SVG: Record<LoyaltyDesign["stampIcon"], string> = {
   scissors:
     '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 8.2L20 20M8.2 15.8L20 4"/></g>',
   check: '<path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/>',
+  wrench:
+    '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.3-.4-.4-2.3z"/>',
   paw: '<g fill="currentColor"><ellipse cx="12" cy="16.5" rx="5" ry="4"/><circle cx="5.5" cy="10.5" r="2.2"/><circle cx="18.5" cy="10.5" r="2.2"/><circle cx="9" cy="6" r="2.2"/><circle cx="15" cy="6" r="2.2"/></g>',
 };
 
@@ -91,9 +101,10 @@ export type LoyaltyFormConfig = {
   buttonLabel: string;
   showPhone: boolean;
   showBirthday: boolean;
-  poweredBy: boolean;
   /** Google Wallet is set up; otherwise the copy says Apple Wallet only. */
   googleWallet: boolean;
+  /** "Leave us a Google review" after the card is in Wallet; null without a review link. */
+  reviewUrl: string | null;
   card: {
     name: string;
     color: string;

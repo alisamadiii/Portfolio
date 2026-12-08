@@ -1,3 +1,4 @@
+import { reviewUrlFor } from "@workspace/trpc/lib/loyalty/members";
 import { formConfig, memberCount, publishedDesign } from "@workspace/trpc/lib/loyalty/settings";
 
 import { loyaltyJson, loyaltyOptions, resolveLoyaltySite } from "@/lib/loyalty-public";
@@ -13,6 +14,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ projectI
   if (site instanceof Response) return site;
   const cap = site.entitlement.limits.members;
   const full = cap != null && (await memberCount(site.projectId)) >= cap;
-  const config = formConfig(publishedDesign(site.settings), site.project, { enabled: site.open, full });
+  const config = formConfig(publishedDesign(site.settings), site.project, { enabled: site.open, full, reviewUrl: reviewUrlFor(site.project) });
   return loyaltyJson(req, config, { cache: "public, max-age=60, stale-while-revalidate=300" });
 }

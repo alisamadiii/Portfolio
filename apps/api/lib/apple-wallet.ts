@@ -5,6 +5,7 @@ import { db } from "@workspace/drizzle/pool";
 import { hubLoyaltyMember } from "@workspace/drizzle/schema";
 import { applePassTypeId, buildApplePass, isAppleWalletConfigured } from "@workspace/trpc/lib/loyalty/apple-pass";
 import { reviewUrlFor, type MemberRow } from "@workspace/trpc/lib/loyalty/members";
+import { latestMessageAt } from "@workspace/trpc/lib/loyalty/messages";
 import { ensureLoyaltySettings, loyaltyEntitlement, loyaltyProject, publishedDesign } from "@workspace/trpc/lib/loyalty/settings";
 
 // ─── Apple Wallet pass web service plumbing ─────────────────────
@@ -26,7 +27,8 @@ export async function authorizedMember(req: Request, passType: string, serial: s
 export async function passUpdatedAt(member: MemberRow): Promise<Date> {
   const settings = await ensureLoyaltySettings(member.projectId);
   const published = settings.publishedAt?.getTime() ?? 0;
-  return new Date(Math.max(member.updatedAt.getTime(), published));
+  const message = (await latestMessageAt(member.projectId))?.getTime() ?? 0;
+  return new Date(Math.max(member.updatedAt.getTime(), published, message));
 }
 
 /** The signed .pkpass for a member as a download response. */
@@ -43,6 +45,7 @@ export async function passResponse(member: MemberRow): Promise<Response> {
     project,
     limits: entitlement.limits,
     reviewUrl: reviewUrlFor(project),
+    latestMessage: settings.latestMessage,
   });
   const updated = await passUpdatedAt(member);
   return new NextResponse(new Uint8Array(buffer), {

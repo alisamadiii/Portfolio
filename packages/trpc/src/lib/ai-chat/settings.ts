@@ -46,14 +46,14 @@ export const publishedDesign = (row: ChatSettingsRow): ChatDesign => ({
   autoOpenAfterSec: row.autoOpenAfterSec,
   askContactFirst: row.askContactFirst,
   sound: row.sound,
-  poweredBy: row.poweredBy,
 });
 
 /** Published design with the unpublished edits on top (Design tab + Test chat). */
-export const draftDesign = (row: ChatSettingsRow): ChatDesign => ({
-  ...publishedDesign(row),
-  ...(row.draft ?? {}),
-});
+export const draftDesign = (row: ChatSettingsRow): ChatDesign => {
+  const merged = { ...publishedDesign(row), ...(row.draft ?? {}) };
+  // Old drafts can hold keys that no longer exist (poweredBy): keep the known ones.
+  return Object.fromEntries(DESIGN_KEYS.map((k) => [k, merged[k]])) as ChatDesign;
+};
 
 export const hasPendingDraft = (row: ChatSettingsRow) => {
   if (!row.draft) return false;
@@ -94,7 +94,6 @@ export const widgetConfig = (
       autoOpenAfterSec: design.autoOpenAfterSec,
       askContactFirst: design.askContactFirst,
       sound: design.sound,
-      poweredBy: design.poweredBy,
     },
   };
 };

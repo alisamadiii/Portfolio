@@ -27,7 +27,6 @@ export const DEFAULT_DESIGN: ChatDesign = {
   autoOpenAfterSec: null,
   askContactFirst: false,
   sound: true,
-  poweredBy: true,
 };
 
 export const DESIGN_KEYS = Object.keys(DEFAULT_DESIGN) as (keyof ChatDesign)[];

@@ -173,7 +173,8 @@ and phone before the chat starts.
 - **Welcome**: the assistant's name, the first message and up to four
   suggested questions.
 - **Behavior**: open by itself on a first visit, ask for contact details
-  first, play a sound on new replies, and show or hide "Powered by".
+  first, and play a sound on new replies. The small "Powered by Ali Samadi
+  Agency" line always shows.
 
 The **Live preview** shows your changes before you publish.
 

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { verifyLoginCode } from "@workspace/trpc/lib/loyalty/members";
-import { cardUrl, readMemberToken } from "@workspace/trpc/lib/loyalty/token";
+import { memberById, verifyLoginCode } from "@workspace/trpc/lib/loyalty/members";
+import { applePassUrl, cardUrl, readMemberToken } from "@workspace/trpc/lib/loyalty/token";
 
 import { clientIp, isRateLimited } from "@/lib/agency-public";
 import { loyaltyJson, loyaltyOptions, resolveLoyaltySite } from "@/lib/loyalty-public";
@@ -22,5 +22,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ project
   if (!parsed.success) return loyaltyJson(req, { error: "Enter the 6-digit code from the email." }, { status: 400 });
   const token = await verifyLoginCode(site.projectId, parsed.data.email, parsed.data.code);
   if (!token) return loyaltyJson(req, { error: "That code didn't work. Check it or ask for a new one." }, { status: 400 });
-  return loyaltyJson(req, { cardUrl: cardUrl(readMemberToken(token)!.memberId) });
+  const memberId = readMemberToken(token)!.memberId;
+  const member = await memberById(site.projectId, memberId);
+  return loyaltyJson(req, {
+    name: member?.name ?? "",
+    walletStatus: member?.walletStatus ?? "not_added",
+    cardUrl: cardUrl(memberId),
+    passUrl: applePassUrl(memberId),
+    token,
+  });
 }

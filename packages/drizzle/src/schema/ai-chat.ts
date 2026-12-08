@@ -45,7 +45,6 @@ export type ChatDesign = {
   autoOpenAfterSec: number | null;
   askContactFirst: boolean;
   sound: boolean;
-  poweredBy: boolean;
 };
 
 export const hubChatSettings = pgTable(
@@ -67,7 +66,6 @@ export const hubChatSettings = pgTable(
     autoOpenAfterSec: integer("auto_open_after_sec"),
     askContactFirst: boolean("ask_contact_first").notNull().default(false),
     sound: boolean("sound").notNull().default(true),
-    poweredBy: boolean("powered_by").notNull().default(true),
     // Unpublished Design-tab edits; null = nothing pending.
     draft: jsonb("draft").$type<Partial<ChatDesign>>(),
     publishedAt: timestamp("published_at"),

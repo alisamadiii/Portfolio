@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, count, desc, eq, gte, ilike, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, ilike, lt, or, sql } from "drizzle-orm";
 import z from "zod";
 
 import { db } from "@workspace/drizzle/pool";
@@ -23,8 +23,11 @@ import { isAppleWalletConfigured } from "../lib/loyalty/apple-pass";
 import { changeLoyaltyTier, createLoyaltyCheckout, loyaltyPortalUrl } from "../lib/loyalty/billing";
 import { isGoogleWalletConfigured, upsertGoogleClass } from "../lib/loyalty/google-wallet";
 import {
+  capProjectStamps,
+  deleteMember,
   effectiveLimits,
   loyaltyOpen,
+  memberActivity,
   memberById,
   memberBySerial,
   pushProjectPasses,
@@ -33,7 +36,10 @@ import {
   scanView,
   stampMember,
   undoLast,
+  updateMember,
+  type Actor,
 } from "../lib/loyalty/members";
+import { listMessages, nextMessageAt, sendMessage, walletCount } from "../lib/loyalty/messages";
 import { FREE_LOYALTY_LIMITS, LOYALTY_PLANS, LOYALTY_TIERS } from "../lib/loyalty/plans";
 import {
   draftDesign,
@@ -47,7 +53,8 @@ import {
   publishLoyaltyDesign,
   publishedDesign,
 } from "../lib/loyalty/settings";
-import { MAX_STAMPS, MIN_STAMPS } from "../lib/loyalty/shared";
+import { MAX_STAMPS, MESSAGE_MAX, MIN_STAMPS, NEARBY_MAX } from "../lib/loyalty/shared";
+import { searchPlacesLite } from "../lib/places";
 import { applePassUrl, cardUrl, googleSaveUrl, joinUrl, readMemberToken, readStaffToken, scannerUrl } from "../lib/loyalty/token";
 import { publicObjectUrl, presignUpload } from "../lib/r2";
 import { ensureStripeCustomer } from "./payments";
@@ -91,6 +98,7 @@ const locationSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   label: z.string().trim().max(80),
+  address: z.string().trim().max(200).optional(),
 });
 
 const designSchema = z.object({
@@ -100,7 +108,7 @@ const designSchema = z.object({
   stampIcon: z.enum(LOYALTY_STAMP_ICONS),
   cardColor: z.string().regex(HEX_RE, "Use a hex color like #221F1C"),
   locations: z.array(locationSchema).max(10),
-  nearbyText: z.string().trim().max(80),
+  nearbyText: z.string().trim().max(NEARBY_MAX),
   accent: z.string().regex(HEX_RE, "Use a hex color like #FC8464"),
   theme: z.enum(LOYALTY_THEMES),
   logoKey: z.string().max(300).nullable(),
@@ -109,7 +117,6 @@ const designSchema = z.object({
   buttonLabel: z.string().trim().max(30),
   showPhone: z.boolean(),
   showBirthday: z.boolean(),
-  poweredBy: z.boolean(),
 }) satisfies z.ZodType<LoyaltyDesign>;
 
 const staffInput = z.object({ staffToken: z.string().min(10).max(400) });
@@ -122,10 +129,46 @@ async function staffContext(token: string) {
   if (settings.scannerVersion !== payload.v) throw new TRPCError({ code: "UNAUTHORIZED", message: "This scanner link was reset. Ask the owner for the new one." });
   if (!open) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "The loyalty card is turned off for this business." });
   const project = await loyaltyProject(payload.projectId);
-  return { projectId: payload.projectId, settings, design: publishedDesign(settings), businessName: project?.name ?? null };
+  return { projectId: payload.projectId, settings, design: publishedDesign(settings), businessName: project?.name ?? null, logoKey: project?.logoKey ?? null };
 }
 
 const scanLimit = () => rateLimit(120, 60_000, "loyalty-scan");
+
+const SCANNER: Actor = { source: "scanner" };
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Members filters (Members tab): reward ready, 1-2 stamps away, not back in 30 days. */
+const MEMBER_FILTERS = ["all", "ready", "close", "lapsed"] as const;
+const filterWhere = (filter: (typeof MEMBER_FILTERS)[number], required: number, since: Date) => {
+  switch (filter) {
+    case "ready":
+      return gte(hubLoyaltyMember.stamps, required);
+    case "close":
+      return and(gte(hubLoyaltyMember.stamps, required - 2), lt(hubLoyaltyMember.stamps, required));
+    case "lapsed":
+      return lt(sql`coalesce(${hubLoyaltyMember.lastStampAt}, ${hubLoyaltyMember.createdAt})`, since);
+    default:
+      return undefined;
+  }
+};
+
+/** One member as the Members tab shows them. */
+const memberRow = (m: typeof hubLoyaltyMember.$inferSelect) => ({
+  id: m.id,
+  leadId: m.leadId,
+  name: m.name,
+  email: m.email,
+  phone: m.phone,
+  birthday: m.birthday,
+  stamps: m.stamps,
+  rewardsEarned: m.rewardsEarned,
+  rewardsRedeemed: m.rewardsRedeemed,
+  serial: m.serial,
+  walletStatus: m.walletStatus,
+  source: m.source,
+  lastVisitAt: m.lastStampAt?.toISOString() ?? null,
+  createdAt: m.createdAt.toISOString(),
+});
 
 export const loyaltyRouter = createTRPCRouter({
   // ─── Header: plan state for every tab ───────────────────────
@@ -136,7 +179,16 @@ export const loyaltyRouter = createTRPCRouter({
       sub ? { paid: true, tier: sub.tier, limits: LOYALTY_PLANS[sub.tier].limits } : { paid: false, tier: null, limits: FREE_LOYALTY_LIMITS },
       isAdmin
     );
+    const settings = await ensureLoyaltySettings(ctx.projectId);
     return {
+      /** Header badge: never published = draft; the Pause switch = paused. */
+      state: !settings.publishedAt ? ("draft" as const) : settings.enabled ? ("live" as const) : ("paused" as const),
+      enabled: settings.enabled,
+      stampsRequired: settings.stampsRequired,
+      rewardText: settings.rewardText,
+      scannerUrl: ctx.canEdit ? scannerUrl(ctx.projectId, settings.scannerVersion) : null,
+      walletCount: await walletCount(ctx.projectId),
+      isAdmin,
       subscribed: !!sub,
       /** On the free tier (no plan, not an admin). */
       free: !sub && !isAdmin,
@@ -145,6 +197,7 @@ export const loyaltyRouter = createTRPCRouter({
       currentPeriodEnd: sub?.currentPeriodEnd?.toISOString() ?? null,
       limits,
       members: await memberCount(ctx.projectId),
+      locations: settings.locations.length,
       canEdit: ctx.canEdit,
       wallets: { apple: isAppleWalletConfigured(), google: isGoogleWalletConfigured() },
     };
@@ -164,8 +217,14 @@ export const loyaltyRouter = createTRPCRouter({
         publishedAt: row.publishedAt?.toISOString() ?? null,
         businessName: project?.name ?? null,
         projectLogoUrl: publicObjectUrl(project?.logoKey),
+        /** The live card's logo (Members, Share); the draft one is preview.logoUrl. */
+        logoUrl: publicObjectUrl(row.logoKey ?? project?.logoKey),
         reviewUrl: project ? reviewUrlFor(project) : null,
-        preview: formConfig(draft, { name: project?.name ?? null, logoKey: project?.logoKey ?? null }, { enabled: true, full: false }),
+        preview: formConfig(
+          draft,
+          { name: project?.name ?? null, logoKey: project?.logoKey ?? null },
+          { enabled: true, full: false, reviewUrl: project ? reviewUrlFor(project) : null }
+        ),
         allowedDomains: row.allowedDomains,
         websiteUrl: project?.websiteUrl ?? null,
         limits: ctx.limits,
@@ -184,6 +243,7 @@ export const loyaltyRouter = createTRPCRouter({
     }),
     publish: planWriteProcedure.mutation(async ({ ctx }) => {
       const design = await publishLoyaltyDesign(ctx.projectId, ctx.limits);
+      await capProjectStamps(ctx.projectId, design.stampsRequired);
       const project = await loyaltyProject(ctx.projectId);
       // Wallet refreshes never block the publish.
       if (project) {
@@ -212,53 +272,148 @@ export const loyaltyRouter = createTRPCRouter({
   // ─── Members tab ────────────────────────────────────────────
   members: createTRPCRouter({
     list: planProcedure
-      .input(z.object({ search: z.string().trim().max(100).optional(), page: z.number().int().min(0).max(1000).default(0) }))
+      .input(
+        z.object({
+          search: z.string().trim().max(100).optional(),
+          filter: z.enum(MEMBER_FILTERS).default("all"),
+          page: z.number().int().min(0).max(1000).default(0),
+        })
+      )
       .query(async ({ ctx, input }) => {
         const PAGE = 50;
+        const settings = await ensureLoyaltySettings(ctx.projectId);
+        const required = settings.stampsRequired;
+        const since = new Date(Date.now() - 30 * DAY_MS);
         const q = input.search ? `%${input.search.replace(/[%_]/g, "")}%` : null;
-        const where = and(
+        const base = and(
           eq(hubLoyaltyMember.projectId, ctx.projectId),
           q ? or(ilike(hubLoyaltyMember.name, q), ilike(hubLoyaltyMember.email, q), ilike(hubLoyaltyMember.phone, q), ilike(hubLoyaltyMember.serial, q)) : undefined
         );
+        const where = and(base, filterWhere(input.filter, required, since));
         const rows = await db
           .select()
           .from(hubLoyaltyMember)
           .where(where)
-          .orderBy(desc(hubLoyaltyMember.createdAt))
+          .orderBy(desc(sql`coalesce(${hubLoyaltyMember.lastStampAt}, ${hubLoyaltyMember.createdAt})`))
           .limit(PAGE + 1)
           .offset(input.page * PAGE);
-        const settings = await ensureLoyaltySettings(ctx.projectId);
-        const [total] = await db.select({ n: count() }).from(hubLoyaltyMember).where(where);
-        const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+        // Filter counts follow the search, so the chips match the list.
+        const [counts] = await db
+          .select({
+            all: count(),
+            ready: sql<number>`count(*) filter (where ${hubLoyaltyMember.stamps} >= ${required})`.mapWith(Number),
+            close: sql<number>`count(*) filter (where ${hubLoyaltyMember.stamps} >= ${required - 2} and ${hubLoyaltyMember.stamps} < ${required})`.mapWith(Number),
+            lapsed: sql<number>`count(*) filter (where coalesce(${hubLoyaltyMember.lastStampAt}, ${hubLoyaltyMember.createdAt}) < ${since})`.mapWith(Number),
+          })
+          .from(hubLoyaltyMember)
+          .where(base);
+        const [totals] = await db
+          .select({
+            members: count(),
+            readyNow: sql<number>`count(*) filter (where ${hubLoyaltyMember.stamps} >= ${required})`.mapWith(Number),
+          })
+          .from(hubLoyaltyMember)
+          .where(eq(hubLoyaltyMember.projectId, ctx.projectId));
         const [stats] = await db
           .select({
-            stamps: sql<number>`count(*) filter (where ${hubLoyaltyEvent.type} = 'stamp')`.mapWith(Number),
-            redeems: sql<number>`count(*) filter (where ${hubLoyaltyEvent.type} = 'redeem')`.mapWith(Number),
+            stamps: sql<number>`count(*) filter (where ${hubLoyaltyEvent.type} = 'stamp' and ${hubLoyaltyEvent.id} not in (select undone_id from hub_loyalty_event where undone_id is not null))`.mapWith(Number),
+            redeems: sql<number>`count(*) filter (where ${hubLoyaltyEvent.type} = 'redeem' and ${hubLoyaltyEvent.id} not in (select undone_id from hub_loyalty_event where undone_id is not null))`.mapWith(Number),
             joins: sql<number>`count(*) filter (where ${hubLoyaltyEvent.type} = 'join')`.mapWith(Number),
           })
           .from(hubLoyaltyEvent)
           .where(and(eq(hubLoyaltyEvent.projectId, ctx.projectId), gte(hubLoyaltyEvent.createdAt, since)));
         return {
-          required: settings.stampsRequired,
-          total: total?.n ?? 0,
+          required,
+          total: totals?.members ?? 0,
+          readyNow: totals?.readyNow ?? 0,
+          counts: { all: counts?.all ?? 0, ready: counts?.ready ?? 0, close: counts?.close ?? 0, lapsed: counts?.lapsed ?? 0 },
           last30: { stamps: stats?.stamps ?? 0, redeems: stats?.redeems ?? 0, joins: stats?.joins ?? 0 },
           hasMore: rows.length > PAGE,
-          rows: rows.slice(0, PAGE).map((m) => ({
-            id: m.id,
-            leadId: m.leadId,
-            name: m.name,
-            email: m.email,
-            phone: m.phone,
-            birthday: m.birthday,
-            stamps: m.stamps,
-            rewardsEarned: m.rewardsEarned,
-            rewardsRedeemed: m.rewardsRedeemed,
-            serial: m.serial,
-            lastStampAt: m.lastStampAt?.toISOString() ?? null,
-            createdAt: m.createdAt.toISOString(),
-          })),
+          rows: rows.slice(0, PAGE).map(memberRow),
         };
       }),
+    detail: planProcedure.input(z.object({ memberId: z.string().uuid() })).query(async ({ ctx, input }) => {
+      const member = await memberById(ctx.projectId, input.memberId);
+      if (!member) throw new TRPCError({ code: "NOT_FOUND", message: "This member doesn't exist anymore." });
+      return { member: memberRow(member), activity: await memberActivity(member.id) };
+    }),
+    act: planWriteProcedure
+      .input(z.object({ memberId: z.string().uuid(), action: z.enum(["stamp", "redeem", "undo"]) }))
+      .mutation(async ({ ctx, input }) => {
+        const member = await memberById(ctx.projectId, input.memberId);
+        if (!member) throw new TRPCError({ code: "NOT_FOUND", message: "This member doesn't exist anymore." });
+        const design = publishedDesign(await ensureLoyaltySettings(ctx.projectId));
+        const actor: Actor = { source: "hub", actorUserId: ctx.user.id };
+        const result =
+          input.action === "stamp"
+            ? await stampMember(member, design, actor)
+            : input.action === "redeem"
+              ? await redeemMember(member, design, actor)
+              : await undoLast(member, design, actor);
+        if (!result.ok) throw new TRPCError({ code: "CONFLICT", message: result.message });
+        if (input.action !== "undo") {
+          capture({
+            distinctId: ctx.user.id,
+            event: input.action === "stamp" ? "loyalty_stamp_added" : "loyalty_reward_redeemed",
+            properties: { project_id: ctx.projectId, via: "hub" },
+          });
+        }
+        return memberRow(result.member);
+      }),
+    update: planWriteProcedure
+      .input(z.object({ memberId: z.string().uuid(), name: z.string().trim().min(1).max(80), phone: z.string().trim().max(40).nullable() }))
+      .mutation(async ({ ctx, input }) => {
+        const member = await memberById(ctx.projectId, input.memberId);
+        if (!member) throw new TRPCError({ code: "NOT_FOUND", message: "This member doesn't exist anymore." });
+        const row = await updateMember(member, { name: input.name, phone: input.phone });
+        return row ? memberRow(row) : null;
+      }),
+    delete: planWriteProcedure.input(z.object({ memberId: z.string().uuid() })).mutation(async ({ ctx, input }) => {
+      const member = await memberById(ctx.projectId, input.memberId);
+      if (member) await deleteMember(member);
+    }),
+  }),
+
+  // ─── Messages tab (Pro and up) ──────────────────────────────
+  messages: createTRPCRouter({
+    list: planProcedure.query(async ({ ctx }) => {
+      const [rows, next, inWallet] = await Promise.all([listMessages(ctx.projectId), nextMessageAt(ctx.projectId), walletCount(ctx.projectId)]);
+      const admin = isAdminUser(ctx.user);
+      return {
+        allowed: ctx.limits.messages || admin,
+        /** Admins skip the one-a-day limit (testing). */
+        admin,
+        walletCount: inWallet,
+        nextAt: admin ? null : (next?.toISOString() ?? null),
+        rows: rows.map((r) => ({ id: r.id, body: r.body, recipients: r.recipients, sentAt: r.sentAt.toISOString() })),
+      };
+    }),
+    send: planWriteProcedure.input(z.object({ body: z.string().trim().min(1).max(MESSAGE_MAX) })).mutation(async ({ ctx, input }) => {
+      if (!ctx.limits.messages && !isAdminUser(ctx.user)) throw new TRPCError({ code: "FORBIDDEN", message: "Wallet messages come with the Pro and Business plans." });
+      // Admins (account role, not project role) can always send: that's how the agency tests it.
+      const result = await sendMessage(ctx.projectId, input.body, ctx.user.id, isAdminUser(ctx.user));
+      if (!result.ok) throw new TRPCError({ code: "CONFLICT", message: result.message });
+      capture({ distinctId: ctx.user.id, event: "loyalty_message_sent", properties: { project_id: ctx.projectId, recipients: result.recipients } });
+      return result;
+    }),
+  }),
+
+  // ─── Design tab: "Near your shop" address search ────────────
+  places: createTRPCRouter({
+    search: planWriteProcedure.input(z.object({ query: z.string().trim().min(3).max(200) })).query(async ({ input }) => {
+      await rateLimit(30, 60_000, "loyalty-places");
+      const { places } = await searchPlacesLite(input.query);
+      return places
+        .filter((p) => p.location?.latitude != null && p.location?.longitude != null)
+        .slice(0, 6)
+        .map((p) => ({
+          id: p.id,
+          label: p.displayName?.text ?? p.formattedAddress ?? "",
+          address: p.formattedAddress ?? "",
+          lat: p.location!.latitude!,
+          lng: p.location!.longitude!,
+        }));
+    }),
   }),
 
   // ─── Share tab ──────────────────────────────────────────────
@@ -314,7 +469,9 @@ export const loyaltyRouter = createTRPCRouter({
         rewardsRedeemed: member.rewardsRedeemed,
         serial: member.serial,
         full: member.stamps >= design.stampsRequired,
+        walletStatus: member.walletStatus,
       },
+      latestMessage: settings.latestMessage,
       reviewUrl: project ? reviewUrlFor(project) : null,
       appleUrl: isAppleWalletConfigured() ? applePassUrl(member.id) : null,
       googleUrl: isGoogleWalletConfigured() ? googleSaveUrl(member.id) : null,
@@ -327,14 +484,22 @@ export const loyaltyRouter = createTRPCRouter({
     open: baseProcedure.input(staffInput).query(async ({ input }) => {
       await scanLimit();
       const s = await staffContext(input.staffToken);
-      return { businessName: s.businessName, required: s.design.stampsRequired, rewardText: s.design.rewardText };
+      return {
+        businessName: s.businessName,
+        required: s.design.stampsRequired,
+        rewardText: s.design.rewardText,
+        cardColor: s.design.cardColor,
+        accent: s.design.accent,
+        stampIcon: s.design.stampIcon,
+        logoUrl: publicObjectUrl(s.design.logoKey ?? s.logoKey),
+      };
     }),
     lookup: baseProcedure.input(staffInput.extend({ serial: z.string().trim().min(4).max(40) })).mutation(async ({ input }) => {
       await scanLimit();
       const s = await staffContext(input.staffToken);
       const member = await memberBySerial(s.projectId, input.serial);
       if (!member) throw new TRPCError({ code: "NOT_FOUND", message: "No card with that code here." });
-      return scanView(member, s.design);
+      return scanView(member, s.design, SCANNER);
     }),
     act: baseProcedure
       .input(staffInput.extend({ memberId: z.string().uuid(), action: z.enum(["stamp", "redeem", "undo"]) }))
@@ -344,17 +509,21 @@ export const loyaltyRouter = createTRPCRouter({
         const member = await memberById(s.projectId, input.memberId);
         if (!member) throw new TRPCError({ code: "NOT_FOUND", message: "This card doesn't exist anymore." });
         const result =
-          input.action === "stamp" ? await stampMember(member, s.design) : input.action === "redeem" ? await redeemMember(member, s.design) : await undoLast(member, s.design);
+          input.action === "stamp"
+            ? await stampMember(member, s.design, SCANNER)
+            : input.action === "redeem"
+              ? await redeemMember(member, s.design, SCANNER)
+              : await undoLast(member, s.design, SCANNER);
         if (!result.ok) throw new TRPCError({ code: "CONFLICT", message: result.message });
         if (input.action !== "undo") {
           capture({
             distinctId: `loyalty:${s.projectId}`,
             anonymous: true,
             event: input.action === "stamp" ? "loyalty_stamp_added" : "loyalty_reward_redeemed",
-            properties: { project_id: s.projectId },
+            properties: { project_id: s.projectId, via: "scanner" },
           });
         }
-        return scanView(result.member, s.design);
+        return scanView(result.member, s.design, SCANNER);
       }),
   }),
 });

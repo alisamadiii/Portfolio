@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <>
       <DocumentTitle title="Loyalty" />
-      <LoyaltyPage tab="card" />
+      <LoyaltyPage tab="members" />
     </>
   );
 }

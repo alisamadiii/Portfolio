@@ -2,7 +2,7 @@ import "server-only";
 
 import { createElement } from "react";
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "crypto";
-import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/pool";
 import {
@@ -12,6 +12,8 @@ import {
   hubLoyaltyEvent,
   hubLoyaltyMember,
   type LoyaltyDesign,
+  type LoyaltyEventSource,
+  type LoyaltyMemberSource,
 } from "@workspace/drizzle/schema";
 import { email as emailService } from "@workspace/email";
 import LoyaltyCodeEmail from "@workspace/email/emails/loyalty-code";
@@ -57,7 +59,14 @@ export const memberLimitReached = async (projectId: string, limits: LoyaltyLimit
 
 // ─── Join ───────────────────────────────────────────────────────
 
-export type JoinInput = { name: string; email: string; phone?: string | null; birthday?: string | null; pageUrl?: string | null };
+export type JoinInput = {
+  name: string;
+  email: string;
+  phone?: string | null;
+  birthday?: string | null;
+  pageUrl?: string | null;
+  source?: LoyaltyMemberSource;
+};
 export type JoinResult =
   | { status: "joined"; token: string }
   | { status: "exists" }
@@ -88,6 +97,7 @@ export async function joinLoyalty(projectId: string, input: JoinInput): Promise<
       birthday: design.showBirthday ? input.birthday || null : null,
       serial: newSerial(),
       appleAuthToken: randomBytes(24).toString("base64url"),
+      source: input.source ?? "signup_page",
     })
     .onConflictDoNothing()
     .returning();
@@ -212,22 +222,30 @@ export type ScanView = {
   rewardText: string;
   rewardsRedeemed: number;
   full: boolean;
+  lastVisitAt: string | null;
   /** The last stamp/redeem that can still be undone. */
   undoable: { id: number; type: "stamp" | "redeem" } | null;
 };
 
-const lastUndoable = async (memberId: string) => {
+/** Who changed a card: the scanner (anyone with the link) or a hub user. */
+export type Actor = { source: LoyaltyEventSource; actorUserId?: string | null };
+
+const CARD_EVENTS = ["stamp", "redeem", "undo"] as const;
+
+/** The member's last stamp/redeem, if it's still undoable and was made by the same actor. Wallet events don't count. */
+const lastUndoable = async (memberId: string, actor?: Actor) => {
   const [last] = await db
     .select()
     .from(hubLoyaltyEvent)
-    .where(eq(hubLoyaltyEvent.memberId, memberId))
+    .where(and(eq(hubLoyaltyEvent.memberId, memberId), inArray(hubLoyaltyEvent.type, [...CARD_EVENTS])))
     .orderBy(desc(hubLoyaltyEvent.id))
     .limit(1);
   if (!last || (last.type !== "stamp" && last.type !== "redeem") || !canUndo(last.createdAt)) return null;
+  if (actor && (last.source !== actor.source || (actor.source === "hub" && last.actorUserId !== (actor.actorUserId ?? null)))) return null;
   return { id: last.id, type: last.type };
 };
 
-export async function scanView(member: MemberRow, design: LoyaltyDesign): Promise<ScanView> {
+export async function scanView(member: MemberRow, design: LoyaltyDesign, actor?: Actor): Promise<ScanView> {
   return {
     id: member.id,
     name: member.name,
@@ -236,7 +254,8 @@ export async function scanView(member: MemberRow, design: LoyaltyDesign): Promis
     rewardText: design.rewardText,
     rewardsRedeemed: member.rewardsRedeemed,
     full: member.stamps >= design.stampsRequired,
-    undoable: await lastUndoable(member.id),
+    lastVisitAt: member.lastStampAt?.toISOString() ?? null,
+    undoable: await lastUndoable(member.id, actor),
   };
 }
 
@@ -260,35 +279,120 @@ async function writeState(member: MemberRow, next: Pick<MemberRow, "stamps" | "r
   return row ?? null;
 }
 
-export async function stampMember(member: MemberRow, design: LoyaltyDesign): Promise<Change> {
+const eventActor = (actor: Actor) => ({ source: actor.source, actorUserId: actor.actorUserId ?? null });
+
+export async function stampMember(member: MemberRow, design: LoyaltyDesign, actor: Actor): Promise<Change> {
   const now = new Date();
   const r = addStamp(member, design.stampsRequired, member.lastStampAt, now);
   if (!r.ok) return { ok: false, message: r.reason === "full" ? "The card is full. Give the reward first." : "Already stamped a moment ago." };
   const row = await writeState(member, r.next, { lastStampAt: now });
   if (!row) return { ok: false, message: "The card just changed. Scan again." };
-  await db.insert(hubLoyaltyEvent).values({ projectId: member.projectId, memberId: member.id, type: "stamp" });
+  await db.insert(hubLoyaltyEvent).values({ projectId: member.projectId, memberId: member.id, type: "stamp", ...eventActor(actor) });
   queueSync(row.id, member.projectId);
   return { ok: true, member: row };
 }
 
-export async function redeemMember(member: MemberRow, design: LoyaltyDesign): Promise<Change> {
+export async function redeemMember(member: MemberRow, design: LoyaltyDesign, actor: Actor): Promise<Change> {
   const r = redeem(member, design.stampsRequired);
   if (!r.ok) return { ok: false, message: "The card isn't full yet." };
   const row = await writeState(member, r.next);
   if (!row) return { ok: false, message: "The card just changed. Scan again." };
-  await db.insert(hubLoyaltyEvent).values({ projectId: member.projectId, memberId: member.id, type: "redeem" });
+  await db.insert(hubLoyaltyEvent).values({ projectId: member.projectId, memberId: member.id, type: "redeem", ...eventActor(actor) });
   queueSync(row.id, member.projectId);
   return { ok: true, member: row };
 }
 
-export async function undoLast(member: MemberRow, design: LoyaltyDesign): Promise<Change> {
-  const last = await lastUndoable(member.id);
+export async function undoLast(member: MemberRow, design: LoyaltyDesign, actor: Actor): Promise<Change> {
+  const last = await lastUndoable(member.id, actor);
   if (!last) return { ok: false, message: "Nothing to undo." };
-  const row = await writeState(member, undo(member, last.type, design.stampsRequired), last.type === "stamp" ? { lastStampAt: null } : {});
+  // Undoing a stamp puts "last visit" back to the stamp before it.
+  const extra = last.type === "stamp" ? { lastStampAt: await previousStampAt(member.id, last.id) } : {};
+  const row = await writeState(member, undo(member, last.type, design.stampsRequired), extra);
   if (!row) return { ok: false, message: "The card just changed. Scan again." };
-  await db.insert(hubLoyaltyEvent).values({ projectId: member.projectId, memberId: member.id, type: "undo", undoneId: last.id });
+  await db.insert(hubLoyaltyEvent).values({ projectId: member.projectId, memberId: member.id, type: "undo", undoneId: last.id, ...eventActor(actor) });
   queueSync(row.id, member.projectId);
   return { ok: true, member: row };
+}
+
+/** The newest stamp before `beforeId` that wasn't itself undone. */
+async function previousStampAt(memberId: string, beforeId: number) {
+  const rows = await db
+    .select({ id: hubLoyaltyEvent.id, type: hubLoyaltyEvent.type, undoneId: hubLoyaltyEvent.undoneId, at: hubLoyaltyEvent.createdAt })
+    .from(hubLoyaltyEvent)
+    .where(and(eq(hubLoyaltyEvent.memberId, memberId), inArray(hubLoyaltyEvent.type, [...CARD_EVENTS])))
+    .orderBy(desc(hubLoyaltyEvent.id))
+    .limit(200);
+  const undone = new Set(rows.filter((r) => r.type === "undo" && r.undoneId).map((r) => r.undoneId));
+  return rows.find((r) => r.type === "stamp" && r.id < beforeId && !undone.has(r.id))?.at ?? null;
+}
+
+// ─── Hub: one member ────────────────────────────────────────────
+
+export type MemberActivity = { id: number; type: string; source: LoyaltyEventSource; at: Date; undone: boolean };
+
+/** The member's last 20 events, newest first; undo rows are folded into the event they reverted. */
+export async function memberActivity(memberId: string): Promise<MemberActivity[]> {
+  const rows = await db
+    .select()
+    .from(hubLoyaltyEvent)
+    .where(eq(hubLoyaltyEvent.memberId, memberId))
+    .orderBy(desc(hubLoyaltyEvent.id))
+    .limit(40);
+  const undone = new Set(rows.filter((r) => r.type === "undo" && r.undoneId).map((r) => r.undoneId!));
+  return rows
+    .filter((r) => r.type !== "undo")
+    .slice(0, 20)
+    .map((r) => ({ id: r.id, type: r.type, source: r.source, at: r.createdAt, undone: undone.has(r.id) }));
+}
+
+export async function updateMember(member: MemberRow, patch: { name?: string; phone?: string | null }) {
+  const [row] = await db
+    .update(hubLoyaltyMember)
+    .set({ ...(patch.name !== undefined && { name: patch.name.trim() }), ...(patch.phone !== undefined && { phone: patch.phone?.trim() || null }), updatedAt: new Date() })
+    .where(eq(hubLoyaltyMember.id, member.id))
+    .returning();
+  if (row) queueSync(row.id, row.projectId);
+  return row;
+}
+
+/** Removes the member, their history and Apple registrations. The Inbox contact stays. */
+export async function deleteMember(member: MemberRow) {
+  await db.delete(hubLoyaltyDevice).where(eq(hubLoyaltyDevice.serial, member.serial));
+  await db.delete(hubLoyaltyEvent).where(eq(hubLoyaltyEvent.memberId, member.id));
+  await db.delete(hubLoyaltyMember).where(eq(hubLoyaltyMember.id, member.id));
+}
+
+/** Publishing a smaller card: stamps above the new size are capped (capStamps). */
+export const capProjectStamps = (projectId: string, required: number) =>
+  db
+    .update(hubLoyaltyMember)
+    .set({ stamps: required })
+    .where(and(eq(hubLoyaltyMember.projectId, projectId), gt(hubLoyaltyMember.stamps, required)));
+
+// ─── Wallet signal (Apple pass web service) ─────────────────────
+
+/** A device registered the pass: the card is in Wallet. Logs `wallet_added` only when the status changes. */
+export async function markWalletAdded(serial: string) {
+  const [row] = await db
+    .update(hubLoyaltyMember)
+    .set({ walletStatus: "added" })
+    .where(and(eq(hubLoyaltyMember.serial, serial), ne(hubLoyaltyMember.walletStatus, "added")))
+    .returning({ id: hubLoyaltyMember.id, projectId: hubLoyaltyMember.projectId });
+  if (row) await db.insert(hubLoyaltyEvent).values({ projectId: row.projectId, memberId: row.id, type: "wallet_added", source: "system" });
+  return row ?? null;
+}
+
+/** A device unregistered: when no device has the pass anymore, it was removed from Wallet. */
+export async function markWalletRemovedIfGone(serial: string) {
+  const [left] = await db.select({ id: hubLoyaltyDevice.id }).from(hubLoyaltyDevice).where(eq(hubLoyaltyDevice.serial, serial)).limit(1);
+  if (left) return null;
+  const [row] = await db
+    .update(hubLoyaltyMember)
+    .set({ walletStatus: "removed" })
+    .where(and(eq(hubLoyaltyMember.serial, serial), eq(hubLoyaltyMember.walletStatus, "added")))
+    .returning({ id: hubLoyaltyMember.id, projectId: hubLoyaltyMember.projectId });
+  if (row) await db.insert(hubLoyaltyEvent).values({ projectId: row.projectId, memberId: row.id, type: "wallet_removed", source: "system" });
+  return row ?? null;
 }
 
 // ─── Wallet sync ────────────────────────────────────────────────
@@ -308,18 +412,25 @@ export async function syncMember(memberId: string, projectId: string) {
     pushPassUpdates(devices.map((d) => d.pushToken)),
     updateGoogleObject(member, publishedDesign(settings), projectId),
   ]);
-  if (gone.length) await db.delete(hubLoyaltyDevice).where(inArray(hubLoyaltyDevice.pushToken, gone));
+  if (gone.length) {
+    await db.delete(hubLoyaltyDevice).where(inArray(hubLoyaltyDevice.pushToken, gone));
+    await markWalletRemovedIfGone(member.serial);
+  }
 }
 
-/** After Publish: every Apple pass of the project refreshes (new colors, reward, locations). */
+/** After Publish or a Wallet message: every Apple pass of the project refreshes. */
 export async function pushProjectPasses(projectId: string) {
   const rows = await db
-    .select({ pushToken: hubLoyaltyDevice.pushToken })
+    .select({ pushToken: hubLoyaltyDevice.pushToken, serial: hubLoyaltyDevice.serial })
     .from(hubLoyaltyDevice)
     .innerJoin(hubLoyaltyMember, eq(hubLoyaltyMember.serial, hubLoyaltyDevice.serial))
     .where(eq(hubLoyaltyMember.projectId, projectId));
   const gone = await pushPassUpdates(rows.map((r) => r.pushToken));
-  if (gone.length) await db.delete(hubLoyaltyDevice).where(inArray(hubLoyaltyDevice.pushToken, gone));
+  if (gone.length) {
+    await db.delete(hubLoyaltyDevice).where(inArray(hubLoyaltyDevice.pushToken, gone));
+    const serials = new Set(rows.filter((r) => gone.includes(r.pushToken)).map((r) => r.serial));
+    for (const serial of serials) await markWalletRemovedIfGone(serial);
+  }
 }
 
 /** Limits for the hub: the plan's; an admin without a plan gets the top tier's, everyone else the free tier's. */

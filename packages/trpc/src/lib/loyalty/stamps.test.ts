@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { STAMP_COOLDOWN_MS, addStamp, canUndo, redeem, undo } from "./stamps";
+import { STAMP_COOLDOWN_MS, UNDO_UI_MS, UNDO_WINDOW_MS, addStamp, canUndo, capStamps, isCloseToReward, redeem, undo } from "./stamps";
 import { signLoyaltyToken, verifyLoyaltyToken } from "./token-shared";
 
 const empty = { stamps: 0, rewardsEarned: 0, rewardsRedeemed: 0 };
@@ -105,5 +105,40 @@ describe("loyalty tokens", () => {
   it("rejects garbage", () => {
     expect(verifyLoyaltyToken("member", "nope", secret)).toBeNull();
     expect(verifyLoyaltyToken("member", "", secret)).toBeNull();
+  });
+});
+
+describe("loyalty v2 rules", () => {
+  const empty = { stamps: 0, rewardsEarned: 0, rewardsRedeemed: 0 };
+  const now = new Date("2026-12-08T12:00:00Z");
+
+  it("the cooldown is 60 seconds (spec)", () => {
+    expect(STAMP_COOLDOWN_MS).toBe(60_000);
+  });
+
+  it("refuses a stamp 59 seconds after the last one", () => {
+    expect(addStamp(empty, 8, new Date(now.getTime() - 59_000), now)).toEqual({ ok: false, reason: "cooldown" });
+  });
+
+  it("allows a stamp 61 seconds after the last one", () => {
+    expect(addStamp(empty, 8, new Date(now.getTime() - 61_000), now).ok).toBe(true);
+  });
+
+  it("the server undo window outlasts the 5 second Undo in the UI", () => {
+    expect(UNDO_UI_MS).toBe(5_000);
+    expect(UNDO_WINDOW_MS).toBeGreaterThan(UNDO_UI_MS);
+    expect(canUndo(new Date(now.getTime() - 6_000), now)).toBe(true);
+  });
+
+  it("a smaller card caps the stamps to the new size", () => {
+    expect(capStamps(9, 8)).toBe(8);
+    expect(capStamps(3, 8)).toBe(3);
+  });
+
+  it("close to reward = one or two stamps away, never a full card", () => {
+    expect(isCloseToReward(6, 8)).toBe(true);
+    expect(isCloseToReward(7, 8)).toBe(true);
+    expect(isCloseToReward(8, 8)).toBe(false);
+    expect(isCloseToReward(5, 8)).toBe(false);
   });
 });

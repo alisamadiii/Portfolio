@@ -22,12 +22,21 @@ import {
 
 export const LOYALTY_THEMES = ["light", "dark", "auto"] as const;
 export type LoyaltyTheme = (typeof LOYALTY_THEMES)[number];
-export const LOYALTY_STAMP_ICONS = ["star", "heart", "coffee", "scissors", "check", "paw"] as const;
+export const LOYALTY_STAMP_ICONS = ["check", "star", "heart", "coffee", "scissors", "wrench", "paw"] as const;
 export type LoyaltyStampIcon = (typeof LOYALTY_STAMP_ICONS)[number];
-export const LOYALTY_EVENT_TYPES = ["join", "stamp", "redeem", "undo"] as const;
+export const LOYALTY_EVENT_TYPES = ["join", "stamp", "redeem", "undo", "wallet_added", "wallet_removed"] as const;
 export type LoyaltyEventType = (typeof LOYALTY_EVENT_TYPES)[number];
+/** Where a stamp/redeem/undo came from: the staff scanner, the hub Members tab, or the server itself. */
+export const LOYALTY_EVENT_SOURCES = ["scanner", "hub", "system"] as const;
+export type LoyaltyEventSource = (typeof LOYALTY_EVENT_SOURCES)[number];
+/** Known only from Apple's pass web service (device registered / unregistered). */
+export const LOYALTY_WALLET_STATUSES = ["not_added", "added", "removed"] as const;
+export type LoyaltyWalletStatus = (typeof LOYALTY_WALLET_STATUSES)[number];
+export const LOYALTY_MEMBER_SOURCES = ["signup_page", "website_form", "hub"] as const;
+export type LoyaltyMemberSource = (typeof LOYALTY_MEMBER_SOURCES)[number];
 
-export type LoyaltyLocation = { lat: number; lng: number; label: string };
+/** A pin for the lock-screen suggestion. `address` comes from the Design tab's address search. */
+export type LoyaltyLocation = { lat: number; lng: number; label: string; address?: string };
 
 /** Everything the Card and Sign-up form tabs edit; published on the row, unpublished in `draft`. */
 export type LoyaltyDesign = {
@@ -48,7 +57,6 @@ export type LoyaltyDesign = {
   buttonLabel: string;
   showPhone: boolean;
   showBirthday: boolean;
-  poweredBy: boolean;
 };
 
 export const hubLoyaltySettings = pgTable(
@@ -72,13 +80,14 @@ export const hubLoyaltySettings = pgTable(
     buttonLabel: text("button_label").notNull().default("Get my card"),
     showPhone: boolean("show_phone").notNull().default(false),
     showBirthday: boolean("show_birthday").notNull().default(false),
-    poweredBy: boolean("powered_by").notNull().default(true),
     // Extra hosts the embed may run on (besides hub_project.origins + website).
     allowedDomains: jsonb("allowed_domains").$type<string[]>().notNull().default([]),
     draft: jsonb("draft").$type<Partial<LoyaltyDesign>>(),
     publishedAt: timestamp("published_at"),
     // Bumped by "Reset scanner link": older staff links stop working.
     scannerVersion: integer("scanner_version").notNull().default(1),
+    // The newest Wallet message (Messages tab); shown on the pass back, change = lock-screen notification.
+    latestMessage: text("latest_message"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
@@ -105,6 +114,8 @@ export const hubLoyaltyMember = pgTable(
     serial: text("serial").notNull(),
     // Apple pass web service auth (ApplePass <token>).
     appleAuthToken: text("apple_auth_token").notNull(),
+    walletStatus: text("wallet_status").$type<LoyaltyWalletStatus>().notNull().default("not_added"),
+    source: text("source").$type<LoyaltyMemberSource>().notNull().default("signup_page"),
     lastStampAt: timestamp("last_stamp_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -125,6 +136,9 @@ export const hubLoyaltyEvent = pgTable(
     type: text("type").$type<LoyaltyEventType>().notNull(),
     // An undo points at the stamp/redeem it reverted.
     undoneId: integer("undone_id"),
+    source: text("source").$type<LoyaltyEventSource>().notNull().default("system"),
+    // Hub user who acted (source "hub"); null for the scanner and the server.
+    actorUserId: text("actor_user_id"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => ({
@@ -146,6 +160,23 @@ export const hubLoyaltyDevice = pgTable(
   (t) => ({
     uqDeviceSerial: uniqueIndex("uq_hub_loyalty_device_serial").on(t.deviceId, t.serial),
     idxSerial: index("hub_loyalty_device_serial_idx").on(t.serial),
+  })
+);
+
+/** Wallet messages sent from the Messages tab (Pro and up, one per day). */
+export const hubLoyaltyMessage = pgTable(
+  "hub_loyalty_message",
+  {
+    id: serial("id").primaryKey(),
+    projectId: uuid("project_id").notNull(),
+    body: text("body").notNull(),
+    sentBy: text("sent_by"),
+    // Cards in Wallet when it was sent.
+    recipients: integer("recipients").notNull().default(0),
+    sentAt: timestamp("sent_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    idxProject: index("hub_loyalty_message_project_idx").on(t.projectId, t.sentAt),
   })
 );
 

@@ -37,11 +37,11 @@ export const publishedDesign = (row: LoyaltySettingsRow): LoyaltyDesign =>
   Object.fromEntries(LOYALTY_DESIGN_KEYS.map((k) => [k, row[k]])) as LoyaltyDesign;
 
 /** Published design with the unpublished edits on top. */
-export const draftDesign = (row: LoyaltySettingsRow): LoyaltyDesign => ({
-  ...DEFAULT_LOYALTY_DESIGN,
-  ...publishedDesign(row),
-  ...(row.draft ?? {}),
-});
+export const draftDesign = (row: LoyaltySettingsRow): LoyaltyDesign => {
+  const merged = { ...DEFAULT_LOYALTY_DESIGN, ...publishedDesign(row), ...(row.draft ?? {}) };
+  // Old drafts can hold keys that no longer exist (poweredBy): keep the known ones.
+  return Object.fromEntries(LOYALTY_DESIGN_KEYS.map((k) => [k, merged[k]])) as LoyaltyDesign;
+};
 
 export const hasPendingDraft = (row: LoyaltySettingsRow) => {
   if (!row.draft) return false;
@@ -87,7 +87,7 @@ export const memberCount = async (projectId: string) => {
 export const formConfig = (
   design: LoyaltyDesign,
   project: Pick<LoyaltyProject, "name" | "logoKey">,
-  state: { enabled: boolean; full: boolean }
+  state: { enabled: boolean; full: boolean; reviewUrl?: string | null }
 ): LoyaltyFormConfig => {
   const businessName = project.name?.trim() || "Our shop";
   const googleWallet = isGoogleWalletConfigured();
@@ -103,8 +103,8 @@ export const formConfig = (
     buttonLabel: design.buttonLabel.trim() || DEFAULT_LOYALTY_DESIGN.buttonLabel,
     showPhone: design.showPhone,
     showBirthday: design.showBirthday,
-    poweredBy: design.poweredBy,
     googleWallet,
+    reviewUrl: state.reviewUrl ?? null,
     card: {
       name: design.cardName.trim() || businessName,
       color: design.cardColor,
