@@ -22,6 +22,20 @@ voice, and your best reviews show up on your own website.
 Once connected, everyone on your team sees the reviews in Client Hub. You can
 switch to another business later in **Google › Settings › Change business**.
 
+### How fast new reviews show up
+
+- **New reviews** show up in Client Hub within about 10 minutes. The AI
+  writes its reply right away, and the email follows a few seconds later.
+- **Sync now** (top right of the Google page) checks Google immediately.
+- **Edited reviews** update the same way. If a customer changes their stars
+  or their words, you see the new version.
+- **Reviews deleted on Google** leave Client Hub and your website within a day.
+- Google sometimes holds a brand-new review for a while (it checks it for
+  spam first). It shows up in Client Hub once Google makes it public.
+
+Nothing about this costs you anything or needs your attention. It runs on its
+own around the clock.
+
 ### Get access to your listing
 
 If you don't see your business in step 2, your Google account isn't a manager

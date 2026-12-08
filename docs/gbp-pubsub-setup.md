@@ -184,6 +184,29 @@ Expect `204`, then the project's sync in the api log / new rows in `hub_review`.
 (Ali Samadi Agency) synced right after (`hub_review_ai.last_synced_at` updated,
 no error); tampered token → `401`. Temporary Token Creator grant removed after.
 
+## API usage (quota 300 requests/minute per Cloud project, no daily cap)
+
+- 10-minute `reviews-ai` task: 1 reviews request per connected project per run
+  (newest 50 by update time). About 144 a day per project.
+- Full read (daily sync, Sync now, or Google's total dropping below what we
+  saved): 1 request per 50 reviews.
+- Token refreshes go to Google's OAuth endpoint and don't count.
+- Runs go 3 projects at a time, so a run only nears 300/minute at roughly
+  200 to 300 connected projects. Spread the runs out before that.
+- Google can list a review before counting it in `totalReviewCount` (still
+  checking it). Until it counts, every run of that project is a full read, and
+  a review missing from one answer is only flagged `deleted_on_google`, never
+  deleted, so it can come back without a second email.
+
+## Status 2026-12-08
+
+The push path works (a published `{"type":"TEST"}` came back `ack_204`), but
+Google sent no notification for two test reviews left from the owner's own
+account, although the notification setting is correct. The 10-minute task
+picked both up. Next test: a review from an account that doesn't manage the
+listing. If Google still sends nothing after a few days, drop the 3
+`GBP_PUBSUB_*` env vars and rely on the 10-minute task.
+
 ## Still to do in production
 1. Add the 3 env vars to the Coolify **api** service.
 2. Push + deploy.
