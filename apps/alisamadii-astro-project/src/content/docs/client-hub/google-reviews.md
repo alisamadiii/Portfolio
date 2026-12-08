@@ -30,6 +30,8 @@ switch to another business later in **Google › Settings › Change business**.
 - **Edited reviews** update the same way. If a customer changes their stars
   or their words, you see the new version.
 - **Reviews deleted on Google** leave Client Hub and your website within a day.
+- Client Hub keeps your **newest 100 reviews**. Your Google rating and review
+  count always come straight from Google.
 - Google sometimes holds a brand-new review for a while (it checks it for
   spam first). It shows up in Client Hub once Google makes it public.
 

@@ -188,15 +188,15 @@ no error); tampered token → `401`. Temporary Token Creator grant removed after
 
 - 10-minute `reviews-ai` task: 1 reviews request per connected project per run
   (newest 50 by update time). About 144 a day per project.
-- Full read (daily sync, Sync now, or Google's total dropping below what we
-  saved): 1 request per 50 reviews.
+- Only the newest 100 reviews per project are saved (`MAX_SAVED` in
+  `google-sync.ts`, older rows trimmed). A full read (daily sync, Sync now,
+  first connect, or Google's total dropping since the last sync) is 2 requests.
 - Token refreshes go to Google's OAuth endpoint and don't count.
 - Runs go 3 projects at a time, so a run only nears 300/minute at roughly
   200 to 300 connected projects. Spread the runs out before that.
 - Google can list a review before counting it in `totalReviewCount` (still
-  checking it). Until it counts, every run of that project is a full read, and
-  a review missing from one answer is only flagged `deleted_on_google`, never
-  deleted, so it can come back without a second email.
+  checking it). A review missing from one answer is only flagged
+  `deleted_on_google`, never deleted, so it can come back without a second email.
 
 ## Status 2026-12-08
 

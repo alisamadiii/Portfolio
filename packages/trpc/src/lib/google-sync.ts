@@ -8,10 +8,10 @@ import "server-only";
 // first page older than the last sync. Then the reply queue gets the new
 // unanswered reviews (./reviews-ai).
 
-import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, notInArray, sql } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/pool";
-import { hubReview, hubReviewAi, hubReviewsSource } from "@workspace/drizzle/schema";
+import { hubReview, hubReviewAi, hubReviewAiReply, hubReviewsSource } from "@workspace/drizzle/schema";
 
 import { gbpToken, listGbpReviews, setGbpNotifications } from "./gbp";
 import { notify } from "./notifications/notify";
@@ -27,8 +27,10 @@ import {
   type GbpReview,
 } from "./reviews-ai-shared";
 
-// 50 per page: 100 pages = 5,000 reviews, plenty for a local business.
-const MAX_PAGES = 100;
+// Only the newest 100 reviews are kept (the website never shows more).
+// Google sends at most 50 per page, so a full read is 2 requests.
+export const MAX_SAVED = 100;
+const MAX_PAGES = MAX_SAVED / 50;
 // Incremental syncs re-read a day back so an edit Google indexed late isn't missed.
 const OVERLAP_MS = 24 * 60 * 60 * 1000;
 
@@ -122,25 +124,18 @@ async function replaceApifyRows(projectId: string) {
   await db.delete(hubReviewsSource).where(eq(hubReviewsSource.projectId, projectId));
 }
 
-/** Saved reviews from the Business Profile API (what Google's total is compared with). */
-async function savedGbpCount(projectId: string) {
-  const [row] = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(hubReview)
-    .where(and(eq(hubReview.projectId, projectId), eq(hubReview.source, "gbp"), eq(hubReview.deletedOnGoogle, false)));
-  return row?.n ?? 0;
-}
-
 /**
- * After a complete read: reviews Google no longer returns were deleted there.
- * Hide them (deleted_on_google) so they leave the page, the stats and the
- * website. Never a hard delete: Google's list sometimes leaves out a review it
- * is still checking, and the next sync brings it back. The upsert clears the
- * flag, and the kept reply queue row stops a second draft, bell and email.
- * Only called with a non-empty, complete list, so an empty or failed API
- * answer can never hide a whole project.
+ * After a full read of the newest 100: a saved review newer than the oldest one
+ * Google returned, but missing from the list, was deleted there. Hide it
+ * (deleted_on_google) so it leaves the page, the stats and the website. Never a
+ * hard delete: Google's list sometimes leaves out a review it is still
+ * checking, and the next sync brings it back. The upsert clears the flag, and
+ * the kept reply queue row stops a second draft, bell and email. Only called
+ * with a non-empty list, so an empty or failed API answer can never hide a
+ * whole project. Older saved reviews just fell out of the window: trimReviews.
  */
 async function removeDeleted(projectId: string, reviews: GbpReview[]) {
+  const oldest = Math.min(...reviews.map((r) => new Date(r.updateTime ?? r.createTime).getTime()));
   await db
     .update(hubReview)
     .set({ deletedOnGoogle: true })
@@ -149,9 +144,30 @@ async function removeDeleted(projectId: string, reviews: GbpReview[]) {
         eq(hubReview.projectId, projectId),
         eq(hubReview.source, "gbp"),
         eq(hubReview.deletedOnGoogle, false),
+        gte(hubReview.updatedOnGoogle, new Date(oldest)),
         notInArray(hubReview.reviewId, reviews.map((r) => gbpReviewId(r.name)))
       )
     );
+}
+
+/**
+ * Keep only the newest MAX_SAVED reviews of a project (API or Apify), by
+ * Google's update time. Older rows and their reply queue rows are deleted.
+ */
+export async function trimReviews(projectId: string) {
+  const gone = await db.execute<{ review_name: string | null }>(sql`
+    delete from hub_review where id in (
+      select id from hub_review where project_id = ${projectId}
+      order by coalesce(updated_on_google, published_at) desc
+      offset ${MAX_SAVED}
+    )
+    returning review_name`);
+  const names = gone.rows.map((r) => r.review_name).filter((n): n is string => !!n);
+  if (names.length) {
+    await db
+      .delete(hubReviewAiReply)
+      .where(and(eq(hubReviewAiReply.projectId, projectId), inArray(hubReviewAiReply.reviewName, names)));
+  }
 }
 
 export type GbpSyncResult = { ok: true; added: number } | { ok: false; error: string };
@@ -170,18 +186,18 @@ export async function syncGbpProject(projectId: string, opts: { full?: boolean }
     const reviews: GbpReview[] = [];
     let summary = { averageRating: null as number | null, totalReviewCount: null as number | null };
     let pageToken: string | null = null;
-    // True once the last page came back (no early stop, no page cap): only then can deletions be trusted.
+    // True once the newest MAX_SAVED came back (no early stop): only then can deletions be trusted.
     let readAll = false;
     for (let page = 0; page < MAX_PAGES; page++) {
       const data = await listGbpReviews(token, settings.gbpAccount, settings.gbpLocation, { pageToken });
       if (page === 0) {
         summary = { averageRating: data.averageRating, totalReviewCount: data.totalReviewCount };
-        // Google counts fewer reviews than we saved: one was deleted there, so read them all.
-        if (!full && needsFullSync(data.totalReviewCount, await savedGbpCount(projectId))) full = true;
+        // Google's total went down since the last sync: one was deleted there, so do a full read.
+        if (!full && needsFullSync(data.totalReviewCount, settings.totalReviewCount)) full = true;
       }
       reviews.push(...data.reviews);
       pageToken = data.nextPageToken;
-      if (!pageToken) {
+      if (!pageToken || page === MAX_PAGES - 1) {
         readAll = true;
         break;
       }
@@ -190,9 +206,11 @@ export async function syncGbpProject(projectId: string, opts: { full?: boolean }
       if (!full && oldest && new Date(oldest.updateTime ?? oldest.createTime).getTime() < stopBefore) break;
     }
 
+    reviews.splice(MAX_SAVED);
     const inserted = await saveGbpReviews(projectId, reviews);
     if (full && readAll && reviews.length) await removeDeleted(projectId, reviews);
     if (firstRun) await replaceApifyRows(projectId);
+    await trimReviews(projectId);
 
     const toneExamples = toneExamplesFrom(reviews);
     const fresh = {

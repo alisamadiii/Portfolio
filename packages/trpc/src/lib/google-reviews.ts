@@ -18,7 +18,7 @@ import {
   pickReviews,
   placeInfo,
 } from "./google-reviews-shared";
-import { gbpConnectedProjectIds } from "./google-sync";
+import { gbpConnectedProjectIds, trimReviews } from "./google-sync";
 import { getPlaceDetails } from "./places";
 import { setProjectBusiness } from "./project-business";
 import { notify } from "./notifications/notify";
@@ -175,6 +175,7 @@ export async function syncGoogleReviews(projectId: string): Promise<SyncResult> 
           .onConflictDoNothing()
           .returning({ id: hubReview.id, authorName: hubReview.authorName, rating: hubReview.rating, publishedAt: hubReview.publishedAt })
       : [];
+    await trimReviews(projectId);
 
     // Listing info rides along on review items; with no new reviews, ask
     // Places for the current rating instead (best effort).

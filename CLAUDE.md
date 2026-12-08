@@ -18,7 +18,7 @@ Read all context files before starting any task.
 - Spec: `client-hub-design/google-handoff/` (README, GOOGLE-SPEC, DATA-AND-LOGIC, CHECKLIST, reference/screens). Code: `apps/hub/components/google/`, router `google`, `packages/trpc/src/lib/{google-sync,reviews-ai,gbp}.ts`.
 - One page at Grow → Google (`/google`, `/google/settings`, `/google/connect`) with Reviews and Settings tabs; it replaced Reviews and Review replies (2026-12-08). Not connected and no scraped reviews = the Connect flow.
 - Each project connects to exactly ONE Google business listing (and a listing to one project), chosen in Connect step 2 from the signed-in person's OWN Google listings. Never auto-pick. Once connected, everyone in the project sees it.
-- Every review (API or Apify) is saved in `hub_review`; the page, stats, Home and the website feed read from there, never live from Google. Projects not connected keep the Apify scraper (no replies).
+- The newest 100 reviews (API or Apify) are saved in `hub_review` (older ones trimmed); the page, stats, Home and the website feed read from there, never live from Google. Projects not connected keep the Apify scraper (no replies).
 - Reply modes: Off / Suggest (default after connecting) / Auto. Auto only posts the star ratings chosen in Settings, after the wait; 1–3★ and edited drafts always wait for the client's OK. Never post to Google without a matching setting or a click from the client.
 - Full width, full height, no max-width on the page. Each pane scrolls on its own. Never invent numbers; show "—" when unknown.
 

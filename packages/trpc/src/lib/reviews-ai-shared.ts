@@ -28,10 +28,14 @@ export type GbpReview = {
 };
 
 /**
- * Google's total is below what we saved: a review was deleted on Google, so
- * this sync reads every page (incremental syncs never see deletions).
+ * Google's total went down since the last sync: a review was deleted on
+ * Google, so this sync re-reads the newest 100 (incremental syncs never see
+ * deletions). Compared with Google's previous total, not with what we saved:
+ * only the newest 100 are saved, and Google can list a new review before it
+ * counts it.
  */
-export const needsFullSync = (googleTotal: number | null, saved: number) => googleTotal !== null && googleTotal < saved;
+export const needsFullSync = (googleTotal: number | null, lastTotal: number | null) =>
+  googleTotal !== null && lastTotal !== null && googleTotal < lastTotal;
 
 export type GbpNotification = { type: string; location: string; review: string | null };
 

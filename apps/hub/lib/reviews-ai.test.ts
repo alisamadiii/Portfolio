@@ -274,3 +274,21 @@ describe("replyVia", () => {
     expect(replyVia("OQCJYQzyfrPhtywRQUJ5MfkVmOwPPZl0")).toBe("hub");
   });
 });
+
+// 2026-12-08: only the newest 100 reviews are saved, so a deletion is spotted by
+// Google's total going DOWN since the last sync (deliberate change: the needsFullSync
+// cases above now read "Google's previous total" for the second number).
+describe("needsFullSync against Google's previous total", () => {
+  it("doesn't full-read on the first sync (no previous total)", () => {
+    expect(needsFullSync(1000, null)).toBe(false);
+  });
+  it("doesn't full-read when Google lists a new review it hasn't counted yet", () => {
+    expect(needsFullSync(5, 5)).toBe(false);
+  });
+  it("doesn't full-read because we save fewer reviews than Google has", () => {
+    expect(needsFullSync(1000, 1000)).toBe(false);
+  });
+  it("full-reads when Google's total dropped", () => {
+    expect(needsFullSync(999, 1000)).toBe(true);
+  });
+});
