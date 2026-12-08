@@ -153,7 +153,7 @@
     ".ok{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:8px auto 16px;background:var(--ok);color:#fff}" +
     ".ok svg{width:38px;height:38px}" +
     ".err{color:#FF3B30;font-size:15px;margin:0 16px 12px}" +
-    ".pw{margin-top:18px;text-align:center;font-size:12px;color:var(--te)}.pw a{color:inherit;text-decoration:none}" +
+    ".pw{margin-top:18px;text-align:center;font-size:12px;color:var(--te)}.pw a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}" +
     ".hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}" +
     // Launcher + sheets
     ".launch{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer}" +
