@@ -47,6 +47,9 @@ export const LOYALTY_PLANS: Record<LoyaltyTier, LoyaltyPlan> = {
   },
 };
 
+/** Every project without a Loyalty plan: try it with up to 5 members (Ali, 2026-12-08). */
+export const FREE_LOYALTY_LIMITS: LoyaltyLimits = { members: 5, locations: 1, geo: false };
+
 /** Admins (no subscription) get the top tier's limits. */
 export const ADMIN_LOYALTY_LIMITS: LoyaltyLimits = LOYALTY_PLANS.business.limits;
 
@@ -58,6 +61,7 @@ export const isLoyaltyTier = (value: unknown): value is LoyaltyTier =>
 
 /** What every plan includes (the plan cards list these under the limits). */
 export const LOYALTY_INCLUDED = [
+  // Free without a plan: up to FREE_LOYALTY_LIMITS.members members.
   "Apple Wallet cards (Google Wallet coming soon)",
   "Sign-up page and website form",
   "Staff scanner on any phone",

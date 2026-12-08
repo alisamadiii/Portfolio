@@ -22,6 +22,7 @@ import { publicObjectUrl } from "../r2";
 import { pushPassUpdates } from "./apple-push";
 import { updateGoogleObject } from "./google-wallet";
 import { ADMIN_LOYALTY_LIMITS, type LoyaltyLimits } from "./plans";
+import type { LoyaltyEntitlement } from "./settings";
 import {
   ensureLoyaltySettings,
   loyaltyEntitlement,
@@ -45,14 +46,14 @@ const newSerial = () => Array.from({ length: 10 }, () => SERIAL_ALPHABET[randomI
 
 export const reviewUrlFor = (project: LoyaltyProject) => reviewTargetUrl(project);
 
-/** Whether the public form / scanner works right now: a live Loyalty plan and the switch on. */
+/** Whether the public form / scanner works right now: the switch is on (free tier or a plan; the member cap is checked on join). */
 export async function loyaltyOpen(projectId: string) {
   const [settings, entitlement] = await Promise.all([ensureLoyaltySettings(projectId), loyaltyEntitlement(projectId)]);
-  return { settings, entitlement, open: entitlement.active && settings.enabled };
+  return { settings, entitlement, open: settings.enabled };
 }
 
-export const memberLimitReached = async (projectId: string, limits: LoyaltyLimits | null) =>
-  limits?.members != null && (await memberCount(projectId)) >= limits.members;
+export const memberLimitReached = async (projectId: string, limits: LoyaltyLimits) =>
+  limits.members != null && (await memberCount(projectId)) >= limits.members;
 
 // ─── Join ───────────────────────────────────────────────────────
 
@@ -321,5 +322,6 @@ export async function pushProjectPasses(projectId: string) {
   if (gone.length) await db.delete(hubLoyaltyDevice).where(inArray(hubLoyaltyDevice.pushToken, gone));
 }
 
-/** Limits for the hub: the plan's, or the top tier's for an admin without a plan. */
-export const effectiveLimits = (limits: LoyaltyLimits | null, isAdmin: boolean) => limits ?? (isAdmin ? ADMIN_LOYALTY_LIMITS : null);
+/** Limits for the hub: the plan's; an admin without a plan gets the top tier's, everyone else the free tier's. */
+export const effectiveLimits = (entitlement: LoyaltyEntitlement, isAdmin: boolean): LoyaltyLimits =>
+  entitlement.paid || !isAdmin ? entitlement.limits : ADMIN_LOYALTY_LIMITS;

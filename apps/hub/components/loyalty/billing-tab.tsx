@@ -40,11 +40,15 @@ export function BillingTab() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
             <span className="flex items-center gap-2 text-base font-semibold">
-              {plan ? `Loyalty ${plan.label}` : "Admin access"}
+              {plan ? `Loyalty ${plan.label}` : s.free ? "Free" : "Admin access"}
               {s.cancelAtPeriodEnd && <Badge tone="warning">Ends {s.currentPeriodEnd ? format(new Date(s.currentPeriodEnd), "MMM d") : "soon"}</Badge>}
             </span>
             <span className="text-[13px] text-dim">
-              {plan ? `$${plan.amount / 100} a month, billed separately from your website plan.` : "No Loyalty plan on this project; admins see everything."}
+              {plan
+                ? `$${plan.amount / 100} a month, billed separately from your website plan.`
+                : s.free
+                  ? `Up to ${cap ?? 0} members to try it out. Choose a plan below for more members and the lock-screen pop-up.`
+                  : "No Loyalty plan on this project; admins see everything."}
             </span>
           </div>
           {s.subscribed && s.canEdit && (
@@ -62,7 +66,7 @@ export function BillingTab() {
             </span>
           </div>
           {cap != null && <Progress value={(s.members / cap) * 100} />}
-          {cap != null && s.members >= cap && <p className="text-[13px] text-dim">The card is full: new customers see &ldquo;Ask staff&rdquo;. Upgrade to take more members.</p>}
+          {cap != null && s.members >= cap && <p className="text-[13px] text-dim">The card is full: new customers see &ldquo;Ask staff&rdquo;. {plan ? "Upgrade" : "Choose a plan"} to take more members.</p>}
         </div>
       </Card>
       <PlanCards current={s.tier} canEdit={s.canEdit} />

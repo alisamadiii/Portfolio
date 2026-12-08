@@ -14,7 +14,7 @@ import {
 import { publicObjectUrl } from "../r2";
 import { isGoogleWalletConfigured } from "./google-wallet";
 import { LIVE_STATUSES } from "../payment/plans";
-import { LOYALTY_PLANS, loyaltyTierForLookupKey, isLoyaltyTier, type LoyaltyLimits, type LoyaltyTier } from "./plans";
+import { FREE_LOYALTY_LIMITS, LOYALTY_PLANS, loyaltyTierForLookupKey, isLoyaltyTier, type LoyaltyLimits, type LoyaltyTier } from "./plans";
 import { DEFAULT_LOYALTY_DESIGN, LOYALTY_DESIGN_KEYS, defaultHeading, defaultSubheading, type LoyaltyFormConfig } from "./shared";
 
 export type LoyaltySettingsRow = typeof hubLoyaltySettings.$inferSelect;
@@ -160,11 +160,12 @@ export async function loyaltySubscription(projectId: string): Promise<LoyaltySub
   };
 }
 
-export type LoyaltyEntitlement = { active: boolean; tier: LoyaltyTier | null; limits: LoyaltyLimits | null };
+/** `paid` = a live Loyalty plan; without one the project is on the free tier (FREE_LOYALTY_LIMITS). */
+export type LoyaltyEntitlement = { paid: boolean; tier: LoyaltyTier | null; limits: LoyaltyLimits };
 
 /** Plan + limits. No admin bypass here: callers with a signed-in user add it. */
 export async function loyaltyEntitlement(projectId: string): Promise<LoyaltyEntitlement> {
   const sub = await loyaltySubscription(projectId);
-  if (!sub) return { active: false, tier: null, limits: null };
-  return { active: true, tier: sub.tier, limits: LOYALTY_PLANS[sub.tier].limits };
+  if (!sub) return { paid: false, tier: null, limits: FREE_LOYALTY_LIMITS };
+  return { paid: true, tier: sub.tier, limits: LOYALTY_PLANS[sub.tier].limits };
 }

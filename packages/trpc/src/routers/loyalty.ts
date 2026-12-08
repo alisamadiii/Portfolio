@@ -34,7 +34,7 @@ import {
   stampMember,
   undoLast,
 } from "../lib/loyalty/members";
-import { LOYALTY_PLANS, LOYALTY_TIERS } from "../lib/loyalty/plans";
+import { FREE_LOYALTY_LIMITS, LOYALTY_PLANS, LOYALTY_TIERS } from "../lib/loyalty/plans";
 import {
   draftDesign,
   ensureLoyaltySettings,
@@ -78,12 +78,10 @@ const writeProcedure = projectProcedure.use(async ({ next, ctx }) => {
   return next({ ctx });
 });
 
-/** The plan gate: 402 without a live Loyalty plan (admins pass with top-tier limits). */
+/** The plan's limits (free tier without one; admins get the top tier). Loyalty itself is never locked. */
 const withPlan = async <T extends { user: { email: string; role?: string | null }; projectId: string }>(ctx: T) => {
   const entitlement = await loyaltyEntitlement(ctx.projectId);
-  const isAdmin = isAdminUser(ctx.user);
-  if (!entitlement.active && !isAdmin) throw new TRPCError({ code: "PAYMENT_REQUIRED", message: "Loyalty needs a plan." });
-  return { entitlement, limits: effectiveLimits(entitlement.limits, isAdmin)! };
+  return { entitlement, limits: effectiveLimits(entitlement, isAdminUser(ctx.user)) };
 };
 
 const planProcedure = projectProcedure.use(async ({ next, ctx }) => next({ ctx: { ...ctx, ...(await withPlan(ctx)) } }));
@@ -134,10 +132,14 @@ export const loyaltyRouter = createTRPCRouter({
   status: projectProcedure.query(async ({ ctx }) => {
     const sub = await loyaltySubscription(ctx.projectId);
     const isAdmin = isAdminUser(ctx.user);
-    const limits = effectiveLimits(sub ? LOYALTY_PLANS[sub.tier].limits : null, isAdmin);
+    const limits = effectiveLimits(
+      sub ? { paid: true, tier: sub.tier, limits: LOYALTY_PLANS[sub.tier].limits } : { paid: false, tier: null, limits: FREE_LOYALTY_LIMITS },
+      isAdmin
+    );
     return {
-      active: !!sub || isAdmin,
       subscribed: !!sub,
+      /** On the free tier (no plan, not an admin). */
+      free: !sub && !isAdmin,
       tier: sub?.tier ?? null,
       cancelAtPeriodEnd: sub?.cancelAtPeriodEnd ?? false,
       currentPeriodEnd: sub?.currentPeriodEnd?.toISOString() ?? null,

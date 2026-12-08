@@ -22,7 +22,6 @@ import { BillingTab } from "./billing-tab";
 import { CardTab } from "./card-tab";
 import { FormTab } from "./form-tab";
 import { MembersTab } from "./members-tab";
-import { PlanCards } from "./plan-cards";
 import { useLoyaltyStatus } from "./shared";
 import { ShareTab } from "./share-tab";
 
@@ -38,7 +37,7 @@ const TABS: { id: LoyaltyTab; label: string }[] = [
 
 const DESCRIPTION = "A stamp card your customers keep in Apple Wallet. Staff add a stamp on every visit; a full card earns the reward.";
 
-/** Loyalty: its own subscription. No plan = the plan cards; otherwise the five tabs. */
+/** Loyalty: free up to 5 members, then its own subscription (Billing tab). */
 export function LoyaltyPage({ tab }: { tab: LoyaltyTab }) {
   const status = useLoyaltyStatus();
   const router = useRouter();
@@ -92,15 +91,6 @@ export function LoyaltyPage({ tab }: { tab: LoyaltyTab }) {
   }
 
   const s = status.data;
-  if (!s.active) {
-    return (
-      <div className="flex flex-col gap-6">
-        {header(false)}
-        <PlanCards current={null} canEdit={s.canEdit} />
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col gap-6">
       {header(true, (tab === "card" || tab === "form") && s.canEdit ? <PublishButton /> : undefined)}

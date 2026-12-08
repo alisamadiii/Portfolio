@@ -31,7 +31,7 @@ Read all context files before starting any task.
 
 ## Loyalty (Wallet stamp cards)
 - Hub `/loyalty` (Card, Sign-up form, Share, Members, Billing) → `apps/hub/components/loyalty/`, router `loyalty`, server `packages/trpc/src/lib/loyalty/`, tables `hub_loyalty_*` (0103). Public: hosted form `/l/<projectId>`, card `/l/c/<token>`, staff scanner `/s/<token>` (signed links, no login), embed `apps/api/public/loyalty-widget.js`, api `/api/loyalty/[projectId]/*` + `/api/wallet/*` (Apple pass web service, Google save link).
-- Its OWN subscription: one Stripe product "Loyalty Cards", Basic $19 / Pro $39 / Business $69 by lookup key (`scripts/seed-loyalty-product.mts`, runs on api build). Metadata `loyaltyProjectId`, NEVER `projectId` (that would replace the website plan). Limits in `lib/loyalty/plans.ts`: members cap, locations, geo (lock-screen near the shop, Apple only).
+- Free tier without a plan: up to 5 members, 1 location, no geo (`FREE_LOYALTY_LIMITS`). Then its OWN subscription: one Stripe product "Loyalty Cards", Basic $19 / Pro $39 / Business $69 by lookup key (`scripts/seed-loyalty-product.mts`, runs on api build). Metadata `loyaltyProjectId`, NEVER `projectId` (that would replace the website plan). Limits in `lib/loyalty/plans.ts`: members cap, locations, geo (lock-screen near the shop, Apple only).
 - No native app: Apple passes are signed `.pkpass` files (passkit-generator + Pass Type ID cert), Google passes a JWT save link. Envs `APPLE_PASS_*`, `APPLE_WWDR_CERT`, `GOOGLE_WALLET_*`, `LOYALTY_TOKEN_SECRET` on the api (tRPC runs there).
 - Join links/creates the Inbox contact (phone then email) + a `loyalty_joined` event. The only email is the customer-requested 6-digit "get my card back" code; joining sends nothing. No SMS.
 
