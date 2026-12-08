@@ -13,6 +13,7 @@ import {
   needsFullSync,
   parseGbpNotification,
   pickLocation,
+  replyVia,
   isAnswerable,
   reviewerName,
   starRating,
@@ -262,5 +263,14 @@ describe("parseGbpNotification", () => {
     expect(parseGbpNotification(push({ type: "NEW_QUESTION", location: "accounts/1/locations/2" }), atob)).toBeNull();
     expect(parseGbpNotification({ message: { data: "not base64 json" } }, atob)).toBeNull();
     expect(parseGbpNotification(null, atob)).toBeNull();
+  });
+});
+
+// 2026-12-08: PostHog review_reply_posted.via comes from hub_review_ai_reply.posted_by.
+describe("replyVia", () => {
+  it("maps who posted to how the reply went out", () => {
+    expect(replyVia("email")).toBe("email");
+    expect(replyVia("ai")).toBe("auto");
+    expect(replyVia("OQCJYQzyfrPhtywRQUJ5MfkVmOwPPZl0")).toBe("hub");
   });
 });

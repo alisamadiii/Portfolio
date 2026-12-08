@@ -23,6 +23,7 @@
     "@workspace/cms-core": "workspace:*",
     "@workspace/drizzle": "workspace:*",
     "@workspace/email": "workspace:*",
+    "@workspace/posthog": "workspace:*",
     "aws4fetch": "^1.0.20",
     "axios": "^1.13.6",
     "client-only": "^0.0.1",

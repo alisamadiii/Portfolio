@@ -14,6 +14,7 @@ import {
   hubReviewWidget,
   hubReviewsSource,
 } from "@workspace/drizzle/schema";
+import { capture } from "@workspace/posthog/server";
 
 import { baseProcedure, cmsFullAccessProcedure, cmsProcedure, createTRPCRouter } from "../init";
 import { deleteGbpReply, gbpEmail, gbpToken, listGbpLocations, listGbpReviews, setGbpNotifications } from "../lib/gbp";
@@ -422,6 +423,10 @@ export const googleRouter = createTRPCRouter({
         }
         throw err;
       }
+      // A new listing only: a reconnect of the same one isn't a new user.
+      if (!sameListing) {
+        capture({ distinctId: ctx.user.id, event: "google_connected", properties: { project_id: ctx.projectId } });
+      }
       // The first import runs in the background; the page shows it as it lands.
       void runReviewsAi(ctx.projectId, { full: true });
       // New reviews arrive by Pub/Sub from now on (the cron still polls as a fallback).
@@ -532,7 +537,7 @@ export const googleRouter = createTRPCRouter({
       const settings = await requireConnection(ctx.projectId);
       const review = await requireGbpReview(ctx.projectId, input.id);
       const row = await replyRowFor(review);
-      await postReply(await gbpToken(settings.connectedUserId), row, input.text, ctx.user.id);
+      await postReply(await gbpToken(settings.connectedUserId), row, input.text, ctx.user.id, ctx.user.id);
       return { ok: true };
     }),
 
@@ -725,7 +730,13 @@ export const googleRouter = createTRPCRouter({
                   : "This link no longer works. Open Client Hub to reply.",
           });
         }
-        await postReply(await gbpToken(link.settings!.connectedUserId!), link.row, input.text, "email");
+        await postReply(
+          await gbpToken(link.settings!.connectedUserId!),
+          link.row,
+          input.text,
+          "email",
+          link.settings!.connectedUserId!
+        );
         void notify(
           { projectId: link.projectId },
           notificationTemplates["review.reply_posted"].build({

@@ -12,6 +12,7 @@ import ReviewReplyApprovalEmail from "@workspace/email/emails/review-reply-appro
 import ReviewReplyPostedEmail from "@workspace/email/emails/review-reply-posted";
 import { db } from "@workspace/drizzle/pool";
 import { hubProject, hubReview, hubReviewAi, hubReviewAiReply } from "@workspace/drizzle/schema";
+import { capture } from "@workspace/posthog/server";
 import { urls } from "@workspace/ui/lib/company";
 
 import { putGbpReply } from "./gbp";
@@ -25,6 +26,7 @@ import {
   decideAction,
   dueAt,
   isAnswerable,
+  replyVia,
   reviewerName,
   starRating,
   withFooter,
@@ -221,9 +223,11 @@ async function sendOnce(settings: ReviewAiSettings, row: ReplyRow, message: { su
  */
 export async function postReply(
   token: string,
-  row: Pick<ReplyRow, "id" | "projectId" | "reviewName">,
+  row: Pick<ReplyRow, "id" | "projectId" | "reviewName" | "rating" | "draft" | "edited">,
   text: string,
-  postedBy: string
+  postedBy: string,
+  /** PostHog person: the user who pressed Post, or the connected owner (email / Auto). */
+  distinctId: string
 ) {
   await putGbpReply(token, row.reviewName, text);
   const now = new Date();
@@ -235,6 +239,16 @@ export async function postReply(
     .update(hubReview)
     .set({ ownerReply: text, ownerReplyAt: now })
     .where(and(eq(hubReview.projectId, row.projectId), eq(hubReview.reviewName, row.reviewName)));
+  capture({
+    distinctId,
+    event: "review_reply_posted",
+    properties: {
+      project_id: row.projectId,
+      via: replyVia(postedBy),
+      rating: row.rating,
+      edited: row.edited || text.trim() !== (row.draft ?? "").trim(),
+    },
+  });
 }
 
 /** Post every scheduled reply whose wait is over (auto mode, not edited by the owner). */
@@ -277,7 +291,7 @@ export async function processDue(settings: ReviewAiSettings, token: string) {
       // Re-read: the owner may have edited, skipped or posted it a moment ago.
       const still = await db.query.hubReviewAiReply.findFirst({ where: eq(hubReviewAiReply.id, row.id) });
       if (!still || still.status !== "pending" || still.edited) continue;
-      await postReply(token, row, row.draft!, "ai");
+      await postReply(token, row, row.draft!, "ai", settings.connectedUserId!);
       posted++;
       await notifyPosted(settings, row, row.draft!);
     } catch (err) {

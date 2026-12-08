@@ -210,3 +210,7 @@ export function buildReplyPrompt(input: ReplyPromptInput): { system: string; use
   const user = `New ${input.rating}★ review from ${input.reviewer}:\n${input.comment ?? "(rating only, no written review)"}`;
   return { system, user };
 }
+
+/** How a reply got posted, from hub_review_ai_reply.posted_by ("email", "ai" or a user id). */
+export const replyVia = (postedBy: string): "hub" | "email" | "auto" =>
+  postedBy === "email" ? "email" : postedBy === "ai" ? "auto" : "hub";

@@ -10,6 +10,9 @@
 // mcp_* events are sent by content-pilot (separate repo), mirrored there as
 // `McpUsageEvents` in src/mcp/http.ts; keep both in sync.
 
+export const REPLY_VIA = ["hub", "email", "auto"] as const;
+export type ReplyVia = (typeof REPLY_VIA)[number];
+
 export const SCRIPT_NAMES = ["chat-widget", "leads", "contact"] as const;
 export type ScriptName = (typeof SCRIPT_NAMES)[number];
 
@@ -22,6 +25,14 @@ export interface PostHogEvents {
   form_submitted: { project_id: string; script: Exclude<ScriptName, "chat-widget"> };
   /** A hub user sent a message in the editor AI chat. */
   editor_message_sent: { project_id: string; surface: "hub" };
+  /** A project connected its Google Business Profile (Google page, Connect step 2). */
+  google_connected: { project_id: string };
+  /**
+   * A reply went live on Google. via: hub = Post on the Google page, email =
+   * the no-login approve page, auto = Auto mode after the wait. edited = the
+   * client changed the AI's wording before it posted.
+   */
+  review_reply_posted: { project_id: string; via: ReplyVia; rating: number; edited: boolean };
   /** An MCP host (Claude / ChatGPT / Gemini) initialized a connection. content-pilot. */
   mcp_connected: { surface: "mcp"; client: string; project_id: null; project_ids: string[] };
   /** An MCP tool call. project_id from its projectId / sessionId arg; null for account-level tools (list_projects). content-pilot. */
@@ -37,7 +48,12 @@ export interface PostHogEvents {
 
 export type PostHogEventName = keyof PostHogEvents;
 
-/** Sent from the api server (site visitors, anonymous). */
-export type ServerEventName = "script_loaded" | "chat_started" | "form_submitted";
+/** Sent from the api server (site visitors anonymous; Google events as the hub user). */
+export type ServerEventName =
+  | "script_loaded"
+  | "chat_started"
+  | "form_submitted"
+  | "google_connected"
+  | "review_reply_posted";
 /** Sent from the hub browser (signed-in users). */
 export type HubEventName = "editor_message_sent";

@@ -1505,6 +1505,9 @@ importers:
       '@workspace/email':
         specifier: workspace:*
         version: link:../email
+      '@workspace/posthog':
+        specifier: workspace:*
+        version: link:../posthog
       aws4fetch:
         specifier: ^1.0.20
         version: 1.0.20
