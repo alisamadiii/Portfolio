@@ -1,0 +1,9 @@
+{
+  "extends": "@workspace/typescript-config/react-library.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "ES2023"],
+    "types": ["vite/client", "chrome"]
+  },
+  "include": ["src", "scripts", "vite.config.ts"]
+}

@@ -1,0 +1,6 @@
+.pw-profile/
+.pw-parity/
+.parity/
+dist/
+.pw-debug/
+.pw-chrome/

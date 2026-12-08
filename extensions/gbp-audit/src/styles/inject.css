@@ -1,0 +1,42 @@
+/* Compiled into a string and adopted by each shadow root on Google pages, so
+   nothing leaks into Google's CSS and Google's CSS can't reach us. The reset
+   sits in @layer base so utilities (later layer) always win over it. */
+@layer theme, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./tokens.css";
+
+@source "../content";
+@source "../components";
+
+@layer base {
+  :host {
+    all: initial;
+    display: block;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  svg {
+    display: block;
+    flex-shrink: 0;
+  }
+}

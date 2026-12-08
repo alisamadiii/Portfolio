@@ -11,6 +11,9 @@ Read all context files before starting any task.
 - [Project](context/project.md) — tech stack, app structure, deployment, module overview
 - [Conventions](context/conventions.md) — file layout, component rules, tRPC pattern, coding standards
 
+## System map
+- `docs/system-map/index.html` documents every feature, page, procedure, endpoint, table and notification (hub + content-pilot). After adding or changing one, run `pnpm system-map` and add/extend its entry in the `NOTES` block until the drift report is clean.
+
 ## Design system (Client Hub)
 - Source of truth: `client-hub-design/` (DESIGN.md, SCREENS.md, CHECKLIST.md, reference/screens). Primitives live in `apps/hub/components/ds/`, tokens in `apps/hub/app/tokens.css`.
 - Use the tokens (`bg-canvas`, `bg-surface`, `border-line`, `text-ink`, `text-dim`, `bg-coral`, …). No raw hex in components. `muted` is shadcn's background token; the design's muted text is `dim`.
