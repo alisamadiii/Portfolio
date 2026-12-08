@@ -49,3 +49,17 @@ describe("review emails", () => {
     expect(html).toContain("See it on Google");
   });
 });
+
+// 2026-12-08: no `white-space: pre-wrap` in the review emails (mobile mail apps
+// showed stray indentation and gaps). Blank lines become separate paragraphs.
+describe("review email text blocks", () => {
+  it("splits the reply into paragraphs without pre-wrap", async () => {
+    const html = await render(
+      ReviewReplyPostedEmail({ ...ReviewReplyPostedEmail.PreviewProps, reply: "Thank you, Trixie!\n\nThe Jax Auto Lab team" })
+    );
+    expect(html).not.toMatch(/pre-wrap|pre-line/);
+    expect(html).toMatch(/Thank you, Trixie!<\/p>/);
+    const approval = await render(ReviewReplyApprovalEmail(ReviewReplyApprovalEmail.PreviewProps));
+    expect(approval).not.toMatch(/pre-wrap|pre-line/);
+  });
+});

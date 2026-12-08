@@ -129,7 +129,8 @@ export function ReviewsTab({ data }: { data: GoogleData }) {
         )}
       </div>
       <div tabIndex={0} onKeyDown={onKey} aria-label="Reviews" className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-none">
-        {list.isPending ? (
+        {/* A new tab, star filter or search shows the skeleton, not the last list. */}
+        {list.isPending || list.isPlaceholderData ? (
           <div className="flex flex-col gap-3 p-4">
             {[0, 1, 2].map((i) => (
               <Skeleton key={i} className="h-20 rounded-inner" />

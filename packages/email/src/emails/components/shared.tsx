@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import { Img, Link, Section, Text } from "@react-email/components";
 
 // Shared header/footer + style constants for all transactional emails.
@@ -62,6 +64,29 @@ export function EmailHeader({ logoUrl }: { logoUrl?: string | null } = {}) {
         </tbody>
       </table>
     </Section>
+  );
+}
+
+/**
+ * Multi-line text (a review, a reply) without `white-space: pre-wrap`, which
+ * mobile mail apps render with stray indentation and gaps. Blank lines start a
+ * new paragraph, single line breaks become <br />.
+ */
+export function MessageText({ text, style }: { text: string; style?: React.CSSProperties }) {
+  const paras = text.trim().split(/\n\s*\n/).map((p) => p.trim().split(/\s*\n\s*/));
+  return (
+    <>
+      {paras.map((lines, i) => (
+        <Text key={i} style={{ ...paragraph, ...style, margin: i < paras.length - 1 ? "0 0 12px" : 0 }}>
+          {lines.map((line, j) => (
+            <Fragment key={j}>
+              {j > 0 && <br />}
+              {line}
+            </Fragment>
+          ))}
+        </Text>
+      ))}
+    </>
   );
 }
 
@@ -172,7 +197,6 @@ export const button: React.CSSProperties = {
   padding: "16px",
   textAlign: "center",
   textDecoration: "none",
-  width: "100%",
 };
 
 export const buttonSection: React.CSSProperties = {

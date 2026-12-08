@@ -10,6 +10,7 @@ import {
   label,
   main,
   messageBox,
+  MessageText,
   mutedText,
   paragraph,
   subheading,
@@ -60,14 +61,12 @@ export default function ReviewReplyPostedEmail({
             {reviewerName} · {stars(rating)}
           </Text>
           <Section style={{ ...messageBox, margin: "0 0 24px" }}>
-            <Text style={{ ...paragraph, margin: 0, whiteSpace: "pre-wrap" }}>
-              {comment?.trim() || "No written review, just the rating."}
-            </Text>
+            <MessageText text={comment?.trim() || "No written review, just the rating."} />
           </Section>
 
           <Text style={{ ...label, margin: "0 0 4px" }}>Reply posted on Google</Text>
           <Section style={{ ...messageBox, margin: "0 0 24px" }}>
-            <Text style={{ ...paragraph, margin: 0, whiteSpace: "pre-wrap" }}>{reply}</Text>
+            <MessageText text={reply} />
           </Section>
 
           <Section style={buttonSection}>
