@@ -1,6 +1,9 @@
-// Canonical site constants — bare alisamadii.com 307s to www, so www is canonical.
-export const SITE_URL = "https://www.alisamadii.com";
+// Canonical site constants. The portfolio lives on me.alisamadii.com (www.alisamadii.com is the agency).
+export const SITE_URL = "https://me.alisamadii.com";
 export const SITE_NAME = "Ali Samadi";
+// Served by app/opengraph-image.tsx. Pages that set their own openGraph lose the
+// inherited card, so they pass this as the fallback image.
+export const OG_IMAGE = "/opengraph-image";
 export const SITE_DESCRIPTION =
   "Software developer building websites and apps.";
 

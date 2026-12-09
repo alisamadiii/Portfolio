@@ -16,11 +16,16 @@ const listPaidInvoices = async () => {
   if (paidCache && Date.now() - paidCache.at < 60_000) return paidCache.invoices;
   const invoices: Stripe.Invoice[] = [];
   for await (const invoice of stripe.invoices.list({ status: "paid", limit: 100 })) {
-    if (invoice.amount_paid > 0) invoices.push(invoice);
+    if (invoice.amount_paid > 0 && !isJavably(invoice)) invoices.push(invoice);
   }
   paidCache = { at: Date.now(), invoices };
   return invoices;
 };
+
+// Javably (javably.com) shares this Stripe account; its revenue isn't the agency's.
+const isJavably = (invoice: Stripe.Invoice) =>
+  invoice.parent?.subscription_details?.metadata?.app === "javably" ||
+  invoice.metadata?.app === "javably";
 
 const paidAt = (invoice: Stripe.Invoice) =>
   new Date((invoice.status_transitions?.paid_at ?? invoice.created) * 1000);
@@ -114,7 +119,7 @@ export const statsRouter = createTRPCRouter({
       const page = await stripe.invoices.list({ limit: 50 });
 
       return page.data
-        .filter((i) => i.status !== "draft" && i.status !== "void" && i.total > 0)
+        .filter((i) => i.status !== "draft" && i.status !== "void" && i.total > 0 && !isJavably(i))
         .slice(0, limit)
         .map((i) => ({
           id: i.id ?? "",

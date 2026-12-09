@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { allPosts } from "content-collections";
 
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
 
 type Props = {
   children: React.ReactNode;
@@ -34,13 +34,13 @@ export async function generateMetadata({
       type: "article",
       publishedTime: new Date(post.date).toISOString(),
       url: `/blog/${slug}`,
-      ...(post.thumbnail && { images: [{ url: post.thumbnail }] }),
+      images: [{ url: post.thumbnail ?? OG_IMAGE }],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.description,
-      ...(post.thumbnail && { images: [post.thumbnail] }),
+      images: [post.thumbnail ?? OG_IMAGE],
     },
   };
 }

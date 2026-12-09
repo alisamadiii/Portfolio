@@ -57,6 +57,13 @@ const productIdOf = (
 ): string | null =>
   product == null ? null : typeof product === "string" ? product : product.id;
 
+/**
+ * Javably (a separate SaaS, javably.com) uses the same Stripe account. Everything
+ * it creates carries metadata.app = "javably"; the hub never mirrors those.
+ */
+const isOtherApp = (metadata: Stripe.Metadata | null | undefined) =>
+  metadata?.app === "javably";
+
 /** Resolve our user by Stripe customer id (fallback: metadata.userId). */
 const resolveUser = async (
   customerId: string | null,
@@ -89,6 +96,8 @@ const resolveUser = async (
  */
 export const syncStripeProduct = async (productId: string) => {
   const product = await stripe.products.retrieve(productId);
+  // Javably (javably.com) shares this Stripe account; its objects aren't ours.
+  if (isOtherApp(product.metadata)) return;
 
   // Prefer the default price; fall back to the first active one.
   let price: Stripe.Price | null = null;
@@ -143,6 +152,7 @@ export const syncStripeProduct = async (productId: string) => {
  * price, so multi-price products (Lead Finder tiers) read from this table.
  */
 const syncStripePrice = async (price: Stripe.Price) => {
+  if (isOtherApp(price.metadata)) return;
   const values = {
     productId: productIdOf(price.product) ?? "",
     amount: price.unit_amount ?? 0,
@@ -171,6 +181,7 @@ const syncStripePrice = async (price: Stripe.Price) => {
  */
 const syncStripeSubscription = async (sub: Stripe.Subscription) => {
   if (sub.metadata.projectId || sub.metadata.repoId) return;
+  if (isOtherApp(sub.metadata)) return;
 
   const customerId =
     typeof sub.customer === "string" ? sub.customer : sub.customer.id;
@@ -227,6 +238,7 @@ const syncStripeOrderFromInvoice = async (invoice: Stripe.Invoice) => {
   // Per-project CMS subscription invoices belong to hub_subscription only.
   // Subscriptions created before the uuid switch still carry repoId.
   const subMeta = invoice.parent?.subscription_details?.metadata;
+  if (isOtherApp(subMeta) || isOtherApp(invoice.metadata)) return;
   if (
     subMeta?.projectId ||
     subMeta?.repoId ||

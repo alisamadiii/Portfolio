@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Divider } from "@/components/divider";
 import { VideoWall } from "@/components/video-wall";
 import { clientProjects } from "@/lib/clients";
+import { OG_IMAGE } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -31,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: client.name,
       description,
       url: `/client/${slug}`,
+      images: [OG_IMAGE],
     },
   };
 }
