@@ -92,4 +92,4 @@ src/
 - **Logo:** `public/logo.png`, the same file as www.alisamadii.com, rendered by `src/components/Logo.tsx`.
 - **Motion:** sections fade up on scroll (add `data-reveal` to any element to opt in; `data-reveal="2"`–`"4"` stagger it). Everything respects the visitor's "reduce motion" setting.
 - **Accessibility:** real labels, inline errors linked with `aria-describedby`, coral-ink focus rings (`#C2502F` passes contrast; bright coral doesn't), focus moves to each new step's heading, and the agreement checkbox unlocks only after the text is scrolled to the end.
-- **Hosting:** it's a single-page app, so make your host send `index.html` for `/apply` (Netlify: add `public/_redirects` with `/*  /index.html  200`).
+- **Hosting:** it's a single-page app, so hosted on Vercel; `vercel.json` rewrites every path to `index.html` so refreshing `/apply` works.
