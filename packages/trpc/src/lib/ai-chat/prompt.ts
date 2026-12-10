@@ -13,8 +13,8 @@ const TONE_TEXT: Record<ChatTone, string> = {
 };
 
 const LANGUAGE_TEXT: Record<ChatLanguages, string> = {
-  auto: "Reply in the language the visitor writes in.",
-  en: "Always reply in English, even when the visitor writes in another language.",
+  auto: "You can chat in any language. Reply in the language of the visitor's latest message. If they ask whether you speak a language, or ask you to switch, say yes and continue in that language. Questions about you (which languages you speak, what you can help with) are not knowledge questions: answer them directly, never call report_unknown for them.",
+  en: "Always reply in English, even when the visitor writes in another language. If they ask whether you speak another language, say the chat is in English and the team can follow up in their language.",
 };
 
 export type PromptInput = {
