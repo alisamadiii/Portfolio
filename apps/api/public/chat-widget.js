@@ -94,9 +94,9 @@
     ".log{flex:1;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none;overscroll-behavior:contain}.log::-webkit-scrollbar{display:none}.log>*{flex-shrink:0}" +
     ".stamp{align-self:center;font-size:12px;color:var(--secondary);font-weight:500;margin-bottom:4px}.sys{align-self:center;font-size:12px;color:var(--secondary);text-align:center;padding:2px 12px}" +
     ".m{animation:msg-in .38s cubic-bezier(.32,.72,0,1) both}" +
-    ".bot{align-self:flex-start;max-width:86%;display:flex;flex-direction:column;gap:8px}.bubble{background:var(--bubble);border-radius:20px 20px 20px 6px;padding:10px 14px;line-height:1.38;white-space:pre-wrap;word-wrap:break-word}" +
+    ".bot{align-self:flex-start;max-width:86%;display:flex;flex-direction:column;gap:8px}.bubble{background:var(--bubble);border-radius:20px 20px 20px 6px;padding:10px 14px;line-height:1.38;white-space:pre-wrap;word-wrap:break-word;unicode-bidi:plaintext}" +
     ".who{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--secondary);margin-bottom:-2px}.who i{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-style:normal;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}" +
-    ".user{align-self:flex-end;max-width:78%;background:var(--accent);color:var(--on-accent);border-radius:20px 20px 6px 20px;padding:10px 14px;line-height:1.38;white-space:pre-wrap;word-wrap:break-word}.meta{align-self:flex-end;font-size:11px;color:var(--secondary);margin-top:-2px}" +
+    ".user{align-self:flex-end;max-width:78%;background:var(--accent);color:var(--on-accent);border-radius:20px 20px 6px 20px;padding:10px 14px;line-height:1.38;white-space:pre-wrap;word-wrap:break-word;unicode-bidi:plaintext}.meta{align-self:flex-end;font-size:11px;color:var(--secondary);margin-top:-2px}" +
     ".chips{display:flex;flex-wrap:wrap;gap:6px}.chip{height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--chip-border);background:var(--chip-bg);color:var(--chip-text);font-size:14px;font-weight:500;display:inline-flex;align-items:center;text-decoration:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     ".typing{align-self:flex-start;background:var(--bubble);border-radius:20px 20px 20px 6px;padding:13px 14px;display:flex;gap:4px}.typing span{width:7px;height:7px;border-radius:50%;background:var(--secondary);opacity:.4;animation:dot 1.2s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}@keyframes dot{30%{opacity:1;transform:translateY(-2px)}}" +
     ".card{width:100%;max-width:300px;border-radius:20px;background:var(--card);box-shadow:0 1px 3px rgba(15,23,42,.08),inset 0 0 0 .5px var(--hairline);overflow:hidden}" +
@@ -228,7 +228,7 @@
   }
   function renderMessage(m, last) {
     var anim = last ? " m" : "";
-    if (m.role === "user") return '<div class="user' + anim + '">' + esc(m.text) + "</div>";
+    if (m.role === "user") return '<div class="user' + anim + '" dir="auto">' + esc(m.text) + "</div>";
     if (m.role === "typing") return '<div class="typing m" aria-label="Assistant is typing"><span></span><span></span><span></span></div>';
     if (m.role === "loading") return '<div class="typing" aria-label="Loading your conversation"><span></span><span></span><span></span></div>';
     if (m.role === "meta") return '<span class="meta">' + esc(m.text) + "</span>";
@@ -243,7 +243,7 @@
     var text = m.streaming ? m.shown || "" : m.text;
     // A reply that opened with a tool part has no words yet: keep the typing dots as the last row until the first delta.
     if (m.streaming && m.pendingText) return "";
-    return (text || m.streaming ? '<div class="bot' + anim + '">' + who + '<div class="bubble" data-mid="' + esc(m.id || "") + '"' + (m.streaming ? ' data-streaming="1"' : "") + ">" + esc(text) + "</div></div>" : "") + parts;
+    return (text || m.streaming ? '<div class="bot' + anim + '">' + who + '<div class="bubble" dir="auto" data-mid="' + esc(m.id || "") + '"' + (m.streaming ? ' data-streaming="1"' : "") + ">" + esc(text) + "</div></div>" : "") + parts;
   }
   // The shell (scrim, panel, launcher) is built once per open so the grow-in
   // animation plays once; later changes patch the log, header and launcher only.
@@ -271,7 +271,7 @@
         '<div class="confirm" hidden role="alertdialog" aria-label="Start a new chat?"><div class="cbox"><b>Start a new chat?</b><span>This conversation will be cleared from this window. Anything you already sent stays with the business.</span><div class="cacts"><button class="press" data-restart-cancel>Keep chatting</button><button class="ok press" data-restart-ok>Start new</button></div></div></div>' +
         '<div class="log" aria-live="polite"><span class="stamp">Today</span><div class="msgs" style="display:contents"></div></div>' +
         '<div class="quick"></div>' +
-        '<footer><form data-composer><label class="field"><input name="q" placeholder="Message" aria-label="Message" autocomplete="off" enterkeyhint="send" maxlength="2000"></label><button class="send press" aria-label="Send">' + ICON.up + "</button></form>" +
+        '<footer><form data-composer><label class="field"><input name="q" dir="auto" placeholder="Message" aria-label="Message" autocomplete="off" enterkeyhint="send" maxlength="2000"></label><button class="send press" aria-label="Send">' + ICON.up + "</button></form>" +
         '<span class="powered">AI assistant \u00b7 Powered by <a href="https://www.alisamadii.com" target="_blank" rel="noopener">Ali Samadi Agency</a></span>' + "</footer></section>" : "") +
       (hidden ? "" : '<span class="label press" data-toggle></span><button class="launch press" data-toggle><span class="ic ic-chat">' + ICON.chat + '</span><span class="ic ic-down">' + ICON.down(22) + "</span></button>");
     if (open) { var log = shadow.querySelector(".msgs"); if (log) log.innerHTML = messages.map(function (m, i) { return renderMessage(m, false); }).join(""); }

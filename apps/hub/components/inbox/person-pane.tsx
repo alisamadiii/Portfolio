@@ -233,19 +233,19 @@ function TimelineRow({ item }: { item: TimelineItem }) {
       );
     case "message":
       if (item.role === "system") return <Pill icon={<Headphones className="size-3" />}>{item.text}</Pill>;
-      if (item.role === "visitor") return <div className="max-w-[74%] self-start whitespace-pre-wrap rounded-[14px] rounded-bl-[4px] bg-subtle px-3.5 py-2.5 text-sm">{item.text}</div>;
+      if (item.role === "visitor") return <div dir="auto" className="max-w-[74%] self-start whitespace-pre-wrap rounded-[14px] rounded-bl-[4px] bg-subtle px-3.5 py-2.5 text-sm [unicode-bidi:plaintext]">{item.text}</div>;
       if (item.role === "human") {
         return (
           <div className="flex max-w-[74%] flex-col items-end gap-1 self-end">
             <span className="text-[11px] text-dim">{item.name ?? "You"}</span>
-            <div className="whitespace-pre-wrap rounded-[14px] rounded-br-[4px] bg-ink px-3.5 py-2.5 text-sm text-white">{item.text}</div>
+            <div dir="auto" className="whitespace-pre-wrap rounded-[14px] rounded-br-[4px] bg-ink px-3.5 py-2.5 text-sm text-white [unicode-bidi:plaintext]">{item.text}</div>
           </div>
         );
       }
       return (
         <div className="flex max-w-[74%] flex-col items-end gap-1 self-end">
           <AiLabel />
-          {item.text && <div className="whitespace-pre-wrap rounded-[14px] rounded-br-[4px] border border-ai-line bg-ai-soft px-3.5 py-2.5 text-sm">{item.text}</div>}
+          {item.text && <div dir="auto" className="whitespace-pre-wrap rounded-[14px] rounded-br-[4px] border border-ai-line bg-ai-soft px-3.5 py-2.5 text-sm [unicode-bidi:plaintext]">{item.text}</div>}
           {item.parts.map((p, i) => (
             <PartPill key={i} part={p} />
           ))}
