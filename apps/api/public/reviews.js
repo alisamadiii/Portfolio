@@ -1,9 +1,12 @@
 /*
- * Ali Samadii LLC Google reviews.
+ * Ali Samadii LLC Google reviews (LEGACY, frozen 2026-12-09).
+ * Google reviews moved to Javably (javably.com); its widget (w.js) replaces
+ * this script. The hub no longer syncs reviews, so this only shows the ones
+ * saved before the move, for the client sites that still embed it. Delete it
+ * together with /api/agency/reviews once those sites use Javably.
  * <script src="https://api.alisamadii.com/reviews.js" data-key="PROJECT_ID" defer></script>
- * data-key is the project's projectId (shown in the Hub, Google Reviews app);
- * reads /api/agency/reviews/<projectId>. Only the project's own domains are
- * allowed to read it.
+ * data-key is the project's projectId; reads /api/agency/reviews/<projectId>.
+ * Only the project's own domains are allowed to read it.
  *
  * Optional script attribute:
  *   data-limit="6"   how many reviews to load (default 20, max 50)

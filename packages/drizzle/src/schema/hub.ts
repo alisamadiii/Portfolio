@@ -197,8 +197,9 @@ export const hubProject = pgTable(
     // replacing it deletes the previous key.
     logoKey: text("logo_key"),
     // Business details, the one copy every app reads: edited in project
-    // Settings, auto-filled (empties only) by Feedback's place pick and the
-    // Google Reviews sync. Maps + write-review URLs derive from the place id.
+    // Settings (Business info), auto-filled (empties only) by the create
+    // wizard's place pick. Maps + write-review URLs derive from the place id;
+    // Local Rank centers on the place, Loyalty passes link to the review URL.
     phone: text("phone"),
     address: text("address"),
     // Multiline, as typed (one line per day works best).
@@ -294,11 +295,14 @@ export const hubCacheFileMeta = pgTable(
   })
 );
 
-// ─── Reviews app ────────────────────────────────────────────────
-// Review sources per project. provider = where reviews come from ("google"
-// today via Apify, more later). Google is scraped daily by apps/api
-// /api/cron/google-reviews. firstSyncedAt null = the first run (the newest
-// 50 reviews) hasn't happened yet; later runs only add new ones.
+// ─── Legacy reviews feed (FROZEN 2026-12-09) ────────────────────
+// Google reviews moved to Javably (javably.com). Nothing writes these two
+// tables anymore: no Apify scrape, no Business Profile sync. They only serve
+// the reviews saved before the move to the client sites that still embed
+// apps/api/public/reviews.js (/api/agency/reviews/[projectId],
+// lib/legacy-reviews-feed.ts). Drop both once every site uses Javably's widget.
+// hub_reviews_source: the listing a project's reviews came from (one row per
+// project per provider), with the rating and total Google showed last.
 export const REVIEW_PROVIDERS = ["google"] as const;
 export type ReviewProvider = (typeof REVIEW_PROVIDERS)[number];
 
@@ -331,11 +335,9 @@ export const hubReviewsSource = pgTable(
   })
 );
 
-// Every saved Google review, any rating: scraped by Apify (source "apify") or
-// read from the Google Business Profile API once the project connects
-// (source "gbp", review_id = the GBP review id, updated when Google's
-// updateTime changes). The Google page, stats, Home and the public website
-// feed all read from here, never live from Google.
+// Every review saved before the move, any rating: scraped by Apify (source
+// "apify") or read from the Business Profile API (source "gbp"). Only the
+// legacy reviews.js feed reads it now.
 export const REVIEW_SOURCES = ["apify", "gbp"] as const;
 export type ReviewSource = (typeof REVIEW_SOURCES)[number];
 
@@ -356,13 +358,13 @@ export const hubReview = pgTable(
     ownerReplyAt: timestamp("owner_reply_at"),
     reviewUrl: text("review_url"),
     source: text("source").$type<ReviewSource>().notNull().default("apify"),
-    // GBP review resource name (accounts/…/locations/…/reviews/…), null for Apify.
+    // GBP review resource name (accounts/…/locations/…/reviews/…), null for Apify rows.
     reviewName: text("review_name"),
     updatedOnGoogle: timestamp("updated_on_google"),
     // Gone from Google on the last full sync: kept, never shown on the site.
     deletedOnGoogle: boolean("deleted_on_google").notNull().default(false),
     // Website feed override: true = always show, false = never, null = the
-    // rule (5 stars with text, when hub_review_ai.auto_show_on_site is on).
+    // rule (5 stars with text; the auto-show setting is always on now).
     showOnSite: boolean("show_on_site"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
@@ -378,144 +380,6 @@ export const hubReview = pgTable(
     ),
   })
 );
-
-// ─── Reviews AI app ─────────────────────────────────────────────
-// The project's Google Business Profile connection + reply settings (the
-// Google page). business.manage, the connecting user's Google token. One row
-// per project, one project per location. apps/api /api/cron/reviews-ai syncs
-// every 10 minutes while replies are on. Only reviews created after
-// enabled_at are answered, so connecting never mass-replies old reviews. A
-// draft is written as soon as a review is queued: pending = scheduled to
-// auto-post at due_at (auto mode, ratings >= auto_min_rating), awaiting =
-// waits for the owner's OK (emailed once when email_on_needs_ok).
-export const REVIEW_AI_MODES = ["off", "suggest", "auto"] as const;
-export type ReviewAiMode = (typeof REVIEW_AI_MODES)[number];
-
-export const REVIEW_AI_REPLY_STATUSES = ["pending", "awaiting", "posted", "skipped", "failed"] as const;
-export type ReviewAiReplyStatus = (typeof REVIEW_AI_REPLY_STATUSES)[number];
-
-/** A past review + the owner's reply, fed to the AI as a tone example. */
-export type ReviewAiToneExample = { rating: number; review: string; reply: string };
-
-export const hubReviewAi = pgTable("hub_review_ai", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  projectId: uuid("project_id").notNull().unique(),
-  // Whose Google token the cron uses (like hub_project.ga_connected_user_id).
-  connectedUserId: text("connected_user_id"),
-  // GBP resource names: "accounts/123" and "locations/456".
-  gbpAccount: text("gbp_account"),
-  gbpLocation: text("gbp_location"),
-  locationTitle: text("location_title"),
-  mode: text("mode").$type<ReviewAiMode>().notNull().default("suggest"),
-  autoMinRating: smallint("auto_min_rating").notNull().default(4),
-  waitMinutes: integer("wait_minutes").notNull().default(30),
-  footer: text("footer"),
-  styleNote: text("style_note"),
-  toneExamples: jsonb("tone_examples").$type<ReviewAiToneExample[]>().notNull().default([]),
-  // Reviews created before this are never answered.
-  enabledAt: timestamp("enabled_at"),
-  lastPolledAt: timestamp("last_polled_at"),
-  lastError: text("last_error"),
-  // The connected listing, as Google reports it (Connect step 2 + every sync).
-  googleEmail: text("google_email"),
-  address: text("address"),
-  mapsUri: text("maps_uri"),
-  newReviewUri: text("new_review_uri"),
-  websiteUri: text("website_uri"),
-  averageRating: real("average_rating"),
-  totalReviewCount: integer("total_review_count"),
-  lastSyncedAt: timestamp("last_synced_at"),
-  // Reviews on the website: show new 5-star reviews with text on their own,
-  // and the owner's reply under each one.
-  autoShowOnSite: boolean("auto_show_on_site").notNull().default(true),
-  showReplyOnSite: boolean("show_reply_on_site").notNull().default(true),
-  emailOnNeedsOk: boolean("email_on_needs_ok").notNull().default(true),
-  // Email the owner each reply the AI posted on its own (Auto mode).
-  emailOnAutoReply: boolean("email_on_auto_reply").notNull().default(true),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-}, (table) => ({
-  // One Google listing belongs to one project, enforced by the database too.
-  uqLocation: uniqueIndex("uq_hub_review_ai_location")
-    .on(table.gbpLocation)
-    .where(sql`${table.gbpLocation} is not null`),
-}));
-
-export const hubReviewAiReply = pgTable(
-  "hub_review_ai_reply",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    projectId: uuid("project_id").notNull(),
-    // GBP review resource name: accounts/…/locations/…/reviews/….
-    reviewName: text("review_name").notNull(),
-    reviewerName: text("reviewer_name").notNull(),
-    rating: smallint("rating").notNull(),
-    comment: text("comment"),
-    reviewCreatedAt: timestamp("review_created_at").notNull(),
-    status: text("status").$type<ReviewAiReplyStatus>().notNull().default("pending"),
-    draft: text("draft"),
-    // AI drafts written for this review (first one + regenerations), capped.
-    generations: smallint("generations").notNull().default(0),
-    // The owner changed the draft: never auto-posts, waits for their click.
-    edited: boolean("edited").notNull().default(false),
-    dueAt: timestamp("due_at").notNull(),
-    postedAt: timestamp("posted_at"),
-    // "ai", "owner" (answered outside the hub) or the hub user id who sent it.
-    postedBy: text("posted_by"),
-    notifiedAt: timestamp("notified_at"),
-    error: text("error"),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-  },
-  (table) => ({
-    uqProjectReview: uniqueIndex("uq_hub_review_ai_reply_project_review").on(
-      table.projectId,
-      table.reviewName
-    ),
-    idxProjectStatus: index("hub_review_ai_reply_project_status_idx").on(
-      table.projectId,
-      table.status
-    ),
-  })
-);
-
-// ─── Google reviews website widget ──────────────────────────────
-// How the project's reviews look on its website (Google → Website widget):
-// one of 10 layouts, one primary color, light or dark. apps/api
-// public/reviews-widget.js renders it from /api/agency/reviews-widget/[id];
-// which reviews show and whether replies show live on hub_review +
-// hub_review_ai (the Google page), not here. version bumps on every save
-// so the public endpoint's cache is skipped.
-export const REVIEW_WIDGET_LAYOUTS = [
-  "carousel",
-  "masonry",
-  "quote",
-  "marquee",
-  "badge",
-  "summary",
-  "bubbles",
-  "spotlight",
-  "strip",
-  "photo-cards",
-] as const;
-export type ReviewWidgetLayout = (typeof REVIEW_WIDGET_LAYOUTS)[number];
-export const REVIEW_WIDGET_THEMES = ["light", "dark", "auto"] as const;
-export type ReviewWidgetTheme = (typeof REVIEW_WIDGET_THEMES)[number];
-
-export const hubReviewWidget = pgTable("hub_review_widget", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  projectId: uuid("project_id").notNull().unique(),
-  layout: text("layout").$type<ReviewWidgetLayout>().notNull().default("carousel"),
-  // Null = the AI chat accent when set, else coral.
-  accent: text("accent"),
-  // light | dark | auto (follows the visitor's device).
-  theme: text("theme").$type<ReviewWidgetTheme>().notNull().default("light"),
-  // Reviews shown: 6, 12, or 0 = all (up to 50).
-  count: smallint("count").notNull().default(12),
-  title: text("title").notNull().default("What our customers say"),
-  badgeSide: text("badge_side").$type<"left" | "right">().notNull().default("left"),
-  version: integer("version").notNull().default(1),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
 
 // ─── Local Rank app ─────────────────────────────────────────────
 // Geo-grid Google Maps rank tracking (Local Falcon style). One config per

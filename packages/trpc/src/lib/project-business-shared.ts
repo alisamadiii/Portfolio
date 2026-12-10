@@ -1,6 +1,6 @@
 // Business details on hub_project: client-safe types, limits and the Google
 // URLs derived from the place id. Shared by the hub Settings cards, the
-// Feedback and Google Reviews apps and the public review endpoints.
+// Business info, Local Rank and Loyalty (its review link).
 
 export type ProjectBusiness = {
   name: string | null;

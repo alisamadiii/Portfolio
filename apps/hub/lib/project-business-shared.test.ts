@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { sniffLogoType } from "@workspace/trpc/lib/logo-shared";
-import { parseGoogleReviewUrl } from "@workspace/trpc/lib/project-business-shared";
+import { parseGoogleReviewUrl, writeReviewUrl } from "@workspace/trpc/lib/project-business-shared";
 
 // 2026-11-28: moved from review-link.test.ts when the Feedback app was removed.
 // parseGoogleReviewUrl now lives next to the other Google listing helpers.
@@ -46,5 +46,16 @@ describe("sniffLogoType", () => {
   it("rejects SVG and anything else", () => {
     expect(sniffLogoType(new TextEncoder().encode("<svg xmlns='x'></svg>"))).toBeNull();
     expect(sniffLogoType(new Uint8Array())).toBeNull();
+  });
+});
+
+// 2026-12-09: moved from google-reviews.test.ts when the Google page moved to
+// Javably. writeReviewUrl stays: Loyalty passes and Business info use it.
+describe("writeReviewUrl", () => {
+  it("builds Google's write-a-review page for a place id", () => {
+    expect(writeReviewUrl("ChIJabc")).toBe("https://search.google.com/local/writereview?placeid=ChIJabc");
+  });
+  it("URL-encodes the place id", () => {
+    expect(writeReviewUrl("a b/c")).toBe("https://search.google.com/local/writereview?placeid=a%20b%2Fc");
   });
 });

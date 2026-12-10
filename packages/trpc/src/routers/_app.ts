@@ -13,7 +13,6 @@ import { cmsRouter } from "./cms/index";
 import { contactRouter } from "./contact";
 import { deployRouter } from "./deploy";
 import { emailsRouter } from "./emails";
-import { googleRouter } from "./google";
 import { inspirationRouter } from "./inspiration";
 import { integrationsRouter } from "./integrations/index";
 import { leadsRouter } from "./leads";
@@ -72,7 +71,6 @@ export const appRouter = createTRPCRouter({
   clientUpdates: clientUpdatesRouter,
   clientWebsites: clientWebsitesRouter,
   inspiration: inspirationRouter,
-  google: googleRouter,
   localRank: localRankRouter,
   loyalty: loyaltyRouter,
   uberEats: uberEatsRouter,

@@ -14,7 +14,7 @@ import {
 } from "./project-business-shared";
 
 // Business details on hub_project. Settings writes through `set`; apps that
-// learn a value (Feedback's place pick, the Google Reviews sync) write with
+// learn a value (the create wizard's place pick) write with
 // onlyIfEmpty so they never overwrite what the owner typed.
 
 export type ProjectBusinessRow = ProjectBusiness & {

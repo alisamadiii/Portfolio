@@ -1,6 +1,6 @@
 // Plain-text prompts a client pastes into ChatGPT, Claude or Cursor together
-// with their website code. Every fact mirrors apps/api/public/leads.js and
-// reviews.js; keep the three in sync.
+// with their website code. Every fact mirrors apps/api/public/leads.js; keep
+// the two in sync.
 
 type Embed = { apiUrl: string; projectId: string };
 
@@ -95,79 +95,6 @@ When you are done, tell me:
 2. Each form you wired, its data-lead-form name, and the input names it sends.
 3. The phone and email the fallback shows and where on the site you took them from.
 4. Anything you could not wire up (a form built by a plugin, a form with no name attributes) and what I should do about it.`;
-
-export const reviewsPrompt = ({ apiUrl, projectId }: Embed) =>
-  `You are editing my website. Install the Google reviews script from my hub and show my reviews on the page.
-
-1. Add this tag to the page that shows reviews (or once in <head> if the site uses client-side navigation such as Astro's ClientRouter; the script fills the new page again after each astro:after-swap):
-<script src="${apiUrl}/reviews.js" data-key="${projectId}" defer></script>
-Optional on the script tag: data-limit="6" to load fewer reviews (default 20, max 50).
-
-2. Add the markup. The script fills it in with plain text, never HTML, and needs no JavaScript on the page:
-- [data-reviews-rating] gets the Google rating, e.g. "4.9".
-- [data-reviews-count] gets the total number of Google reviews, e.g. "263".
-- [data-reviews-name] gets the business name.
-- a[data-reviews-write] gets href = Google's "write a review" page.
-- a[data-reviews-maps] gets href = the Google listing.
-- <template data-review-template> is cloned once per review and each copy is inserted where the template sits. Inside it, elements carry data-review="stars" ("★★★★★" plus an aria-label), data-review="text", data-review="author", data-review="date" ("Nov 2026"; a <time> also gets a datetime attribute), data-review="photo" on an <img> (src = reviewer photo), data-review="reply" (owner reply), data-review="link" on an <a> (href = the review on Google).
-- An element is removed from its copy when the value is missing (no photo, no reply, no link). A link with no URL is removed too.
-- Only 5-star reviews with written text are returned, so no filtering is needed on the page.
-
-Example markup (use it as the starting point and style it to match the site):
-<p><span data-reviews-rating></span> stars from <span data-reviews-count></span> Google reviews</p>
-<div class="reviews">
-  <template data-review-template>
-    <figure>
-      <span data-review="stars"></span>
-      <p data-review="text"></p>
-      <figcaption><span data-review="author"></span>, <time data-review="date"></time></figcaption>
-    </figure>
-  </template>
-</div>
-<a data-reviews-write>Leave us a review</a>
-
-3. Only if a custom layout needs it (a slider, a framework component): the data is also on window.hubReviews and in events fired on document:
-- reviews:load fires once, event.detail = { business: { name, rating, totalReviews, writeReviewUrl, mapsUrl }, reviews: [{ id, author, photo, rating, text, publishedAt, reply, url }] }.
-- reviews:render fires after every fill-in pass (first load, and again after a client-side page swap), same detail. Start sliders here.
-- reviews:error fires with event.detail = { status, message }.
-A template is only filled once (it gets data-review-rendered). If the template markup is enough, do not add any JavaScript.
-
-Rules:
-- Do not call the API endpoint directly and do not write your own fetch; the script loads the reviews.
-- Do not rename any data-* attribute or event name.
-- Style the markup freely (grid, cards, slider); the script only reads attributes.
-- Keep a filled-in span inside one text element. The script sets plain text with no spaces around it, so if a button or link is display: flex or inline-flex with a gap (common for icon buttons), each piece of text around the span becomes its own flex item and the gap shows up as extra space on both sides of the number. Write <a class="btn"><span>Read all <span data-reviews-count></span> reviews on Google</span></a>, not <a class="btn">Read all <span data-reviews-count></span> reviews on Google</a>. Same for data-reviews-rating and data-reviews-name.
-- The script only works on my site's allowed domains (set in my hub under Settings), so reviews will not load on a random local preview URL. That is expected.
-
-When you are done, tell me:
-1. Which files you changed and where the script tag was added.
-2. Which page and section shows the reviews, and which data-review fields the template uses.
-3. Anything you could not do (a page builder that strips <template>, a slider that needs the reviews:render event) and what I should do about it.`;
-
-export const reviewsWidgetPrompt = ({ apiUrl, projectId }: Embed) =>
-  `You are editing my website. Add my Google reviews widget from my hub.
-
-1. Add this script tag once (in <head>, or before </body>). With client-side navigation such as Astro's ClientRouter, put it in the shared layout; it renders again after each astro:after-swap:
-<script src="${apiUrl}/reviews-widget.js" data-key="${projectId}" defer></script>
-
-2. Add an empty placeholder where the reviews should appear, usually a section on the home page:
-<div data-ah-reviews></div>
-The widget draws the layout, colors and text I picked in my hub inside it, including its own heading, so do not add a heading or a wrapper section around it.
-
-3. Optional: more than one placement is fine. data-layout on a placeholder overrides the layout for that spot only, for example a slim line above the contact form:
-<div data-ah-reviews data-layout="strip"></div>
-Layouts: carousel, masonry, quote, marquee, badge, summary, bubbles, spotlight, strip, strip-mini, photo-cards. "badge" floats in a corner of the page, so its placeholder can go anywhere.
-
-Rules:
-- Do not style the inside of the widget; it renders in a Shadow DOM and takes the page's font. Give the placeholder width (full width of the content column) and nothing else.
-- Do not call the API endpoint or write your own fetch; the script loads everything.
-- If there are no reviews to show, the placeholder stays empty and takes no space. That is expected.
-- The script only works on my site's allowed domains (set in my hub under Settings), so it shows nothing on a random local preview URL.
-
-When you are done, tell me:
-1. Which files you changed and where the script tag was added.
-2. Which page and section each placeholder is on, with any data-layout you used.
-3. Anything you could not do and what I should do about it.`;
 
 /** The standard Google tag for a GA4 web stream, exactly as Google prints it. */
 export const gtagSnippet = (measurementId: string) =>

@@ -15,8 +15,8 @@ import { Input } from "@/components/ds/ui/field";
 
 /**
  * The project's Google listing (hub_project.googlePlaceId + the Business
- * Profile review link). Feedback sends 5-star customers there and Google
- * Reviews syncs its reviews; both apps fill this in when you connect them.
+ * Profile review link). Local Rank centers its grid on it and Loyalty passes
+ * link to the review URL; the create wizard fills it in from the Maps pick.
  */
 export function GoogleBusinessCard({ projectId }: { projectId: string }) {
   const trpc = useTRPC();
@@ -24,11 +24,7 @@ export function GoogleBusinessCard({ projectId }: { projectId: string }) {
   const business = useQuery(trpc.project.business.get.queryOptions({ projectId }));
   const [changing, setChanging] = useState(false);
 
-  const refresh = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: trpc.project.business.pathKey() }),
-      queryClient.invalidateQueries({ queryKey: trpc.google.pathKey() }),
-    ]);
+  const refresh = () => queryClient.invalidateQueries({ queryKey: trpc.project.business.pathKey() });
   const setPlace = useMutation(
     trpc.project.business.setPlace.mutationOptions({
       onSuccess: async () => {
@@ -74,8 +70,8 @@ export function GoogleBusinessCard({ projectId }: { projectId: string }) {
       ) : (
         <div className="flex flex-col gap-4 px-6 py-5">
           <p className="text-[13px] text-dim">
-            Your business on Google Maps. Feedback sends happy customers here and Google Reviews reads its reviews;
-            both fill this in automatically when you connect them.
+            Your business on Google Maps. Local Rank tracks this listing and your loyalty cards send happy
+            customers to its review link.
           </p>
           {b.googlePlaceId && !changing && (
             <div className="flex flex-col gap-2 rounded-inner border border-line px-4 py-3">
@@ -163,7 +159,7 @@ export function PlaceSearch({
     <div className="flex flex-col gap-4">
       <p className="text-sm text-dim">
         Search your business name as it appears on Google, then pick your business listing (not your street
-        address). <DocsLink path="client-hub/google-reviews">How it works</DocsLink>
+        address). <DocsLink path="client-hub/settings">How it works</DocsLink>
       </p>
       <form
         className="flex flex-wrap gap-2"

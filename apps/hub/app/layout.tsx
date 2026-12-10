@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
 });
 const appUrl = getBaseUrl();
-const description = "Your website, hosting, leads and reviews in one place.";
+const description = "Your website, leads, analytics and loyalty cards in one place.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),

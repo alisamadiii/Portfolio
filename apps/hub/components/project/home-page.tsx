@@ -42,7 +42,6 @@ import { LocalRankSection } from "./home/local-rank-section";
 import { McpPromo } from "./home/mcp-promo";
 import { OrdersSection } from "./home/orders-section";
 import { RangeMenu } from "./home/range-menu";
-import { ReviewsSection } from "./home/reviews-section";
 import { useHomeRange } from "./home/use-home-range";
 import { ReplaceSourceDialog } from "./replace-source-dialog";
 import { hostOf, SitePreview } from "./site-preview";
@@ -63,9 +62,6 @@ export function HomePage() {
   // Every tool is in the sidebar; Home only shows the ones the plan opens.
   const paid = plans.isAdmin || (!plans.isLoading && entitlement.plan !== FREE_PLAN);
   const stores = useConnectedStores(paid ? projectId : "");
-  const reviews = useQuery(
-    trpc.google.get.queryOptions({ projectId }, { enabled: paid && !!projectId, retry: false, staleTime: 5 * 60_000 })
-  );
   // A just-created upload or placeholder site is hosted in the background
   // (org repo + Vercel). Until the row says hosted, re-read it every 3 s so
   // the preview appears without a refresh; polling stops on its own after.
@@ -218,13 +214,11 @@ export function HomePage() {
   const deliveryApps = installedDeliveryApps(stores.connected);
   const showLeads = agency != null;
   const showAnalytics = paid;
-  const showReviews = paid && Boolean(reviews.data?.connection || reviews.data?.apify);
   const showLocalRank = Boolean(localRank.data?.config);
   const hasDashboard =
     showLeads ||
     showAnalytics ||
     deliveryApps.length > 0 ||
-    showReviews ||
     showLocalRank;
   const allDone = items.every((i) => i.state === "done");
 
@@ -380,7 +374,6 @@ export function HomePage() {
               providers={deliveryApps}
             />
           )}
-          {showReviews && <ReviewsSection projectId={projectId} />}
           {showLocalRank && <LocalRankSection projectId={projectId} />}
         </div>
       )}

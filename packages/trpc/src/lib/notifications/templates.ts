@@ -32,8 +32,6 @@ const template = <P>(type: string, label: string, sample: NoInfer<P>, build: (p:
 const money = (cents: number, currency = "usd") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
 
-const stars = (rating: number | null | undefined) => (rating ? `${rating}★` : null);
-
 export const notificationTemplates = {
   // ─── Leads + chat ──────────────────────────────────────────────
   "lead.form": template(
@@ -148,63 +146,6 @@ export const notificationTemplates = {
       body: p.number ? `Invoice ${p.number}` : null,
       href: "/account/billing",
       dedupeKey: `invoice:${p.invoiceId}`,
-    })
-  ),
-
-  // ─── Reviews ───────────────────────────────────────────────────
-  "review.new": template(
-    "review.new",
-    "New Google reviews",
-    { count: 3, latestAuthor: "Sam Carter" as string | null, latestRating: 5 as number | null, firstId: "00000000-0000-0000-0000-000000000000" },
-    (p: { count: number; latestAuthor: string | null; latestRating: number | null; firstId: string }) => ({
-      title: p.count === 1 ? "New Google review" : `${p.count} new Google reviews`,
-      body: [p.latestAuthor, stars(p.latestRating)].filter(Boolean).join(", ") || null,
-      href: "/google",
-      dedupeKey: `reviews:${p.firstId}`,
-    })
-  ),
-  "review.reply_pending": template(
-    "review.reply_pending",
-    "AI reply needs approval",
-    { replyId: 1, reviewer: "Sam Carter" as string | null, rating: 4 as number | null, draft: "Thanks Sam, glad the team took care of you!" },
-    (p: { replyId: number | string; reviewer: string | null; rating: number | null; draft: string | null }) => ({
-      title: `Approve the reply to ${p.reviewer ?? "a review"}${p.rating ? ` (${stars(p.rating)})` : ""}`,
-      body: p.draft,
-      href: "/google?f=needs_ok",
-      dedupeKey: `review-ai:${p.replyId}:awaiting`,
-    })
-  ),
-  "review.reply_posted": template(
-    "review.reply_posted",
-    "AI reply posted",
-    { replyId: 1, reviewer: "Sam Carter" as string | null, rating: 5 as number | null, reply: "Thanks Sam, see you next time!" },
-    (p: { replyId: number | string; reviewer: string | null; rating: number | null; reply: string | null }) => ({
-      title: `Replied to ${p.reviewer ?? "a review"}${p.rating ? ` (${stars(p.rating)})` : ""}`,
-      body: p.reply,
-      href: "/google?f=replied",
-      dedupeKey: `review-ai:${p.replyId}:posted`,
-    })
-  ),
-  "review.reply_failed": template(
-    "review.reply_failed",
-    "AI reply failed",
-    { replyId: 1, reviewer: "Sam Carter" as string | null },
-    (p: { replyId: number | string; reviewer: string | null }) => ({
-      title: `Couldn't write a reply to ${p.reviewer ?? "a review"}`,
-      body: "Open Google to write it yourself or try again.",
-      href: "/google?f=needs_ok",
-      dedupeKey: `review-ai:${p.replyId}:failed`,
-    })
-  ),
-  "review.error": template(
-    "review.error",
-    "Google sync paused",
-    { projectId: "00000000-0000-0000-0000-000000000000", day: "2026-12-07" },
-    (p: { projectId: string; day: string }) => ({
-      title: "We can't reach your Google profile",
-      body: "Reconnect Google so new reviews and replies keep coming.",
-      href: "/google/settings",
-      dedupeKey: `reviews-ai-err:${p.projectId}:${p.day}`,
     })
   ),
 

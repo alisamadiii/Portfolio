@@ -2,14 +2,13 @@
 title: "Getting Started with Your Client Hub"
 description: "What the Client Hub is, how to sign in, and a tour of every part of your dashboard."
 order: 1
-updatedDate: 2026-11-28
+updatedDate: 2026-12-09
 icon: start
 ---
 
 Your Client Hub is one place for everything about your website. You change
 the site by chatting with AI, see every lead your website brings in, keep an
-eye on your Google reviews and your traffic, and know the moment your site has
-a problem. No code, and no separate logins for five different services.
+eye on your traffic, and know the moment your site has a problem. No code, and no separate logins for five different services.
 
 This guide walks through the Hub with a sample business, Sunny Side Plumbing.
 Your screens show your own site and data.
@@ -93,7 +92,7 @@ The left sidebar is the map of your site. It has three parts.
 
 **Apps**
 
-The apps you added to this site, like Analytics or Google Reviews, followed
+The apps you added to this site, like Analytics or Loyalty, followed
 by **Add apps**. See [Apps](/docs/client-hub/apps).
 
 **Settings group**

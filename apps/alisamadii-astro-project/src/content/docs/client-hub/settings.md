@@ -2,7 +2,7 @@
 title: "Settings & Account"
 description: "Site settings (name, logo, website address, form emails, delete), business info, members, speed test, billing, integrations and the Partner Program."
 order: 7
-updatedDate: 2026-11-28
+updatedDate: 2026-12-09
 icon: gear
 ---
 
@@ -58,9 +58,9 @@ team) can see it.
   empty to use your website address.
 - **Website address**: where your live site is, like `https://www.yourbusiness.com`.
   The speed test and search settings use it.
-- **Google listing**: your business on Google Maps. Google Reviews reads its
-  reviews from here, and the Google review link you paste is what your website's
-  review buttons open.
+- **Google listing**: your business on Google Maps. Local Rank tracks it, and
+  the Google review link you paste is where your loyalty cards send happy
+  customers.
 - **Notification email**: where new lead and form emails go. Leave it empty to
   use the account email.
 - **Allowed domains**: your lead forms only work on the domains listed here, so

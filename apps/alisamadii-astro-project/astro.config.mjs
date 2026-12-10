@@ -26,6 +26,8 @@ export default defineConfig({
     "/services/custom-web-apps": { status: 301, destination: "/services/custom-software" },
     // Leads + AI chat Conversations became one Inbox (2026-12-06).
     "/docs/client-hub/leads": { status: 301, destination: "/docs/client-hub/inbox" },
+    // Google reviews moved to Javably (2026-12-09); the guide is gone.
+    "/docs/client-hub/google-reviews": { status: 301, destination: "/docs/client-hub/apps" },
   },
   compressHTML: true,
   prefetch: { prefetchAll: true, defaultStrategy: "viewport" },

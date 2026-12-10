@@ -20,7 +20,6 @@ const ICON_BY_FAMILY: Record<string, NotificationIcon> = {
   chat: "message-circle",
   account: "user",
   billing: "credit-card",
-  review: "star",
   publish: "rocket",
   usage: "gauge",
   team: "users",

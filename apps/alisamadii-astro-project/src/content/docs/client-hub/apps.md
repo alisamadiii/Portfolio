@@ -1,8 +1,8 @@
 ---
 title: "Apps"
-description: "Add apps to your site: Analytics, Google Ads, Google Reviews, Resend, Wix and your delivery platforms."
+description: "Add apps to your site: Analytics, Google Ads, Javably, Resend, Wix and your delivery platforms."
 order: 3
-updatedDate: 2026-11-28
+updatedDate: 2026-12-09
 icon: apps
 ---
 
@@ -22,7 +22,7 @@ Click **Add apps** at the bottom of the Apps list in the sidebar.
 
 <img
   src="/docs-media/client-hub/apps.webp"
-  alt="The Apps page with cards for Leads, Analytics, Google Ads, Google Reviews, Resend and Wix"
+  alt="The Apps page with cards for Leads, Analytics, Google Ads, Resend and Wix"
   width="1440"
   height="900"
   loading="lazy"
@@ -35,10 +35,14 @@ every form submission, chat and manual lead in one place, one timeline per
 person. See [Inbox](/docs/client-hub/inbox) and
 [AI chat for your website](/docs/client-hub/ai-chat).
 
-## Google
+## Javably (Google reviews)
 
-Every Google review in one place, AI replies in your voice, and the 5-star
-ones on your website. See [Google](/docs/client-hub/google-reviews).
+Your Google reviews live in **Javably**, a separate app by Ali Samadi that
+connects to your Google Business Profile, brings in every review you ever got
+and writes a reply to each one in your voice. The **Javably** page in your
+Client Hub explains it and takes you to the sign-up. Sign up with the same
+email you use here: the Single plan is free while your Client Hub plan is
+active.
 
 ## Analytics
 

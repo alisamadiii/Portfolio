@@ -11,13 +11,11 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
   const wide = pathname === "/" || pathname === "/orders" || pathname.startsWith("/settings/business-info/");
   // Edge to edge, scrolling inside: the Source Code browser, a client
   // website preview, the Local Rank map, Analytics (full-height charts), the
-  // Inbox (three panes, own slim bar), Google (business bar + list | open
-  // review) and Loyalty (header + member list | member, settings | preview).
+  // Inbox (three panes, own slim bar) and Loyalty (header + member list |
+  // member, settings | preview).
   const bleed =
     pathname === "/inbox" ||
     pathname.startsWith("/inbox/") ||
-    pathname === "/google" ||
-    pathname.startsWith("/google/") ||
     pathname === "/loyalty" ||
     pathname.startsWith("/loyalty/") ||
     pathname.endsWith("/source-code") ||

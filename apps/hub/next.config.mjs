@@ -87,10 +87,13 @@ const nextConfig = {
       { source: "/p/:projectId/reports", destination: "/p/:projectId", permanent: false },
       { source: "/p/:projectId/settings/danger", destination: "/p/:projectId/billing", permanent: false },
       { source: "/p/:projectId/settings/:section(billing|domain|speed)", destination: "/p/:projectId/:section", permanent: false },
-      // Google (2026-12-08): Reviews and Review replies became one page,
-      // Grow → Google (/p/<id>/… links reach these after the prefix is stripped).
-      { source: "/google-reviews", destination: "/google", permanent: false },
-      { source: "/reviews-ai", destination: "/google", permanent: false },
+      // Google reviews moved to Javably (2026-12-09): the old Reviews, Review
+      // replies and Google pages (and the links in old notifications) land on
+      // the hub's Javably page.
+      { source: "/google-reviews", destination: "/javably", permanent: false },
+      { source: "/reviews-ai", destination: "/javably", permanent: false },
+      { source: "/google", destination: "/javably", permanent: false },
+      { source: "/google/:path*", destination: "/javably", permanent: false },
       // Hosting pages removed (2026-12-08); old publish notifications link
       // to /hosting/deployments.
       { source: "/vercel", destination: "/", permanent: false },

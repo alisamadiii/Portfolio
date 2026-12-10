@@ -115,7 +115,7 @@ export function NotificationBell({ className }: { className?: string }) {
             <EmptyState
               icon={<Bell className="size-5" />}
               title="No notifications yet"
-              text="New leads, chats, reviews, orders and billing updates show up here."
+              text="New leads, chats, orders and billing updates show up here."
             />
           ) : (
             <ul>

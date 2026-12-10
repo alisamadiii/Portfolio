@@ -27,7 +27,6 @@ import {
   Settings2,
   ShoppingBag,
   Stamp,
-  Star,
   User,
   Users,
   UtensilsCrossed,
@@ -37,7 +36,7 @@ import {
 import type { AppId } from "@workspace/trpc/lib/apps";
 import type { Feature } from "@workspace/trpc/lib/payment/plans";
 
-import { GoogleMonoLogo } from "@/components/ds/brand-logos";
+import { JavablyLogo } from "@/components/ds/brand-logos";
 import { docsUrl } from "@/lib/docs-links";
 
 export type { AppId };
@@ -47,8 +46,9 @@ export type { AppId };
  * each one is always in the sidebar (projectNav) and its page shows the
  * "needs an active plan" card until the project subscribes. Names stay
  * neutral (Email, not Resend). Shopify and Wix keep their names because the
- * client connects their own account there; the Google row shows Google's G in
- * ink (Ali, 2026-12-08).
+ * client connects their own account there. Google reviews are not a hub tool
+ * anymore: the Javably row (JAVABLY_NAV) hands clients to javably.com
+ * (Ali, 2026-12-09).
  *
  * Calls, ad campaigns and reports live in GoHighLevel, not here. Don't add
  * pages for them. The AI chat app (website assistant + its conversations) is
@@ -92,13 +92,6 @@ export const APPS: AppDef[] = [
     icon: Megaphone,
     path: "google-ads",
     feature: "ads",
-  },
-  {
-    id: "google-reviews",
-    name: "Google",
-    description: "Your Google reviews in one place: AI replies in your voice, and the best ones on your website.",
-    icon: Star,
-    path: "google",
   },
   {
     id: "uber-eats",
@@ -261,6 +254,20 @@ export const LOYALTY_NAV: NavItem = {
   addedAt: "2026-12-08",
 };
 
+/**
+ * Javably: Ali's standalone Google-reviews app (javably.com). The hub page only
+ * explains it and links to the sign-up, so it's free (no `paid`) and shows the
+ * Javably mark in ink like the other brand rows.
+ */
+export const JAVABLY_NAV: NavItem = {
+  id: "javably",
+  label: "Javably",
+  logo: JavablyLogo,
+  path: "javably",
+  addedAt: "2026-12-09",
+  description: "Every Google review answered: AI replies in your voice, old reviews included, in Javably.",
+};
+
 /** Who has access to the project. Full-access only (the server 403s anyone else). */
 export const MEMBERS_NAV: NavItem = {
   id: "members",
@@ -373,13 +380,14 @@ export const projectNav = ({
     [
       // Grow and Tools are gone (Ali, 2026-12-08): their pages are plain
       // rows under the core pages. Hosting and the Neon Database app were
-      // removed; Local Rank and Ads stay routable but hidden.
+      // removed; Local Rank and Ads stay routable but hidden. The Google
+      // reviews page became the Javably row (2026-12-09).
       {
         id: "core",
         items: [
           ...projectCoreNav({ website }),
           appNav("analytics"),
-          appNav("google-reviews", { logo: GoogleMonoLogo }),
+          JAVABLY_NAV,
           LOYALTY_NAV,
           { ...LOCAL_RANK_NAV, hidden: true },
           appNav("google-ads", { hidden: true }),

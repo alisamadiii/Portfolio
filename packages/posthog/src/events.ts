@@ -10,9 +10,6 @@
 // mcp_* events are sent by content-pilot (separate repo), mirrored there as
 // `McpUsageEvents` in src/mcp/http.ts; keep both in sync.
 
-export const REPLY_VIA = ["hub", "email", "auto"] as const;
-export type ReplyVia = (typeof REPLY_VIA)[number];
-
 export const SCRIPT_NAMES = ["chat-widget", "leads", "contact"] as const;
 export type ScriptName = (typeof SCRIPT_NAMES)[number];
 
@@ -25,14 +22,8 @@ export interface PostHogEvents {
   form_submitted: { project_id: string; script: Exclude<ScriptName, "chat-widget"> };
   /** A hub user sent a message in the editor AI chat. */
   editor_message_sent: { project_id: string; surface: "hub" };
-  /** A project connected its Google Business Profile (Google page, Connect step 2). */
-  google_connected: { project_id: string };
-  /**
-   * A reply went live on Google. via: hub = Post on the Google page, email =
-   * the no-login approve page, auto = Auto mode after the wait. edited = the
-   * client changed the AI's wording before it posted.
-   */
-  review_reply_posted: { project_id: string; via: ReplyVia; rating: number; edited: boolean };
+  /** A hub user clicked "Sign up on Javably" on the hub's Javably page. */
+  javably_signup_clicked: { project_id: string };
   /** A hub user opened Stripe Checkout for a Loyalty plan. */
   loyalty_checkout_started: { project_id: string; tier: "basic" | "pro" | "business" };
   /** A hub user published the Loyalty card / sign-up form design. */
@@ -62,13 +53,11 @@ export interface PostHogEvents {
 
 export type PostHogEventName = keyof PostHogEvents;
 
-/** Sent from the api server (site visitors anonymous; Google events as the hub user). */
+/** Sent from the api server (site visitors anonymous). */
 export type ServerEventName =
   | "script_loaded"
   | "chat_started"
   | "form_submitted"
-  | "google_connected"
-  | "review_reply_posted"
   | "loyalty_checkout_started"
   | "loyalty_form_published"
   | "loyalty_member_joined"
@@ -77,4 +66,4 @@ export type ServerEventName =
   | "loyalty_wallet_added"
   | "loyalty_message_sent";
 /** Sent from the hub browser (signed-in users). */
-export type HubEventName = "editor_message_sent";
+export type HubEventName = "editor_message_sent" | "javably_signup_clicked";

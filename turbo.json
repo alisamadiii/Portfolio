@@ -47,7 +47,6 @@
         "R2_BUCKET",
         "R2_PUBLIC_BASE_URL",
         "GOOGLE_PLACES_API_KEY",
-        "APIFY_TOKEN",
         "DATAFORSEO_LOGIN",
         "DATAFORSEO_PASSWORD",
         "SITEWATCH_URL",

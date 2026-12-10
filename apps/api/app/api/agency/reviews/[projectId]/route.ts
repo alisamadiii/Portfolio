@@ -3,20 +3,21 @@ import { desc, eq } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/pool";
 import { hubProject, hubReview } from "@workspace/drizzle/schema";
-import { cleanReviewText } from "@workspace/trpc/lib/google-reviews-shared";
-import { feedReviewWhere, reviewsListing } from "@workspace/trpc/lib/review-widget";
-import { projectsAllowingApp } from "@workspace/trpc/lib/payment/entitlements";
+import { cleanReviewText, feedReviewWhere, reviewsListing } from "@workspace/trpc/lib/legacy-reviews-feed";
+import { getEntitlements } from "@workspace/trpc/lib/payment/entitlements";
+import { FREE_PLAN } from "@workspace/trpc/lib/payment/plans";
 
 import { corsHeaders, isAllowedOrigin, parseProjectIdParam } from "@/lib/agency-public";
 
-// ─── Google Reviews feed ────────────────────────────────────────
-// Public endpoint behind public/reviews.js on clients' websites: the listing's
-// rating and the newest reviews the website shows (isFeedReview: the owner's
-// per-review choice, else 5 stars with text while "Show new reviews
-// automatically" is on) out of every saved review, from the Business Profile
-// API (connected) or Apify. Only the project's own domains
+// ─── Legacy Google reviews feed (FROZEN 2026-12-09) ─────────────
+// Google reviews moved to Javably; its w.js widget replaces reviews.js. This
+// endpoint stays for the client sites that still embed public/reviews.js: the
+// listing's last known rating and the saved reviews the website shows
+// (isFeedReview: the owner's per-review choice, else 5 stars with text).
+// Nothing new is saved anymore. Only the project's own domains
 // (hub_project.origins + website URL) may read it, same check as the lead
-// capture script.
+// capture script. Delete with the script, lib/legacy-reviews-feed.ts and the
+// hub_review / hub_reviews_source tables once those sites use Javably.
 
 const METHODS = "GET, OPTIONS";
 const DEFAULT_LIMIT = 20;
@@ -55,7 +56,8 @@ export async function GET(
     .limit(1);
   if (!project) return notFound();
   // Shown on the client's website while the project is on a monthly plan.
-  if (!(await projectsAllowingApp([projectId], "google-reviews")).has(projectId)) return notFound();
+  const [entitlement] = await getEntitlements([projectId]);
+  if (!entitlement || entitlement.plan === FREE_PLAN) return notFound();
   if (!isAllowedOrigin(origin, project)) {
     return NextResponse.json({ error: "Origin not allowed" }, { status: 403, headers });
   }
@@ -68,7 +70,7 @@ export async function GET(
   const reviews = await db
     .select()
     .from(hubReview)
-    .where(feedReviewWhere(projectId, listing.autoShow))
+    .where(feedReviewWhere(projectId))
     .orderBy(desc(hubReview.publishedAt))
     .limit(limit);
 
@@ -89,7 +91,7 @@ export async function GET(
         // Rows saved before cleanReviewText existed may still hold <br> tags.
         text: cleanReviewText(r.text) ?? "",
         publishedAt: r.publishedAt.toISOString(),
-        reply: listing.showReplies ? cleanReviewText(r.ownerReply) : null,
+        reply: cleanReviewText(r.ownerReply),
         url: r.reviewUrl,
       })),
     },

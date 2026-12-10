@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
 
-// Signed loyalty links, same format as reply-link-shared:
+// Signed loyalty links (same HMAC format the old reply links used):
 // base64url(payload).base64url(HMAC-SHA256). Two purposes, each with its own
 // prefix so one never verifies as the other:
 //  - staff:  the scanner link (/s/<token>); `v` = hub_loyalty_settings.scannerVersion,

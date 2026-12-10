@@ -14,20 +14,10 @@ Read all context files before starting any task.
 ## System map
 - `docs/system-map/index.html` documents every feature, page, procedure, endpoint, table and notification (hub + content-pilot). After adding or changing one, run `pnpm system-map` and add/extend its entry in the `NOTES` block until the drift report is clean.
 
-## Google page (reviews + replies + settings)
-- Spec: `client-hub-design/google-handoff/` (README, GOOGLE-SPEC, DATA-AND-LOGIC, CHECKLIST, reference/screens). Code: `apps/hub/components/google/`, router `google`, `packages/trpc/src/lib/{google-sync,reviews-ai,gbp}.ts`.
-- One page at Grow → Google (`/google`, `/google/settings`, `/google/connect`) with Reviews and Settings tabs; it replaced Reviews and Review replies (2026-12-08). Not connected and no scraped reviews = the Connect flow.
-- Each project connects to exactly ONE Google business listing (and a listing to one project), chosen in Connect step 2 from the signed-in person's OWN Google listings. Never auto-pick. Once connected, everyone in the project sees it.
-- The newest 100 reviews (API or Apify) are saved in `hub_review` (older ones trimmed); the page, stats, Home and the website feed read from there, never live from Google. Projects not connected keep the Apify scraper (no replies).
-- Reply modes: Off / Suggest (default after connecting) / Auto. Auto only posts the star ratings chosen in Settings, after the wait; 1–3★ and edited drafts always wait for the client's OK. Never post to Google without a matching setting or a click from the client.
-- Full width, full height, no max-width on the page. Each pane scrolls on its own. Never invent numbers; show "—" when unknown.
-
-## Google reviews widget (Google → Website widget)
-- Spec: `client-hub-design/reviews-widgets-handoff/` (README, WIDGETS-SPEC, DATA-AND-LOGIC, CHECKLIST, prototype/). Script: `apps/api/public/reviews-widget.js` (vanilla, Shadow DOM, no build), data: `/api/agency/reviews-widget/[projectId]`, settings: `hub_review_widget`, hub: `components/google/widget-tab.tsx` (preview = the real script in an iframe).
-- 10 layouts: carousel, masonry, quote, marquee, badge, summary, bubbles, spotlight, strip, photo-cards (+ strip-mini via data-layout).
-- ONE primary color drives stars, buttons and highlights. Text on it is ink #221F1C or white, whichever has more contrast (`onAccent`, re-implemented in the script). Never use the primary color for body text.
-- Layouts respond to their CONTAINER width (container queries, 600 / 820 / 900px), not the screen. Radii: cards 12px, buttons 8px, panels 16px.
-- Google "G" logo unchanged on a white circle, light and dark. Only reviews the Google page shows on the website; rating and total come from Google, never counted.
+## Javably (Google reviews)
+- Google reviews are NOT in the hub anymore (removed 2026-12-09, tables dropped in 0106): they live in Javably, the standalone SaaS at `~/Documents/saas/javably` (javably.com, Ali Samadii LLC). The hub only has the hand-off page `/javably` (`components/javably/javably-page.tsx`, `JAVABLY_NAV`): what Javably does, who made it, and a button to `javably.com/signup?source=clienthub`.
+- Client Hub customers get Javably's Single plan free while their hub plan is active; Ali grants it by hand in Javably's admin (comp tier) after they sign up with the same email. Never rebuild reviews, replies or a reviews widget in the hub. `hub_project.google_place_id` / `google_review_url` stay (Business info, Local Rank, Loyalty).
+- Exception, FROZEN legacy feed: two client sites still embed `apps/api/public/reviews.js` → `/api/agency/reviews/[projectId]` → `hub_review` + `hub_reviews_source` (`lib/legacy-reviews-feed.ts`). Nothing syncs into those tables anymore; they only serve what was saved. Delete the script, route, lib and both tables once those sites use Javably's widget.
 
 ## Loyalty (Wallet stamp cards)
 - Spec (redesign 2026-12-08): `client-hub-design/loyalty-handoff/` (README, LOYALTY-SPEC, DATA-AND-LOGIC, CHECKLIST, prototype/, reference/screens). Hub `/loyalty` is a full-width (bleed) studio: Members (home) · Design · Messages · Share · Plan (`/loyalty/form` → design, `/billing` → plan) → `apps/hub/components/loyalty/`, router `loyalty`, server `packages/trpc/src/lib/loyalty/`, tables `hub_loyalty_*` (0103, 0104). Public: hosted form `/l/<projectId>`, card `/l/c/<token>`, staff scanner `/s/<token>` (signed links, no login), embed `apps/api/public/loyalty-widget.js`, api `/api/loyalty/[projectId]/*` + `/api/wallet/*` (Apple pass web service, Google save link).

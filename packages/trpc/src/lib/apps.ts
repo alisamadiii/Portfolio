@@ -7,7 +7,6 @@ export const APP_IDS = [
   "google-ads",
   "resend",
   "wix",
-  "google-reviews",
   "uber-eats",
   "doordash",
   "grubhub",

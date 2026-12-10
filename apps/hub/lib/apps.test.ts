@@ -86,15 +86,22 @@ describe("Wix app", () => {
   });
 });
 
-describe("Google Reviews app", () => {
-  // DELIBERATE CHANGE (2026-12-08): the app's page is now /google (Reviews + replies merged).
-  it("needs a paid plan, no feature, and opens /google", () => {
-    const app = appById("google-reviews")!;
-    expect(app.path).toBe("google");
-    expect(app.feature).toBeUndefined();
-    expect(appState(app, [], FREE)).toBe("locked");
-    expect(appState(app, [], WEBSITE)).toBe("included");
-    expect(APP_IDS).toContain("google-reviews");
+// DELIBERATE CHANGE (2026-12-09): the Google reviews app moved to Javably.
+// The hub has no google-reviews tool anymore, only the free Javably hand-off row.
+describe("Javably row (2026-12-09)", () => {
+  it("is not a paid app: no APPS entry, no app id", () => {
+    expect(appById("google-reviews")).toBeUndefined();
+    expect(APP_IDS as readonly string[]).not.toContain("google-reviews");
+    expect(appById("javably")).toBeUndefined();
+  });
+  it("is a free core row opening /javably with the Javably mark", () => {
+    const row = projectNav({ members: false }).flatMap((g) => g.items).find((i) => i.id === "javably")!;
+    expect(row.path).toBe("javably");
+    expect(row.paid).toBeUndefined();
+    expect(row.logo).toBeTypeOf("function");
+    expect(row.label).toBe("Javably");
+    expect(row.addedAt).toBe("2026-12-09");
+    expect(paidNavFor("/javably")).toBeUndefined();
   });
 });
 
@@ -365,7 +372,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     const groups = Object.fromEntries(projectNav({ members: true, projectSettings: true, sourceCode: true }).map((g) => [g.id, g.items.map((i) => i.id)]));
     // DELIBERATE CHANGE (2026-12-08): Reviews + Review replies became one Google page.
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): Grow and Tools rows live in core.
-    expect(groups.core).toEqual(["home", "inbox", "website", "site-monitor", "analytics", "google-reviews", "seo", "google-ads", "resend", "mcp-servers", "source-code"]);
+    // DELIBERATE CHANGE (2026-12-09): the Google row became the Javably row (reviews moved to javably.com).
+    expect(groups.core).toEqual(["home", "inbox", "website", "site-monitor", "analytics", "javably", "loyalty", "seo", "google-ads", "resend", "mcp-servers", "source-code"]);
     expect(groups.sell).toEqual(["orders", "shopify", "wix"]);
     expect(groups.grow).toBeUndefined();
     expect(groups.tools).toBeUndefined();
@@ -377,8 +385,9 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
 
   it("no nav item carries a third-party logo", () => {
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): Google's row shows Google's G in ink.
+    // DELIBERATE CHANGE (2026-12-09): the Javably row shows the Javably mark in ink instead.
     for (const item of all({ members: true, projectSettings: true, sourceCode: true })) {
-      if (item.id === "google-reviews") expect(item.logo).toBeTypeOf("function");
+      if (item.id === "javably") expect(item.logo).toBeTypeOf("function");
       else expect(item.logo, item.id).toBeUndefined();
     }
     for (const app of APPS) expect("logo" in app, app.id).toBe(false);
@@ -387,8 +396,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
   it("uses neutral names for the Google, Resend and Neon tools", () => {
     const label = (id: string) => all({ members: false }).find((i) => i.id === id)?.label;
     expect(label("google-ads")).toBe("Ads");
-    // DELIBERATE CHANGE (2026-12-08): the merged page is named "Google" (handoff spec).
-    expect(label("google-reviews")).toBe("Google");
+    // DELIBERATE CHANGE (2026-12-09): the Google row is gone; Javably keeps its product name.
+    expect(label("javably")).toBe("Javably");
     expect(label("resend")).toBe("Email");
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): the Neon assertion was removed.
     expect(label("shopify")).toBe("Shopify");
@@ -431,7 +440,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     expect(PAID_NAV.map((i) => i.id).sort()).toEqual(
       // DELIBERATE CHANGE (2026-12-08): reviews-ai merged into google-reviews (/google).
       // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): neon dropped.
-      ["inbox", "analytics", "seo", "google-ads", "google-reviews", "orders", "shopify", "wix", "resend", "speed"].sort()
+      // DELIBERATE CHANGE (2026-12-09): google-reviews dropped (Javably row is free).
+      ["inbox", "analytics", "seo", "google-ads", "orders", "shopify", "wix", "resend", "speed"].sort()
     );
   });
 });
@@ -476,7 +486,8 @@ describe("hidden sidebar rows (2026-12-06)", () => {
   it("Grow and Tools still have visible rows", () => {
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): the visible Grow and Tools rows are core rows now.
     const visible = (id: string) => full.find((g) => g.id === id)!.items.filter((i) => !i.hidden).map((i) => i.id);
-    expect(visible("core").slice(4)).toEqual(["analytics", "google-reviews", "resend", "mcp-servers", "source-code"]);
+    // DELIBERATE CHANGE (2026-12-09): Google → Javably; Loyalty (2026-12-08) sits after it.
+    expect(visible("core").slice(4)).toEqual(["analytics", "javably", "loyalty", "resend", "mcp-servers", "source-code"]);
   });
 });
 
@@ -559,8 +570,9 @@ describe("flat sidebar, Hosting + Neon removed (2026-12-08)", () => {
   const core = (o: Parameters<typeof projectNav>[0]) =>
     projectNav(o).find((g) => g.id === "core")!.items.filter((i) => !i.hidden).map((i) => i.id);
 
-  it("lists Analytics, Google, Email, MCP Servers (and Source Code when allowed) as core rows", () => {
-    expect(core({ members: false })).toEqual(["home", "inbox", "website", "site-monitor", "analytics", "google-reviews", "resend", "mcp-servers"]);
+  it("lists Analytics, Javably, Loyalty, Email, MCP Servers (and Source Code when allowed) as core rows", () => {
+    // DELIBERATE CHANGE (2026-12-09): Google → Javably; Loyalty added 2026-12-08.
+    expect(core({ members: false })).toEqual(["home", "inbox", "website", "site-monitor", "analytics", "javably", "loyalty", "resend", "mcp-servers"]);
     expect(core({ members: true, sourceCode: true }).at(-1)).toBe("source-code");
   });
 
@@ -578,9 +590,10 @@ describe("flat sidebar, Hosting + Neon removed (2026-12-08)", () => {
     expect(paidNavFor("/neon")).toBeUndefined();
   });
 
-  it("shows Google's G on the Google row only", () => {
+  it("shows a brand mark on the Javably row only", () => {
+    // DELIBERATE CHANGE (2026-12-09): was Google's G on the Google row.
     const rows = projectNav({ members: true, projectSettings: true, sourceCode: true }).flatMap((g) => g.items);
-    expect(rows.filter((i) => i.logo).map((i) => i.id)).toEqual(["google-reviews"]);
+    expect(rows.filter((i) => i.logo).map((i) => i.id)).toEqual(["javably"]);
   });
 
   it("keeps the hidden Local Rank page plan-gated", () => {

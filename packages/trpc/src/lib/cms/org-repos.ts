@@ -11,8 +11,6 @@ import {
   hubCollaborator,
   hubCollaboratorInvite,
   hubReview,
-  hubReviewAi,
-  hubReviewAiReply,
   hubReviewsSource,
   hubConfig,
   hubProject,
@@ -47,12 +45,9 @@ const deleteProjectChildRows = async (
   await db
     .delete(hubCollaboratorInvite)
     .where(inArray(hubCollaboratorInvite.projectId, projectIds));
+  // Legacy frozen reviews feed (reviews.js); gone once every site is on Javably.
   await db.delete(hubReview).where(inArray(hubReview.projectId, projectIds));
-  await db
-    .delete(hubReviewsSource)
-    .where(inArray(hubReviewsSource.projectId, projectIds));
-  await db.delete(hubReviewAiReply).where(inArray(hubReviewAiReply.projectId, projectIds));
-  await db.delete(hubReviewAi).where(inArray(hubReviewAi.projectId, projectIds));
+  await db.delete(hubReviewsSource).where(inArray(hubReviewsSource.projectId, projectIds));
   await deleteUberRows(projectIds);
   await deleteDoorDashRows(projectIds);
   await deleteGrubhubRows(projectIds);

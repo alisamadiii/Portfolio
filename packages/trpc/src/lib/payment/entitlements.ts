@@ -145,8 +145,8 @@ const requirePaidPlan = async (
 
 /**
  * Of these projects, the ones whose plan includes the app. For crons and
- * public feeds (no user, so no admin bypass): a connected store or reviews
- * source only syncs while the project pays.
+ * public feeds (no user, so no admin bypass): a connected store only syncs
+ * while the project pays.
  */
 const projectsAllowingApp = async (projectIds: string[], appId: AppId): Promise<Set<string>> => {
   const entitlements = await getEntitlements([...new Set(projectIds)]);

@@ -3,13 +3,12 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { readAccountToken } from "@workspace/auth/tokens";
 import { db } from "@workspace/drizzle/index";
-import { account, hubReviewAi } from "@workspace/drizzle/schema";
+import { account } from "@workspace/drizzle/schema";
 
 import z from "zod";
 
 import { authenticatedProcedure, createTRPCRouter } from "../../init";
 import {
-  GBP_SCOPE,
   getIntegrationAccessToken,
   INTEGRATIONS,
   scopeSatisfied,
@@ -125,28 +124,6 @@ export const integrationsRouter = createTRPCRouter({
           code: "PRECONDITION_FAILED",
           message: "This is your only sign-in method, so it can't be removed.",
         });
-      }
-
-      // One Google account row carries EVERY Google scope the user granted
-      // (Better Auth links with include_granted_scopes), so deleting it for
-      // one integration drops the others too. Refuse while another project
-      // feature still runs on this account's token.
-      if (integration.providerId === "google") {
-        const inUse: string[] = [];
-        if (scopeSatisfied(target.scope, GBP_SCOPE)) {
-          const [reviews] = await db
-            .select({ id: hubReviewAi.id })
-            .from(hubReviewAi)
-            .where(eq(hubReviewAi.connectedUserId, ctx.session.user.id))
-            .limit(1);
-          if (reviews) inUse.push("Reviews AI");
-        }
-        if (inUse.length) {
-          throw new TRPCError({
-            code: "PRECONDITION_FAILED",
-            message: `This Google account also runs ${inUse.join(" and ")}. Disconnect ${inUse.length > 1 ? "those" : "that"} first.`,
-          });
-        }
       }
 
       // Best-effort revoke at Google so the grant disappears from the user's
