@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildSystemBlocks, rulesBlock } from "./prompt";
+import { buildSystemBlocks, capCacheBlocks, rulesBlock } from "./prompt";
 import { pickModel, startsAction } from "./routing";
 import { encodeSse } from "./sse";
 import { chatLimitReached, nextUtcDayStart, nextUtcMonthStart, utcDayStart, utcMonthStart, windowKey } from "./limits";
@@ -214,5 +214,46 @@ describe("no second answer after a tool call (2026-12-07, dad-portfolio 'who is 
   });
   it("the prompt tells the model to answer once", () => {
     expect(rulesBlock({ businessName: "X", languages: [], bookingUrl: null, now: "now" } as never)).toContain("Write your answer once");
+  });
+});
+
+describe("prompt cache breakpoints", () => {
+  const base = {
+    businessName: "Bunny's Donut Shop",
+    assistantName: "Bunny's Donut Shop",
+    tone: "friendly" as const,
+    languages: "auto" as const,
+    instructions: "",
+    knowledge: "<business_info>Phone: 1</business_info>",
+    playbooks: "Sell products. When: x\n1. Search",
+    hasCatalog: true,
+    store: null,
+    bookingUrl: null,
+    websiteHost: "bunnysdonutshop.com",
+    now: "Monday",
+  };
+  const cached = (blocks: { text: string; cache?: boolean }[]) => blocks.filter((b) => b.cache);
+
+  it("sends at most 4 cached blocks once a store is connected (Anthropic rejects 5)", () => {
+    const blocks = buildSystemBlocks({ ...base, store: { platform: "Wix Restaurants", host: "bunnysdonutshop.com", instructions: "Menu items have sizes." } });
+    expect(blocks).toHaveLength(6);
+    expect(cached(blocks)).toHaveLength(4);
+    expect(blocks[0]!.cache).toBe(false);
+    expect(blocks[4]!.text).toContain("<store_skill>");
+    expect(blocks[4]!.cache).toBe(true);
+    expect(blocks[5]!.cache).toBe(false);
+  });
+
+  it("keeps all 4 cached blocks without a store", () => {
+    const blocks = buildSystemBlocks(base);
+    expect(blocks).toHaveLength(5);
+    expect(cached(blocks)).toHaveLength(4);
+    expect(blocks[0]!.cache).toBe(true);
+  });
+
+  it("capCacheBlocks keeps the last N flags and leaves uncached blocks alone", () => {
+    const out = capCacheBlocks([{ cache: true, id: 1 }, { cache: false, id: 2 }, { cache: true, id: 3 }, { cache: true, id: 4 }], 2);
+    expect(out.map((b) => b.cache)).toEqual([false, false, true, true]);
+    expect(out.map((b) => b.id)).toEqual([1, 2, 3, 4]);
   });
 });

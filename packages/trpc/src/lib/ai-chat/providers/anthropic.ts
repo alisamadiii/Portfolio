@@ -2,6 +2,7 @@ import "server-only";
 
 import Anthropic from "@anthropic-ai/sdk";
 
+import { capCacheBlocks } from "../prompt";
 import type { ChatProvider, ContentBlock, ProviderEvent, ProviderMessage, ProviderRequest } from "../types";
 
 // Production provider: Anthropic Messages API with streaming, prompt caching
@@ -28,7 +29,8 @@ const toApiMessages = (messages: ProviderMessage[]): Anthropic.MessageParam[] =>
 export const anthropicProvider: ChatProvider = {
   name: "anthropic",
   async *stream(req: ProviderRequest): AsyncIterable<ProviderEvent> {
-    const system: Anthropic.TextBlockParam[] = req.system.map((b) => ({
+    // Never more than 4 cache_control blocks, whatever the engine sends.
+    const system: Anthropic.TextBlockParam[] = capCacheBlocks(req.system).map((b) => ({
       type: "text",
       text: b.text,
       ...(b.cache ? { cache_control: { type: "ephemeral" as const } } : {}),

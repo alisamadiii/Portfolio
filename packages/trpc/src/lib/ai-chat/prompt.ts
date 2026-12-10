@@ -92,12 +92,30 @@ export const storeBlock = (p: PromptInput) =>
     ? `<store_skill>\nStore: ${p.store.platform}${p.store.host ? `, checkout links open on ${p.store.host}` : ""}.\n${sanitizeText(p.store.instructions, 20_000) || "(The owner hasn't written how buying works yet. Use search_products and create_checkout as described in their descriptions.)"}\n</store_skill>`
     : "";
 
+/** Anthropic allows this many cache_control breakpoints per request. */
+export const MAX_CACHE_BLOCKS = 4;
+
+/**
+ * Keep `cache` on the last `max` flagged blocks only. Caching is prefix-based
+ * (a breakpoint on block k caches blocks 0..k), so dropping the earliest
+ * breakpoints loses nothing; a fifth one makes the whole request a 400.
+ */
+export const capCacheBlocks = <T extends { cache?: boolean }>(blocks: T[], max = MAX_CACHE_BLOCKS): T[] => {
+  let keep = max;
+  return blocks
+    .slice()
+    .reverse()
+    .map((b) => (b.cache ? (keep-- > 0 ? b : { ...b, cache: false }) : b))
+    .reverse();
+};
+
 /** Ordered system blocks for the provider. `cache` = identical across turns. */
-export const buildSystemBlocks = (p: PromptInput) => [
-  { text: rulesBlock({ ...p, now: "(see last block)" }), cache: true },
-  { text: toneBlock(p), cache: true },
-  { text: knowledgeBlock(p), cache: true },
-  { text: playbooksBlock(p), cache: true },
-  ...(p.store ? [{ text: storeBlock(p), cache: true }] : []),
-  { text: `Current date and time at the business: ${p.now}.`, cache: false },
-];
+export const buildSystemBlocks = (p: PromptInput) =>
+  capCacheBlocks([
+    { text: rulesBlock({ ...p, now: "(see last block)" }), cache: true },
+    { text: toneBlock(p), cache: true },
+    { text: knowledgeBlock(p), cache: true },
+    { text: playbooksBlock(p), cache: true },
+    ...(p.store ? [{ text: storeBlock(p), cache: true }] : []),
+    { text: `Current date and time at the business: ${p.now}.`, cache: false },
+  ]);
