@@ -8,6 +8,7 @@ import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import PromoPopup from "../components/PromoPopup.astro";
+import IntroVideo from "../components/IntroVideo.astro";
 import { seo, site, type NavKey } from "../data/site";
 import { businessSchema, ldJson, webPageSchema, websiteSchema } from "../data/seo";
 
@@ -83,6 +84,7 @@ const preloadFonts = [geistLatin, geistMonoLatin];
     <slot />
     <Footer />
     {page !== "free-preview" && <PromoPopup />}
+    <IntroVideo />
     <script>
       // Partner links (?ref=CODE): verified once, then sent with every form (src/lib/send-form.ts).
       import { initPartnerRef } from "../lib/send-form";

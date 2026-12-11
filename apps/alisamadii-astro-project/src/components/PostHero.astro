@@ -15,8 +15,10 @@ interface Props {
   image?: string;
   imageAlt?: string;
   credit?: { name: string; url: string; pexelsUrl: string };
+  /** "contain" keeps the whole image visible over a blurred copy of itself */
+  fit?: "cover" | "contain";
 }
-const { title, dek, date, read, mark, bg = "bg-coral", ink = "text-ink", ring = "border-white/25", image, imageAlt = "", credit } = Astro.props;
+const { title, dek, date, read, mark, bg = "bg-coral", ink = "text-ink", ring = "border-white/25", image, imageAlt = "", credit, fit = "cover" } = Astro.props;
 ---
 <header class="w-full font-sans text-ink">
   <div class="max-w-[1440px] mx-auto pt-10 px-[clamp(20px,4vw,40px)] pb-14 box-border flex flex-col gap-10">
@@ -35,7 +37,8 @@ const { title, dek, date, read, mark, bg = "bg-coral", ink = "text-ink", ring = 
     {image ? (
       <figure class="m-0 flex flex-col gap-2.5">
         <div class:list={["relative h-[clamp(240px,34vw,480px)] rounded-[36px] overflow-hidden", bg]}>
-          <img class="absolute inset-0 w-full h-full object-cover block" src={image} alt={imageAlt} loading="eager" fetchpriority="high" />
+          {fit === "contain" && <img class="absolute inset-0 w-full h-full object-cover block blur-2xl scale-110 opacity-80" src={image} alt="" aria-hidden="true" loading="eager" />}
+          <img class:list={["absolute inset-0 w-full h-full block", fit === "contain" ? "object-contain" : "object-cover"]} src={image} alt={imageAlt} loading="eager" fetchpriority="high" />
         </div>
         {credit && <figcaption class="text-[13px] text-muted px-1">Photo by <a class="text-muted underline underline-offset-[3px]" href={credit.url} target="_blank" rel="noopener">{credit.name}</a> on <a class="text-muted underline underline-offset-[3px]" href={credit.pexelsUrl} target="_blank" rel="noopener">Pexels</a></figcaption>}
       </figure>

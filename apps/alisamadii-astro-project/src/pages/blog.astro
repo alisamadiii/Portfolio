@@ -17,17 +17,17 @@ const [featured, ...rest] = posts;
 <!-- featured -->
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pb-16">
   <a class="group/post [transition:transform_.35s_cubic-bezier(.2,.7,.2,1)] flex flex-wrap gap-0 rounded-[36px] overflow-hidden bg-ink text-paper no-underline hover:[transform:translateY(-4px)]" href={featured.href}>
-    <div class:list={["flex-[1_1_480px] min-h-95 relative overflow-hidden flex items-center justify-center", featured.bg]}>
+    <div class:list={["flex-[1_1_480px] aspect-video relative overflow-hidden flex items-center justify-center", featured.bg]}>
       {featured.image ? (
-        <img class="absolute inset-0 w-full h-full object-cover block [transition:transform_.8s_cubic-bezier(.2,.7,.2,1)] group-hover/post:[transform:scale(1.03)]" src={featured.image} alt={featured.imageAlt ?? ""} loading="eager" />
+        <img class="absolute inset-0 w-full h-full object-contain block [transition:transform_.8s_cubic-bezier(.2,.7,.2,1)] group-hover/post:[transform:scale(1.03)]" src={featured.image} alt={featured.imageAlt ?? ""} loading="eager" />
       ) : (
         <span class:list={["text-[clamp(80px,10vw,150px)] font-bold tracking-[-0.06em]", featured.ink]} aria-hidden="true">{featured.mark}</span>
       )}
     </div>
-    <div class="flex-[1_1_420px] p-[clamp(28px,4vw,56px)] flex flex-col gap-4.5 justify-center">
+    <div class="flex-[1_1_420px] p-[clamp(24px,3vw,44px)] flex flex-col gap-4 justify-center">
       <span class="font-mono text-[12px] tracking-[.05em] text-coral-soft">LATEST · {featured.date}</span>
-      <span class="group-hover/post:underline group-hover/post:decoration-[2px] group-hover/post:underline-offset-[4px] text-[clamp(30px,3.4vw,48px)] font-semibold tracking-[-0.04em] leading-[1.04]">{featured.title}</span>
-      <span class="text-[17px] leading-[1.55] text-smoke">{featured.text}</span>
+      <span class="group-hover/post:underline group-hover/post:decoration-[2px] group-hover/post:underline-offset-[4px] text-[clamp(28px,3vw,42px)] font-semibold tracking-[-0.04em] leading-[1.04]">{featured.title}</span>
+      <span class="text-[16px] leading-[1.55] text-smoke">{featured.text}</span>
       <span class="text-[15px] font-medium text-coral">Read the post →</span>
     </div>
   </a>

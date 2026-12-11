@@ -68,6 +68,7 @@ const COPY: Record<string, Copy> = {
   newsletter: { eyebrow: "Newsletter", title: "A managed newsletter for your business", sub: "We set it up and send it. You stay in touch with customers.", icon: I.mail },
   locations: { eyebrow: "Locations", title: "Websites for businesses across Florida", sub: `Based in Jacksonville. Also building for ${cityNames.join(", ").replace(/, ([^,]*)$/, " and $1")}.`, icon: I.pin },
   blog: { eyebrow: "Blog", title: "Plain-English notes on websites", sub: "Speed, domains, design and what actually matters." },
+  "post-how-much-does-a-website-cost-jacksonville": { eyebrow: "Blog", title: "How Much Does a Website Cost in Jacksonville? (2026)", photo: "public/blog/jax-cost-hero.webp" },
   "post-hazara": { eyebrow: "Case study", title: "How to fix a slow website", sub: "One image did most of it: 19.9s down to about 2s.", mark: "19.9s" },
   docs: { eyebrow: "Docs", title: "How everything works", sub: "Guides for the Client Hub, our process and ownership.", icon: I.book, theme: THEMES.sand() },
   "service-web-development": { eyebrow: "Services", title: "Custom web development", sub: "Hand-built, fast, and easy for you to edit.", icon: I.code },
@@ -128,7 +129,8 @@ cards.push({ file: "partners.png", render: async () => renderOg(partnersCard(pag
 
 for (const { id, md } of await markdown("src/content/blog")) {
   const f = frontmatter(md);
-  page(`post-${id}`, `/blog/${id}`, { eyebrow: "Blog", title: f.title, photo: f.heroImage ? join("public", f.heroImage) : undefined });
+  // COPY can override a post's card (e.g. when the hero is a thumbnail that already carries its own headline).
+  page(`post-${id}`, `/blog/${id}`, COPY[`post-${id}`] ?? { eyebrow: "Blog", title: f.title, photo: f.heroImage ? join("public", f.heroImage) : undefined });
 }
 for (const { id, md } of await markdown("src/content/docs")) {
   const f = frontmatter(md);

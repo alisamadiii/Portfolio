@@ -1,0 +1,137 @@
+---
+// Floating intro from Ali, bottom-right on every page except /docs, /blog and /journal. A muted
+// 8 s loop sits in a small bubble; clicking it opens the full intro with sound and a CTA. The X
+// hides it for 3 days (timestamp in localStorage). Nothing is requested during render: media
+// URLs live in data attributes and are attached after the window load event + an idle moment,
+// and the full video only loads on click. Waits for PromoPopup to close so both never overlap.
+const CDN = "https://cdn.alisamadii.com/marketing/introduction-ali-samadi-agency";
+const POSTER = `${CDN}-poster-2.jpg`;
+const PREVIEW = `${CDN}-preview.mp4`;
+const MAIN = `${CDN}.mp4`;
+---
+<div class="group fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40 font-sans text-ink antialiased opacity-0 [transform:translateY(16px)] [transition:opacity_.35s_cubic-bezier(.2,.7,.2,1),transform_.35s_cubic-bezier(.2,.7,.2,1)] data-open:opacity-100 data-open:[transform:none] motion-reduce:transition-none" hidden data-intro-video data-poster={POSTER} data-preview={PREVIEW} data-main={MAIN}>
+  <div class="relative group-data-expanded:hidden">
+    <button class="relative block w-[96px] h-[170px] md:w-[132px] md:h-[234px] p-0 rounded-[20px] overflow-hidden border-2 border-white bg-ink shadow-[0_12px_32px_rgba(34,31,28,.25)] cursor-pointer [transition:transform_.2s] hover:[transform:translateY(-2px)] motion-reduce:transition-none" type="button" aria-label="Play a short intro from Ali" data-intro-open>
+      <video class="absolute inset-0 w-full h-full object-cover" muted loop playsinline preload="none" data-intro-preview></video>
+      <span class="absolute inset-x-0 top-0 flex flex-col gap-0.5 pt-2 pb-8 px-2 bg-linear-to-b from-ink/80 to-transparent text-left text-white whitespace-nowrap">
+        <span class="flex items-center gap-1.5 text-[10px] md:text-[12px] font-medium leading-tight">
+          <span class="shrink-0 w-[18px] h-[18px] rounded-full bg-white/90 text-ink hidden md:flex items-center justify-center" aria-hidden="true">
+            <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"></path></svg>
+          </span>Hi, I’m Ali 👋
+        </span>
+        <span class="block text-[10px] md:text-[11px] text-white/80 leading-tight">Jacksonville, FL</span>
+      </span>
+    </button>
+    <button class="absolute -top-2 -right-2 w-7 h-7 rounded-full border-2 border-white bg-ink text-white cursor-pointer flex items-center justify-center [transition:background_.2s] hover:bg-ink-2" type="button" aria-label="Hide video" data-intro-close>
+      <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+  </div>
+  <div class="hidden group-data-expanded:flex flex-col gap-2.5 w-[min(300px,calc(100vw-32px))] p-2.5 rounded-[24px] bg-white border border-line shadow-[0_20px_50px_rgba(34,31,28,.28)]">
+    <div class="relative rounded-[18px] overflow-hidden bg-ink aspect-[9/16] max-h-[calc(100dvh-150px)]">
+      <video class="absolute inset-0 w-full h-full object-cover" controls playsinline preload="none" data-intro-main></video>
+      <button class="absolute top-2 right-2 w-8 h-8 rounded-full border-0 bg-ink/60 text-white cursor-pointer flex items-center justify-center [transition:background_.2s] hover:bg-ink" type="button" aria-label="Hide video" data-intro-close>
+        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div class="flex items-center gap-1 px-0.5 pb-0.5">
+      <a class="flex-1 inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-full bg-ink text-white text-[14px] font-medium no-underline [transition:transform_.2s] hover:[transform:translateY(-1px)]" href="/free-preview" data-intro-cta>Get my free preview
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+      </a>
+      <button class="min-h-11 px-3 border-0 bg-transparent text-muted text-[14px] font-medium cursor-pointer hover:text-ink" type="button" data-intro-collapse>Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const KEY = "intro-video-hidden";
+  const HIDE_FOR = 3 * 24 * 60 * 60 * 1000;
+  const SKIP = [/^\/docs(\/|$)/, /^\/blog(\/|$)/, /^\/journal(\/|$)/];
+  let timers: ReturnType<typeof setTimeout>[] = [];
+  let idle: number | undefined;
+
+  const hiddenRecently = () => {
+    try { return Date.now() - Number(localStorage.getItem(KEY) || 0) < HIDE_FOR; } catch { return false; }
+  };
+  const markHidden = () => {
+    try { localStorage.setItem(KEY, String(Date.now())); } catch {}
+  };
+  const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const slowNetwork = () => {
+    const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    return !!c && (!!c.saveData || /(^|-)2g$/.test(c.effectiveType || ""));
+  };
+  // Runs fn after the window load event and a quiet moment, never while the page is still rendering.
+  const whenIdle = (fn: () => void) => {
+    const run = () => {
+      if ("requestIdleCallback" in window) idle = requestIdleCallback(fn, { timeout: 3000 });
+      else timers.push(setTimeout(fn, 1500));
+    };
+    document.readyState === "complete" ? run() : addEventListener("load", run, { once: true });
+  };
+
+  document.addEventListener("astro:page-load", () => {
+    const root = document.querySelector<HTMLElement>("[data-intro-video]");
+    if (!root || SKIP.some((re) => re.test(location.pathname)) || hiddenRecently()) return;
+
+    const preview = root.querySelector<HTMLVideoElement>("[data-intro-preview]")!;
+    const main = root.querySelector<HTMLVideoElement>("[data-intro-main]")!;
+    const { poster = "", preview: previewSrc = "", main: mainSrc = "" } = root.dataset;
+    const playPreview = () => { if (preview.src && !document.hidden) preview.play().catch(() => {}); };
+
+    const show = () => {
+      if (hiddenRecently()) return;
+      preview.poster = poster;
+      if (!reducedMotion() && !slowNetwork()) { preview.src = previewSrc; preview.load(); playPreview(); }
+      root.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => root.setAttribute("data-open", "")));
+    };
+    const expand = () => {
+      root.setAttribute("data-expanded", "");
+      preview.pause();
+      if (!main.src) { main.poster = poster; main.src = mainSrc; }
+      main.muted = false;
+      main.currentTime = 0;
+      main.play().catch(() => {});
+    };
+    const collapse = () => {
+      root.removeAttribute("data-expanded");
+      main.pause();
+      playPreview();
+    };
+    const hide = () => {
+      markHidden();
+      main.pause();
+      preview.pause();
+      root.removeAttribute("data-open");
+      const done = () => { root.hidden = true; };
+      reducedMotion() ? done() : timers.push(setTimeout(done, 350));
+    };
+    const onVisibility = () => {
+      if (root.hasAttribute("data-expanded")) return;
+      document.hidden ? preview.pause() : playPreview();
+    };
+
+    root.querySelector("[data-intro-open]")!.addEventListener("click", expand);
+    root.querySelector("[data-intro-collapse]")!.addEventListener("click", collapse);
+    root.querySelectorAll("[data-intro-close]").forEach((el) => el.addEventListener("click", hide));
+    main.addEventListener("ended", collapse);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    // After load + idle, give the promo popup its 2 s window; if it opened, wait for it to close.
+    whenIdle(() => {
+      timers.push(setTimeout(() => {
+        const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
+        dialog ? dialog.addEventListener("close", show, { once: true }) : show();
+      }, 2200));
+    });
+
+    document.addEventListener("astro:before-swap", () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      if (idle !== undefined && "cancelIdleCallback" in window) cancelIdleCallback(idle);
+      document.removeEventListener("visibilitychange", onVisibility);
+      main.pause();
+      preview.pause();
+    }, { once: true });
+  });
+</script>

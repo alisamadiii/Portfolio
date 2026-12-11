@@ -29,6 +29,8 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     heroImage: z.string(),
     heroImageAlt: z.string(),
+    /** "contain" shows the whole hero over a blurred copy of itself (thumbnails with text); default fills the frame */
+    heroFit: z.enum(["cover", "contain"]).default("cover"),
     heroCredit: z.object({ name: z.string(), url: z.string(), pexelsUrl: z.string() }).optional(),
     tags: z.array(z.string()).default([]),
   }),
