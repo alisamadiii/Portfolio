@@ -5,7 +5,7 @@ import { buildSystemBlocks, rulesBlock } from "../prompt";
 import { describeOptions, resolveLine, toCentsLoose } from "./lines";
 import { mapShopifyProduct, normalizeShopDomain, type StorefrontProduct } from "./shopify-storefront";
 import { storeSkillTemplate } from "./templates";
-import { mapWixRestaurants, mapWixStoresProduct, wixApiUrl, wixCatalogLine, wixImage, type RestaurantsData } from "./wix";
+import { mapWixRestaurants, mapWixStoresProduct, pickupCodeFor, wixApiUrl, wixCatalogLine, wixImage, type RestaurantsData } from "./wix";
 
 // Stores reached with a public value (Storefront token / Wix client id), 2026-12-06.
 
@@ -185,5 +185,31 @@ describe("wixImage", () => {
     expect(wixImage("https://static.wixstatic.com/media/abc~mv2.jpg")).toBe("https://static.wixstatic.com/media/abc~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/abc~mv2.jpg");
     expect(wixImage("https://cdn.shopify.com/x.jpg")).toBe("https://cdn.shopify.com/x.jpg");
     expect(wixImage(null)).toBeNull();
+  });
+});
+
+describe("wix restaurants pickup slot", () => {
+  it("ASAP while the shop is open", () => {
+    expect(pickupCodeFor([{ fulfilmentType: "PICKUP", timeSlotStatus: "AVAILABLE", timeSlot: { startTime: "2026-12-11T10:00:00Z", endTime: "2026-12-11T10:10:00Z", orderSchedulingType: "ASAP" } }])).toBe("PICKUP|ASAP");
+  });
+  it("the next opening as a start|end slot when closed (Wix refuses PICKUP|ASAP then)", () => {
+    const slots = [
+      { fulfilmentType: "DELIVERY", timeSlotStatus: "AVAILABLE", timeSlot: { startTime: "2026-12-11T10:00:00Z", endTime: "2026-12-11T10:00:00Z", orderSchedulingType: "PREORDER" } },
+      { fulfilmentType: "PICKUP", timeSlotStatus: "AVAILABLE", timeSlot: { startTime: "2026-12-11T10:00:00Z", endTime: "2026-12-11T10:00:00Z", orderSchedulingType: "PREORDER" } },
+    ];
+    expect(pickupCodeFor(slots)).toBe(`PICKUP|${Date.parse("2026-12-11T10:00:00Z")}|${Date.parse("2026-12-11T10:00:00Z")}`);
+  });
+  it("null when pickup is not offered or the slot is unavailable or malformed", () => {
+    expect(pickupCodeFor([])).toBeNull();
+    expect(pickupCodeFor([{ fulfilmentType: "DELIVERY", timeSlot: { orderSchedulingType: "ASAP" } }])).toBeNull();
+    expect(pickupCodeFor([{ fulfilmentType: "PICKUP", timeSlotStatus: "UNAVAILABLE", timeSlot: { orderSchedulingType: "ASAP" } }])).toBeNull();
+    expect(pickupCodeFor([{ fulfilmentType: "PICKUP", timeSlot: { startTime: "nope", orderSchedulingType: "PREORDER" } }])).toBeNull();
+  });
+});
+
+describe("store skill: checkout button", () => {
+  it("tells the assistant the button is re-tappable and how pickup time is chosen", () => {
+    for (const k of ["shopify_storefront", "wix_stores", "wix_restaurants"] as const) expect(storeSkillTemplate(k)).toContain("The Checkout button keeps working");
+    expect(storeSkillTemplate("wix_restaurants")).toContain("next pickup slot");
   });
 });

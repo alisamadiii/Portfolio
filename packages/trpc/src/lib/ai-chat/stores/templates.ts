@@ -8,6 +8,7 @@ const COMMON = `## Checkout
 - Never add to a cart or promise a price you did not get from a tool.
 - When the visitor is ready, call create_checkout with every item (productId or exact name, quantity, and the choices below). Then send the Checkout button and summarise the order in one sentence.
 - If create_checkout answers with an error, read it to the visitor in plain words and ask for what is missing.
+- The Checkout button keeps working: each tap opens a fresh checkout for that order, so the visitor can tap it later too. If they say the checkout looks blank or broken, call create_checkout again with the same items and send the new button.
 
 ## store_api (last resort)
 Only when the steps above cannot do it. The call runs on our server with the store's own public access.`;
@@ -41,6 +42,7 @@ ${COMMON}
 
 ## Pickup
 - Orders are for pickup; the shop confirms the time. Do not promise delivery.
+- create_checkout puts the order on the shop's next pickup slot by itself (right away while the shop is open, otherwise the next opening). If it answers that the shop isn't taking pickup orders right now, say so and offer to save their details for a callback instead.
 
 ${COMMON}
 - Wix: GET or POST a wixapis.com path, for example GET /restaurants/menus-item/v1/items or GET /ecom/v1/carts/current.`;

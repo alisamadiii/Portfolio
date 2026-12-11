@@ -44,7 +44,10 @@ export async function anonymousToken(clientId: string): Promise<string> {
   return g.at;
 }
 /** A fresh visitor identity (its own empty cart), used once per checkout. */
-export const visitorToken = (clientId: string) => grant(clientId, { grantType: "anonymous" }).then((g) => g.at);
+export const visitorGrant = (clientId: string) => grant(clientId, { grantType: "anonymous" });
+export const visitorToken = (clientId: string) => visitorGrant(clientId).then((g) => g.at);
+/** The same visitor again, from the refresh token saved with a checkout link. */
+export const visitorRefresh = (clientId: string, refreshToken: string) => grant(clientId, { grantType: "refresh_token", refreshToken }).then((g) => g.at);
 
 export async function wixFetch<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API}${path}`, {
@@ -264,35 +267,77 @@ export const wixCatalogLine = (kind: "stores" | "restaurants", l: WixLine) =>
         },
       };
 
-/** Fresh visitor → cart with the lines → (Stores) checkout → hosted checkout URL. */
-export async function wixCheckout(clientId: string, kind: "stores" | "restaurants", lines: WixLine[], opts: { siteUrl: string | null }) {
-  const token = await visitorToken(clientId);
-  const origin = opts.siteUrl?.replace(/\/$/, "") ?? "https://www.wix.com";
-  let cartId: string;
+type WixSlot = { fulfilmentType?: string; timeSlotStatus?: string; timeSlot?: { startTime?: string; endTime?: string; orderSchedulingType?: string } };
+
+/**
+ * Pure: the set-delivery-method code for the shop's next pickup slot. "PICKUP|ASAP" while
+ * the shop is open; "PICKUP|<startMs>|<endMs>" for the next opening (Wix refuses ASAP when
+ * closed, and the hosted checkout has no time picker). Null when pickup isn't offered.
+ */
+export const pickupCodeFor = (slots: WixSlot[]): string | null => {
+  const slot = slots.find((x) => x.fulfilmentType === "PICKUP" && x.timeSlotStatus !== "UNAVAILABLE")?.timeSlot;
+  if (!slot) return null;
+  if (slot.orderSchedulingType === "ASAP") return "PICKUP|ASAP";
+  const start = Date.parse(slot.startTime ?? ""), end = Date.parse(slot.endTime ?? "");
+  return Number.isNaN(start) || Number.isNaN(end) ? null : `PICKUP|${start}|${end}`;
+};
+
+/** Puts the visitor's restaurant cart on the next pickup slot (the shop confirms the exact time). */
+export async function setPickup(token: string, operationId: string) {
+  const { timeslotsPerFulfillmentType = [] } = await wixFetch<{ timeslotsPerFulfillmentType?: WixSlot[] }>(`/restaurants-operations/v1/operations/${operationId}/first-available-time-slot-per-fulfillment-type`, token);
+  const code = pickupCodeFor(timeslotsPerFulfillmentType);
+  if (!code) throw new WixError("The shop isn't taking pickup orders right now.", 409);
+  await wixFetch("/ecom/v2/carts/current/set-delivery-method", token, { method: "POST", body: JSON.stringify({ deliveryMethod: { code } }) });
+}
+
+export type WixCheckoutUrls = { siteUrl: string | null; listingUrl: string | null };
+
+/** Wix's hosted checkout for a cart/checkout id. The URL carries a 5-minute session token, so build it right before the redirect. */
+export async function wixRedirectUrl(token: string, checkoutId: string, urls: WixCheckoutUrls) {
+  const origin = urls.siteUrl?.replace(/\/$/, "") ?? "https://www.wix.com";
+  const back = urls.listingUrl ?? origin;
+  const rs = await wixFetch<{ redirectSession: { fullUrl: string } }>("/headless/v1/redirect-session", token, {
+    method: "POST",
+    body: JSON.stringify({ ecomCheckout: { checkoutId }, callbacks: { postFlowUrl: back, thankYouPageUrl: origin, cartPageUrl: back } }),
+  });
+  return rs.redirectSession.fullUrl;
+}
+
+/**
+ * Fresh visitor → cart with the lines → (Stores) checkout. Returns the ids the
+ * checkout link needs to open Wix's hosted checkout later (see checkout-link.ts):
+ * the hosted URL itself expires in minutes, so it is built on click, not here.
+ */
+export async function wixCheckout(clientId: string, kind: "stores" | "restaurants", lines: WixLine[]) {
+  const visitor = await visitorGrant(clientId);
+  const token = visitor.at;
+  let checkoutId: string;
+  const operationId = lines.find((l) => l.operationId)?.operationId ?? null;
   if (kind === "stores") {
-    const d = await wixFetch<{ cart: { id: string } }>("/ecom/v1/carts/current/add-to-cart", token, { method: "POST", body: JSON.stringify({ lineItems: lines.map((l) => wixCatalogLine("stores", l)) }) });
-    cartId = d.cart.id;
+    await wixFetch<{ cart: { id: string } }>("/ecom/v1/carts/current/add-to-cart", token, { method: "POST", body: JSON.stringify({ lineItems: lines.map((l) => wixCatalogLine("stores", l)) }) });
     const co = await wixFetch<{ checkoutId: string }>("/ecom/v1/carts/current/create-checkout", token, { method: "POST", body: JSON.stringify({ channelType: "WEB" }) });
-    cartId = co.checkoutId;
+    checkoutId = co.checkoutId;
   } else {
     const d = await wixFetch<{ cart: { id: string } }>("/ecom/v2/carts/current/add-line-items", token, { method: "POST", body: JSON.stringify({ catalogItems: lines.map((l) => wixCatalogLine("restaurants", l)) }) });
-    cartId = d.cart.id;
-    // Restaurant orders need a fulfilment choice; the hosted checkout has no picker. Pickup ASAP is the
-    // default; when the shop is closed Wix wants a slot instead, so a failure here is not fatal.
-    await wixFetch("/ecom/v2/carts/current/set-delivery-method", token, { method: "POST", body: JSON.stringify({ deliveryMethod: { code: "PICKUP|ASAP" } }) }).catch(() => undefined);
+    checkoutId = d.cart.id;
+    // Restaurant orders need a fulfilment choice before the hosted checkout works.
+    if (operationId) await setPickup(token, operationId);
   }
-  const rs = await wixFetch<{ redirectSession: { fullUrl: string } }>("/_api/redirects-api/v1/redirect-session", token, {
-    method: "POST",
-    body: JSON.stringify({ ecomCheckout: { checkoutId: cartId }, callbacks: { postFlowUrl: origin, thankYouPageUrl: origin, cartPageUrl: origin } }),
-  });
   let totalCents: number | null = null;
   try {
-    const { checkout } = await wixFetch<{ checkout?: { priceSummary?: { total?: { amount?: string } } } }>(`/ecom/v1/checkouts/${cartId}`, token);
+    const { checkout } = await wixFetch<{ checkout?: { priceSummary?: { total?: { amount?: string } } } }>(`/ecom/v1/checkouts/${checkoutId}`, token);
     totalCents = toCentsLoose(checkout?.priceSummary?.total?.amount);
   } catch {
     /* total is a nicety */
   }
-  return { url: rs.redirectSession.fullUrl, totalCents, currency: "USD", warning: null as string | null };
+  return { checkoutId, operationId, refreshToken: visitor.rt, totalCents, currency: "USD", warning: null as string | null };
+}
+
+/** On click: the same visitor again, the pickup slot refreshed (a link may be opened the next day), then a fresh hosted URL. */
+export async function wixResumeCheckout(clientId: string, refreshToken: string, checkoutId: string, operationId: string | null, urls: WixCheckoutUrls) {
+  const token = await visitorRefresh(clientId, refreshToken);
+  if (operationId) await setPickup(token, operationId).catch(() => undefined);
+  return wixRedirectUrl(token, checkoutId, urls);
 }
 
 /** The raw escape hatch the store skill may teach: any wixapis.com path with a visitor token. */

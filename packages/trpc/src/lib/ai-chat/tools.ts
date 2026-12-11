@@ -12,6 +12,7 @@ import { productById, productSpecs, searchProducts, toCard, type CatalogRow } fr
 import { emailInText, isEmail, normalizePhone, phoneInText, sanitizeText } from "./shared";
 import { describeOptions, resolveLine, type CheckoutItemInput } from "./stores/lines";
 import { shopifyCheckout, storefrontGql } from "./stores/shopify-storefront";
+import { wixCheckoutLink } from "./stores/checkout-link";
 import { visitorToken, wixApiUrl, wixCheckout, wixFetch } from "./stores/wix";
 import type { ChatTool, Part } from "./types";
 
@@ -280,15 +281,19 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext)
       }
       try {
         const cfg = store.config;
-        const out =
-          cfg.kind === "shopify_storefront"
-            ? await shopifyCheckout(cfg, lines.map((l) => ({ merchandiseId: l.line.variantId ?? l.product.externalId, quantity: l.line.quantity })))
-            : await wixCheckout(
-                cfg.clientId,
-                cfg.wixKind ?? "stores",
-                lines.map((l) => ({ catalogItemId: l.product.externalId, quantity: l.line.quantity, variantId: l.line.variantId, priceVariantId: l.line.priceVariantId, operationId: l.product.options.operationId, menuId: l.product.options.menuId, sectionId: l.product.options.sectionId, modifierGroups: l.line.modifierGroups })),
-                { siteUrl: ctx.websiteUrl }
-              );
+        let out: { url: string; totalCents: number | null; warning: string | null };
+        if (cfg.kind === "shopify_storefront") {
+          out = await shopifyCheckout(cfg, lines.map((l) => ({ merchandiseId: l.line.variantId ?? l.product.externalId, quantity: l.line.quantity })));
+        } else {
+          const w = await wixCheckout(
+            cfg.clientId,
+            cfg.wixKind ?? "stores",
+            lines.map((l) => ({ catalogItemId: l.product.externalId, quantity: l.line.quantity, variantId: l.line.variantId, priceVariantId: l.line.priceVariantId, operationId: l.product.options.operationId, menuId: l.product.options.menuId, sectionId: l.product.options.sectionId, modifierGroups: l.line.modifierGroups }))
+          );
+          // Wix's own hosted URL dies after 5 minutes: the button goes through our click-time redirect instead.
+          const url = await wixCheckoutLink({ clientId: cfg.clientId, checkoutId: w.checkoutId, operationId: w.operationId, refreshToken: w.refreshToken, siteUrl: ctx.websiteUrl, listingUrl: ctx.catalogListingUrl });
+          out = { url, totalCents: w.totalCents, warning: w.warning };
+        }
         const estimate = lines.reduce<number | null>((n, l) => (n == null || l.line.unitCents == null ? null : n + l.line.unitCents * l.line.quantity), 0);
         const total = out.totalCents ?? estimate;
         const label = total != null ? `Checkout · $${(total / 100).toFixed(2)}` : "Checkout";
