@@ -15,7 +15,7 @@ He writes in "I", to one business owner, like he's explaining it across their co
 - Parenthetical asides for the wink. (My accountant has questions. I stand by it.)
 - Colon or period where a lesser writer puts an em dash. No em dashes, ever.
 - Contractions always. "It's", "that's", "you'll".
-- Numbers as digits. Prices with the dollar sign, no decimals: $699, $25 a month.
+- Numbers as digits. Third-party prices with the dollar sign, no decimals: $500 to $5,000. Ali's own prices never appear.
 
 ## Words and phrases
 

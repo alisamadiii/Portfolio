@@ -6,10 +6,10 @@
 
 - Based in Jacksonville, FL. Serves all of Florida, works remotely elsewhere.
 - Google rating: **5.0**, **4 reviews** (keep in sync with `_site.json` rating.count).
-- **Starting price for a local business website: $699.** Simple scope (the business's full information, two calls to action: book and call), custom design, hand-coded, fast.
-- **Monthly plan: $25 a month.** Hosting and care, the client hub (chat with the AI to change anything on the site), MCP access so the owner's own Claude, ChatGPT or Gemini can edit the site, and the AI chat widget that answers visitors from the site's content and books appointments after hours.
+- **Ali's own prices are never published** (site rule: no prices on the site or in posts). Say "one written price, sized for a local business" for the build and "a small monthly plan" for hosting + hub + AI tools. The free preview comes before any number.
+- **Monthly plan (no public price):** Hosting and care, the client hub (chat with the AI to change anything on the site), MCP access so the owner's own Claude, ChatGPT or Gemini can edit the site, and the AI chat widget that answers visitors from the site's content and books appointments after hours.
 - Add-ons raise the price: products linked to Shopify or Wix, booking systems, many pages, a custom backend. Online stores are quoted per project.
-- **Jax Auto Lab:** quoted $699 for a simple site; when the Shopify store came in, re-quoted **$1,000**; accepted. Live November 16, 2026, Shopify kept for products and checkout.
+- **Jax Auto Lab:** quoted a simple site; when the Shopify store came in, the quote was re-issued in writing and accepted (never publish the numbers). Live November 16, 2026, Shopify kept for products and checkout.
 - Free preview: Ali designs the homepage before any payment (`/free-preview`).
 - Simple sites: live in about a day after the go-ahead. Bigger builds: one to three weeks.
 

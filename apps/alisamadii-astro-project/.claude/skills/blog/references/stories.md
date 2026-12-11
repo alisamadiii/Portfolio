@@ -3,7 +3,7 @@
 > Adapt at most one per post. Never invent new ones.
 
 ## Jax Auto Lab: the quote that grew with the scope
-Derek runs Jax Auto Lab on Jacksonville's Southside. First call: a simple site, information and a way to book. Quote: $699. Later it turned out products and checkout would live on Shopify and the site had to work around it. New quote: $1,000. He said yes. Site went live November 16, 2026, with the Shopify store kept as it was. Photo of the two of us in front of the red tool chests exists (`/blog/jax-cost-hero.webp`). Journal: `/journal/jax-auto-lab`.
+Derek runs Jax Auto Lab on Jacksonville's Southside. First call: a simple site, information and a way to book. Quoted as a simple site. Later it turned out products and checkout would live on Shopify and the site had to work around it, so the quote was re-issued in writing before any work. He said yes. (Never publish the numbers.) Site went live November 16, 2026, with the Shopify store kept as it was. Photo of the two of us in front of the red tool chests exists (`/blog/jax-cost-hero.webp`). Journal: `/journal/jax-auto-lab`.
 **Use when:** explaining why add-ons move the price, or why a quote changes when the scope does.
 
 ## Bunny's Donut Shop: keep what works
