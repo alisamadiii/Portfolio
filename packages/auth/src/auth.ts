@@ -5,6 +5,7 @@ import { createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import {
   admin,
+  bearer,
   emailOTP,
   genericOAuth,
   magicLink,
@@ -24,6 +25,7 @@ import {
 import { email as emailService } from "@workspace/email";
 import MagicLink from "@workspace/email/emails/magic-link";
 import ResetPassword from "@workspace/email/emails/reset-password";
+import SignInCode from "@workspace/email/emails/sign-in-code";
 import VerifyEmail from "@workspace/email/emails/verify-email";
 
 /** JWT payload without verification (the token came straight from the issuer). */
@@ -216,6 +218,10 @@ export const auth = betterAuth({
   },
   plugins: [
     expo(),
+    // Owner app (iOS): the session token travels as `Authorization: Bearer`
+    // (read from the `set-auth-token` response header after sign-in). URLSession
+    // sends no cookie or Origin, so the CSRF origin check does not apply.
+    bearer(),
     admin(),
     magicLink({
       sendMagicLink: async ({ email, url }) => {
@@ -234,9 +240,22 @@ export const auth = betterAuth({
       // Account page: a new email is set only after its code is verified
       // (authClient.emailOtp.requestEmailChange + changeEmail).
       changeEmail: { enabled: true },
+      // Code sign-in exists for the owner app (iOS) only and never creates an
+      // account: unknown emails get the same 200 and no email (no probing).
+      // 10 minutes, 5 tries, like the handoff.
+      disableSignUp: true,
+      expiresIn: 600,
+      allowedAttempts: 5,
       async sendVerificationOTP({ email, otp, type }) {
         if (type === "sign-in") {
-          // Send the OTP for sign in
+          const { error: sendError } = await emailService.send({
+            to: email,
+            subject: `${otp} is your Client Hub sign-in code`,
+            react: SignInCode({ code: otp }),
+          });
+          if (sendError) {
+            throw new APIError(403, { message: sendError });
+          }
         } else if (type === "email-verification" || type === "change-email") {
           const { error: sendError } = await emailService.send({
             to: email,

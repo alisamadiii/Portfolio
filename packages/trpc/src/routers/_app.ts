@@ -26,6 +26,7 @@ import { usageRouter } from "./usage";
 import { productsRouter } from "./products";
 import { projectRouter } from "./project";
 import { notificationsRouter } from "./notifications";
+import { ownerAppRouter } from "./owner-app";
 import { workspaceRouter } from "./workspace";
 import { resendRouter } from "./resend";
 import { shopifyRouter } from "./shopify";
@@ -73,6 +74,7 @@ export const appRouter = createTRPCRouter({
   inspiration: inspirationRouter,
   localRank: localRankRouter,
   loyalty: loyaltyRouter,
+  ownerApp: ownerAppRouter,
   uberEats: uberEatsRouter,
   shopify: shopifyRouter,
   doordash: doordashRouter,

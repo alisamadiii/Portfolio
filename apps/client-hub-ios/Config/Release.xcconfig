@@ -1,0 +1,2 @@
+#include "Team.xcconfig"
+API_BASE_URL = https:/$()/api.alisamadii.com

@@ -79,6 +79,11 @@
         "description": "See a preview of your new custom website before you pay anything. For Jacksonville, FL businesses. Like it, keep it. Not for you, no problem.",
         "path": "/free-preview"
       },
+      "app": {
+        "title": "Client Hub for iPhone (TestFlight) | Ali Samadi Agency",
+        "description": "The Client Hub app for business owners: your Google review link, your loyalty stamp cards and your members, on your iPhone. Free for clients, installed through TestFlight.",
+        "path": "/app"
+      },
       "ecommerce": {
         "title": "Custom Shopify, Wix & Square Stores | Ali Samadi Agency",
         "description": "Your platform keeps handling products, inventory and checkout. We replace the theme your customers see with a storefront designed for you.",
@@ -234,7 +239,8 @@
       "booking": "https://cal.com/alisamadii",
       "reviews": "https://www.google.com/maps/place/?q=place_id:ChIJT5scynmXKyIRlwFotSc8Yqc",
       "writeReview": "https://g.page/r/CZcBaLUnPGKnEBI/review",
-      "partners": "https://partners.alisamadii.com/"
+      "partners": "https://partners.alisamadii.com/",
+      "testflight": "https://testflight.apple.com/join/XXXXXXXX"
     },
     "socials": [
       {
@@ -396,6 +402,10 @@
             {
               "label": "Docs",
               "href": "/docs"
+            },
+            {
+              "label": "iPhone app",
+              "href": "/app"
             },
             {
               "label": "Locations",

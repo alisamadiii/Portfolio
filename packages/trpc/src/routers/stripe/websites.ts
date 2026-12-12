@@ -11,14 +11,14 @@ import { toTRPCError } from "@workspace/trpc/lib/cms/errors";
 
 // Bare host only ("acme.com") — tolerate "https://acme.com/" etc. Keeps the
 // probe URL and cache tag stable.
-const normalizeDomain = (raw: string) =>
+export const normalizeDomain = (raw: string) =>
   raw
     .trim()
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/\/.*$/, "");
 
-const checkWebsiteStatus = async (domain: string) => {
+export const checkWebsiteStatus = async (domain: string) => {
   "use cache";
   cacheLife("minutes");
   cacheTag("website-status", `website-status-${domain}`);

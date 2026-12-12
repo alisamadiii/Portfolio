@@ -1,0 +1,298 @@
+---
+// Client Hub for iPhone: the owner app agency clients install through a
+// public TestFlight link (never the App Store). No form, no backend: the page
+// explains what it does and walks them through TestFlight. The link lives in
+// _site.json → variables.links.testflight (Ali pastes it from App Store Connect).
+import Layout from "../layouts/Layout.astro";
+import Faq from "../components/Faq.astro";
+import { breadcrumbSchema } from "../data/seo";
+import { site } from "../data/site";
+
+const schema = [breadcrumbSchema([{ name: "Home", path: "/" }, { name: "iPhone app", path: "/app" }])];
+const testflight = site.links.testflight;
+const testflightStore = "https://apps.apple.com/app/testflight/id899247664";
+
+// 9x9 QR-looking grid, 1 = dark cell. Shared by both QR pictures.
+const qr = "111010111111000111111000111000010000001001001000001001111111111111001001111001001".split("");
+const otp = ["4", "8", "1", "9", "0", "6"];
+const stamps = 10;
+const filled = 8;
+
+const links = [
+  { title: "Google reviews", sub: "Read and reply in Javably", icon: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z", tile: "bg-white border border-ios-fill text-star" },
+  { title: "Your website", sub: "bunnysdonutshop.com", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z", tile: "bg-ios-blue text-white" },
+  { title: "Google Business Profile", sub: "", icon: "M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 13v6M8 19h8", tile: "bg-ios-green text-white" },
+  { title: "Client Hub", sub: "Everything else, on the web", icon: "M5 20L12 4l7 16M8 14h8", tile: "bg-coral-mid text-ink" },
+];
+
+const members = [
+  { name: "Maya R.", label: "Ready ✓", bar: "bg-live", a: "90%", b: "100%", delay: "0s" },
+  { name: "Chris T.", label: "9 / 10", bar: "bg-coral", a: "70%", b: "90%", delay: ".3s" },
+  { name: "Jordan L.", label: "Joined today", bar: "bg-ink", a: "0%", b: "10%", delay: ".6s" },
+];
+
+const faqs = [
+  { q: "Why TestFlight and not the App Store?", a: "Client Hub for iPhone is only for Ali Samadi Agency clients, so it is distributed through TestFlight, Apple's own app for apps in testing. It is the same app, installed from an Apple link instead of a store listing. You don't need a developer account, only the free TestFlight app." },
+  { q: "Does it cost anything?", a: "No. The iPhone app is free for Ali Samadi Agency clients. It comes with your Client Hub." },
+  { q: "Will it keep working?", a: "Yes. Keep TestFlight installed and new versions arrive on their own. Each TestFlight build runs for 90 days, and we publish a new one before that." },
+  { q: "Which phones does it run on?", a: "Any iPhone on iOS 17 or newer." },
+  { q: "Can my staff use it?", a: "Yes. Each person signs in with their own Client Hub email. Ask us to add your staff." },
+  { q: "I don't have a Client Hub account.", a: `Client Hub comes with every website we build. If you're a client and can't sign in, email ${site.email} and we'll set you up.` },
+];
+---
+<Layout page="app" bodyClass="bg-paper" schema={schema}>
+<div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
+
+<!-- hero -->
+<section class="max-w-[1280px] mx-auto px-[clamp(20px,4vw,40px)] pt-12 pb-22 grid grid-cols-[repeat(auto-fit,minmax(min(100%,460px),1fr))] gap-[clamp(40px,5vw,72px)] items-center">
+  <div class="flex flex-col gap-5.5 items-start">
+    <span class="inline-flex items-center gap-2 py-2 px-3.5 rounded-full bg-tint text-coral-ink text-[13px] font-medium animate-[app-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] motion-reduce:animate-[none]">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2"></path></svg>Client Hub · iPhone app
+    </span>
+    <h1 class="m-0 text-[clamp(40px,4.6vw,64px)] leading-none font-semibold tracking-[-0.05em] animate-[app-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.08s] motion-reduce:animate-[none]">Your business, <span class="text-coral-deep">in your pocket.</span></h1>
+    <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[500px] animate-[app-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.16s] motion-reduce:animate-[none]">Your Google review link, your loyalty stamp cards and your members, on your iPhone. Free for Ali Samadi Agency clients, installed through TestFlight.</p>
+    <div class="flex gap-2.5 flex-wrap animate-[app-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.24s] motion-reduce:animate-[none]">
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-14 px-6.5 rounded-full no-underline text-[16px] font-medium bg-ink text-white transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none" href={testflight} target="_blank" rel="noopener">Join the beta on TestFlight
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+      </a>
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-14 px-6.5 rounded-full no-underline text-[16px] font-medium border border-ink/16 text-ink transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none" href={testflightStore} target="_blank" rel="noopener">Get TestFlight first</a>
+    </div>
+    <div class="flex flex-wrap gap-2 animate-[app-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.24s] motion-reduce:animate-[none]">
+      <span class="inline-flex items-center gap-1.75 py-1.75 px-3 rounded-full bg-sand text-[13px] text-body">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2"></path></svg>iPhone · iOS 17 or newer
+      </span>
+      <span class="inline-flex items-center gap-1.75 py-1.75 px-3 rounded-full bg-sand text-[13px] text-body">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3.5 6.5l8.5 6 8.5-6"></path></svg>Sign in with your Client Hub email
+      </span>
+    </div>
+  </div>
+
+  <!-- iPhone mock: Business tab -->
+  <div class="relative flex justify-center items-center min-h-[680px] rounded-[36px] bg-sand overflow-hidden animate-[app-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.16s] motion-reduce:animate-[none]" role="img" aria-label="Client Hub on an iPhone: the Business tab with the Google review link, links and account status">
+    <div aria-hidden="true" class="absolute -left-[90px] -bottom-[120px] w-80 h-80 rounded-full border-[56px] border-coral/25"></div>
+    <div aria-hidden="true" class="absolute -right-[60px] -top-[70px] w-50 h-50 rounded-full bg-tint"></div>
+
+    <div aria-hidden="true" class="relative w-[290px] h-[600px] rounded-[48px] bg-device p-2.5 shadow-[0_50px_90px_-50px_color-mix(in_srgb,var(--color-ink)_80%,transparent)] animate-[app-ph_6s_ease-in-out_infinite] motion-reduce:animate-[none]">
+      <div class="relative w-full h-full rounded-[39px] bg-ios-bg overflow-hidden font-[-apple-system,'SF_Pro_Text','Geist',system-ui,sans-serif]">
+        <div class="flex justify-between items-center pt-3.5 pr-5.5 pl-6.5 text-[12px] font-semibold">
+          <span>9:41</span>
+          <span class="w-[82px] h-6 rounded-full bg-device"></span>
+          <span class="flex gap-1 items-center"><span class="w-3.5 h-2 rounded-[2px] bg-ink"></span><span class="w-5 h-2.5 rounded-[3px] bg-ios-green"></span></span>
+        </div>
+        <div class="pt-3 px-3 flex flex-col gap-2.5">
+          <div class="flex justify-between items-center">
+            <span class="inline-flex items-center gap-1.5 py-[5px] pr-2.5 pl-[5px] rounded-full bg-white shadow-[0_6px_16px_-10px_color-mix(in_srgb,var(--color-black)_25%,transparent)]">
+              <span class="w-5.5 h-5.5 rounded-full bg-bunny-pink border-[1.5px] border-bunny-rose flex items-center justify-center text-[10px] font-extrabold text-bunny-ink">B</span>
+              <span class="text-[12px] font-semibold text-coral-deep">Bunny’s Donut</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-coral-deep"><path d="M6 9l6 6 6-6"></path></svg>
+            </span>
+            <span class="w-7 h-7 rounded-full bg-ios-fill text-coral-deep flex items-center justify-center text-[10px] font-semibold">AS</span>
+          </div>
+          <div class="flex flex-col gap-px pt-0.5 px-0.5">
+            <span class="text-[26px] font-extrabold tracking-[-0.03em] leading-[1.1]">Business</span>
+            <span class="text-[12px] text-ios-gray">Good morning, Ali</span>
+          </div>
+
+          <div class="rounded-[18px] bg-white p-3 flex flex-col gap-[9px]">
+            <div class="flex gap-2.5 items-center">
+              <span class="flex-none w-[38px] h-[38px] rounded-full bg-bunny-pink border-2 border-bunny-rose flex items-center justify-center text-[16px] font-extrabold text-bunny-ink">B</span>
+              <span class="flex flex-col gap-0.5 min-w-0"><span class="text-[14px] font-bold tracking-[-0.02em]">Bunny’s Donut Shop</span><span class="text-[10px] text-ios-gray"><span class="text-star">★</span> Jacksonville, FL</span></span>
+            </div>
+            <span class="flex flex-col gap-0.5"><span class="text-[12px] font-bold">Your Google review link</span><span class="text-[10px] text-ios-gray">Send it after a visit.</span></span>
+            <div class="flex gap-1.5">
+              <span class="inline-flex items-center gap-[5px] py-2 px-3.5 rounded-full bg-coral-mid text-ink text-[11px] font-semibold animate-[app-tap_2.4s_ease-in-out_infinite] motion-reduce:animate-[none]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"></path></svg>Share</span>
+              <span class="inline-flex items-center gap-[5px] py-2 px-3 rounded-full bg-white text-coral-deep text-[11px] font-semibold shadow-[0_4px_12px_-6px_color-mix(in_srgb,var(--color-black)_20%,transparent)]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2"></path></svg>QR</span>
+              <span class="inline-flex items-center gap-[5px] py-2 px-3 rounded-full bg-white text-coral-deep text-[11px] font-semibold shadow-[0_4px_12px_-6px_color-mix(in_srgb,var(--color-black)_20%,transparent)]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h10v12H9zM5 15V3h10"></path></svg>Copy</span>
+            </div>
+          </div>
+
+          <span class="text-[10px] text-ios-gray pt-0.5 px-2.5">Links</span>
+          <div class="rounded-[14px] bg-white overflow-hidden">
+            {links.map((l, i) => (
+              <div class="flex items-center gap-[9px] py-2 px-2.5">
+                <span class:list={["flex-none w-6 h-6 rounded-[7px] flex items-center justify-center", l.tile]}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d={l.icon}></path></svg>
+                </span>
+                <span class:list={["flex-1 flex flex-col gap-px min-w-0 pb-2 -mb-2", i < links.length - 1 && "border-b border-ios-line"]}>
+                  <span class="text-[12px]">{l.title}</span>
+                  {l.sub && <span class="text-[9.5px] text-ios-gray">{l.sub}</span>}
+                </span>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" class="text-ios-chevron"><path d="M7 17L17 7M9 7h8v8"></path></svg>
+              </div>
+            ))}
+          </div>
+
+          <span class="text-[10px] text-ios-gray pt-0.5 px-2.5">Your account</span>
+          <div class="rounded-[14px] bg-white overflow-hidden">
+            <div class="flex justify-between py-[9px] px-3 text-[12px] border-b border-ios-line"><span>Plan</span><span class="text-ios-gray">Agency · Custom plan</span></div>
+            <div class="flex justify-between py-[9px] px-3 text-[12px]"><span>Website</span><span class="inline-flex items-center gap-[5px] text-ios-gray"><span class="w-[7px] h-[7px] rounded-full bg-ios-green animate-[app-live_2s_ease-out_infinite] motion-reduce:animate-[none]"></span>Online</span></div>
+          </div>
+        </div>
+
+        <div class="absolute left-1/2 bottom-[72px] -ml-[62px] w-[124px] flex gap-1.5 items-center justify-center py-[7px] px-2.5 rounded-full bg-ink/90 text-white text-[10px] font-medium animate-[app-joined_6s_cubic-bezier(.3,1.3,.5,1)_infinite] motion-reduce:animate-[none]">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-ios-green"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Link copied
+        </div>
+
+        <div class="absolute left-1/2 bottom-3.5 -translate-x-1/2 flex gap-1 p-1 rounded-full bg-white/92 shadow-[0_10px_24px_-12px_color-mix(in_srgb,var(--color-black)_35%,transparent)]">
+          <span class="flex flex-col items-center gap-0.5 py-1.5 px-4.5 rounded-full bg-ios-line text-coral-deep text-[9px] font-semibold">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9l1.5-5h15L21 9v1.5a2.5 2.5 0 0 1-4.5 1.5 2.5 2.5 0 0 1-4.5 0 2.5 2.5 0 0 1-4.5 0A2.5 2.5 0 0 1 3 10.5zM5 13.5h14V21H5z"></path></svg>Business</span>
+          <span class="flex flex-col items-center gap-0.5 py-1.5 px-4.5 text-ink text-[9px] font-medium">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.2 3.2-.4.9 3.1 2.9 1.5-1 3.1 1 3.1-2.9 1.5-.9 3.1-3.2-.4L12 22l-2.4-2.2-3.2.4-.9-3.1-2.9-1.5 1-3.1-1-3.1 2.9-1.5.9-3.1 3.2.4z"></path></svg>Loyalty</span>
+        </div>
+      </div>
+    </div>
+
+    <span class="absolute left-6 top-7 py-[9px] px-[13px] rounded-[14px] bg-white shadow-[0_16px_30px_-22px_color-mix(in_srgb,var(--color-ink)_50%,transparent)] font-mono text-[11px] tracking-[.04em] text-muted animate-[app-float_6s_ease-in-out_infinite] motion-reduce:animate-[none]">FREE FOR CLIENTS</span>
+    <span class="absolute right-6 bottom-8 py-[9px] px-[13px] rounded-[14px] bg-ink text-paper font-mono text-[11px] tracking-[.04em] animate-[app-float_6s_ease-in-out_infinite] [animation-delay:-3s] motion-reduce:animate-[none]">NO PASSWORD · 6-DIGIT CODE</span>
+  </div>
+</section>
+
+<!-- install -->
+<section id="install" class="bg-sand">
+  <div class="max-w-[1280px] mx-auto px-[clamp(20px,4vw,40px)] py-22 flex flex-col gap-9">
+    <div class="flex flex-col gap-3.5">
+      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">How to install</span>
+      <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-[1.02] font-semibold tracking-[-0.045em]">Three taps, <span class="text-coral-deep">two minutes.</span></h2>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
+      <div class="rounded-[28px] bg-white p-6.5 flex flex-col gap-5.5 transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[5px] hover:shadow-[0_26px_50px_-34px_color-mix(in_srgb,var(--color-ink)_40%,transparent)] motion-reduce:transition-none">
+        <span class="w-[34px] h-[34px] rounded-full bg-ink text-white flex items-center justify-center font-mono text-[13px]">1</span>
+        <div aria-hidden="true" class="h-[130px] rounded-[20px] bg-cream flex items-center justify-center gap-4">
+          <span class="w-16 h-16 rounded-2xl bg-ink text-paper flex items-center justify-center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 3 4.5 6 4.5 9a4.5 4.5 0 0 1-9 0C7.5 9 9 6 12 3zM12 21v-4"></path></svg></span>
+          <span class="relative w-13 h-13">
+            <svg width="52" height="52" viewBox="0 0 36 36" class="absolute inset-0 -rotate-90"><circle cx="18" cy="18" r="15.9" fill="none" stroke="currentColor" stroke-width="3" class="text-mist"></circle><circle cx="18" cy="18" r="15.9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="100" class="text-coral animate-[app-ring_2.6s_linear_infinite] motion-reduce:animate-[none]"></circle></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-4 top-4 text-ink animate-[app-dl_2.6s_ease-in-out_infinite] motion-reduce:animate-[none]"><path d="M12 4v12M6 11l6 6 6-6"></path></svg>
+          </span>
+        </div>
+        <div class="flex flex-col gap-2">
+          <span class="text-[22px] font-semibold tracking-[-0.03em]">Install TestFlight</span>
+          <span class="text-[15px] leading-[1.55] text-body">Apple’s free app for apps in testing. <a class="text-ink font-medium" href={testflightStore} target="_blank" rel="noopener">Get it from the App Store</a>, open it once, and you’re set.</span>
+        </div>
+      </div>
+
+      <div class="rounded-[28px] bg-white p-6.5 flex flex-col gap-5.5 transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[5px] hover:shadow-[0_26px_50px_-34px_color-mix(in_srgb,var(--color-ink)_40%,transparent)] motion-reduce:transition-none">
+        <span class="w-[34px] h-[34px] rounded-full bg-ink text-white flex items-center justify-center font-mono text-[13px]">2</span>
+        <div aria-hidden="true" class="relative h-[130px] rounded-[20px] bg-cream flex items-center justify-center">
+          <span class="inline-flex items-center gap-2 py-3.5 px-5.5 rounded-full bg-coral text-ink text-[15px] font-semibold animate-[app-tap_2.4s_ease-in-out_infinite] motion-reduce:animate-[none]">Join the beta</span>
+          <svg width="34" height="34" viewBox="0 0 24 24" class="absolute left-[calc(50%+40px)] top-[62px] animate-[app-finger_2.4s_ease-in-out_infinite] motion-reduce:animate-[none]"><circle cx="12" cy="12" r="9" fill="currentColor" class="text-ink/18"></circle><circle cx="12" cy="12" r="5" fill="currentColor" class="text-ink"></circle></svg>
+        </div>
+        <div class="flex flex-col gap-2">
+          <span class="text-[22px] font-semibold tracking-[-0.03em]">Tap “Join the beta”</span>
+          <span class="text-[15px] leading-[1.55] text-body">The button below opens TestFlight and installs Client Hub. Updates arrive on their own, like any app.</span>
+        </div>
+      </div>
+
+      <div class="rounded-[28px] bg-ink text-paper p-6.5 flex flex-col gap-5.5 transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[5px] hover:shadow-[0_26px_50px_-34px_color-mix(in_srgb,var(--color-ink)_40%,transparent)] motion-reduce:transition-none">
+        <span class="w-[34px] h-[34px] rounded-full bg-coral text-ink flex items-center justify-center font-mono text-[13px]">3</span>
+        <div aria-hidden="true" class="h-[130px] rounded-[20px] bg-paper flex flex-col items-center justify-center gap-2.5">
+          <span class="flex gap-1.5">
+            {otp.map((d, i) => (
+              <span class="w-8 h-10 rounded-[9px] border-[1.5px] border-ink flex items-center justify-center font-mono text-[18px] font-semibold text-ink animate-[app-dig_3s_steps(1)_infinite] motion-reduce:animate-[none]" style={`animation-delay:${i * 0.25}s`}>{d}</span>
+            ))}
+          </span>
+          <span class="text-[11px] text-muted">Code sent to your email</span>
+        </div>
+        <div class="flex flex-col gap-2">
+          <span class="text-[22px] font-semibold tracking-[-0.03em]">Sign in with your Client Hub email</span>
+          <span class="text-[15px] leading-[1.55] text-smoke">Same email your agency set up for you. We send a 6-digit code, no password. Face ID next time.</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-3.5 items-center py-4.5 px-5.5 rounded-[20px] bg-white border border-dashed border-ink/20">
+      <span class="flex-none w-10 h-10 rounded-xl bg-tint text-coral-dark flex items-center justify-center">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>
+      </span>
+      <span class="text-[15px] leading-[1.5]"><strong class="font-semibold">No sign-up in the app.</strong> It uses the Client Hub account your agency already made for you. No account yet? <a class="text-coral-dark font-medium" href={`mailto:${site.email}`}>Ask your agency</a>.</span>
+    </div>
+  </div>
+</section>
+
+<!-- features -->
+<section class="max-w-[1280px] mx-auto px-[clamp(20px,4vw,40px)] py-22 flex flex-col gap-9">
+  <div class="flex flex-col gap-3.5">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">What’s inside</span>
+    <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-[1.02] font-semibold tracking-[-0.045em]">Four things, always on you.</h2>
+  </div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3.5">
+    <div class="rounded-[28px] bg-ink text-paper p-6 flex flex-col gap-5 min-h-[340px] transition-transform duration-[350ms] ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[5px] motion-reduce:transition-none">
+      <div aria-hidden="true" class="flex-1 flex items-center justify-center">
+        <div class="w-28 h-28 rounded-2xl bg-white p-2.5 grid grid-cols-9 gap-0.5">
+          {qr.map((c) => <span class:list={["rounded-[1px]", c === "1" ? "bg-ink" : "bg-white"]}></span>)}
+        </div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <span class="text-[21px] font-semibold tracking-[-0.025em]">Your Google review link</span>
+        <span class="text-[15px] leading-[1.5] text-smoke">Share it, show a QR at the counter or copy it after a visit. More reviews, higher on Maps.</span>
+      </div>
+    </div>
+
+    <div class="rounded-[28px] bg-coral text-ink p-6 flex flex-col gap-5 min-h-[340px] transition-transform duration-[350ms] ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[5px] motion-reduce:transition-none">
+      <div aria-hidden="true" class="flex-1 flex items-center justify-center">
+        <div class="w-full max-w-[220px] rounded-[18px] bg-ink text-paper p-3.5 flex flex-col gap-2.5 shadow-[0_20px_40px_-26px_color-mix(in_srgb,var(--color-ink)_80%,transparent)]">
+          <span class="flex justify-between text-[11px]"><span class="font-semibold">Your Shop</span><span class="text-stone">REWARDS</span></span>
+          <span class="grid grid-cols-5 gap-1.5">
+            {Array.from({ length: stamps }, (_, i) => (
+              <span class:list={["aspect-square rounded-full", i < filled ? "bg-coral" : "bg-paper/15", i === filled - 1 && "animate-[app-pop_3.2s_cubic-bezier(.3,1.5,.5,1)_infinite] motion-reduce:animate-[none]"]}></span>
+            ))}
+          </span>
+          <span class="font-mono text-[10px] text-stone">{filled} / {stamps} · free coffee at {stamps}</span>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <span class="text-[21px] font-semibold tracking-[-0.025em]">Loyalty stamp cards</span>
+        <span class="text-[15px] leading-[1.5]">Scan a customer’s Apple Wallet card and add a stamp in one tap. Undo if you tapped twice.</span>
+      </div>
+    </div>
+
+    <div class="rounded-[28px] bg-white border border-ink/8 p-6 flex flex-col gap-5 min-h-[340px] transition-transform duration-[350ms] ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[5px] motion-reduce:transition-none">
+      <div aria-hidden="true" class="flex-1 flex flex-col justify-center gap-2.5">
+        {members.map((m) => (
+          <div class="flex flex-col gap-[5px]">
+            <span class="flex justify-between text-[12px]"><span class="font-medium">{m.name}</span><span class="font-mono text-muted">{m.label}</span></span>
+            <span class="h-2 rounded-full bg-sand overflow-hidden"><span class:list={["block h-full rounded-full animate-[app-fill_4s_ease-in-out_infinite] motion-reduce:animate-[none]", m.bar]} style={`--a:${m.a};--b:${m.b};width:${m.b};animation-delay:${m.delay}`}></span></span>
+          </div>
+        ))}
+      </div>
+      <div class="flex flex-col gap-2">
+        <span class="text-[21px] font-semibold tracking-[-0.025em]">Your members</span>
+        <span class="text-[15px] leading-[1.5] text-body">Who’s close to a reward, who’s ready, who joined today. Add a member yourself and AirDrop them the card.</span>
+      </div>
+    </div>
+
+    <div class="rounded-[28px] bg-pest-lime text-pest p-6 flex flex-col gap-5 min-h-[340px] transition-transform duration-[350ms] ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[5px] motion-reduce:transition-none">
+      <div aria-hidden="true" class="relative flex-1 flex items-end justify-center">
+        <div class="w-[92px] h-[150px] rounded-[20px] bg-device p-1.5 origin-bottom animate-[app-turn_4s_ease-in-out_infinite] motion-reduce:animate-[none]">
+          <div class="w-full h-full rounded-[15px] bg-white flex items-center justify-center">
+            <div class="w-[58px] h-[58px] grid grid-cols-9 gap-px">
+              {qr.map((c) => <span class={c === "1" ? "bg-ink" : "bg-white"}></span>)}
+            </div>
+          </div>
+        </div>
+        <span class="absolute right-1 top-1.5 flex gap-2 items-center py-2 px-[11px] rounded-[14px] bg-pest text-pest-lime text-[11px] font-semibold animate-[app-wallet_4s_cubic-bezier(.3,1.3,.5,1)_infinite] motion-reduce:animate-[none]">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Added to Wallet
+        </span>
+      </div>
+      <div class="flex flex-col gap-2">
+        <span class="text-[21px] font-semibold tracking-[-0.025em]">Join QR</span>
+        <span class="text-[15px] leading-[1.5]">Turn your phone to the customer. They scan, their card lands in Wallet, you see them join live.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap gap-5 items-center justify-between p-[clamp(22px,3vw,32px)] rounded-[28px] bg-tint">
+    <div class="flex gap-4 items-center">
+      <span class="flex-none w-13 h-13 rounded-[15px] bg-ink text-coral flex items-center justify-center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"></path></svg></span>
+      <span class="flex flex-col gap-[3px]"><span class="text-[clamp(22px,2.2vw,28px)] font-semibold tracking-[-0.03em]">Already have TestFlight?</span><span class="text-[15px] text-body">One tap installs Client Hub.</span></span>
+    </div>
+    <a class="inline-flex items-center justify-center gap-2.5 min-h-14 px-6.5 rounded-full no-underline text-[16px] font-medium bg-ink text-white transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none" href={testflight} target="_blank" rel="noopener">Join the beta
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+    </a>
+  </div>
+</section>
+
+<Faq items={faqs} eyebrow="iPhone app" title="Questions, answered." />
+</div>
+</Layout>

@@ -195,6 +195,19 @@
   --color-art-blue-500: #1D4ED8;
   --color-art-orange-700-3: #A16207;
   --color-art-green-700: #15803D;
+  /* App page (iOS mock) */
+  --color-ios-bg: #F2F2F7;
+  --color-ios-gray: #8E8E93;
+  --color-ios-green: #34C759;
+  --color-ios-line: #EFEFF4;
+  --color-ios-fill: #E5E5EA;
+  --color-ios-chevron: #C7C7CC;
+  --color-ios-blue: #2F6BEF;
+  --color-star: #F2B33D;
+  --color-coral-mid: #E9876A;
+  --color-bunny-pink: #FFE4EC;
+  --color-bunny-rose: #E8B4C4;
+  --color-bunny-ink: #C46A86;
 
   --font-*: initial;
   --font-sans: "Geist Variable", "Geist", system-ui, sans-serif;
@@ -298,6 +311,20 @@
 @keyframes service-website-management-mgchk {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes service-custom-web-apps-wabar {0%{transform:scaleY(.2)}25%,85%{transform:none}100%{transform:scaleY(.2)}}
 @keyframes service-ios-apps-iosph {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes app-rise {from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes app-ph {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes app-joined {0%,58%{opacity:0;transform:translateY(12px) scale(.96)}66%,92%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+@keyframes app-float {0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes app-live {0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--color-live) 55%, transparent)}100%{box-shadow:0 0 0 7px color-mix(in srgb, var(--color-live) 0%, transparent)}}
+@keyframes app-dl {0%,15%{transform:translateY(-6px);opacity:0}40%,75%{transform:none;opacity:1}100%{transform:translateY(4px);opacity:0}}
+@keyframes app-ring {from{stroke-dashoffset:100}60%,to{stroke-dashoffset:0}}
+@keyframes app-tap {0%,40%,100%{transform:none}50%{transform:scale(.94)}60%{transform:none}}
+@keyframes app-finger {0%,30%{transform:translate(18px,18px);opacity:0}45%,60%{transform:none;opacity:1}80%,100%{transform:translate(18px,18px);opacity:0}}
+@keyframes app-dig {0%{color:transparent;border-color:color-mix(in srgb, var(--color-ink) 12%, transparent)}10%,85%{color:var(--color-ink);border-color:var(--color-ink)}100%{color:transparent}}
+@keyframes app-pop {0%,25%{transform:scale(0)}35%,90%{transform:none}100%{transform:scale(0)}}
+@keyframes app-fill {0%{width:var(--a)}40%,90%{width:var(--b)}100%{width:var(--a)}}
+@keyframes app-turn {0%,20%{transform:rotate(0)}40%,80%{transform:rotate(-14deg)}100%{transform:rotate(0)}}
+@keyframes app-wallet {0%,45%{opacity:0;transform:translateY(10px)}55%,90%{opacity:1;transform:none}100%{opacity:0}}
 @keyframes service-ios-apps-iospush {0%,20%{opacity:0;transform:translateY(-14px)}28%,80%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateY(-8px)}}
 @keyframes service-ios-apps-iosst {0%,10%{transform:scale(.4)}20%,100%{transform:none}}
 @keyframes home-shine {0%,55%{transform:translateX(0)}85%,100%{transform:translateX(480%)}}

@@ -1,0 +1,8 @@
+ClientHub.xcodeproj/
+build/
+DerivedData/
+*.ipa
+*.xcarchive
+xcuserdata/
+.DS_Store
+design/verify/
