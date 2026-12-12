@@ -5,9 +5,9 @@ import { openCheckoutLink } from "@workspace/trpc/lib/ai-chat/stores/checkout-li
 // GET /api/widget/checkout/<token>: the Checkout button of a Wix store chat.
 // Builds a fresh Wix hosted-checkout URL for the visitor's cart on every click
 // (the hosted URL itself expires in minutes) and redirects there. A plain
-// navigation, no CORS.
-
-export const dynamic = "force-dynamic";
+// navigation, no CORS. No route segment config: with `cacheComponents` the
+// handler is dynamic on its own (it reads params and the DB), and
+// `dynamic = "force-dynamic"` fails the build.
 
 const expired = () =>
   new Response(
