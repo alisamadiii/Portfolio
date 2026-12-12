@@ -26,6 +26,7 @@ import { email as emailService } from "@workspace/email";
 import MagicLink from "@workspace/email/emails/magic-link";
 import ResetPassword from "@workspace/email/emails/reset-password";
 import SignInCode from "@workspace/email/emails/sign-in-code";
+import { reviewCodeFor } from "./review-sign-in";
 import VerifyEmail from "@workspace/email/emails/verify-email";
 
 /** JWT payload without verification (the token came straight from the issuer). */
@@ -246,8 +247,12 @@ export const auth = betterAuth({
       disableSignUp: true,
       expiresIn: 600,
       allowedAttempts: 5,
+      // Beta App Review: OWNER_APP_REVIEW_EMAIL gets OWNER_APP_REVIEW_CODE and no
+      // email (review-sign-in.ts). `undefined` = Better Auth's random code.
+      generateOTP: ({ email, type }) => reviewCodeFor(email, type) ?? undefined,
       async sendVerificationOTP({ email, otp, type }) {
         if (type === "sign-in") {
+          if (reviewCodeFor(email, type)) return;
           const { error: sendError } = await emailService.send({
             to: email,
             subject: `${otp} is your Client Hub sign-in code`,

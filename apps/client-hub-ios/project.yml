@@ -42,7 +42,7 @@ targets:
       path: ClientHub/Resources/Info.plist
       properties:
         CFBundleDisplayName: Client Hub
-        CFBundleName: Client Hub
+        CFBundleName: Client Hub by Ali Samadii
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
