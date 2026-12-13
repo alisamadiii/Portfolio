@@ -491,7 +491,7 @@ function CardSection({
         <CardImageField
           kind="cover"
           label="Cover photo"
-          note={design.cardStyle === "poster" ? "for iPhones on iOS 26 or older" : "for the Photo style"}
+          note={design.cardStyle === "poster" ? "for iPhones on iOS 26 or older. Without one, they get your poster artwork" : "for the Photo style"}
           hint="Wide photo, at least 1125 × 432 px. We darken it so the stamps stay readable."
           url={images.coverUrl}
           hasSite={hasSite}

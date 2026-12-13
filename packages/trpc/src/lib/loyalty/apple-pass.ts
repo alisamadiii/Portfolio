@@ -171,15 +171,18 @@ type Strip = { x1: Buffer; x2: Buffer; x3: Buffer };
 const strips = new LRUCache<string, Strip>({ max: 300 });
 
 /** The strip in the three Wallet sizes. Most members share one (only the stamp count differs), so it is cached. */
-export async function renderStrip(design: StripDesign & Pick<LoyaltyDesign, "coverKey">, stamps: number): Promise<Strip> {
+export async function renderStrip(design: StripDesign & Pick<LoyaltyDesign, "coverKey"> & Partial<Pick<LoyaltyDesign, "posterKey">>, stamps: number): Promise<Strip> {
   const style = design.cardStyle === "poster" ? "photo" : design.cardStyle;
-  const key = [style, stamps, design.stampsRequired, design.cardColor, design.accent, design.stampIcon, style === "photo" ? design.coverKey : "", style === "bold" ? design.rewardText : ""].join("|");
+  // Poster without a cover: the storeCard that older iPhones (and any fallback)
+  // show still gets the shop's photo, a wide crop of the poster artwork.
+  const photoKey = design.coverKey ?? (design.cardStyle === "poster" ? (design.posterKey ?? null) : null);
+  const key = [style, stamps, design.stampsRequired, design.cardColor, design.accent, design.stampIcon, style === "photo" ? photoKey : "", style === "bold" ? design.rewardText : ""].join("|");
   const hit = strips.get(key);
   if (hit) return hit;
   let x3: Buffer;
   if (style === "bold") x3 = await sharp(Buffer.from(boldStripSvg(design, stamps))).png().toBuffer();
   else if (style === "photo") {
-    const cover = await cardImage(design.coverKey);
+    const cover = await cardImage(photoKey);
     x3 = cover
       ? await sharp(cover).resize({ ...COVER_SIZE, fit: "cover" }).composite([{ input: Buffer.from(stripSvg(design, stamps, false)) }]).png({ palette: true, quality: 85 }).toBuffer()
       : await sharp(Buffer.from(stripSvg(design, stamps))).png().toBuffer();
@@ -290,6 +293,9 @@ export async function buildApplePass(input: {
   const logo = src ? await logoPng(src) : null;
   const strip = await renderStrip(design, stamps);
   const poster = design.cardStyle === "poster" ? await posterImages(design.posterKey) : null;
+  // A published Poster design always has artwork, so a miss here is storage
+  // trouble: the pass still ships (as the storeCard), but loudly.
+  if (design.cardStyle === "poster" && !poster) console.error("[loyalty] poster artwork missing, pass falls back to the store card", { projectId: project.id, posterKey: design.posterKey });
   const icon3x = (src && (await logoIcon(src))) || (await png(iconSvg(letter, design.accent)));
 
   const buffers: Record<string, Buffer> = {

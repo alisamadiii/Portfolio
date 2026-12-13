@@ -40,6 +40,22 @@ describe("renderStrip", () => {
     const b = await renderStrip({ ...design, cardStyle: "photo", coverKey: null }, 2);
     expect(a).toBe(b);
   });
+
+  it("poster without a cover puts the poster artwork behind the fallback stamps", async () => {
+    const plain = await renderStrip({ ...design, cardStyle: "poster", coverKey: null, posterKey: null }, 2);
+    const art = await renderStrip({ ...design, cardStyle: "poster", coverKey: null, posterKey: "loyalty/p/poster-abc.jpg" }, 2);
+    expect(art).not.toBe(plain);
+    expect(await size(art.x3)).toEqual([1125, 432]);
+    // The artwork (gray in the mock) shows through: the plain build is the flat #141414.
+    const { dominant } = await sharp(art.x3).stats();
+    expect(dominant.r).toBeGreaterThan(0x30);
+  });
+
+  it("poster with a cover keeps using the cover, not the artwork", async () => {
+    const cover = await renderStrip({ ...design, cardStyle: "poster", coverKey: "loyalty/p/cover-abc.jpg", posterKey: "loyalty/p/poster-abc.jpg" }, 2);
+    const photo = await renderStrip({ ...design, cardStyle: "photo", coverKey: "loyalty/p/cover-abc.jpg" }, 2);
+    expect(cover).toBe(photo);
+  });
 });
 
 describe("stripSvg", () => {
