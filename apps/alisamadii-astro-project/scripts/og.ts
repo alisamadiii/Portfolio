@@ -1,12 +1,11 @@
 // Writes every share image (Open Graph, 1200x630 PNG) into public/og/:
-//   public/og/<page>.png            one per Layout `page` key (seo.pages, post-*, doc-*, city-*)
+//   public/og/<page>.png            one per Layout `page` key (seo.pages, post-*, doc-*)
 // Showcase cards are not files: they're drawn on request from R2 (src/pages/showcase/og/).
-// Run `npm run og` after adding a page, post, guide or city, then commit public/og/.
+// Run `npm run og` after adding a page, post or guide, then commit public/og/.
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 import site from "_site.json";
-import { locations, locationPath } from "../src/data/locations";
 import { docIcons, GROUPS } from "../src/data/docs-meta";
 import { coverCard, pageCard, partnersCard, THEMES, type PageCard } from "../src/lib/og/cards";
 import { imageData, renderOg } from "../src/lib/og/render";
@@ -51,9 +50,8 @@ type Copy = Omit<PageCard, "key" | "path" | "photo"> & {
   /** full-bleed background photo with the copy on top (journal entries) */
   cover?: string | { file: string; crop: { left: number; top: number; width: number; height: number }; blur: number };
 };
-const cityNames = locations.filter((l) => !l.home).map((l) => l.city);
 const COPY: Record<string, Copy> = {
-  home: { eyebrow: "Web design & development", title: "Custom websites for local businesses.", sub: "Fast, easy to edit, and 100% yours." },
+  home: { eyebrow: "Jacksonville web design agency", title: "Custom websites for small businesses.", sub: "Fast, easy to edit, and 100% yours. Based in Jacksonville, FL." },
   services: { eyebrow: "Services", title: "Design, build, SEO and care under one roof", sub: "Websites, stores, apps and the work that keeps them running." },
   pricing: { eyebrow: "Pricing", title: "How website pricing works", sub: "Every project gets a written quote before any work starts." },
   work: { eyebrow: "Our work", title: "Real websites for real clients", sub: "Restaurants, shops, nonprofits and service businesses." },
@@ -67,7 +65,6 @@ const COPY: Record<string, Copy> = {
   app: { eyebrow: "Client Hub for iPhone", title: "Stamp cards and reviews, in your pocket", sub: "Only for Client Hub clients, by invite.", icon: I.phone },
   ecommerce: { eyebrow: "Online stores", title: "Custom Shopify, Wix and Square stores", sub: "A store that looks like your brand, not a template.", icon: I.bag },
   newsletter: { eyebrow: "Newsletter", title: "A managed newsletter for your business", sub: "We set it up and send it. You stay in touch with customers.", icon: I.mail },
-  locations: { eyebrow: "Locations", title: "Websites for businesses across Florida", sub: `Based in Jacksonville. Also building for ${cityNames.join(", ").replace(/, ([^,]*)$/, " and $1")}.`, icon: I.pin },
   blog: { eyebrow: "Blog", title: "Plain-English notes on websites", sub: "Speed, domains, design and what actually matters." },
   "post-how-much-does-a-website-cost-jacksonville": { eyebrow: "Blog", title: "How Much Does a Website Cost in Jacksonville? (2026)", photo: "public/blog/jax-cost-hero.webp" },
   "post-hazara": { eyebrow: "Case study", title: "How to fix a slow website", sub: "One image did most of it: 19.9s down to about 2s.", mark: "19.9s" },
@@ -143,13 +140,6 @@ for (const { id, md } of await markdown("src/content/docs")) {
     sub: short(f.description),
     icon: docIcons[f.icon ?? "start"] ?? docIcons.start,
     theme: THEMES.sand(),
-  });
-}
-for (const l of locations) {
-  page(`city-${l.slug}`, locationPath(l), {
-    eyebrow: `Locations · ${l.city}, ${l.state}`,
-    title: `Websites for ${l.city} businesses`,
-    sub: l.home ? "Based right here in Jacksonville, FL." : `Designed in Jacksonville, built for ${l.city}.`,
   });
 }
 

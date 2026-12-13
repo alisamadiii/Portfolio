@@ -287,13 +287,15 @@ export default function Hero() {
       {/* hero body */}
       <div class="relative max-w-[1440px] mx-auto pt-36.5 px-[clamp(20px,4vw,40px)] box-border flex flex-wrap items-center gap-10" id="top">
         <div class="flex-[1_1_460px] min-w-0 flex flex-col gap-7 items-start">
-          <a class="inline-flex items-center gap-2.5 pr-4 pl-3 py-2 bg-tint text-ink rounded-full text-[14px] font-medium no-underline" href="/contact">
-            <span class="animate-[home-pulse_2s_ease-out_infinite] w-2 h-2 rounded-[50%] bg-coral"></span>
-            Jacksonville, FL · serving all of Florida
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-          </a>
-          <h1 class="m-0 text-[clamp(46px,5.6vw,80px)] leading-none font-semibold tracking-[-0.045em]">Custom websites for small businesses.</h1>
-          <p class="m-0 max-w-[500px] text-[19px] leading-[1.55] text-body">Hand-coded, fast on every phone, easy to edit, and 100% yours. Built for pest control, handyman, restaurant and barbershop owners in Florida and beyond.</p>
+          {/* One H1: the small line says what we are and where, the big line is the headline. */}
+          <h1 class="m-0 flex flex-col items-start gap-7">
+            <span class="inline-flex items-center gap-2.5 pr-4 pl-3 py-2 bg-tint text-ink rounded-full text-[14px] leading-[1.4] font-medium tracking-normal">
+              <span class="animate-[home-pulse_2s_ease-out_infinite] w-2 h-2 rounded-[50%] bg-coral" aria-hidden="true"></span>
+              Jacksonville web design agency
+            </span>
+            <span class="text-[clamp(46px,5.6vw,80px)] leading-none font-semibold tracking-[-0.045em]">Custom websites for small businesses.</span>
+          </h1>
+          <p class="m-0 max-w-[500px] text-[19px] leading-[1.55] text-body">Hand-coded, fast on every phone, easy to edit, and 100% yours. Built for pest control, handyman, restaurant and barbershop owners in Jacksonville, FL.</p>
           <div class="flex gap-3 flex-wrap">
             <a class={`${BTN} inline-flex items-center gap-3 min-h-14 px-7 bg-ink text-white rounded-full no-underline text-[16px] font-medium`} href="/contact">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg>

@@ -16,7 +16,7 @@ tags: ["pricing", "jacksonville", "how we work"]
 
 Ask five Jacksonville web agencies what a website costs and you'll hear "it depends" five times, each in a slightly different font. It does depend. It also isn't a secret, so here are my numbers, including the ones I'd rather you heard from me than from a competitor's blog.
 
-I build websites for local businesses here, so when an owner asks me how much a website costs in Jacksonville, this is the whole answer: how I price, why the number moves, and the part most pricing pages skip, which is what happens if the number is a lot for your shop.
+I run a [Jacksonville web design](/) agency and build websites for local businesses here, so when an owner asks me how much a website costs in Jacksonville, this is the whole answer: how I price, why the number moves, and the part most pricing pages skip, which is what happens if the number is a lot for your shop.
 
 > **Short version:** most local businesses need a simple site that says everything about the business and has two buttons, book and call. With me that's one written price for the build, sized for a local business, plus a small monthly plan for hosting, the client dashboard and the AI tools. Stores, booking systems and custom backends raise it. You see the site before you see the number, and if the number is heavy for your business, we talk.
 

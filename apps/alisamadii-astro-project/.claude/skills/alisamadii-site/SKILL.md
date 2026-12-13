@@ -31,8 +31,7 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 | Home promo bar (above the header) | `src/components/home/PromoBar.astro` |
 | Google "write a review" link | `_site.json` → `variables.links.writeReview` |
 | Old URL redirects | `astro.config.mjs` → `redirects` |
-| A city page (copy, FAQs, title, description), or adding a city | `src/data/locations.ts` (one entry per city) |
-| City page layout | `src/pages/locations/[city].astro` |
+| Jacksonville sections on Home (why local, client map, nearby places, local FAQs) | `src/pages/index.astro` |
 
 ## Pages (route → file, `_site.json` key)
 | Route | File | Key |
@@ -48,10 +47,8 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 | `/showcase` | `showcase.astro` | `showcase` |
 | `/free-preview` | `free-preview.astro` (ad landing page: pitch + `StepForm`, phone required, Jacksonville copy) | `free-preview` |
 | `/app` | `app.astro` (Client Hub for iPhone: invite only, no public TestFlight link: "Ask for an invite" buttons are a mailto to `site.email`, install steps, FAQ; no form) | `app` |
-| `/showcase/jose-artigas-…` | `showcase/jose-artigas-handyman-services--ChIJaVer_JnN5YgR0XOdaqClZD8.astro` (preview template, kept out of the sitemap) | `showcase-item` |
+| `/showcase/jose-artigas-…` | `showcase/jose-artigas-handyman-services--ChIJaVer_JnN5YgR0XOdaqClZD8.astro` (preview template; every showcase preview is listed in the sitemap on purpose, see `sitemap.xml.ts`) | `showcase-item` |
 | `/ecommerce`, `/newsletter` | one file each | same as route |
-| `/locations` | `locations.astro` | `locations` |
-| `/locations/<city>` | `locations/[city].astro`, one page per entry in `src/data/locations.ts` (jacksonville, miami, orlando, tampa) | none: title/description come from the entry's `seo` |
 | `/blog` | `blog.astro` | `blog` |
 | `/blog/why-is-my-website-slow` | `blog/why-is-my-website-slow.astro` (post template) | `post-why-slow` |
 | `/docs` | `docs.astro` (search overlay script) | `docs` |
@@ -67,13 +64,9 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 **New page:** create `src/pages/<name>.astro` with `<Layout page="<key>" nav="…">`, add `seo.pages.<key>`
 (`title`, `description`, `path`) to `_site.json`. The sitemap and llms.txt pick it up from there.
 
-**New city:** add one entry to `src/data/locations.ts` (copy the shape of an existing one, write every text
-field fresh for that market, keep "based in Jacksonville, no office here" facts true). The page, `/locations`
-card, footer link, sitemap, llms.txt and cross-links follow. Do not touch the homepage or `_site.json`.
-
 **New blog post / journal entry / doc / service page:** copy the matching template file listed above,
-change its content, add its `seo.pages` entry, and link it from the index page (blog/journal/docs/locations
-cards currently all point at the single existing example; locations are data-driven, see above). For blog posts also add a card to
+change its content, add its `seo.pages` entry, and link it from the index page (blog/journal/docs
+cards currently all point at the single existing example). For blog posts also add a card to
 `src/data/posts.ts`.
 
 **New service page:** add an entry to `src/data/services.ts` (it appears in every service page's switcher
@@ -90,11 +83,11 @@ in a page.
 - `variables.address.street` and `hours` are intentionally empty (home-based business): schema leaves them out.
 - `seo.pages.<key>` must match the `page="…"` prop of the page file; `path` is used by the sitemap/llms.txt;
   `sitemap: false` keeps a page out of the sitemap.
-- `variables.rating` is the real Google rating (5.0 · 3 reviews); update it, don't round it up.
+- `variables.rating` is the real Google rating (5.0 · 4 reviews); update it, don't round it up.
 
 ## Rules
 - Tailwind utilities only; colors through tokens. No hex, no `<style>`, no `@apply`, full class strings only.
 - Behavior goes in a `<script>` next to its markup, inside `astro:page-load`.
 - Hide toggled elements with the `hidden` attribute (a base rule makes it win over display utilities).
-- Copy: no prices, no Google Ads, no promised results (calls, leads, rankings). Brand-level copy everywhere; city targeting only in `locations.ts`; we are based in Jacksonville and have no other office.
+- Copy: no prices, no Google Ads, no promised results (calls, leads, rankings). Jacksonville only: the homepage is the Jacksonville web design page, there are no city pages (`/locations*` 301 to `/`), never add one; we are based in Jacksonville and have no other office.
 - Finish with `npm run build` (0 errors) and check the page in `npm run preview`.

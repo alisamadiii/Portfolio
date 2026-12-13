@@ -7,9 +7,10 @@ import Hero from "../components/home/Hero";
 import PromoBar from "../components/home/PromoBar.astro";
 import { site } from "../data/site";
 import { reviews } from "../data/reviews";
-import { projects } from "../data/projects";
+import { projects, projectsIn } from "../data/projects";
 import { entries as journal } from "../data/journal";
-import { locations, locationPath } from "../data/locations";
+import { serviceSchema } from "../data/seo";
+import ClientMap from "../components/locations/ClientMap.astro";
 
 // Industry cards: per-industry colors as full utility classes
 const inds = [
@@ -26,17 +27,30 @@ const benefits = [
 ];
 
 const works = projects.filter((p) => p.featured);
+// Clients in Jacksonville: the pins on the map.
+const local = projectsIn("Jacksonville");
+
+// Why a Jacksonville business is built differently.
+const localPoints = [
+  { title: "Say which side of town", text: "Southside, Riverside, Arlington, the Beaches. Your pages name the areas you really serve." },
+  { title: "Made for phones first", text: "Local customers look you up on a phone. Call, directions and booking are always one tap away." },
+  { title: "Meet the person building it", text: "We can sit down at your shop, take the photos and walk through the site together." },
+];
+const nearby = ["Orange Park", "St. Augustine", "Fernandina Beach", "Ponte Vedra"];
 
 const steps = [
-  { n: "01", when: "20 min · free", title: "Quick call", text: "Tell us about your business. You get a plan and a written quote." },
+  { n: "01", when: "20 min · free", title: "Meet", text: "Coffee, your shop, or a video call. You get a plan and a written quote." },
   { n: "02", when: "Days, not months", title: "Design & build", text: "You review real, working pages, not static mockups." },
   { n: "03", when: "Yours from day one", title: "Launch", text: "Live on your domain. Edit it yourself, or ask us for changes." },
 ];
 
 // AI-search FAQ (ai-search-faq.md): first sentence answers, says who and where.
 const faq5 = [
+  { q: "Who builds custom websites in Jacksonville, FL?", a: "Ali Samadi Agency is a web design agency in Jacksonville, FL. Ali Samadi designs and hand-codes each website himself, and Jacksonville clients can meet him in person." },
   { q: "Who is Ali Samadi Agency?", a: "Ali Samadi Agency is a custom web design and development agency based in Jacksonville, FL. It builds hand-coded websites for small businesses, especially pest control, handyman, restaurant and barbershop owners. Each site is mobile-first, easy to edit, and owned by the client." },
   { q: "What does Ali Samadi Agency do?", a: "Ali Samadi Agency designs and builds custom websites for small businesses. Every site comes with Client Hub for editing, hosting and SEO setup. Online stores (Shopify, Wix or Square), newsletters and iOS apps are available as add-ons." },
+  { q: "Can we meet in person?", a: "Yes. We’re based in Jacksonville and happy to meet at your business." },
+  { q: "Do you build English and Spanish sites?", a: "Yes. Real translated pages, not a translate button." },
   { q: "Do you work with businesses outside Jacksonville?", a: "Yes. Ali Samadi Agency is based in Jacksonville, FL, and meets local clients in person. Businesses in the rest of Florida and other states work with us over video calls and Client Hub. There are no other offices." },
   { q: "How much does a small business website cost?", a: "At Ali Samadi Agency, every website is quoted for the business. After a free 20-minute call, you get a written price before any work starts. The price depends on your industry, the number of pages and features, the areas you serve, and the tools to connect, like booking or ordering." },
   { q: "How long does it take to build a small business website?", a: "Simple sites from Ali Samadi Agency go live the day after you approve the design. Most other sites take a few days, and fully custom builds take one to two weeks. You get the timeline in writing before work starts." },
@@ -46,7 +60,7 @@ const faq5 = [
   { q: "Do you guarantee first-page rankings or more customers?", a: "No. Ali Samadi Agency doesn’t promise rankings, leads or sales, because no one can honestly control those. What we do promise: a fast, mobile-friendly site that Google can crawl and understand, a written quote, and a clear launch date." },
 ];
 ---
-<Layout page="home" headerOverlay boxSizing="content" bodyClass="bg-paper">
+<Layout page="home" headerOverlay boxSizing="content" bodyClass="bg-paper" schema={[serviceSchema({ name: "Web design and development in Jacksonville, FL", description: "Custom, hand-coded websites for small businesses in Jacksonville, FL, with in-person meetings.", path: "/", area: { type: "City", name: "Jacksonville, FL" } })]}>
 <PromoBar slot="top" />
 <div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
 
@@ -107,6 +121,27 @@ const faq5 = [
   <p class="mt-4.5 mb-0 text-[15px] text-body text-center">Already on Shopify, Wix or Square? Keep it. We build on top. <a class="text-ink hover:text-black" href="/services">See all services →</a></p>
 </section>
 
+<!-- ============ JACKSONVILLE ============ -->
+<section class="max-w-[1440px] mx-auto pt-0 px-[clamp(20px,4vw,40px)] pb-26 box-border flex flex-wrap gap-12" id="jacksonville">
+  <div class="flex-[1_1_440px] flex flex-col gap-5">
+    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Why local helps</span>
+    <h2 class="m-0 text-[clamp(36px,4.2vw,56px)] leading-[1.04] font-semibold tracking-[-0.04em]">A big city, built out of neighborhoods.</h2>
+    <p class="m-0 text-[17px] leading-[1.6] text-body max-w-[560px]">Jacksonville covers more land than any other city in the lower 48 states. A customer in Mandarin and a customer at the Beaches are a long drive apart, and both search for a business close to them.</p>
+    <p class="m-0 text-[17px] leading-[1.6] text-body max-w-[560px]">So a Jacksonville website has to say clearly where you are and which parts of town you cover. We build that in from the start: your neighborhoods, your service area and your hours, written as real text that Google and AI assistants can read.</p>
+  </div>
+  <div class="flex-[1_1_440px] flex flex-col gap-3.5">
+    {localPoints.map((c, i) => (
+      <div class="box-border p-6.5 rounded-[24px] bg-white border border-ink/8 flex gap-4.5 items-start">
+        <span class="font-mono text-[13px] text-coral-deep pt-1">0{i + 1}</span>
+        <span class="flex flex-col gap-1.5">
+          <span class="text-[20px] font-semibold tracking-[-0.02em]">{c.title}</span>
+          <span class="text-[15px] leading-[1.55] text-body">{c.text}</span>
+        </span>
+      </div>
+    ))}
+  </div>
+</section>
+
 <!-- ============ WORK ============ -->
 <section class="bg-sand" id="work">
   <div class="max-w-[1440px] mx-auto py-26 px-[clamp(20px,4vw,40px)] flex flex-col gap-11 box-border">
@@ -117,6 +152,22 @@ const faq5 = [
       </div>
       <a class="text-ink text-[16px] font-medium min-h-11 inline-flex items-center hover:text-black" href="/work">See all work →</a>
     </div>
+    {local.length > 0 && (
+      <div class="flex flex-wrap items-center gap-10">
+        <div class="flex-[1_1_320px] flex flex-col gap-4">
+          <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Local work</span>
+          <h3 class="m-0 text-[clamp(28px,3vw,40px)] leading-[1.05] font-semibold tracking-[-0.035em]">Built right here in Jacksonville.</h3>
+          <p class="m-0 text-[17px] leading-[1.55] text-body max-w-[440px]">Each pin is a Jacksonville business we built a website for. Tap one to open their site.</p>
+        </div>
+        <!-- real map: a pin per Jacksonville client -->
+        <ClientMap clients={local} class="flex-[1_1_440px] aspect-[1/1.15] sm:aspect-[1/.6] rounded-[32px] isolate">
+          <div class="box-border absolute left-4 right-4 bottom-4 py-3.5 px-4 rounded-[18px] bg-white flex justify-between items-center gap-3 shadow-[0_16px_30px_-18px_color-mix(in_srgb,var(--color-black)_35%,transparent)]" data-map-avoid>
+            <span class="flex flex-col gap-0.5"><span class="text-[15px] font-semibold">Serving all of Jacksonville</span><span class="text-[13px] text-muted">In-person meetings · {site.phone}</span></span>
+            <a class="text-ink text-[13px] font-semibold whitespace-nowrap hover:text-black" href="/contact">Book a call →</a>
+          </div>
+        </ClientMap>
+      </div>
+    )}
     <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
       {works.map((w) => (
         <a class="[transition:transform_.35s_cubic-bezier(.2,.7,.2,1)] flex flex-col gap-3.5 no-underline text-ink rounded-[24px] hover:[transform:translateY(-4px)]" href="/work">
@@ -256,11 +307,10 @@ const faq5 = [
 
 <!-- ============ WHERE WE WORK ============ -->
 <section class="max-w-[1440px] mx-auto pt-26 px-[clamp(20px,4vw,40px)] box-border flex flex-wrap items-center gap-3">
-  <span class="text-[15px] font-semibold mr-1.5">Based in Jacksonville, FL. Web design in:</span>
-  {locations.map((l) => (
-    <a class="text-ink py-2.5 px-4 rounded-full bg-tint no-underline text-[14px] font-medium hover:text-black" href={locationPath(l)}>{l.city}</a>
+  <span class="text-[15px] font-semibold mr-1.5">Based in Jacksonville, FL. Also serving:</span>
+  {nearby.map((n) => (
+    <span class="text-ink py-2.5 px-4 rounded-full bg-white border border-ink/10 text-[14px]">{n}</span>
   ))}
-  <a class="text-ink py-2.5 px-4 text-[14px] font-medium hover:text-black" href="/locations">All locations →</a>
 </section>
 
 <div class="h-26"></div>

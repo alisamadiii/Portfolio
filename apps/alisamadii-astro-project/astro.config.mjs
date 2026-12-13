@@ -28,6 +28,12 @@ export default defineConfig({
     "/docs/client-hub/leads": { status: 301, destination: "/docs/client-hub/inbox" },
     // Google reviews moved to Javably (2026-12-09); the guide is gone.
     "/docs/client-hub/google-reviews": { status: 301, destination: "/docs/client-hub/apps" },
+    // Jacksonville only (2026-12-13): the homepage is the Jacksonville page, the city pages are gone.
+    "/locations": { status: 301, destination: "/" },
+    "/locations/jacksonville": { status: 301, destination: "/" },
+    "/locations/miami": { status: 301, destination: "/" },
+    "/locations/orlando": { status: 301, destination: "/" },
+    "/locations/tampa": { status: 301, destination: "/" },
   },
   compressHTML: true,
   prefetch: { prefetchAll: true, defaultStrategy: "viewport" },

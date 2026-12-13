@@ -15,13 +15,14 @@
         "https://www.facebook.com/1455580197638935",
         "https://x.com/alisamadii_",
         "https://www.linkedin.com/in/alireza17/",
-        "https://github.com/alisamadiii"
+        "https://github.com/alisamadiii",
+        "https://www.google.com/maps/place/?q=place_id:ChIJT5scynmXKyIRlwFotSc8Yqc"
       ]
     },
     "pages": {
       "home": {
-        "title": "Custom Web Design & Development | Ali Samadi Agency",
-        "description": "Hand-coded websites for small businesses: fast on every phone, easy to edit and 100% yours. Based in Jacksonville, FL, serving owners across Florida and the US.",
+        "title": "Ali Samadi Agency | Jacksonville Web Design & Development",
+        "description": "Ali Samadi Agency is a web design agency in Jacksonville, FL. Hand-coded websites for small businesses: fast on every phone, easy to edit and 100% yours.",
         "path": "/"
       },
       "services": {
@@ -93,11 +94,6 @@
         "title": "Managed Newsletter for Local Businesses | Ali Samadi Agency",
         "description": "Branded emails sent from your own domain. Write an issue in minutes, or send us the news and we write, design and send it.",
         "path": "/newsletter"
-      },
-      "locations": {
-        "title": "Locations We Serve in Florida | Ali Samadi Agency",
-        "description": "Based in Jacksonville, where we meet clients in person. Businesses in Miami, Orlando, Tampa and the rest of Florida work with us over video calls and Client Hub.",
-        "path": "/locations"
       },
       "blog": {
         "title": "Blog | Ali Samadi Agency",
@@ -405,10 +401,6 @@
             {
               "label": "iPhone app",
               "href": "/app"
-            },
-            {
-              "label": "Locations",
-              "href": "/locations"
             },
             {
               "label": "Contact",
