@@ -22,5 +22,5 @@ export async function GET(req: Request, { params }: { params: Promise<{ projectI
   }
   const member = await memberById(site.projectId, payload.memberId);
   if (!member) return loyaltyJson(req, { error: "Unknown card" }, { status: 404 });
-  return NextResponse.json({ walletStatus: member.walletStatus }, { headers: { ...loyaltyHeaders(req), "Cache-Control": "no-store" } });
+  return NextResponse.json({ walletStatus: member.walletStatus, stamps: member.stamps }, { headers: { ...loyaltyHeaders(req), "Cache-Control": "no-store" } });
 }

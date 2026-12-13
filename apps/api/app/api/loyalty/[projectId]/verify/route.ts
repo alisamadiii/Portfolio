@@ -26,6 +26,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ project
   const member = await memberById(site.projectId, memberId);
   return loyaltyJson(req, {
     name: member?.name ?? "",
+    stamps: member?.stamps ?? 0,
     walletStatus: member?.walletStatus ?? "not_added",
     cardUrl: cardUrl(memberId, site.project.slug),
     passUrl: applePassUrl(memberId),

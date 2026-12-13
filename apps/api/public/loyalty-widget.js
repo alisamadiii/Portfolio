@@ -185,7 +185,7 @@
   var name = "";
   var error = "";
   var busy = false;
-  var member = null; // { cardUrl, passUrl, token }
+  var member = null; // { cardUrl, passUrl, token, stamps }
   var hosts = [];
   var open = false;
   var pollTimer = null;
@@ -281,20 +281,20 @@
       var wallet = canWallet();
       return '<h2 class="t0">You\'re in, ' + esc(who()) + "!</h2>" +
         '<p class="sub">' + (wallet ? "Your card is ready. Add it to Apple Wallet so it's always one tap away." : "Your card is ready. Open it and add the page to your home screen.") + "</p>" +
-        pass(0, name || "You") +
+        pass(member ? member.stamps : 0, name || "You") +
         (wallet
           ? badge() + '<p class="alt">' + link(cardHref, "Open my card instead") + "</p>"
           : '<a class="btn" href="' + esc(cardHref) + '" target="_blank" rel="noopener">Open my card</a><p class="gf" style="text-align:center;margin-top:10px">Tip: Share → Add to Home Screen. Show it at the counter on every visit.</p>');
     }
     if (view === "added") {
       return '<div class="c"><span class="ok pop"><svg viewBox="0 0 24 24">' + ICONS.check + '</svg></span><h2 class="t1">In your Wallet</h2><p class="sub">Show it at the counter on your next visit. Stamps show up on the card by themselves.</p></div>' +
-        pass(0, name || "You", true) +
+        pass(member ? member.stamps : 0, name || "You", true) +
         '<div class="grp">' +
         (cfg.reviewUrl ? '<a class="row" href="' + esc(cfg.reviewUrl) + '" target="_blank" rel="noopener"><span class="ic">' + G + '</span><span class="tx">Leave us a Google review</span>' + CHEV + "</a>" : "") +
         '<a class="row" href="' + esc(member ? member.passUrl : "#") + '"><span class="ic blk"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 10h16"/></g></svg></span><span class="tx">Open in Wallet</span>' + CHEV + "</a></div>";
     }
     if (view === "nosignal") {
-      return '<h2 class="t0">You\'re in, ' + esc(who()) + "!</h2>" + pass(0, name || "You") +
+      return '<h2 class="t0">You\'re in, ' + esc(who()) + "!</h2>" + pass(member ? member.stamps : 0, name || "You") +
         infoCell("Didn't see it in Wallet?", "Tap the button again, or open your card here. It works the same at the counter.") +
         badge() + '<p class="alt">' + link(cardHref, "Open my card") + "</p>";
     }
@@ -410,6 +410,7 @@
     var until = Date.now() + WAIT_MS;
     var poll = function () {
       req("GET", "/wallet-status?t=" + encodeURIComponent(member.token)).then(function (r) {
+        if (typeof r.stamps === "number") member.stamps = r.stamps;
         if (r.walletStatus === "added") { stopPoll(); confetti = 30; return go("added"); }
         if (Date.now() > until) { stopPoll(); return go("nosignal"); }
         pollTimer = setTimeout(poll, POLL_MS);
@@ -421,7 +422,7 @@
   };
 
   var joined = function (r) {
-    member = { cardUrl: r.cardUrl, passUrl: r.passUrl, token: r.token };
+    member = { cardUrl: r.cardUrl, passUrl: r.passUrl, token: r.token, stamps: r.stamps || 0 };
     if (r.name) name = r.name;
     find = null;
     if (MODE === "button") open = true;
