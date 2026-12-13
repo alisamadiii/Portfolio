@@ -8,6 +8,8 @@ struct JoinQRView: View {
     @State private var overview: LoyaltyOverview?
     @State private var joined: Signup?
     @State private var since = Date()
+    /// Goes in the QR link as `?s=`; the sign-up page sends it back, so this screen only reacts to its own customer.
+    @State private var joinSession = UUID().uuidString.lowercased()
     @State private var countdown = 5
     @State private var showCompose = false
     @State private var showAddMember = false
@@ -17,6 +19,7 @@ struct JoinQRView: View {
 
     private var cardHex: String { overview?.design.cardColor ?? "#1F4D3A" }
     private var fg: Color { onColor(cardHex) }
+    private func sessionUrl(_ joinUrl: String) -> String { "\(joinUrl)\(joinUrl.contains("?") ? "&" : "?")s=\(joinSession)" }
 
     var body: some View {
         ZStack {
@@ -41,7 +44,7 @@ struct JoinQRView: View {
                         if let joined {
                             joinedCard(joined, overview: overview).transition(.opacity.combined(with: .scale(scale: 0.96)))
                         } else {
-                            qrCard(overview.joinUrl).transition(.opacity)
+                            qrCard(sessionUrl(overview.joinUrl)).transition(.opacity)
                         }
                     }
                     .padding(.top, 22)
@@ -86,7 +89,7 @@ struct JoinQRView: View {
         }
         .sensoryFeedback(.success, trigger: joined?.id) { _, new in new != nil }
         .sheet(isPresented: $showCompose) {
-            MessageCompose(body: "Join our rewards card: \(overview?.joinUrl ?? "")") { showCompose = false }
+            MessageCompose(body: "Join our rewards card: \(overview.map { sessionUrl($0.joinUrl) } ?? "")") { showCompose = false }
                 .ignoresSafeArea()
         }
         .sheet(isPresented: $showAddMember) {
@@ -119,12 +122,15 @@ struct JoinQRView: View {
             Circle().fill(Color(hex: overview.design.accent)).frame(width: 64, height: 64)
                 .overlay(Image(systemName: "checkmark").font(.system(size: 28, weight: .heavy)).foregroundStyle(onColor(overview.design.accent)))
                 .transition(.scale(scale: 0.3).combined(with: .opacity))
-            Text("\(s.name.split(separator: " ").first.map(String.init) ?? s.name) joined").font(.title2.weight(.bold))
+            let first = s.name.split(separator: " ").first.map(String.init) ?? s.name
+            let existed = s.existed == true
+            Text(existed ? "\(first) already has a card" : "\(first) joined").font(.title2.weight(.bold)).multilineTextAlignment(.center)
             if let stampedName {
                 Text("Stamp added for \(stampedName).").font(.subheadline).foregroundStyle(.secondary)
             } else {
-                Text("Their card is ready. Add the first stamp now?").font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                PrimaryButton(title: "Add first stamp", systemImage: "plus", loading: actions.busy) { Task { await firstStamp(s) } }.padding(.top, 4)
+                Text(existed ? "They are already a member. Add a stamp now?" : "Their card is ready. Add the first stamp now?")
+                    .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                PrimaryButton(title: existed ? "Add a stamp" : "Add first stamp", systemImage: "plus", loading: actions.busy) { Task { await firstStamp(s) } }.padding(.top, 4)
             }
             Label("Back to the QR in \(countdown) s", systemImage: "circle.dotted").font(.caption).foregroundStyle(.tertiary)
         }
@@ -141,18 +147,20 @@ struct JoinQRView: View {
         overview = try? await session.api.query("ownerApp.loyalty.overview", OverviewInput(projectId: projectId, tz: TimeZone.current.identifier))
     }
 
-    /// Every 2 s: anyone who joined since the last answer swaps the QR for the success card.
+    /// Every 2 s: the customer who signed up from this screen's link swaps the QR for the success card.
+    /// The next QR gets a new session id, so one sign-up shows once.
     private func poll() async {
         guard overview != nil, let projectId = session.selectedProjectId else { return }
         since = Date()
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(2))
             if Task.isCancelled { return }
-            guard let res: Signups = try? await session.api.query("ownerApp.loyalty.signups", SignupsInput(projectId: projectId, since: since)) else { continue }
+            guard let res: Signups = try? await session.api.query("ownerApp.loyalty.signups", SignupsInput(projectId: projectId, since: since, session: joinSession)) else { continue }
             since = res.now
             if let first = res.rows.first, joined == nil {
                 stampedName = nil
                 countdown = 5
+                joinSession = UUID().uuidString.lowercased()
                 withAnimation { joined = first }
             }
         }

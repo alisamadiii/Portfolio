@@ -6,6 +6,7 @@ import { SubscriptionGateProvider } from "@/components/subscription/subscription
 import { ConnectErrorToast } from "@/components/connect-error-toast";
 import { PostHogIdentify } from "@/components/analytics/posthog-identify";
 import { AgencySeed, ProjectsSeed, SessionSeed } from "@/components/query-seeds";
+import { HubTheme } from "@/components/theme/hub-theme";
 import { WorkspaceProvider } from "@/components/workspace-provider";
 
 import { createHttpCaller } from "@workspace/trpc/http-caller";
@@ -57,12 +58,14 @@ export default async function Layout({
   );
 
   return (
-    <SessionSeed current={current}>
-      <ProjectsSeed projects={projects}>
-        <WorkspaceProvider projectId={project?.projectId ?? ""}>
-          {agency ? <AgencySeed agency={agency}>{content}</AgencySeed> : content}
-        </WorkspaceProvider>
-      </ProjectsSeed>
-    </SessionSeed>
+    <HubTheme>
+      <SessionSeed current={current}>
+        <ProjectsSeed projects={projects}>
+          <WorkspaceProvider projectId={project?.projectId ?? ""}>
+            {agency ? <AgencySeed agency={agency}>{content}</AgencySeed> : content}
+          </WorkspaceProvider>
+        </ProjectsSeed>
+      </SessionSeed>
+    </HubTheme>
   );
 }

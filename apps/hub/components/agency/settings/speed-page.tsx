@@ -68,7 +68,7 @@ const scoreColor = (score: number) =>
   score >= 90
     ? "var(--status-success)"
     : score >= 50
-      ? "#f59e0b"
+      ? "var(--color-warning)"
       : "var(--destructive)";
 
 /** Lighthouse-style score ring, plain SVG — no chart lib needed for one arc. */

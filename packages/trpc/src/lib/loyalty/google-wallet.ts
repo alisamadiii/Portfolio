@@ -83,12 +83,12 @@ function classBody(design: LoyaltyDesign, project: LoyaltyProject, reviewUrl: st
   };
 }
 
-function objectBody(member: PassMember, design: LoyaltyDesign, projectId: string) {
+function objectBody(member: PassMember, design: LoyaltyDesign, project: Pick<LoyaltyProject, "id" | "slug">) {
   const stamps = Math.min(member.stamps, design.stampsRequired);
   const full = member.stamps >= design.stampsRequired;
   return {
     id: googleObjectId(member.id),
-    classId: googleClassId(projectId),
+    classId: googleClassId(project.id),
     state: "ACTIVE",
     accountId: member.serial,
     accountName: member.name,
@@ -97,7 +97,7 @@ function objectBody(member: PassMember, design: LoyaltyDesign, projectId: string
     textModulesData: [
       { id: "reward", header: full ? "Reward ready" : "Reward", body: design.rewardText },
     ],
-    linksModuleData: { uris: [{ uri: cardUrl(member.id), description: "Open my card", id: "card" }] },
+    linksModuleData: { uris: [{ uri: cardUrl(member.id, project.slug), description: "Open my card", id: "card" }] },
   };
 }
 
@@ -115,13 +115,13 @@ export async function upsertGoogleClass(design: LoyaltyDesign, project: LoyaltyP
 }
 
 /** The "Save to Google Wallet" link: a JWT carrying the member's object (created on first save). */
-export async function googleSaveLink(member: PassMember, design: LoyaltyDesign, projectId: string, origins: string[]) {
+export async function googleSaveLink(member: PassMember, design: LoyaltyDesign, project: Pick<LoyaltyProject, "id" | "slug">, origins: string[]) {
   const sa = serviceAccount();
   const key = await importPKCS8(sa.private_key, "RS256");
   const jwt = await new SignJWT({
     typ: "savetowallet",
     origins,
-    payload: { loyaltyObjects: [objectBody(member, design, projectId)] },
+    payload: { loyaltyObjects: [objectBody(member, design, project)] },
   })
     .setProtectedHeader({ alg: "RS256", typ: "JWT" })
     .setIssuer(sa.client_email)
@@ -132,9 +132,9 @@ export async function googleSaveLink(member: PassMember, design: LoyaltyDesign, 
 }
 
 /** Push the member's new stamp count. A 404 = never saved to Google Wallet, nothing to do. */
-export async function updateGoogleObject(member: PassMember, design: LoyaltyDesign, projectId: string) {
+export async function updateGoogleObject(member: PassMember, design: LoyaltyDesign, project: Pick<LoyaltyProject, "id" | "slug">) {
   if (!isGoogleWalletConfigured()) return;
-  const body = objectBody(member, design, projectId);
+  const body = objectBody(member, design, project);
   const res = await api("PUT", `/loyaltyObject/${encodeURIComponent(body.id)}`, body);
   if (!res.ok && res.status !== 404) console.warn(`[loyalty] Google Wallet object ${res.status}: ${await res.text()}`);
 }

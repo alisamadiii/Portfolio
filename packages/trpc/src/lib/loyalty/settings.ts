@@ -64,6 +64,8 @@ export async function publishLoyaltyDesign(projectId: string, limits: LoyaltyLim
 
 export type LoyaltyProject = {
   id: string;
+  /** hub_project.slug: the public pages live at /<slug>. */
+  slug: string;
   name: string | null;
   websiteUrl: string | null;
   origins: string[] | null;
@@ -77,8 +79,15 @@ export type LoyaltyProject = {
 export const loyaltyProject = (projectId: string) =>
   db.query.hubProject.findFirst({
     where: eq(hubProject.id, projectId),
-    columns: { id: true, name: true, websiteUrl: true, origins: true, logoKey: true, googleReviewUrl: true, googlePlaceId: true, phone: true, address: true },
+    columns: { id: true, slug: true, name: true, websiteUrl: true, origins: true, logoKey: true, googleReviewUrl: true, googlePlaceId: true, phone: true, address: true },
   }) as Promise<LoyaltyProject | undefined>;
+
+/** The project's URL name, for joinUrl / cardUrl where no project row is at hand. */
+export const loyaltySlug = async (projectId: string) => {
+  const row = await db.query.hubProject.findFirst({ where: eq(hubProject.id, projectId), columns: { slug: true } });
+  if (!row) throw new Error(`loyalty: project ${projectId} not found`);
+  return row.slug;
+};
 
 export const memberCount = async (projectId: string) => {
   const [row] = await db.select({ n: count() }).from(hubLoyaltyMember).where(eq(hubLoyaltyMember.projectId, projectId));

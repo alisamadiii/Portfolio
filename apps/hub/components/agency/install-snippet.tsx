@@ -32,7 +32,7 @@ const EXAMPLE_FORM = `<form data-lead-form="Contact" data-success="Thanks! We'll
 const copy = (text: string) => navigator.clipboard.writeText(text).then(() => toast.success("Copied."));
 
 /**
- * A snippet to paste: dark block (Shiki github-dark on ink) with the copy
+ * A snippet to paste: dark block (Shiki github-dark on night, dark in both themes) with the copy
  * button in the corner. Plain mono until Shiki is ready, so nothing jumps.
  */
 export function CopyBlock({ code, lang = "html" }: { code: string; lang?: string }) {
@@ -43,8 +43,8 @@ export function CopyBlock({ code, lang = "html" }: { code: string; lang?: string
     retry: false,
   });
   return (
-    <div className="relative rounded-inner bg-ink">
-      <div className="overflow-x-auto p-4 pr-14 font-mono text-[12.5px] leading-[1.6] text-white [&_pre]:!bg-transparent [&_pre]:whitespace-pre">
+    <div className="relative rounded-inner bg-night">
+      <div className="overflow-x-auto p-4 pr-14 font-mono text-[12.5px] leading-[1.6] text-on-night [&_pre]:!bg-transparent [&_pre]:whitespace-pre">
         {html.data ? (
           // Shiki escapes the snippet; the HTML is its own token spans.
           <div dangerouslySetInnerHTML={{ __html: html.data }} />
@@ -81,10 +81,10 @@ export function AiPromptBlock({ prompt }: { prompt: string }) {
       <p className="text-[13px] text-dim">
         Copy this prompt, paste it with your site code, and it installs everything above.
       </p>
-      <div className="relative rounded-inner bg-ink">
+      <div className="relative rounded-inner bg-night">
         <pre
           className={cn(
-            "p-4 pr-14 font-mono text-[12.5px] leading-[1.6] whitespace-pre-wrap text-white/90",
+            "p-4 pr-14 font-mono text-[12.5px] leading-[1.6] whitespace-pre-wrap text-on-night",
             !expanded && "line-clamp-6"
           )}
         >

@@ -25,6 +25,8 @@ const bodySchema = z.object({
     .nullable()
     .or(z.literal("")),
   pageUrl: z.string().max(2000).optional().nullable(),
+  // ?s= from the owner app's Join QR (hosted page only).
+  session: z.string().uuid().optional().nullable(),
   // Honeypot: real visitors never fill it in.
   hp: z.string().max(200).optional(),
 });
@@ -42,6 +44,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ project
   const result = await joinLoyalty(site.projectId, {
     ...parsed.data,
     birthday: parsed.data.birthday || null,
+    session: site.viaHub ? parsed.data.session : null,
     source: site.viaHub ? "signup_page" : "website_form",
   });
   if (result.status !== "joined") return loyaltyJson(req, { status: result.status });
@@ -57,7 +60,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ project
   return loyaltyJson(req, {
     status: "joined",
     name: parsed.data.name,
-    cardUrl: cardUrl(memberId),
+    cardUrl: cardUrl(memberId, site.project.slug),
     passUrl: applePassUrl(memberId),
     token: result.token,
   });

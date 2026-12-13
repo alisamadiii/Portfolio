@@ -1,5 +1,7 @@
 /* Client Hub design tokens (client-hub-design/tokens/theme.css), Tailwind v4.
-   Light only. Coral fills ALWAYS use ink text; links on white use coral-text.
+   Light values live in @theme, the dark theme in the .dark block below (the
+   class comes from next-themes, components/theme/hub-theme.tsx).
+   Coral fills ALWAYS use on-coral text (dark in both themes); links use coral-text.
    The font token lives in @workspace/ui/globals.css (next/font Inter). */
 
 @theme {
@@ -28,6 +30,17 @@
   /* `muted` is shadcn's background token (bg-muted); the design's muted TEXT is `dim`. */
   --color-dim: #6b6560; /* descriptions, labels (4.5:1 on white) */
   --color-faint: #8a847e; /* counts, done tasks, empty values */
+
+  /* Fixed pairs. on-coral = text on a coral fill, dark in BOTH themes.
+     inverse = the strong neutral fill (dark button, selected chip): ink + white
+     in light, swapped to a light fill + dark text in dark. */
+  --color-on-coral: #221f1c;
+  --color-inverse: #221f1c;
+  --color-inverse-hover: #3a3531;
+  --color-on-inverse: #ffffff;
+  /* night = a block that is dark in BOTH themes (code snippets, the MCP promo). */
+  --color-night: #221f1c;
+  --color-on-night: #ede9e3;
 
   /* Brand */
   --color-coral: #fc8464;
@@ -84,5 +97,120 @@
 
 :root {
   /* Native <select> chevron (dim, 16px lucide chevron-down), drawn 12px in from the right edge. */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6560' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Dark theme: the same warm neutrals, turned down. Unlayered, so it wins over
+   the @theme values. Coral, Mercury and the avatar colors stay as they are. */
+.dark {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --color-canvas: #161412;
+  --color-surface: #1e1b19;
+  --color-sidebar: #1a1816;
+  --color-subtle: #262320;
+  --color-hover: #2b2724;
+  --color-selected: #322e2a;
+  --color-tile: #2b2724;
+  --color-next-row: #2a211d;
+  --color-avatar: #3a3531;
+
+  /* Lines */
+  --color-line: #34302c;
+  --color-divider: #2a2623;
+  --color-line-strong: #453f3a;
+  --color-line-hover: #554e48;
+  --color-ring-idle: #5c554e;
+
+  /* Text */
+  --color-ink: #f2eeea;
+  --color-ink-2: #ddd7d1;
+  --color-ink-3: #c9c2bb;
+  --color-dim: #a8a09a;
+  --color-faint: #857d76;
+
+  /* Fixed pairs */
+  --color-inverse: #f2eeea;
+  --color-inverse-hover: #ddd7d1;
+  --color-on-inverse: #221f1c;
+  --color-night: #100e0d;
+
+  /* Brand */
+  --color-coral-soft: #3d251c;
+  --color-coral-text: #ff9d82;
+  --color-coral-deep: #ffb9a3;
+
+  /* AI */
+  --color-ai-soft: #29231c;
+  --color-ai-line: #3f352a;
+
+  /* Status */
+  --color-success: #3fbf78;
+  --color-success-text: #6fd39b;
+  --color-success-soft: #17301f;
+  --color-success-tint: #17301f;
+  --color-info: #6a9bff;
+  --color-info-text: #8fb4ff;
+  --color-info-soft: #1a2740;
+  --color-warning: #e0a33a;
+  --color-warning-soft: #33291a;
+  --color-warning-text: #f0c676;
+  --color-danger: #f08080;
+  --color-danger-soft: #3a1e1e;
+  --color-badge-neutral: #2b2724;
+
+  --shadow-tab: 0 1px 2px rgb(0 0 0 / 0.4);
+
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a8a09a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* A light island inside the dark hub: things that stay light on purpose (phone
+   previews, maps). Same values as @theme above; keep the two in sync. */
+.dark .hub-light {
+  color-scheme: light;
+  color: var(--color-ink);
+  --color-canvas: #f7f6f4;
+  --color-surface: #ffffff;
+  --color-sidebar: #fbfaf8;
+  --color-subtle: #f4f2ef;
+  --color-hover: #f0ede9;
+  --color-selected: #efebe6;
+  --color-tile: #f2efeb;
+  --color-next-row: #fffaf7;
+  --color-avatar: #e9e5e0;
+  --color-line: #e7e3de;
+  --color-divider: #efece8;
+  --color-line-strong: #dcd7d1;
+  --color-line-hover: #d6d0c9;
+  --color-ring-idle: #cfc9c2;
+  --color-ink: #221f1c;
+  --color-ink-2: #3a3531;
+  --color-ink-3: #4a443f;
+  --color-dim: #6b6560;
+  --color-faint: #8a847e;
+  --color-inverse: #221f1c;
+  --color-inverse-hover: #3a3531;
+  --color-on-inverse: #ffffff;
+  --color-night: #221f1c;
+  --color-coral-soft: #feede6;
+  --color-coral-text: #c2502f;
+  --color-coral-deep: #9a3a1e;
+  --color-ai-soft: #f8f1e8;
+  --color-ai-line: #ecdfd2;
+  --color-success: #1f9d55;
+  --color-success-text: #1e7a45;
+  --color-success-soft: #e6f4ec;
+  --color-success-tint: #e9f4ec;
+  --color-info: #2f6fed;
+  --color-info-text: #1a4fb5;
+  --color-info-soft: #e8f0fe;
+  --color-warning: #e0a33a;
+  --color-warning-soft: #fdf6ea;
+  --color-warning-text: #7a5a12;
+  --color-danger: #a12c2c;
+  --color-danger-soft: #fceded;
+  --color-badge-neutral: #f0eeeb;
+  --shadow-tab: 0 1px 2px rgb(34 31 28 / 0.08);
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6560' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }

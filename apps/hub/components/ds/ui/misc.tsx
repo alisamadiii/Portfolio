@@ -167,7 +167,7 @@ export function LetterTile({
       className={cn(
         "flex shrink-0 items-center justify-center rounded-[8px] font-semibold",
         size <= 28 ? "rounded-[5px] text-xs" : size >= 64 ? "rounded-[12px] text-2xl" : "text-sm",
-        tone === "ink" ? "bg-ink text-white" : "bg-tile text-ink-3"
+        tone === "ink" ? "bg-inverse text-on-inverse" : "bg-tile text-ink-3"
       )}
     >
       {(name.trim().replace(/^www\./i, "")[0] ?? "?").toUpperCase()}

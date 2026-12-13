@@ -1,7 +1,7 @@
 # TestFlight › Test Information (copy-paste answers)
 
 App Store Connect › My Apps › Client Hub by Ali Samadii › TestFlight › Test Information.
-Fill once; it applies to every build. Then create the external group "Clients", add the build, submit, and after Beta App Review enable the public link (paste it into `apps/alisamadii-astro-project/_site.json` → `variables.links.testflight`).
+Fill once; it applies to every build. Then create the external group "Clients", add the build, submit, and after Beta App Review add each client by email (no public link).
 
 ## Beta App Information
 
@@ -89,4 +89,4 @@ Sign-in required: same as above. Export compliance: already answered in the app 
 
 ## After approval
 
-Clients group › Testers › **Enable Public Link** › copy `https://testflight.apple.com/join/XXXXXXXX` → `_site.json` → deploy the agency site. Client flow: alisamadii.com/app › Join the beta on TestFlight › Accept › Install.
+Clients group › Testers › **+ › Add New Testers** › the client's Client Hub email. Keep **Public Link disabled**. Client flow: alisamadii.com/app › Ask for an invite (email) › Ali adds them › Apple's invite email › View in TestFlight › Accept › Install.

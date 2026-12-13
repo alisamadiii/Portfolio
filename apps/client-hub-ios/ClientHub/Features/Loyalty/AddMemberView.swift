@@ -93,7 +93,7 @@ struct AddMemberView: View {
     private func shareLabel(_ title: String, _ icon: String) -> some View {
         HStack(spacing: 6) { Image(systemName: icon); Text(title) }
             .font(.headline).foregroundStyle(Color.onAccent)
-            .frame(maxWidth: .infinity, minHeight: Metrics.buttonMain)
+            .frame(maxWidth: .infinity, minHeight: Metrics.labelHeight(Metrics.buttonMain))
     }
 
     // MARK: - Data

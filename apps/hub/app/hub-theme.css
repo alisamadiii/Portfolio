@@ -1,9 +1,10 @@
 /*
  * Hub pages theme. Status tokens + card utilities shared by the account
- * pages and the canvas editor. Light only.
+ * pages and the canvas editor.
  */
 
-:root {
+:root,
+.dark .hub-light {
   /* status pills, mapped onto the design's status palette (tokens.css) */
   --status-success: var(--color-success-text);
   --status-success-bg: var(--color-success-soft);
@@ -25,6 +26,14 @@
   --draft: #e8a13c;
   --draft-bg: #fdf6e7;
   --draft-fg: #8a5f0e;
+}
+
+.dark {
+  --status-review: #b79bff;
+  --status-review-bg: #2a2240;
+  --draft: #e8a13c;
+  --draft-bg: #33291a;
+  --draft-fg: #f0c676;
 }
 
 @theme inline {

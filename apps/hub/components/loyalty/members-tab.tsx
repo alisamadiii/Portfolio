@@ -149,7 +149,7 @@ export function MembersTab() {
           </section>
         )}
         {showDetail && selected && (
-          <aside className="flex min-h-0 w-full flex-col overflow-y-auto bg-[#FBFAF8] lg:w-[clamp(380px,32vw,460px)] lg:shrink-0">
+          <aside className="flex min-h-0 w-full flex-col overflow-y-auto bg-sidebar lg:w-[clamp(380px,32vw,460px)] lg:shrink-0">
             <MemberDetail key={selected} memberId={selected} settings={s} onBack={wide ? undefined : () => void setSelected(null)} onGone={() => void setSelected(null)} />
           </aside>
         )}
@@ -189,7 +189,7 @@ function MemberRow({ m, required, accent, selected, onSelect }: { m: Member; req
       aria-current={selected ? "true" : undefined}
       className={cn(
         "grid w-full grid-cols-[minmax(0,1fr)_150px_110px_110px] items-center gap-3 border-b border-divider px-5 py-3 text-left text-sm hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-coral max-[760px]:grid-cols-[minmax(0,1fr)_130px] max-sm:grid-cols-[minmax(0,1fr)_auto]",
-        selected && "bg-[#F4F2EF]"
+        selected && "bg-subtle"
       )}
     >
       <span className="flex min-w-0 items-center gap-3">
@@ -249,7 +249,7 @@ function MemberDetail({ memberId, settings, onBack, onGone }: { memberId: string
     }
     toast(action === "stamp" ? `Stamp added for ${name}.` : `Reward given to ${name}.`, {
       duration: UNDO_UI_MS,
-      className: "!bg-ink !text-white !border-ink",
+      className: "!bg-inverse !text-on-inverse !border-inverse",
       action: {
         label: "Undo",
         onClick: () =>
@@ -473,7 +473,7 @@ function Step({ n, done, title, text, className, children }: { n: number; done?:
     <div className={cn("flex flex-col gap-2 rounded-card border p-5", done ? "border-success/30 bg-success-tint/40" : "border-line bg-surface", className)}>
       <span className="flex items-center gap-2 text-[13px]">
         {done ? (
-          <span className="flex size-7 items-center justify-center rounded-full bg-success-text text-white">
+          <span className="flex size-7 items-center justify-center rounded-full bg-success text-surface">
             <Check className="size-4" />
           </span>
         ) : (

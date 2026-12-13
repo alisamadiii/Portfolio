@@ -9,7 +9,7 @@ import { corsHeaders, isAllowedOrigin, parseProjectIdParam } from "@/lib/agency-
 
 // ─── Shared plumbing for /api/loyalty/[projectId]/* ──────────────
 // Behind public/loyalty-widget.js: the form on the client's website and the
-// hosted sign-up page on the hub (/l/<projectId>). Same rules as the chat
+// hosted sign-up page on the hub (/<project slug>). Same rules as the chat
 // widget: the project's own domains, its extra allowed domains, or the hub.
 
 export const LOYALTY_METHODS = "GET, POST, OPTIONS";

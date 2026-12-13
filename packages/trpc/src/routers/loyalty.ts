@@ -48,6 +48,7 @@ import {
   hasPendingDraft,
   loyaltyEntitlement,
   loyaltyProject,
+  loyaltySlug,
   loyaltySubscription,
   memberCount,
   publishLoyaltyDesign,
@@ -421,7 +422,7 @@ export const loyaltyRouter = createTRPCRouter({
     get: planProcedure.query(async ({ ctx }) => {
       const row = await ensureLoyaltySettings(ctx.projectId);
       return {
-        joinUrl: joinUrl(ctx.projectId),
+        joinUrl: joinUrl(await loyaltySlug(ctx.projectId)),
         // Only full access sees the scanner link (it adds stamps without a login).
         scannerUrl: ctx.canEdit ? scannerUrl(ctx.projectId, row.scannerVersion) : null,
       };
@@ -460,8 +461,10 @@ export const loyaltyRouter = createTRPCRouter({
     if (!member) throw new TRPCError({ code: "NOT_FOUND", message: "This card doesn't exist anymore." });
     const settings = await ensureLoyaltySettings(member.projectId);
     const project = await loyaltyProject(member.projectId);
+    if (!project) throw new TRPCError({ code: "NOT_FOUND", message: "This card doesn't exist anymore." });
     const design = publishedDesign(settings);
     return {
+      slug: project.slug,
       form: formConfig(design, { name: project?.name ?? null, logoKey: project?.logoKey ?? null }, { enabled: settings.enabled, full: false }),
       member: {
         name: member.name,
@@ -478,7 +481,7 @@ export const loyaltyRouter = createTRPCRouter({
       reviewUrl: project ? reviewUrlFor(project) : null,
       appleUrl: isAppleWalletConfigured() ? applePassUrl(member.id) : null,
       googleUrl: isGoogleWalletConfigured() ? googleSaveUrl(member.id) : null,
-      cardUrl: cardUrl(member.id),
+      cardUrl: cardUrl(member.id, project.slug),
     };
   }),
 
@@ -494,6 +497,7 @@ export const loyaltyRouter = createTRPCRouter({
         cardColor: s.design.cardColor,
         accent: s.design.accent,
         stampIcon: s.design.stampIcon,
+        theme: s.design.theme,
         logoUrl: publicObjectUrl(s.design.logoKey ?? s.logoKey),
       };
     }),

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Info, Navigation, Phone } from "lucide-react";
 
@@ -10,13 +11,19 @@ import { cn } from "@workspace/ui/lib/utils";
 import { GoogleG, IosGroup, IosIcon, IosLinkRow, IosNav, IosPass, IosRow, WalletBadge, iosTheme } from "./ios";
 
 /**
- * /l/c/<token>: the customer's card, iOS style (LOYALTY-SPEC §5, screen 09
+ * /<slug>/card/<token>: the customer's card, iOS style (LOYALTY-SPEC §5, screen 09
  * #5). The pass with the code staff scan, progress to the reward, In Apple
  * Wallet (or the badge), then Google review · Directions · Call the shop.
+ * `slug` is the one in the address bar (none on the old /l/c/<token> links):
+ * when it isn't the business's current one, the address is corrected in place.
  */
-export function MemberCardPage({ token }: { token: string }) {
+export function MemberCardPage({ token, slug }: { token: string; slug?: string }) {
   const trpc = useTRPC();
   const q = useQuery({ ...trpc.loyalty.card.queryOptions({ token }, { retry: false }), refetchInterval: 15_000 });
+  const currentSlug = q.data?.slug;
+  useEffect(() => {
+    if (currentSlug && currentSlug !== slug) window.history.replaceState(null, "", `/${currentSlug}/card/${token}`);
+  }, [currentSlug, slug, token]);
 
   if (q.isPending) return <main className={cn("min-h-dvh", iosTheme("auto"))} />;
   if (q.isError) {
@@ -101,7 +108,7 @@ export function MemberCardPage({ token }: { token: string }) {
                 target="_blank"
                 rel="noreferrer"
                 icon={
-                  <IosIcon bg="#007AFF">
+                  <IosIcon bg="var(--ios-link)">
                     <Navigation className="size-4" strokeWidth={2.4} />
                   </IosIcon>
                 }
@@ -112,7 +119,7 @@ export function MemberCardPage({ token }: { token: string }) {
               <IosLinkRow
                 href={`tel:${phone.replace(/[^\d+]/g, "")}`}
                 icon={
-                  <IosIcon bg="#34C759">
+                  <IosIcon bg="var(--ios-success)">
                     <Phone className="size-4" strokeWidth={2.4} />
                   </IosIcon>
                 }

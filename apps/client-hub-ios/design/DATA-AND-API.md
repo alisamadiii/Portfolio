@@ -25,6 +25,7 @@ Same backend as the Client Hub (Next.js API). All calls `Authorization: Bearer <
 - Optimistic UI: show the new stamp immediately; roll back with an error toast if the call fails.
 
 - `GET …/loyalty/signups?since=<iso>` (or SSE `…/loyalty/signups/stream`) → new members, for the Join QR screen.
+- Built as `ownerApp.loyalty.signups { since, session? }` (2026-12-12): with `session` (the `?s=` of the Join QR link, stored on the member as `join_session` by the hosted sign-up page only) it returns that customer, `existed: true` when the card is older than 2 minutes; without it, everyone who joined since `since` (older builds). The join link is `app.alisamadii.com/<project slug>`, the card `…/<slug>/card/<token>`.
 - `POST …/loyalty/send-link { phone }` → sends one SMS with the sign-up link (rate-limit 3/min per project).
 
 ## 5. Scanner

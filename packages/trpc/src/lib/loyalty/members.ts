@@ -22,13 +22,14 @@ import { addEvent, createContact, matchContact, normalizeEmail } from "../inbox/
 import { reviewTargetUrl } from "../project-business-shared";
 import { publicObjectUrl } from "../r2";
 import { pushPassUpdates } from "./apple-push";
-import { updateGoogleObject } from "./google-wallet";
+import { isGoogleWalletConfigured, updateGoogleObject } from "./google-wallet";
 import { ADMIN_LOYALTY_LIMITS, type LoyaltyLimits } from "./plans";
 import type { LoyaltyEntitlement } from "./settings";
 import {
   ensureLoyaltySettings,
   loyaltyEntitlement,
   loyaltyProject,
+  loyaltySlug,
   memberCount,
   publishedDesign,
   type LoyaltyProject,
@@ -66,6 +67,8 @@ export type JoinInput = {
   birthday?: string | null;
   pageUrl?: string | null;
   source?: LoyaltyMemberSource;
+  /** The ?s= of the owner app's Join QR: lets that phone see this customer finish. */
+  session?: string | null;
 };
 export type JoinResult =
   | { status: "joined"; token: string }
@@ -83,7 +86,11 @@ export async function joinLoyalty(projectId: string, input: JoinInput): Promise<
     where: and(eq(hubLoyaltyMember.projectId, projectId), sql`lower(${hubLoyaltyMember.email}) = ${email}`),
     columns: { id: true },
   });
-  if (existing) return { status: "exists" };
+  if (existing) {
+    // The owner's Join QR screen also gets an answer for a returning customer.
+    if (input.session) await db.update(hubLoyaltyMember).set({ joinSession: input.session }).where(eq(hubLoyaltyMember.id, existing.id));
+    return { status: "exists" };
+  }
   if (await memberLimitReached(projectId, entitlement.limits)) return { status: "full" };
 
   const design = publishedDesign(settings);
@@ -98,6 +105,7 @@ export async function joinLoyalty(projectId: string, input: JoinInput): Promise<
       serial: newSerial(),
       appleAuthToken: randomBytes(24).toString("base64url"),
       source: input.source ?? "signup_page",
+      joinSession: input.session ?? null,
     })
     .onConflictDoNothing()
     .returning();
@@ -410,7 +418,9 @@ export async function syncMember(memberId: string, projectId: string) {
   const devices = await db.select({ pushToken: hubLoyaltyDevice.pushToken }).from(hubLoyaltyDevice).where(eq(hubLoyaltyDevice.serial, member.serial));
   const [gone] = await Promise.all([
     pushPassUpdates(devices.map((d) => d.pushToken)),
-    updateGoogleObject(member, publishedDesign(settings), projectId),
+    isGoogleWalletConfigured()
+      ? loyaltySlug(projectId).then((slug) => updateGoogleObject(member, publishedDesign(settings), { id: projectId, slug }))
+      : undefined,
   ]);
   if (gone.length) {
     await db.delete(hubLoyaltyDevice).where(inArray(hubLoyaltyDevice.pushToken, gone));

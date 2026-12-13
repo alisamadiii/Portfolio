@@ -137,7 +137,8 @@ struct ScanMember: Codable, Identifiable, Equatable {
     let createdAt: Date
 }
 
-struct Signup: Codable, Identifiable, Equatable { let id: String; let name: String; let stamps: Int; let createdAt: Date }
+/// `existed`: the customer scanned the Join QR but already had a card (older builds of the api leave it out).
+struct Signup: Codable, Identifiable, Equatable { let id: String; let name: String; let stamps: Int; let createdAt: Date; var existed: Bool? }
 struct Signups: Codable, Equatable { let now: Date; let rows: [Signup] }
 
 struct AddMemberResult: Codable, Equatable { let existed: Bool; let member: ScanMember; let cardUrl: String; let applePassUrl: String? }
@@ -150,7 +151,8 @@ struct MembersListInput: Encodable { let projectId: String; let filter: String; 
 struct MemberInput: Encodable { let projectId: String; let memberId: String }
 struct ActInput: Encodable { let projectId: String; let memberId: String; let action: String }
 struct LookupInput: Encodable { let projectId: String; let serial: String }
-struct SignupsInput: Encodable { let projectId: String; let since: Date }
+/// `session`: the id this screen put in its QR link (`?s=`), so only the customer who scanned it comes back.
+struct SignupsInput: Encodable { let projectId: String; let since: Date; var session: String? }
 struct AddMemberInput: Encodable { let projectId: String; let name: String; let email: String; let phone: String? }
 
 extension MemberRow {

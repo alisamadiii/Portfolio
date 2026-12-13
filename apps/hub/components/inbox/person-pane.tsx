@@ -131,7 +131,7 @@ function PhoneActions({ person }: { person: Extract<Loaded, { kind: "lead" }> })
     <div className="flex flex-col gap-2.5 border-b border-divider px-4 py-3">
       <div className="grid grid-cols-2 gap-2">
         {c.phone ? (
-          <a href={telHref(c.phone)} onClick={() => logCall.mutate({ projectId, leadId: c.id })} className="inline-flex h-11 items-center justify-center gap-2 rounded-control bg-coral text-[15px] font-semibold text-ink">
+          <a href={telHref(c.phone)} onClick={() => logCall.mutate({ projectId, leadId: c.id })} className="inline-flex h-11 items-center justify-center gap-2 rounded-control bg-coral text-[15px] font-semibold text-on-coral">
             <Phone className="size-4" /> Call
           </a>
         ) : (
@@ -157,7 +157,7 @@ function PhoneActions({ person }: { person: Extract<Loaded, { kind: "lead" }> })
                 aria-checked={on}
                 disabled={update.isPending || (s.value === "won" && c.valueCents == null)}
                 onClick={() => !on && update.mutate({ projectId, leadId: c.id, status: s.value })}
-                className={cn("h-8 shrink-0 rounded-full border px-3 text-[13px] disabled:opacity-50", on ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-ink")}
+                className={cn("h-8 shrink-0 rounded-full border px-3 text-[13px] disabled:opacity-50", on ? "border-inverse bg-inverse text-on-inverse" : "border-line-strong bg-surface text-ink")}
               >
                 {s.label}
               </button>
@@ -238,7 +238,7 @@ function TimelineRow({ item }: { item: TimelineItem }) {
         return (
           <div className="flex max-w-[74%] flex-col items-end gap-1 self-end">
             <span className="text-[11px] text-dim">{item.name ?? "You"}</span>
-            <div dir="auto" className="whitespace-pre-wrap rounded-[14px] rounded-br-[4px] bg-ink px-3.5 py-2.5 text-sm text-white [unicode-bidi:plaintext]">{item.text}</div>
+            <div dir="auto" className="whitespace-pre-wrap rounded-[14px] rounded-br-[4px] bg-inverse px-3.5 py-2.5 text-sm text-on-inverse [unicode-bidi:plaintext]">{item.text}</div>
           </div>
         );
       }

@@ -14,6 +14,7 @@ import {
 } from "@workspace/ui/components/dropdown-menu";
 import { cn } from "@workspace/ui/lib/utils";
 
+import { ThemeMenuItems } from "@/components/theme/theme-toggle";
 import { signOut } from "@/lib/auth-client";
 import { posthog } from "@/lib/posthog";
 import { getInitialsFromName } from "@/lib/utils/avatar";
@@ -62,6 +63,8 @@ export function User({
         <DropdownMenuItem render={<Link href="/sites">Sites</Link>} />
         <DropdownMenuItem render={<Link href="/account/billing">Billing</Link>} />
         <DropdownMenuItem render={<Link href="/account">Account</Link>} />
+        <DropdownMenuSeparator />
+        <ThemeMenuItems />
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"

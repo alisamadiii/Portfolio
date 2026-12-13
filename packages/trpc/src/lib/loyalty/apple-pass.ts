@@ -193,7 +193,7 @@ export async function buildApplePass(input: {
       value: `Show this card when you visit ${businessName}. Every visit earns a stamp. Collect ${design.stampsRequired} and get ${rewardInSentence(design.rewardText)}.`,
     },
     { key: "redeemed", label: "Rewards used", value: String(member.rewardsRedeemed) },
-    { key: "card", label: "Your card online", value: cardUrl(member.id), attributedValue: `<a href="${cardUrl(member.id)}">Open my card</a>` }
+    { key: "card", label: "Your card online", value: cardUrl(member.id, project.slug), attributedValue: `<a href="${cardUrl(member.id, project.slug)}">Open my card</a>` }
   );
   if (reviewUrl) {
     pass.backFields.push({

@@ -1,8 +1,9 @@
 /*
- * iOS look for the customer-facing Loyalty pages (card, scanner), per
+ * iOS look for the public Loyalty pages (sign-up, card, scanner), per
  * client-hub-design/loyalty-handoff LOYALTY-SPEC §5. Not the Hub rules: these
- * pages follow Apple's system colors. The hex values live only here; markup
- * uses var(--ios-*).
+ * pages follow Apple's system colors, light and dark. The hex values live only
+ * here; markup uses var(--ios-*). The theme class goes on the page's <main>
+ * (iosTheme): light, dark, or auto (follows the device).
  */
 .light,
 .dark,
@@ -16,8 +17,16 @@
   --ios-fill: #e5e5ea;
   --ios-link: #007aff;
   --ios-success: #34c759;
-  --ios-orange: #ff9f0a;
+  --ios-orange: #ff9500;
+  --ios-danger: #ff3b30;
   --ios-glass: rgba(242, 242, 247, 0.82);
+  /* letter tile when there is no logo; hairline that keeps a dark card off a dark page */
+  --ios-tile: #1c1c1e;
+  --ios-edge: transparent;
+  /* the scanner before the camera is on, and its floating bars */
+  --ios-stage: radial-gradient(circle at 50% 35%, #ffffff, #d9d9e0);
+  --ios-bar: rgba(250, 250, 252, 0.72);
+  color-scheme: light;
   background: var(--ios-bg);
   color: var(--ios-label);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
@@ -35,7 +44,14 @@
   --ios-fill: #2c2c2e;
   --ios-link: #0a84ff;
   --ios-success: #30d158;
+  --ios-orange: #ff9f0a;
+  --ios-danger: #ff453a;
   --ios-glass: rgba(22, 22, 24, 0.82);
+  --ios-tile: #3a3a3c;
+  --ios-edge: rgba(255, 255, 255, 0.14);
+  --ios-stage: radial-gradient(circle at 50% 35%, #3a3532, #0e0d0c);
+  --ios-bar: rgba(30, 30, 32, 0.62);
+  color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -49,8 +65,55 @@
     --ios-fill: #2c2c2e;
     --ios-link: #0a84ff;
     --ios-success: #30d158;
+    --ios-orange: #ff9f0a;
+    --ios-danger: #ff453a;
     --ios-glass: rgba(22, 22, 24, 0.82);
+    --ios-tile: #3a3a3c;
+    --ios-edge: rgba(255, 255, 255, 0.14);
+    --ios-stage: radial-gradient(circle at 50% 35%, #3a3532, #0e0d0c);
+    --ios-bar: rgba(30, 30, 32, 0.62);
+    color-scheme: dark;
   }
+}
+
+/* A sheet sits one level up in dark (iOS elevated background). */
+.dark .raised {
+  --ios-bg: #1c1c1e;
+  --ios-cell: #2c2c2e;
+  --ios-fill: #3a3a3c;
+}
+@media (prefers-color-scheme: dark) {
+  .auto .raised {
+    --ios-bg: #1c1c1e;
+    --ios-cell: #2c2c2e;
+    --ios-fill: #3a3a3c;
+  }
+}
+
+/*
+ * The page behind: the hub's <body> is the hub surface, which would show as a
+ * white flash and white overscroll behind a dark page. These pages never get
+ * the hub's .dark class, so the document takes the iOS background instead.
+ */
+:global(html):has(.light),
+:global(html):has(.auto) {
+  background: #f2f2f7;
+  color-scheme: light;
+}
+:global(html):has(.dark) {
+  background: #000000;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :global(html):has(.auto) {
+    background: #000000;
+    color-scheme: dark;
+  }
+}
+:global(body):has(.light),
+:global(body):has(.dark),
+:global(body):has(.auto) {
+  background: transparent;
 }
 
 /* Glass bars (nav, scanner top bar, hint pill). */

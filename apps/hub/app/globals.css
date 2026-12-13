@@ -8,14 +8,16 @@
  * Hub theme. The shared @workspace/ui package ships a neutral shadcn theme;
  * the hub maps every shadcn variable onto the Client Hub design tokens
  * (tokens.css) so dialogs, menus, inputs and the untouched canvas editor all
- * sit in the same warm, light-only palette. There is no dark theme.
+ * sit in the same warm palette. The tokens flip under .dark (tokens.css), so
+ * this mapping follows; only the raw values below get a dark copy.
  */
 
 @theme inline {
   --color-shell: var(--shell);
 }
 
-:root {
+:root,
+.dark .hub-light {
   /* page canvas behind the editor and shell (bg-shell) */
   --shell: var(--color-canvas);
   --background: var(--color-surface);
@@ -24,9 +26,9 @@
   --card-foreground: var(--color-ink);
   --popover: var(--color-surface);
   --popover-foreground: var(--color-ink);
-  /* coral primary with ink text: white on coral fails contrast */
+  /* coral primary with dark text in both themes: white on coral fails contrast */
   --primary: var(--color-coral);
-  --primary-foreground: var(--color-ink);
+  --primary-foreground: var(--color-on-coral);
   --secondary: var(--color-subtle);
   --secondary-foreground: var(--color-ink);
   --muted: var(--color-subtle);
@@ -46,11 +48,26 @@
   --sidebar: var(--color-sidebar);
   --sidebar-foreground: var(--color-ink-2);
   --sidebar-primary: var(--color-coral);
-  --sidebar-primary-foreground: var(--color-ink);
+  --sidebar-primary-foreground: var(--color-on-coral);
   --sidebar-accent: var(--color-selected);
   --sidebar-accent-foreground: var(--color-ink);
   --sidebar-border: var(--color-line);
   --sidebar-ring: var(--color-coral);
+}
+
+/* After :root on purpose: same specificity, so the later block wins (and it
+   beats the neutral .dark block of @workspace/ui for the same reason). */
+.dark {
+  --chart-1: oklch(0.86 0.09 45);
+  --chart-2: oklch(0.8 0.13 42);
+  --chart-3: oklch(0.735 0.15 40);
+  --chart-4: oklch(0.64 0.14 38);
+  --chart-5: oklch(0.52 0.11 36);
+}
+
+/* Focus rings sit on the page, not on white. */
+.dark * {
+  --tw-ring-offset-color: var(--color-canvas);
 }
 
 /*

@@ -75,7 +75,7 @@ export function InboxTab() {
             type="button"
             aria-label="Add lead"
             onClick={() => setAddOpen(true)}
-            className="flex size-8 items-center justify-center rounded-control bg-coral text-ink hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2"
+            className="flex size-8 items-center justify-center rounded-control bg-coral text-on-coral hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2"
           >
             <Plus className="size-4" />
           </button>

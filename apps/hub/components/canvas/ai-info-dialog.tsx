@@ -52,7 +52,7 @@ export function AiInfoDialog() {
           <div className="space-y-5 text-[13px] leading-relaxed">
             <section className="space-y-2">
               <h3 className="flex items-center gap-1.5 font-semibold">
-                <Check className="size-4 text-emerald-500" />
+                <Check className="size-4 text-success" />
                 What it can do
               </h3>
               <ul className="space-y-1.5 text-muted-foreground">
@@ -74,7 +74,7 @@ export function AiInfoDialog() {
 
             <section className="space-y-2">
               <h3 className="flex items-center gap-1.5 font-semibold">
-                <X className="size-4 text-red-500" />
+                <X className="size-4 text-danger" />
                 What it cannot do
               </h3>
               <ul className="space-y-1.5 text-muted-foreground">

@@ -325,7 +325,7 @@ function StepNav({
                   "grid size-8 shrink-0 place-items-center rounded-full border text-[13px] font-semibold transition-colors duration-200",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2",
                   active
-                    ? "border-ink bg-ink text-white"
+                    ? "border-inverse bg-inverse text-on-inverse"
                     : done
                       ? "border-success-soft bg-success-soft text-success-text hover:border-success"
                       : "border-line bg-surface text-ink-3 hover:border-line-hover hover:text-ink"

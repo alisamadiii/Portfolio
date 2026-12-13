@@ -13,7 +13,7 @@ import { isProjectOwnerOrAdmin } from "../lib/cms/authz";
 import { resolveProjectRole } from "../lib/cms/project-access";
 import { isAppleWalletConfigured } from "../lib/loyalty/apple-pass";
 import { effectiveLimits, joinLoyalty, memberById, memberBySerial, scanView, updateMember, type Actor, type MemberRow } from "../lib/loyalty/members";
-import { ensureLoyaltySettings, loyaltyEntitlement, loyaltyProject, loyaltySubscription, memberCount, publishedDesign, type LoyaltySettingsRow } from "../lib/loyalty/settings";
+import { ensureLoyaltySettings, loyaltyEntitlement, loyaltyProject, loyaltySlug, loyaltySubscription, memberCount, publishedDesign, type LoyaltySettingsRow } from "../lib/loyalty/settings";
 import { DEFAULT_LOYALTY_DESIGN } from "../lib/loyalty/shared";
 import { applePassUrl, cardUrl, joinUrl } from "../lib/loyalty/token";
 import { googleRating, todayCounts } from "../lib/owner-app";
@@ -56,6 +56,9 @@ type LoyaltyState = "draft" | "live" | "paused";
 /** draft = never published (the app shows the intro screen); then the pause switch. */
 const loyaltyState = (row: Pick<LoyaltySettingsRow, "publishedAt" | "enabled"> | undefined): LoyaltyState =>
   !row || !row.publishedAt ? "draft" : row.enabled ? "live" : "paused";
+
+// A member matched by join session who was created longer ago than this already had a card.
+const JOIN_SESSION_NEW_MS = 2 * 60 * 1000;
 
 const HUB_ACTOR = (userId: string): Actor => ({ source: "hub", actorUserId: userId });
 
@@ -188,7 +191,7 @@ export const ownerAppRouter = createTRPCRouter({
         isAdmin,
         limits: effectiveLimits(entitlement, isAdmin),
         members,
-        joinUrl: joinUrl(ctx.projectId),
+        joinUrl: joinUrl(project?.slug ?? (await loyaltySlug(ctx.projectId))),
         plansUrl: `${HUB_URL}/loyalty/plan`,
         designUrl: `${HUB_URL}/loyalty/design`,
         today,
@@ -205,16 +208,33 @@ export const ownerAppRouter = createTRPCRouter({
     }),
 
     // ─── Join QR screen: who joined since the last poll ──────────
-    signups: projectProcedure.input(z.object({ since: z.string().datetime({ offset: true }) })).query(async ({ ctx, input }) => {
-      const now = new Date();
-      const rows = await db
-        .select({ id: hubLoyaltyMember.id, name: hubLoyaltyMember.name, stamps: hubLoyaltyMember.stamps, createdAt: hubLoyaltyMember.createdAt })
-        .from(hubLoyaltyMember)
-        .where(and(eq(hubLoyaltyMember.projectId, ctx.projectId), gt(hubLoyaltyMember.createdAt, new Date(input.since))))
-        .orderBy(asc(hubLoyaltyMember.createdAt))
-        .limit(5);
-      return { now: now.toISOString(), rows: rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })) };
-    }),
+    // With `session` (the ?s= the app put in its QR) only the customer who
+    // scanned THAT code comes back, new or already a member (`existed`).
+    // Without it (older builds): everyone who joined since `since`.
+    signups: projectProcedure
+      .input(z.object({ since: z.string().datetime({ offset: true }), session: z.string().uuid().optional() }))
+      .query(async ({ ctx, input }) => {
+        const now = new Date();
+        const rows = await db
+          .select({ id: hubLoyaltyMember.id, name: hubLoyaltyMember.name, stamps: hubLoyaltyMember.stamps, createdAt: hubLoyaltyMember.createdAt })
+          .from(hubLoyaltyMember)
+          .where(
+            and(
+              eq(hubLoyaltyMember.projectId, ctx.projectId),
+              input.session ? eq(hubLoyaltyMember.joinSession, input.session) : gt(hubLoyaltyMember.createdAt, new Date(input.since))
+            )
+          )
+          .orderBy(asc(hubLoyaltyMember.createdAt))
+          .limit(5);
+        return {
+          now: now.toISOString(),
+          rows: rows.map((r) => ({
+            ...r,
+            createdAt: r.createdAt.toISOString(),
+            existed: !!input.session && now.getTime() - r.createdAt.getTime() > JOIN_SESSION_NEW_MS,
+          })),
+        };
+      }),
 
     // ─── Staff signs a customer up at the counter ────────────────
     addMember: writeProcedure
@@ -239,7 +259,7 @@ export const ownerAppRouter = createTRPCRouter({
         return {
           existed: result.status === "exists",
           member: await appMember(member, settings, HUB_ACTOR(ctx.user.id)),
-          cardUrl: cardUrl(member.id),
+          cardUrl: cardUrl(member.id, await loyaltySlug(ctx.projectId)),
           applePassUrl: isAppleWalletConfigured() ? applePassUrl(member.id) : null,
         };
       }),

@@ -28,6 +28,7 @@ import {
   Field,
 } from "@/components/ds/ui/field";
 import { AddWebsite } from "@/components/project/add-website";
+import { NameLinkHint, useNameCheck } from "@/components/project/name-link-hint";
 
 import { selectProject } from "@/app/actions/workspace";
 
@@ -370,7 +371,7 @@ function StepFind({
       </form>
 
       {(search.error || details.error) && (
-        <p className="mt-3 text-[13px] text-red-600">
+        <p className="mt-3 text-[13px] text-danger">
           {(search.error ?? details.error)?.message}
         </p>
       )}
@@ -534,12 +535,15 @@ function StepDetails({
 }) {
   const set = (key: keyof Business) => (e: { target: { value: string } }) =>
     onChange({ ...business, [key]: e.target.value });
+  // Business names are unique: a taken one stops here, not on the last step.
+  const nameCheck = useNameCheck(business.name);
+  const canContinue = !!business.name.trim() && !nameCheck.taken && !nameCheck.checking;
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (business.name.trim()) onNext();
+        if (canContinue) onNext();
       }}
     >
       <StepTitle
@@ -560,7 +564,9 @@ function StepDetails({
             onChange={set("name")}
             maxLength={80}
             autoFocus={!fromGoogle}
+            aria-invalid={nameCheck.taken}
           />
+          <NameLinkHint check={nameCheck} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Phone" optional>
@@ -607,7 +613,7 @@ function StepDetails({
         <Button
           type="submit"
           variant="primary"
-          disabled={!business.name.trim()}
+          disabled={!canContinue}
           trailingIcon={<ArrowRight className="size-4" />}
         >
           Create my workspace
@@ -723,7 +729,7 @@ function StepSetup({
                 className={cn(
                   "flex size-6 items-center justify-center rounded-full border transition-colors",
                   done
-                    ? "border-coral bg-coral text-ink"
+                    ? "border-coral bg-coral text-on-coral"
                     : "border-line-strong text-dim"
                 )}
               >
@@ -759,7 +765,7 @@ function StepSetup({
 
       {result.status === "error" && (
         <div className="mt-4 space-y-4">
-          <p className="text-[13px] text-red-600">{result.message}</p>
+          <p className="text-[13px] text-danger">{result.message}</p>
           <div className="flex items-center justify-between">
             <Button
               variant="outline"

@@ -36,7 +36,7 @@ export function McpPromo() {
   const connected = apps.length > 0;
 
   return (
-    <section className="bg-ink relative isolate overflow-hidden rounded-3xl text-white">
+    <section className="bg-night relative isolate overflow-hidden rounded-3xl text-white">
       {/* Soft coral glow behind the marks. */}
       <div
         aria-hidden
@@ -60,14 +60,14 @@ export function McpPromo() {
               <AiMark
                 key={kind}
                 kind={kind}
-                className="ring-ink size-12 rounded-xl ring-[3px]"
+                className="ring-night size-12 rounded-xl ring-[3px]"
               />
             ))
           ) : (
             <>
-              <ClaudeMark className="ring-ink size-12 rounded-xl ring-[3px]" />
-              <ChatGptMark className="ring-ink size-12 rounded-xl ring-[3px]" />
-              <GeminiMark className="ring-ink size-12 rounded-xl ring-[3px]" />
+              <ClaudeMark className="ring-night size-12 rounded-xl ring-[3px]" />
+              <ChatGptMark className="ring-night size-12 rounded-xl ring-[3px]" />
+              <GeminiMark className="ring-night size-12 rounded-xl ring-[3px]" />
             </>
           )}
         </div>
@@ -100,7 +100,7 @@ export function McpPromo() {
 
         <Link
           href="/mcp-servers"
-          className="bg-coral text-ink rounded-control inline-flex h-9 shrink-0 items-center gap-1.5 px-4 text-sm font-semibold transition hover:brightness-95 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+          className="bg-coral text-on-coral rounded-control inline-flex h-9 shrink-0 items-center gap-1.5 px-4 text-sm font-semibold transition hover:brightness-95 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
         >
           {connected ? "Manage" : "Set up MCP"}
           <ArrowRight className="size-4" />

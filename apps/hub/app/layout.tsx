@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 
 import { TRPCReactProvider } from "@workspace/trpc/client";
-import { Toaster } from "@workspace/ui/components/sonner";
+import { HubToaster } from "@/components/theme/hub-theme";
 import { cn } from "@workspace/ui/lib/utils";
 
 import { getBaseUrl } from "@/lib/base-url";
@@ -65,7 +65,7 @@ export default async function RootLayout({
         <TRPCReactProvider>
           <Providers>{children}</Providers>
         </TRPCReactProvider>
-        <Toaster />
+        <HubToaster />
       </body>
     </html>
   );

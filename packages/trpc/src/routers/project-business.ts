@@ -158,7 +158,7 @@ export async function adoptPlace(projectId: string, placeId: string, opts: { ove
       phone: place.nationalPhoneNumber ?? null,
       hours: place.regularOpeningHours?.weekdayDescriptions?.join("\n") ?? null,
     },
-    { onlyIfEmpty: !opts.overwrite }
+    { onlyIfEmpty: !opts.overwrite, nameFromApp: true }
   );
   return place;
 }

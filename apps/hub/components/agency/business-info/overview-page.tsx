@@ -52,7 +52,7 @@ function StepRow({ step, status }: { step: BusinessStep; status: StepStatus }) {
         className={cn(
           "flex size-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold",
           status.state === "done" && "bg-success-soft text-success-text",
-          next && "bg-coral text-ink",
+          next && "bg-coral text-on-coral",
           status.state !== "done" && !next && "bg-tile text-ink-3"
         )}
       >

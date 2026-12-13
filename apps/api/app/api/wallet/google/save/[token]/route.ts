@@ -25,7 +25,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
     const design = publishedDesign(settings);
     await upsertGoogleClass(design, project, reviewUrlFor(project));
     const origins = [urls.cms, project.websiteUrl].filter((u): u is string => !!u).map((u) => new URL(u).origin);
-    return NextResponse.redirect(await googleSaveLink(member, design, member.projectId, origins), 302);
+    return NextResponse.redirect(await googleSaveLink(member, design, project, origins), 302);
   } catch (error) {
     console.error("[loyalty] Google save link failed", error);
     return new Response("Couldn't open Google Wallet. Try again in a moment.", { status: 500 });

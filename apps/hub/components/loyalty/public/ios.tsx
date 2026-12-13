@@ -9,14 +9,13 @@ import { STAMP_ICON_SVG, onAccent, stampsPerRow } from "@workspace/trpc/lib/loya
 import { cn } from "@workspace/ui/lib/utils";
 
 import s from "./ios.module.css";
+import { iosTheme, type IosTheme } from "./ios-theme";
 
 // iOS building blocks for the customer card and the staff scanner
 // (LOYALTY-SPEC §5): theme wrapper, glass nav, Wallet-looking pass, grouped
 // rows, the Add to Apple Wallet badge.
 
-export type IosTheme = "light" | "dark" | "auto";
-
-export const iosTheme = (theme: IosTheme) => (theme === "dark" ? s.dark : theme === "light" ? s.light : s.auto);
+export { iosTheme, type IosTheme };
 export const ios = s;
 
 /** Ink #1C1C1E or white on a color (the spec's ink for these pages). */
@@ -27,7 +26,7 @@ export function IosLogo({ logoUrl, name, size = 28 }: { logoUrl: string | null; 
     // eslint-disable-next-line @next/next/no-img-element -- small R2 logo
     <img src={logoUrl} alt="" className="shrink-0 rounded-[7px] object-cover" style={{ width: size, height: size }} />
   ) : (
-    <span className="flex shrink-0 items-center justify-center rounded-[7px] bg-[#1C1C1E] font-bold text-white" style={{ width: size, height: size, fontSize: size * 0.29 }}>
+    <span className="flex shrink-0 items-center justify-center rounded-[7px] bg-[var(--ios-tile)] font-bold text-white" style={{ width: size, height: size, fontSize: size * 0.29 }}>
       {name.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase() || "•"}
     </span>
   );
@@ -89,7 +88,7 @@ export function IosPass({
 }) {
   const shown = Math.min(stamps, design.stampsRequired);
   return (
-    <div className="relative flex flex-col gap-4 rounded-[16px] px-[18px] pb-[18px] pt-4 shadow-[0_10px_28px_rgba(0,0,0,0.16)]" style={{ backgroundColor: design.cardColor, color: onColor(design.cardColor) }}>
+    <div className="relative flex flex-col gap-4 rounded-[16px] px-[18px] pb-[18px] pt-4 shadow-[0_10px_28px_rgba(0,0,0,0.16),inset_0_0_0_0.5px_var(--ios-edge)]" style={{ backgroundColor: design.cardColor, color: onColor(design.cardColor) }}>
       {tag}
       <div className="flex items-start gap-2.5">
         <IosLogo logoUrl={logoUrl} name={cardName} />

@@ -116,6 +116,9 @@ export const hubLoyaltyMember = pgTable(
     appleAuthToken: text("apple_auth_token").notNull(),
     walletStatus: text("wallet_status").$type<LoyaltyWalletStatus>().notNull().default("not_added"),
     source: text("source").$type<LoyaltyMemberSource>().notNull().default("signup_page"),
+    // The owner app's Join QR adds ?s=<uuid> to the link; the sign-up carries it
+    // here so that screen knows its own customer finished.
+    joinSession: text("join_session"),
     lastStampAt: timestamp("last_stamp_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -124,6 +127,7 @@ export const hubLoyaltyMember = pgTable(
     uqProjectEmail: uniqueIndex("uq_hub_loyalty_member_project_email").on(t.projectId, sql`lower(${t.email})`),
     uqSerial: uniqueIndex("uq_hub_loyalty_member_serial").on(t.serial),
     idxProject: index("hub_loyalty_member_project_idx").on(t.projectId, t.createdAt),
+    idxJoinSession: index("hub_loyalty_member_join_session_idx").on(t.projectId, t.joinSession),
   })
 );
 

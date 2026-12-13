@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useTheme } from "next-themes";
 import { ChevronRight, Copy, File, FileCode, FileImage, Folder, FolderOpen } from "lucide-react";
 import { codeToHtml } from "shiki";
 import { toast } from "sonner";
@@ -284,9 +285,10 @@ function FileView({ projectId, file, actions }: { projectId: string; file: TreeE
 
 function CodeView({ code, path, sha }: { code: string; path: string; sha: string }) {
   const lang = langForPath(path);
+  const theme = useTheme().resolvedTheme === "dark" ? "github-dark" : "github-light";
   const html = useQuery({
-    queryKey: ["shiki", sha, lang],
-    queryFn: () => codeToHtml(code, { lang, theme: "github-light" }),
+    queryKey: ["shiki", sha, lang, theme],
+    queryFn: () => codeToHtml(code, { lang, theme }),
     enabled: code.length <= HIGHLIGHT_LIMIT,
     staleTime: Infinity,
     retry: false,

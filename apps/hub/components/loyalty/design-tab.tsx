@@ -150,7 +150,7 @@ export function DesignTab() {
         </fieldset>
       </section>
 
-      <section className="hidden min-h-0 flex-1 overflow-y-auto bg-[#F4F2EF] lg:block">
+      <section className="hidden min-h-0 flex-1 overflow-y-auto bg-subtle lg:block">
         <div className="flex flex-col items-center gap-5 px-6 py-6">{preview}</div>
       </section>
 
@@ -163,7 +163,7 @@ export function DesignTab() {
         )}
         {sheet && (
           <div className="fixed inset-0 z-40 flex flex-col justify-end bg-black/35" onClick={() => setSheet(false)}>
-            <div className="flex max-h-[88dvh] flex-col items-center gap-4 overflow-y-auto rounded-t-[18px] bg-[#F4F2EF] px-4 pb-6 pt-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex max-h-[88dvh] flex-col items-center gap-4 overflow-y-auto rounded-t-[18px] bg-subtle px-4 pb-6 pt-3" onClick={(e) => e.stopPropagation()}>
               <button type="button" aria-label="Close preview" onClick={() => setSheet(false)} className="h-1.5 w-10 shrink-0 rounded-full bg-line-strong" />
               {preview}
             </div>

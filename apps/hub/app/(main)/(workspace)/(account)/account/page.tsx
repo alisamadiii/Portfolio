@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ds/layout/page-header";
 import { Accounts } from "@/components/account/accounts";
 import { DangerSettings } from "@/components/account/danger";
 import { GeneralAvatar } from "@/components/account/general/avatar";
+import { AppearanceSettings } from "@/components/theme/theme-toggle";
 import { EmailName } from "@/components/account/general/email-name";
 
 const PageHeading = () => (
@@ -51,6 +52,14 @@ export default function AccountPage() {
         />
         <EmailName />
         <GeneralAvatar />
+      </section>
+
+      <section className="space-y-5">
+        <SectionHeading
+          title="Appearance"
+          description="How the Client Hub looks on this device."
+        />
+        <AppearanceSettings />
       </section>
 
       <section className="space-y-5">

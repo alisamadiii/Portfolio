@@ -88,7 +88,7 @@ export function Avatar({ name, source, size = 36 }: { name: string | null | unde
   return (
     <span className="relative inline-flex shrink-0" style={{ width: size, height: size }}>
       <span
-        className={cn("flex items-center justify-center rounded-full font-semibold", text ? "bg-ink text-white" : "bg-tile text-ink-3", size >= 44 ? "text-base" : "text-[13px]")}
+        className={cn("flex items-center justify-center rounded-full font-semibold", text ? "bg-inverse text-on-inverse" : "bg-tile text-ink-3", size >= 44 ? "text-base" : "text-[13px]")}
         style={{ width: size, height: size }}
       >
         {text || <User className={size >= 44 ? "size-5" : "size-4"} />}
@@ -138,7 +138,7 @@ export function AiIcon({ className }: { className?: string }) {
 /** The AI mark: ink tile, coral robot. Only on content the AI wrote. */
 export function AiMark({ size = 18 }: { size?: 14 | 18 }) {
   return (
-    <span className={cn("inline-flex shrink-0 items-center justify-center rounded-[5px] bg-ink text-coral", size === 18 ? "size-[18px]" : "size-3.5")} aria-hidden>
+    <span className={cn("inline-flex shrink-0 items-center justify-center rounded-[5px] bg-night text-coral", size === 18 ? "size-[18px]" : "size-3.5")} aria-hidden>
       <AiIcon className={size === 18 ? "size-3" : "size-2.5"} />
     </span>
   );

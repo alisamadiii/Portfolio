@@ -257,7 +257,7 @@ export function StepSearchAd() {
             </div>
             <div className="flex flex-col gap-1.5 rounded-inner border border-divider bg-canvas p-4">
               <div className="flex items-center gap-2.5">
-                <span className="flex size-7 items-center justify-center rounded-full bg-coral text-[13px] font-bold text-ink">
+                <span className="flex size-7 items-center justify-center rounded-full bg-coral text-[13px] font-bold text-on-coral">
                   {domain[0]?.toUpperCase() ?? "A"}
                 </span>
                 <span className="flex flex-col">

@@ -21,10 +21,10 @@ export const readMemberToken = (token: string) => verifyLoyaltyToken("member", t
 export const staffToken = (projectId: string, v: number) => signLoyaltyToken("staff", { projectId, v }, secret());
 export const readStaffToken = (token: string) => verifyLoyaltyToken("staff", token, secret());
 
-/** The hosted sign-up page (the counter QR). */
-export const joinUrl = (projectId: string) => `${HUB_URL}/l/${projectId}`;
-/** One customer's web card. */
-export const cardUrl = (memberId: string) => `${HUB_URL}/l/c/${memberToken(memberId)}`;
+/** The hosted sign-up page (the counter QR): /<project slug>. */
+export const joinUrl = (slug: string) => `${HUB_URL}/${slug}`;
+/** One customer's web card. The token alone finds the card; a stale slug redirects. */
+export const cardUrl = (memberId: string, slug: string) => `${HUB_URL}/${slug}/card/${memberToken(memberId)}`;
 export const scannerUrl = (projectId: string, v: number) => `${HUB_URL}/s/${staffToken(projectId, v)}`;
 export const applePassUrl = (memberId: string) => `${API_URL}/api/wallet/apple/pass/${memberToken(memberId)}`;
 export const googleSaveUrl = (memberId: string) => `${API_URL}/api/wallet/google/save/${memberToken(memberId)}`;

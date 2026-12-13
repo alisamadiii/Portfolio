@@ -5,8 +5,8 @@ import { cn } from "@workspace/ui/lib/utils";
 
 /**
  * Buttons: 36px tall (32px "sm"), 6px radius, 14px/500 text. Never pills.
- * - primary: coral fill + INK text (never white on coral). One per area.
- * - dark:    ink fill + white text. "Copy prompt", "Ask us to add".
+ * - primary: coral fill + on-coral text (dark in both themes, never white). One per area.
+ * - dark:    inverse fill (ink + white; a light fill + dark text in the dark theme). "Copy prompt", "Ask us to add".
  * - outline: white + strong border. Secondary actions.
  * - subtle:  grey fill, no border. "Add feature", "Add segment".
  * - ghost:   text only. Inline "Disconnect".
@@ -20,8 +20,8 @@ const base =
   "disabled:pointer-events-none disabled:opacity-50";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-coral text-ink font-semibold hover:brightness-95",
-  dark: "bg-ink text-white hover:bg-ink-2",
+  primary: "bg-coral text-on-coral font-semibold hover:brightness-95",
+  dark: "bg-inverse text-on-inverse hover:bg-inverse-hover",
   outline: "border border-line-strong bg-surface text-ink hover:bg-canvas",
   subtle: "bg-subtle text-ink hover:bg-hover",
   ghost: "text-coral-text hover:text-coral-deep",

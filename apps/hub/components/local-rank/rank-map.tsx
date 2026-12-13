@@ -87,8 +87,8 @@ const CIRCLE =
   "flex size-8 cursor-pointer select-none items-center justify-center rounded-full border-2 border-surface text-[12px] font-semibold leading-none";
 export const BUCKET_CLASS: Record<RankBucket, string> = {
   top3: "bg-success text-surface",
-  top10: "bg-warning text-ink",
-  top20: "bg-coral text-ink",
+  top10: "bg-warning text-on-coral",
+  top20: "bg-coral text-on-coral",
   low: "bg-danger text-surface",
   pending: "bg-faint/40 text-dim animate-pulse",
 };
@@ -237,7 +237,7 @@ export function RankMap({
 
   return (
     <div className={cn("relative size-full", className)}>
-      <div ref={container} className="size-full" />
+      <div ref={container} className="hub-light size-full" />
       {selected && <PointCard point={selected} ownPlaceId={placeId} onClose={() => setSelectedId(null)} />}
     </div>
   );

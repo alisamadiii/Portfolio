@@ -159,6 +159,10 @@ export const hubProject = pgTable(
     // Display name set in project Settings. Wins over the website host and
     // the repo slug everywhere a site is named (projectDisplayName).
     name: text("name"),
+    // URL name, unique like the id: the display name lowercased with dashes
+    // (lib/project-slug.ts). The public rewards page lives at /<slug>. A
+    // rename moves the old one to hub_project_slug_history, which redirects.
+    slug: text("slug").notNull(),
     // Hostnames the project's embed scripts (lead form / booking / contact) may
     // run on. One list per project, managed from both the website Domain card and
     // the agency settings card. Bare hostnames, www-insensitive; empty/unset =
@@ -225,6 +229,23 @@ export const hubProject = pgTable(
     uqHubProjectWixInstance: uniqueIndex("uq_hub_project_wix_instance")
       .on(table.wixInstanceId)
       .where(sql`${table.wixInstanceId} is not null`),
+    uqHubProjectSlug: uniqueIndex("uq_hub_project_slug").on(table.slug),
+  })
+);
+
+// Slugs a project used before a rename. They stay reserved for that project
+// and /<old-slug> redirects to the current one.
+export const hubProjectSlugHistory = pgTable(
+  "hub_project_slug_history",
+  {
+    slug: text("slug").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => hubProject.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    idxHubProjectSlugHistoryProject: index("idx_hub_project_slug_history_project").on(table.projectId),
   })
 );
 

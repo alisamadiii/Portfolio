@@ -750,6 +750,13 @@
       "when": 1796897809918,
       "tag": "0106_drop_google_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1797119543729,
+      "tag": "0107_project_slug",
+      "breakpoints": true
     }
   ]
 }

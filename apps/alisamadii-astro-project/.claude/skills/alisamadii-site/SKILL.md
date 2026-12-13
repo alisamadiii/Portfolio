@@ -47,7 +47,7 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 | `/pest-control`, `/handyman`, `/restaurants`, `/barbershops` | one file each | same as route |
 | `/showcase` | `showcase.astro` | `showcase` |
 | `/free-preview` | `free-preview.astro` (ad landing page: pitch + `StepForm`, phone required, Jacksonville copy) | `free-preview` |
-| `/app` | `app.astro` (Client Hub for iPhone: TestFlight public link from `variables.links.testflight`, install steps, FAQ; no form) | `app` |
+| `/app` | `app.astro` (Client Hub for iPhone: invite only, no public TestFlight link: "Ask for an invite" buttons are a mailto to `site.email`, install steps, FAQ; no form) | `app` |
 | `/showcase/jose-artigas-…` | `showcase/jose-artigas-handyman-services--ChIJaVer_JnN5YgR0XOdaqClZD8.astro` (preview template, kept out of the sitemap) | `showcase-item` |
 | `/ecommerce`, `/newsletter` | one file each | same as route |
 | `/locations` | `locations.astro` | `locations` |

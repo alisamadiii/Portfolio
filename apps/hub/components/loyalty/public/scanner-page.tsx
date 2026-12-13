@@ -24,7 +24,8 @@ const stampedAt = () => Date.now();
  * /s/<token>: the counter scanner, iOS style (LOYALTY-SPEC §5, screen 10).
  * Camera full screen with glass bars; a found card slides up as a sheet with
  * one huge Add a stamp; Stamp added / Reward given with an Undo pill (5 s
- * ring). Type code works without the camera; a paused card says so.
+ * ring). Type code works without the camera; a paused card says so. Light and
+ * dark like the other public pages (the card's theme setting; auto = device).
  */
 export function ScannerPage({ token }: { token: string }) {
   const trpc = useTRPC();
@@ -71,11 +72,11 @@ export function ScannerPage({ token }: { token: string }) {
     setError(null);
   };
 
-  if (open.isPending) return <main className={cn("min-h-dvh bg-black", iosTheme("auto"))} />;
+  if (open.isPending) return <main className={cn("min-h-dvh", iosTheme("auto"))} />;
   if (open.isError) {
     const paused = open.error.data?.code === "PRECONDITION_FAILED";
     return (
-      <main className={cn("relative flex min-h-dvh items-center justify-center bg-[radial-gradient(circle_at_50%_35%,#3A3532,#0E0D0C)] px-6", iosTheme("dark"))}>
+      <main className={cn("relative flex min-h-dvh items-center justify-center bg-[image:var(--ios-stage)] px-6", iosTheme("auto"))}>
         <GlassCard
           icon={paused ? <Pause className="size-6" /> : <ScanLine className="size-6" />}
           title={paused ? "Stamps are paused" : "This scanner link doesn't work"}
@@ -92,7 +93,7 @@ export function ScannerPage({ token }: { token: string }) {
 
   if (camera === "blocked" && !member) {
     return (
-      <main className={cn("min-h-dvh", iosTheme("auto"))}>
+      <main className={cn("min-h-dvh", iosTheme(o.theme))}>
         <IosNav logoUrl={o.logoUrl} name="Scanner" />
         <div className="mx-auto flex max-w-[440px] flex-col gap-5 px-4 pb-10 pt-4">
           <div className="flex flex-col items-center gap-2 rounded-[12px] bg-[var(--ios-cell)] px-5 py-6 text-center">
@@ -111,30 +112,30 @@ export function ScannerPage({ token }: { token: string }) {
   }
 
   return (
-    <main className={cn("fixed inset-0 overflow-hidden bg-black text-white", iosTheme("auto"))}>
+    <main className={cn("fixed inset-0 overflow-hidden", iosTheme(o.theme))}>
       <CameraView onCode={onCode} onState={setCamera} accent={o.accent} />
 
       {/* Glass top bar */}
-      <div className={cn("absolute inset-x-3 top-3 z-10 flex items-center gap-2.5 rounded-[14px] bg-[rgba(30,30,32,0.62)] px-3 py-2.5", ios.glass)}>
+      <div className={cn("absolute inset-x-3 top-3 z-10 flex items-center gap-2.5 rounded-[14px] bg-[var(--ios-bar)] px-3 py-2.5 shadow-[inset_0_0_0_0.5px_var(--ios-sep)]", ios.glass)}>
         <IosLogo logoUrl={o.logoUrl} name={name} />
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <b className="text-[15px] font-semibold">Scanner</b>
-          <span className="truncate text-[12px] text-white/70">
+          <span className="truncate text-[12px] text-[var(--ios-secondary)]">
             {o.required} stamps = {o.rewardText}
           </span>
         </span>
-        <button type="button" onClick={() => setTyping(true)} className="text-[15px] text-[#0A84FF]">
+        <button type="button" onClick={() => setTyping(true)} className="text-[15px] text-[var(--ios-link)]">
           Type code
         </button>
       </div>
 
       {!member && camera === "on" && (
-        <p className={cn("absolute bottom-10 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[rgba(30,30,32,0.62)] px-4 py-2 text-[15px]", ios.glass)}>
+        <p className={cn("absolute bottom-10 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--ios-bar)] px-4 py-2 text-[15px] shadow-[inset_0_0_0_0.5px_var(--ios-sep)]", ios.glass)}>
           {lookup.isPending ? "Finding the card…" : "Point at the QR on the card"}
         </p>
       )}
       {!member && !typing && error && (
-        <p className="absolute inset-x-6 bottom-24 z-10 rounded-[12px] bg-[#FF3B30] px-4 py-2.5 text-center text-[15px] text-white">{error}</p>
+        <p className="absolute inset-x-6 bottom-24 z-10 rounded-[12px] bg-[var(--ios-danger)] px-4 py-2.5 text-center text-[15px] text-white">{error}</p>
       )}
 
       {typing && !member && (
@@ -201,7 +202,7 @@ export function ScannerPage({ token }: { token: string }) {
                 </span>
               </div>
               <StampsCard design={design} stamps={member.stamps} note={member.full ? "Reward ready" : `${o.required - member.stamps} to go`} size={38} />
-              {error && <p className="text-center text-[15px] text-[#FF3B30]">{error}</p>}
+              {error && <p className="text-center text-[15px] text-[var(--ios-danger)]">{error}</p>}
               {member.full ? (
                 <SheetButton tall color={o.accent} disabled={busy} onClick={() => act.mutate({ staffToken: token, memberId: member.id, action: "redeem" })} icon={<Gift className="size-6" />}>
                   Give {rewardInSentence(o.rewardText)}
@@ -224,7 +225,7 @@ export function ScannerPage({ token }: { token: string }) {
 
 function Sheet({ children }: { children: React.ReactNode }) {
   return (
-    <div className={cn("absolute inset-x-0 bottom-0 z-20 max-h-[88dvh] overflow-y-auto rounded-t-[20px] bg-[var(--ios-bg)] px-4 pb-8 pt-2 text-[var(--ios-label)]", ios.sheet)}>
+    <div className={cn("absolute inset-x-0 bottom-0 z-20 max-h-[88dvh] overflow-y-auto rounded-t-[20px] bg-[var(--ios-bg)] px-4 pb-8 pt-2 text-[var(--ios-label)] shadow-[0_-8px_30px_rgba(0,0,0,0.14),inset_0_0.5px_0_var(--ios-edge)]", ios.sheet, ios.raised)}>
       <div className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-[var(--ios-tertiary)] opacity-60" />
       <div className="mx-auto max-w-[440px]">{children}</div>
     </div>
@@ -233,7 +234,7 @@ function Sheet({ children }: { children: React.ReactNode }) {
 
 function StampsCard({ design, stamps, note, size = 34, popIndex }: { design: Parameters<typeof IosStamps>[0]["design"]; stamps: number; note: string; size?: number; popIndex?: number }) {
   return (
-    <div className="flex w-full flex-col gap-3 rounded-[14px] p-4 text-left" style={{ backgroundColor: design.cardColor, color: onColor(design.cardColor) }}>
+    <div className="flex w-full flex-col gap-3 rounded-[14px] p-4 text-left shadow-[inset_0_0_0_0.5px_var(--ios-edge)]" style={{ backgroundColor: design.cardColor, color: onColor(design.cardColor) }}>
       <span className="flex justify-between text-[15px]">
         <b className="font-semibold">
           {Math.min(stamps, design.stampsRequired)} of {design.stampsRequired} stamps
@@ -330,7 +331,7 @@ function CodeForm({ onFind, busy, error, accent, autoFocus }: { onFind: (code: s
           />
         </label>
       </IosGroup>
-      {error && <p className="text-center text-[15px] text-[#FF3B30]">{error}</p>}
+      {error && <p className="text-center text-[15px] text-[var(--ios-danger)]">{error}</p>}
       <button type="submit" disabled={!code.trim() || busy} className="h-[50px] rounded-[14px] text-[17px] font-semibold disabled:opacity-55" style={{ backgroundColor: accent, color: onColor(accent) }}>
         {busy ? "Finding…" : "Find card"}
       </button>
@@ -340,10 +341,10 @@ function CodeForm({ onFind, busy, error, accent, autoFocus }: { onFind: (code: s
 
 function GlassCard({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
-    <div className={cn("flex max-w-[320px] flex-col items-center gap-2.5 rounded-[20px] bg-[rgba(30,30,32,0.62)] px-6 py-7 text-center text-white", ios.glass)}>
-      <span className="flex size-12 items-center justify-center rounded-full bg-[#FF9F0A]/25 text-[#FF9F0A]">{icon}</span>
+    <div className={cn("flex max-w-[320px] flex-col items-center gap-2.5 rounded-[20px] bg-[var(--ios-bar)] px-6 py-7 text-center shadow-[inset_0_0_0_0.5px_var(--ios-sep)]", ios.glass)}>
+      <span className="flex size-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--ios-orange)_22%,transparent)] text-[var(--ios-orange)]">{icon}</span>
       <b className="text-[20px] font-semibold">{title}</b>
-      <p className="text-[15px] text-white/75">{text}</p>
+      <p className="text-[15px] text-[var(--ios-secondary)]">{text}</p>
     </div>
   );
 }
@@ -392,7 +393,7 @@ function CameraView({ onCode, onState, accent }: { onCode: (code: string) => voi
   }, []);
 
   return (
-    <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,#3A3532,#0E0D0C)]">
+    <div className="absolute inset-0 bg-[image:var(--ios-stage)]">
       <video ref={video} className="size-full object-cover" muted playsInline />
       {on && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>

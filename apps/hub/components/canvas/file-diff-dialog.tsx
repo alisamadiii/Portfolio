@@ -284,8 +284,8 @@ function FileDiffPane({
         </span>
         {lines && (
           <span className="ml-auto shrink-0 tabular-nums">
-            <span className="text-green-700 dark:text-green-400">+{added}</span>{" "}
-            <span className="text-red-700 dark:text-red-400">−{removed}</span>
+            <span className="text-success-text">+{added}</span>{" "}
+            <span className="text-danger">−{removed}</span>
           </span>
         )}
       </div>
@@ -392,9 +392,9 @@ function LineDiffView({ lines }: { lines: DiffLine[] }) {
             className={cn(
               "flex gap-2 px-3",
               line.type === "del" &&
-                "bg-red-500/10 text-red-700 dark:text-red-400",
+                "bg-danger-soft text-danger",
               line.type === "add" &&
-                "bg-green-500/10 text-green-700 dark:text-green-400",
+                "bg-success-soft text-success-text",
               line.type === "context" && "text-muted-foreground"
             )}
           >

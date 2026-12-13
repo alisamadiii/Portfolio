@@ -170,7 +170,7 @@ function MarkerRow({
 
   return (
     <li className="flex flex-wrap items-start gap-x-6 gap-y-3 border-b border-divider px-6 py-4 last:border-b-0">
-      <span className="flex size-6 shrink-0 items-center justify-center rounded bg-ink text-xs font-semibold text-white">
+      <span className="flex size-6 shrink-0 items-center justify-center rounded bg-inverse text-xs font-semibold text-on-inverse">
         {marker.n}
       </span>
       <div className="flex min-w-[220px] flex-1 flex-col gap-1.5">

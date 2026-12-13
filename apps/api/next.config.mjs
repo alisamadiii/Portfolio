@@ -7,6 +7,10 @@ const nextConfig = {
   // workspace deps land in the bundle.
   output: "standalone",
   outputFileTracingRoot: path.join(import.meta.dirname, "../../"),
+  // The rewards link-preview image reads its fonts from disk at request time.
+  outputFileTracingIncludes: {
+    "/api/loyalty/og/[projectId]": ["./assets/fonts/*.woff"],
+  },
   // Client website previews (app/client-websites) need "/<slug>/" kept: relative
   // links in the designs resolve against it. The route redirects itself.
   skipTrailingSlashRedirect: true,

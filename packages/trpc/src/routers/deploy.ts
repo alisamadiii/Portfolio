@@ -1,3 +1,5 @@
+import { randomUUID } from "crypto";
+
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNull } from "drizzle-orm";
 import z from "zod";
@@ -24,6 +26,7 @@ import {
   revertProjectToNone,
 } from "../lib/cms/upload-project";
 import { provisionInBackground } from "../lib/ga-provision";
+import { newProjectSlug } from "../lib/project-slug";
 import { checkGithubRepoFramework } from "../lib/detect-framework";
 import { normalizeWebsiteUrl } from "../lib/website-url";
 import { createOctokitInstance } from "../lib/cms/octokit";
@@ -84,10 +87,13 @@ async function insertGithubProject(
   ghRepo: GhRepo,
   websiteUrl?: string | null
 ): Promise<string> {
+  const id = randomUUID();
   const [row] = await db
     .insert(hubProject)
     .values({
+      id,
       ...githubRow(ghRepo),
+      slug: await newProjectSlug(ghRepo.repo, id),
       // The importing user owns this project (access filtering + full-access role).
       githubConnectedUserId: userId,
       ...(websiteUrl ? { websiteUrl } : {}),

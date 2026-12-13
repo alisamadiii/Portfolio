@@ -31,7 +31,7 @@ export function StepPills({
               className={cn(
                 "inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-full border pl-1.5 pr-3 text-[13px]",
                 active
-                  ? "border-ink bg-ink font-medium text-white"
+                  ? "border-inverse bg-inverse font-medium text-on-inverse"
                   : "border-line bg-surface text-ink-3 hover:border-ring-idle hover:text-ink"
               )}
             >
@@ -39,7 +39,7 @@ export function StepPills({
                 className={cn(
                   "flex size-5 items-center justify-center rounded-full text-[11px] font-semibold",
                   active
-                    ? "bg-coral text-ink"
+                    ? "bg-coral text-on-coral"
                     : isDone
                       ? "bg-success-soft text-success-text"
                       : "bg-tile text-ink-3"

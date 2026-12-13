@@ -11,6 +11,8 @@ import { provisionInBackground } from "../lib/ga-provision";
 import { getPlaceDetails, isAddressResult } from "../lib/places";
 import { searchBusinessListings, setProjectBusiness } from "../lib/project-business";
 import { BUSINESS_LIMITS } from "../lib/project-business-shared";
+import { isProjectSlugFree } from "../lib/project-slug";
+import { projectSlug } from "../lib/project-slug-shared";
 import { normalizeWebsiteUrl } from "../lib/website-url";
 import { adoptPlace } from "./project-business";
 import { rateLimit } from "../middleware/rate-limit";
@@ -26,6 +28,19 @@ const PLACES_LIMIT = { max: 15, windowMs: 10 * 60 * 1000, scope: "workspace-plac
 const field = (max: number) => z.string().trim().max(max).optional();
 
 export const workspaceRouter = createTRPCRouter({
+  /**
+   * Whether a typed business name is free (names are unique through
+   * hub_project.slug), for the hint under the name field in /create and
+   * Settings. `projectId` = the project being renamed: its own name and its
+   * old names count as free. A name with nothing URL-safe has no slug yet.
+   */
+  nameAvailable: authenticatedProcedure
+    .input(z.object({ name: z.string().trim().max(BUSINESS_LIMITS.name), projectId: z.string().uuid().optional() }))
+    .query(async ({ input }) => {
+      const slug = projectSlug(input.name);
+      return { slug, free: !slug || (await isProjectSlugFree(slug, input.projectId)) };
+    }),
+
   /** Find the business on Google Maps. Runs on submit, never per keystroke. */
   searchPlaces: authenticatedProcedure
     .input(z.object({ query: z.string().trim().min(2).max(200) }))
@@ -100,7 +115,7 @@ export const workspaceRouter = createTRPCRouter({
         await db.update(user).set({ name: input.name }).where(eq(user.id, userId));
       }
 
-      const { projectId } = await createBusinessProject(userId, input.business.name);
+      const { projectId } = await createBusinessProject(userId, input.business.name, undefined, { strict: true });
 
       await setProjectBusiness(projectId, {
         name: input.business.name,

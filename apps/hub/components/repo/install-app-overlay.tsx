@@ -65,7 +65,7 @@ export function InstallAppOverlay({
       className={cn(
         "from-primary/10 via-background/40 to-background/40 fixed inset-0 z-50 flex items-center justify-center p-6 transition-opacity duration-500",
         exiting && "opacity-0",
-        success && "[--primary:#10b981]"
+        success && "[--primary:var(--color-success)]"
       )}
     >
       <div className="motion-opacity-in-0 bg-primary/90 absolute inset-0 mask-t-from-50 backdrop-blur-md transition-colors duration-700" />

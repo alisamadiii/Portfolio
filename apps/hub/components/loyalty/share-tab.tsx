@@ -150,8 +150,8 @@ export function ShareTab() {
                 ]}
               />
             </div>
-            <div className="relative rounded-[10px] bg-[#221F1C] p-4 pr-12">
-              <pre className="whitespace-pre-wrap break-all font-mono text-[12.5px] leading-relaxed text-[#EDE9E3]">{snippet}</pre>
+            <div className="relative rounded-[10px] bg-night p-4 pr-12">
+              <pre className="whitespace-pre-wrap break-all font-mono text-[12.5px] leading-relaxed text-on-night">{snippet}</pre>
               <button type="button" aria-label="Copy code" onClick={() => void copy(snippet, "Code copied.")} className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-control border border-white/20 text-white/80 hover:bg-white/10">
                 <Copy className="size-4" />
               </button>

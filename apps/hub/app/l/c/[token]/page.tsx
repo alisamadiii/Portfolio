@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 
 import { MemberCardPage } from "@/components/loyalty/public/member-card-page";
 
-// One customer's loyalty card: stamps, the code staff scan, and the Apple /
-// Google Wallet buttons. The signed token in the link is the permission.
+// The old card link /l/c/<token> (Wallet passes issued before slugs carry it
+// on their back): still opens the card, and the page moves the address bar to
+// /<slug>/card/<token> once it knows the business.
 export const metadata: Metadata = {
   title: { absolute: "Your rewards card" },
   robots: { index: false, follow: false },

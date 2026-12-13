@@ -29,5 +29,5 @@ export function PlaceMap({ lat, lng }: { lat: number; lng: number }) {
     return () => m.remove();
   }, [lat, lng]);
 
-  return <div ref={el} className="h-40 w-full bg-subtle" />;
+  return <div ref={el} className="hub-light h-40 w-full bg-subtle" />;
 }

@@ -12,6 +12,7 @@ import {
   BUSINESS_LIMITS,
   type ProjectBusiness,
 } from "./project-business-shared";
+import { assertProjectNameFree, syncProjectSlug } from "./project-slug";
 
 // Business details on hub_project. Settings writes through `set`; apps that
 // learn a value (the create wizard's place pick) write with
@@ -59,12 +60,15 @@ const COLUMNS = {
  * Writes the given keys only. With onlyIfEmpty, each column is set with
  * coalesce(nullif(trim(col), ''), value) in one statement, so an app filling
  * in details never races an owner's edit. A new place id drops the pasted
- * review link, which belonged to the previous business.
+ * review link, which belonged to the previous business. A typed name must be
+ * free (project names are unique through hub_project.slug); a name an app
+ * filled in (onlyIfEmpty, or nameFromApp: the Google listing's name) takes
+ * the next free slug instead.
  */
 export async function setProjectBusiness(
   projectId: string,
   patch: Partial<ProjectBusiness>,
-  opts: { onlyIfEmpty?: boolean } = {}
+  opts: { onlyIfEmpty?: boolean; nameFromApp?: boolean } = {}
 ) {
   const set: Record<string, unknown> = {};
   for (const key of BUSINESS_FIELD_KEYS) {
@@ -84,7 +88,10 @@ export async function setProjectBusiness(
     set.googleReviewUrl = sql`case when ${hubProject.googlePlaceId} is distinct from ${next} then null else ${hubProject.googleReviewUrl} end`;
   }
   if (Object.keys(set).length === 0) return;
+  const typedName = "name" in set && !opts.onlyIfEmpty && !opts.nameFromApp;
+  if (typedName) await assertProjectNameFree(set.name as string | null, projectId);
   await db.update(hubProject).set(set).where(eq(hubProject.id, projectId));
+  if ("name" in set) await syncProjectSlug(projectId, { strict: typedName });
 }
 
 /** Google Maps text search, businesses only (a street address has no Google reviews). */

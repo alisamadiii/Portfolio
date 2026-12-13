@@ -11,6 +11,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Button } from "@/components/ds/ui/button";
 import { Card, CardHeader } from "@/components/ds/ui/card";
 import { Field, Input, Textarea } from "@/components/ds/ui/field";
+import { NameLinkHint, useNameCheck } from "@/components/project/name-link-hint";
 
 const EMPTY = { name: "", phone: "", address: "", hours: "" };
 
@@ -55,6 +56,8 @@ export function BusinessCard({ projectId }: { projectId: string }) {
       draft.phone.trim() !== (saved.phone ?? "") ||
       draft.address.trim() !== (saved.address ?? "") ||
       draft.hours.trim() !== (saved.hours ?? ""));
+  const nameChanged = !!saved && draft.name.trim() !== (saved.name ?? "");
+  const nameCheck = useNameCheck(draft.name, projectId);
   const set = (key: keyof typeof EMPTY) => (e: { target: { value: string } }) =>
     setDraft((d) => ({ ...d, [key]: e.target.value }));
 
@@ -94,7 +97,9 @@ export function BusinessCard({ projectId }: { projectId: string }) {
               placeholder="Acme Plumbing"
               disabled={!canEdit}
               onChange={set("name")}
+              aria-invalid={nameChanged && nameCheck.taken}
             />
+            <NameLinkHint check={nameCheck} />
           </Field>
           <Field label="Phone" optional>
             <Input
@@ -128,7 +133,7 @@ export function BusinessCard({ projectId }: { projectId: string }) {
           </Field>
           {canEdit && (
             <div>
-              <Button type="submit" variant="primary" disabled={!dirty || save.isPending}>
+              <Button type="submit" variant="primary" disabled={!dirty || save.isPending || (nameChanged && (nameCheck.taken || nameCheck.checking))}>
                 {save.isPending ? "Saving…" : "Save"}
               </Button>
             </div>

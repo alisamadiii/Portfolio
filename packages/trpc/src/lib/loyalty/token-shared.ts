@@ -5,7 +5,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 // prefix so one never verifies as the other:
 //  - staff:  the scanner link (/s/<token>); `v` = hub_loyalty_settings.scannerVersion,
 //            so "Reset scanner link" kills every older link. No expiry.
-//  - member: one customer's card (/l/c/<token>, the .pkpass and Google save
+//  - member: one customer's card (/<slug>/card/<token>, the .pkpass and Google save
 //            links). No expiry: the card lives in the customer's Wallet.
 
 const PURPOSES = { staff: "loyalty-staff:", member: "loyalty-member:" } as const;

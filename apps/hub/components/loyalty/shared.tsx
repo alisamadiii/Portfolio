@@ -154,7 +154,7 @@ export function MiniDots({ stamps, required, accent }: { stamps: number; require
   return (
     <span className="flex items-center gap-[3px]" aria-hidden>
       {Array.from({ length: required }, (_, i) => (
-        <span key={i} className="size-[9px] rounded-full" style={{ backgroundColor: i < stamps ? accent : "#E4E0DA" }} />
+        <span key={i} className="size-[9px] rounded-full" style={{ backgroundColor: i < stamps ? accent : "var(--color-line-strong)" }} />
       ))}
     </span>
   );
@@ -286,7 +286,7 @@ export function LockScreenPreview({ businessName, text, logoUrl, title }: { busi
 /** An iPhone outline for the Design preview (340×700). */
 export function PhoneFrame({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("relative h-[700px] w-[340px] shrink-0 rounded-[48px] border-[10px] border-[#221F1C] bg-[#F2F2F7] shadow-[0_1px_0_rgba(0,0,0,0.04)]", className)}>
+    <div className={cn("hub-light relative h-[700px] w-[340px] shrink-0 rounded-[48px] border-[10px] border-[#221F1C] bg-[#F2F2F7] shadow-[0_1px_0_rgba(0,0,0,0.04)]", className)}>
       <span className="absolute left-1/2 top-2.5 z-10 h-[26px] w-[96px] -translate-x-1/2 rounded-full bg-[#221F1C]" aria-hidden />
       <div className="h-full overflow-hidden rounded-[38px]">{children}</div>
     </div>

@@ -1,20 +1,17 @@
-import type { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "https://api.alisamadii.com").replace(/\/$/, "");
+import { loyaltySite, queryString } from "@/lib/loyalty-slug";
 
-// The hosted loyalty sign-up page (the counter QR). The same loyalty-widget.js
-// as on the client's website, full page: sign up → Add to Apple Wallet → Added.
-export const metadata: Metadata = {
-  title: { absolute: "Rewards card" },
-  robots: { index: false, follow: false },
-};
-
-export default async function Page({ params }: { params: Promise<{ projectId: string }> }) {
-  const { projectId } = await params;
-  return (
-    <main className="min-h-dvh">
-      <div data-ah-loyalty />
-      <script src={`${API_URL}/loyalty-widget.js`} data-key={projectId} data-mode="page" async />
-    </main>
-  );
+// The old sign-up link /l/<projectId> (printed QR codes, embeds): on to the
+// business's page at /<slug>.
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ projectId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const site = await loyaltySite((await params).projectId);
+  if (!site) notFound();
+  permanentRedirect(`/${site.slug}${queryString(await searchParams)}`);
 }

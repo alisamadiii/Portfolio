@@ -1,15 +1,15 @@
 ---
-// Client Hub for iPhone: the owner app agency clients install through a
-// public TestFlight link (never the App Store). No form, no backend: the page
-// explains what it does and walks them through TestFlight. The link lives in
-// _site.json → variables.links.testflight (Ali pastes it from App Store Connect).
+// Client Hub for iPhone: the owner app for agency clients only. Invite only:
+// Ali adds each client's email to the TestFlight group by hand (no public link,
+// never the App Store). No form, no backend: the page explains what it does,
+// how the invite works, and the buttons open an email asking for one.
 import Layout from "../layouts/Layout.astro";
 import Faq from "../components/Faq.astro";
 import { breadcrumbSchema } from "../data/seo";
 import { site } from "../data/site";
 
 const schema = [breadcrumbSchema([{ name: "Home", path: "/" }, { name: "iPhone app", path: "/app" }])];
-const testflight = site.links.testflight;
+const invite = `mailto:${site.email}?subject=${encodeURIComponent("Client Hub iPhone app invite")}`;
 const testflightStore = "https://apps.apple.com/app/testflight/id899247664";
 
 // 9x9 QR-looking grid, 1 = dark cell. Shared by both QR pictures.
@@ -32,11 +32,12 @@ const members = [
 ];
 
 const faqs = [
-  { q: "Why TestFlight and not the App Store?", a: "Client Hub for iPhone is only for Ali Samadi Agency clients, so it is distributed through TestFlight, Apple's own app for apps in testing. It is the same app, installed from an Apple link instead of a store listing. You don't need a developer account, only the free TestFlight app." },
+  { q: "Why TestFlight and not the App Store?", a: "Client Hub for iPhone is only for Ali Samadi Agency clients, so it is not listed on the App Store and there is no public link. We invite each client by hand through TestFlight, Apple's own app for apps in testing. You don't need a developer account, only the free TestFlight app." },
+  { q: "How do I get an invite?", a: `Email ${site.email} from the email you use for Client Hub. We add you by hand, then Apple emails you a TestFlight invite. Open it on your iPhone and tap View in TestFlight.` },
   { q: "Does it cost anything?", a: "No. The iPhone app is free for Ali Samadi Agency clients. It comes with your Client Hub." },
   { q: "Will it keep working?", a: "Yes. Keep TestFlight installed and new versions arrive on their own. Each TestFlight build runs for 90 days, and we publish a new one before that." },
   { q: "Which phones does it run on?", a: "Any iPhone on iOS 17 or newer." },
-  { q: "Can my staff use it?", a: "Yes. Each person signs in with their own Client Hub email. Ask us to add your staff." },
+  { q: "Can my staff use it?", a: "Yes. Each person needs their own invite and signs in with their own Client Hub email. Ask us to add your staff." },
   { q: "I don't have a Client Hub account.", a: `Client Hub comes with every website we build. If you're a client and can't sign in, email ${site.email} and we'll set you up.` },
 ];
 ---
@@ -50,9 +51,9 @@ const faqs = [
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2"></path></svg>Client Hub · iPhone app
     </span>
     <h1 class="m-0 text-[clamp(40px,4.6vw,64px)] leading-none font-semibold tracking-[-0.05em] animate-[app-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.08s] motion-reduce:animate-[none]">Your business, <span class="text-coral-deep">in your pocket.</span></h1>
-    <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[500px] animate-[app-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.16s] motion-reduce:animate-[none]">Your Google review link, your loyalty stamp cards and your members, on your iPhone. Free for Ali Samadi Agency clients, installed through TestFlight.</p>
+    <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[500px] animate-[app-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.16s] motion-reduce:animate-[none]">Your Google review link, your loyalty stamp cards and your members, on your iPhone. Only for Ali Samadi Agency clients, free, by invite.</p>
     <div class="flex gap-2.5 flex-wrap animate-[app-rise_.7s_cubic-bezier(.2,.75,.2,1)_both] [animation-delay:.24s] motion-reduce:animate-[none]">
-      <a class="inline-flex items-center justify-center gap-2.5 min-h-14 px-6.5 rounded-full no-underline text-[16px] font-medium bg-ink text-white transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none" href={testflight} target="_blank" rel="noopener">Join the beta on TestFlight
+      <a class="inline-flex items-center justify-center gap-2.5 min-h-14 px-6.5 rounded-full no-underline text-[16px] font-medium bg-ink text-white transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none" href={invite}>Ask for an invite
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
       </a>
       <a class="inline-flex items-center justify-center gap-2.5 min-h-14 px-6.5 rounded-full no-underline text-[16px] font-medium border border-ink/16 text-ink transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none" href={testflightStore} target="_blank" rel="noopener">Get TestFlight first</a>
@@ -63,6 +64,9 @@ const faqs = [
       </span>
       <span class="inline-flex items-center gap-1.75 py-1.75 px-3 rounded-full bg-sand text-[13px] text-body">
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3.5 6.5l8.5 6 8.5-6"></path></svg>Sign in with your Client Hub email
+      </span>
+      <span class="inline-flex items-center gap-1.75 py-1.75 px-3 rounded-full bg-sand text-[13px] text-body">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>Invite only
       </span>
     </div>
   </div>
@@ -145,7 +149,7 @@ const faqs = [
       </div>
     </div>
 
-    <span class="absolute left-6 top-7 py-[9px] px-[13px] rounded-[14px] bg-white shadow-[0_16px_30px_-22px_color-mix(in_srgb,var(--color-ink)_50%,transparent)] font-mono text-[11px] tracking-[.04em] text-muted animate-[app-float_6s_ease-in-out_infinite] motion-reduce:animate-[none]">FREE FOR CLIENTS</span>
+    <span class="absolute left-6 top-7 py-[9px] px-[13px] rounded-[14px] bg-white shadow-[0_16px_30px_-22px_color-mix(in_srgb,var(--color-ink)_50%,transparent)] font-mono text-[11px] tracking-[.04em] text-muted animate-[app-float_6s_ease-in-out_infinite] motion-reduce:animate-[none]">CLIENTS ONLY · BY INVITE</span>
     <span class="absolute right-6 bottom-8 py-[9px] px-[13px] rounded-[14px] bg-ink text-paper font-mono text-[11px] tracking-[.04em] animate-[app-float_6s_ease-in-out_infinite] [animation-delay:-3s] motion-reduce:animate-[none]">NO PASSWORD · 6-DIGIT CODE</span>
   </div>
 </section>
@@ -155,11 +159,23 @@ const faqs = [
   <div class="max-w-[1280px] mx-auto px-[clamp(20px,4vw,40px)] py-22 flex flex-col gap-9">
     <div class="flex flex-col gap-3.5">
       <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">How to install</span>
-      <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-[1.02] font-semibold tracking-[-0.045em]">Three taps, <span class="text-coral-deep">two minutes.</span></h2>
+      <h2 class="m-0 text-[clamp(30px,3.4vw,46px)] leading-[1.02] font-semibold tracking-[-0.045em]">Three steps, <span class="text-coral-deep">invite only.</span></h2>
     </div>
     <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
       <div class="rounded-[28px] bg-white p-6.5 flex flex-col gap-5.5 transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[5px] hover:shadow-[0_26px_50px_-34px_color-mix(in_srgb,var(--color-ink)_40%,transparent)] motion-reduce:transition-none">
         <span class="w-[34px] h-[34px] rounded-full bg-ink text-white flex items-center justify-center font-mono text-[13px]">1</span>
+        <div aria-hidden="true" class="relative h-[130px] rounded-[20px] bg-cream flex items-center justify-center">
+          <span class="inline-flex items-center gap-2 py-3.5 px-5.5 rounded-full bg-coral text-ink text-[15px] font-semibold animate-[app-tap_2.4s_ease-in-out_infinite] motion-reduce:animate-[none]">Ask for an invite</span>
+          <svg width="34" height="34" viewBox="0 0 24 24" class="absolute left-[calc(50%+40px)] top-[62px] animate-[app-finger_2.4s_ease-in-out_infinite] motion-reduce:animate-[none]"><circle cx="12" cy="12" r="9" fill="currentColor" class="text-ink/18"></circle><circle cx="12" cy="12" r="5" fill="currentColor" class="text-ink"></circle></svg>
+        </div>
+        <div class="flex flex-col gap-2">
+          <span class="text-[22px] font-semibold tracking-[-0.03em]">Ask for your invite</span>
+          <span class="text-[15px] leading-[1.55] text-body"><a class="text-ink font-medium" href={invite}>Email us</a> from your Client Hub email. We add you by hand, then Apple emails you a TestFlight invite.</span>
+        </div>
+      </div>
+
+      <div class="rounded-[28px] bg-white p-6.5 flex flex-col gap-5.5 transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[5px] hover:shadow-[0_26px_50px_-34px_color-mix(in_srgb,var(--color-ink)_40%,transparent)] motion-reduce:transition-none">
+        <span class="w-[34px] h-[34px] rounded-full bg-ink text-white flex items-center justify-center font-mono text-[13px]">2</span>
         <div aria-hidden="true" class="h-[130px] rounded-[20px] bg-cream flex items-center justify-center gap-4">
           <span class="w-16 h-16 rounded-2xl bg-ink text-paper flex items-center justify-center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 3 4.5 6 4.5 9a4.5 4.5 0 0 1-9 0C7.5 9 9 6 12 3zM12 21v-4"></path></svg></span>
           <span class="relative w-13 h-13">
@@ -170,18 +186,6 @@ const faqs = [
         <div class="flex flex-col gap-2">
           <span class="text-[22px] font-semibold tracking-[-0.03em]">Install TestFlight</span>
           <span class="text-[15px] leading-[1.55] text-body">Apple’s free app for apps in testing. <a class="text-ink font-medium" href={testflightStore} target="_blank" rel="noopener">Get it from the App Store</a>, open it once, and you’re set.</span>
-        </div>
-      </div>
-
-      <div class="rounded-[28px] bg-white p-6.5 flex flex-col gap-5.5 transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-[5px] hover:shadow-[0_26px_50px_-34px_color-mix(in_srgb,var(--color-ink)_40%,transparent)] motion-reduce:transition-none">
-        <span class="w-[34px] h-[34px] rounded-full bg-ink text-white flex items-center justify-center font-mono text-[13px]">2</span>
-        <div aria-hidden="true" class="relative h-[130px] rounded-[20px] bg-cream flex items-center justify-center">
-          <span class="inline-flex items-center gap-2 py-3.5 px-5.5 rounded-full bg-coral text-ink text-[15px] font-semibold animate-[app-tap_2.4s_ease-in-out_infinite] motion-reduce:animate-[none]">Join the beta</span>
-          <svg width="34" height="34" viewBox="0 0 24 24" class="absolute left-[calc(50%+40px)] top-[62px] animate-[app-finger_2.4s_ease-in-out_infinite] motion-reduce:animate-[none]"><circle cx="12" cy="12" r="9" fill="currentColor" class="text-ink/18"></circle><circle cx="12" cy="12" r="5" fill="currentColor" class="text-ink"></circle></svg>
-        </div>
-        <div class="flex flex-col gap-2">
-          <span class="text-[22px] font-semibold tracking-[-0.03em]">Tap “Join the beta”</span>
-          <span class="text-[15px] leading-[1.55] text-body">The button below opens TestFlight and installs Client Hub. Updates arrive on their own, like any app.</span>
         </div>
       </div>
 
@@ -196,8 +200,8 @@ const faqs = [
           <span class="text-[11px] text-muted">Code sent to your email</span>
         </div>
         <div class="flex flex-col gap-2">
-          <span class="text-[22px] font-semibold tracking-[-0.03em]">Sign in with your Client Hub email</span>
-          <span class="text-[15px] leading-[1.55] text-smoke">Same email your agency set up for you. We send a 6-digit code, no password. Face ID next time.</span>
+          <span class="text-[22px] font-semibold tracking-[-0.03em]">Open the invite, sign in</span>
+          <span class="text-[15px] leading-[1.55] text-smoke">Tap “View in TestFlight” in Apple’s email and install Client Hub. Sign in with your Client Hub email: we send a 6-digit code, no password. Face ID next time.</span>
         </div>
       </div>
     </div>
@@ -205,7 +209,7 @@ const faqs = [
       <span class="flex-none w-10 h-10 rounded-xl bg-tint text-coral-dark flex items-center justify-center">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>
       </span>
-      <span class="text-[15px] leading-[1.5]"><strong class="font-semibold">No sign-up in the app.</strong> It uses the Client Hub account your agency already made for you. No account yet? <a class="text-coral-dark font-medium" href={`mailto:${site.email}`}>Ask your agency</a>.</span>
+      <span class="text-[15px] leading-[1.5]"><strong class="font-semibold">Invite only.</strong> The app is for Ali Samadi Agency clients and we send every invite by hand. It uses the Client Hub account your agency already made for you. No account yet? <a class="text-coral-dark font-medium" href={`mailto:${site.email}`}>Ask your agency</a>.</span>
     </div>
   </div>
 </section>
@@ -285,9 +289,9 @@ const faqs = [
   <div class="flex flex-wrap gap-5 items-center justify-between p-[clamp(22px,3vw,32px)] rounded-[28px] bg-tint">
     <div class="flex gap-4 items-center">
       <span class="flex-none w-13 h-13 rounded-[15px] bg-ink text-coral flex items-center justify-center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"></path></svg></span>
-      <span class="flex flex-col gap-[3px]"><span class="text-[clamp(22px,2.2vw,28px)] font-semibold tracking-[-0.03em]">Already have TestFlight?</span><span class="text-[15px] text-body">One tap installs Client Hub.</span></span>
+      <span class="flex flex-col gap-[3px]"><span class="text-[clamp(22px,2.2vw,28px)] font-semibold tracking-[-0.03em]">Already a client?</span><span class="text-[15px] text-body">Ask and we’ll send your invite.</span></span>
     </div>
-    <a class="inline-flex items-center justify-center gap-2.5 min-h-14 px-6.5 rounded-full no-underline text-[16px] font-medium bg-ink text-white transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none" href={testflight} target="_blank" rel="noopener">Join the beta
+    <a class="inline-flex items-center justify-center gap-2.5 min-h-14 px-6.5 rounded-full no-underline text-[16px] font-medium bg-ink text-white transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none" href={invite}>Ask for an invite
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
     </a>
   </div>

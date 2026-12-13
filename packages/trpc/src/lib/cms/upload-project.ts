@@ -12,6 +12,7 @@ import { deleteOrgRepo } from "../github-backup";
 import { isUniqueViolation } from "../db-errors";
 import { provisionInBackground, releaseGaProperty } from "../ga-provision";
 import { signImportToken } from "./edit-token";
+import { hiddenProjectSlug, newProjectSlug, revealProjectSlug } from "../project-slug";
 import { ensureHosted } from "./hosted-project";
 import { uploadSlug } from "./upload-slug";
 
@@ -87,6 +88,7 @@ export async function reserveUploadProject(userId: string, name: string, project
       source: "upload",
       owner: "uploads",
       repo,
+      slug: hiddenProjectSlug(id),
       private: true,
       defaultBranch: "main",
       githubUpdatedAt: new Date(),
@@ -107,11 +109,15 @@ export async function reserveUploadProject(userId: string, name: string, project
 const noneRepo = (name: string, projectId: string) =>
   `${uploadSlug(name)}-${projectId.slice(0, 8)}`;
 
-/** Create a visible "none" project owned by `userId`. */
+/**
+ * Create a visible "none" project owned by `userId`. `strict` = a person
+ * typed the name: one that is taken is refused (CONFLICT).
+ */
 export async function createBusinessProject(
   userId: string,
   name: string,
-  projectId?: string
+  projectId?: string,
+  opts: { strict?: boolean } = {}
 ): Promise<{ projectId: string }> {
   const id = projectId ?? randomUUID();
   await db.insert(hubProject).values({
@@ -120,6 +126,7 @@ export async function createBusinessProject(
     owner: "none",
     repo: noneRepo(name, id),
     name: name.trim().slice(0, 80) || null,
+    slug: await newProjectSlug(name, id, opts),
     private: true,
     defaultBranch: "main",
     githubUpdatedAt: new Date(),
@@ -179,6 +186,7 @@ export async function revertProjectToNone(projectId: string) {
     .update(hubProject)
     .set({ source: "none", owner: "none", repo: noneRepo(row.name ?? "site", projectId), hidden: false })
     .where(and(eq(hubProject.id, projectId), eq(hubProject.source, "upload")));
+  await revealProjectSlug(projectId);
 }
 
 const pilotBaseUrl = () => {
@@ -273,6 +281,7 @@ export async function finalizeUploadProject(
       syncedAt: new Date(),
     })
     .where(eq(hubProject.id, projectId));
+  await revealProjectSlug(projectId);
   provisionInBackground(projectId);
   if (opts.hostInBackground) {
     void ensureHosted(projectId).catch((error) =>

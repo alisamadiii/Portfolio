@@ -60,7 +60,7 @@ export function SeoPanel({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] w-full max-w-[calc(100%-2rem)] overflow-y-auto border bg-white shadow-xl md:max-w-3xl dark:bg-neutral-950">
+      <DialogContent className="max-h-[85vh] w-full max-w-[calc(100%-2rem)] overflow-y-auto border bg-surface shadow-xl md:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="font-mono text-[15px]">
             SEO · {path}
@@ -77,7 +77,7 @@ export function SeoPanel({
           </div>
         ) : error ? (
           <div className="flex flex-col items-center gap-2 py-14 text-center">
-            <TriangleAlert className="size-6 text-amber-500" />
+            <TriangleAlert className="size-6 text-warning" />
             <p className="text-sm font-medium">Could not check this page</p>
             <p className="text-muted-foreground max-w-sm text-xs">
               {error.message}
@@ -98,9 +98,9 @@ function Results({ result }: { result: SeoResult }) {
   return (
     <div className="space-y-5">
       {result.status >= 400 && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs dark:border-amber-500/40 dark:bg-amber-950/50">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-          <div className="text-amber-800 dark:text-amber-200">
+        <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning-soft p-3 text-xs">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning-text" />
+          <div className="text-warning-text">
             This page returned status {result.status}. It may still be loading
             in the preview, or the page does not exist yet.
           </div>
@@ -115,10 +115,10 @@ function Results({ result }: { result: SeoResult }) {
             title={check.hint}
             className={
               check.state === "pass"
-                ? "flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+                ? "flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success-text"
                 : check.state === "warn"
-                  ? "flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
-                  : "flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 dark:bg-red-950/50 dark:text-red-300"
+                  ? "flex items-center gap-1.5 rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning-text"
+                  : "flex items-center gap-1.5 rounded-full bg-danger-soft px-2.5 py-1 text-xs font-medium text-danger"
             }
           >
             {check.state === "pass" ? (

@@ -503,12 +503,12 @@ function Dashboard({ data, config, canEdit }: { data: Data; config: Config; canE
       >
         {LEGEND.map((l) => (
           <span key={l.bucket} className="inline-flex items-center gap-1.5">
-            <span className={cn("size-3 rounded-full", BUCKET_CLASS[l.bucket])} />
+            <span className={cn("hub-light size-3 rounded-full", BUCKET_CLASS[l.bucket])} />
             {l.label}
           </span>
         ))}
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-3 rounded-full border-2 border-surface bg-ink ring-1 ring-ink/30" />
+          <span className="hub-light size-3 rounded-full border-2 border-surface bg-ink ring-1 ring-ink/30" />
           Your listing
         </span>
       </div>
