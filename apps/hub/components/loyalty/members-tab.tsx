@@ -299,7 +299,7 @@ function MemberDetail({ memberId, settings, onBack, onGone }: { memberId: string
         )}
       </div>
 
-      <StampCard design={design} businessName={settings.businessName} logoUrl={settings.logoUrl} stamps={m.stamps} memberName={first} stampSize={34} />
+      <StampCard design={design} businessName={settings.businessName} logoUrl={settings.logoUrl} images={settings.liveImages} stamps={m.stamps} memberName={first} stampSize={34} />
 
       <p className="flex items-center gap-2 text-sm text-ink-3">
         <Info className="size-4 shrink-0 text-dim" aria-hidden />
@@ -460,7 +460,7 @@ function EmptyMembers({ settings }: { settings: Settings }) {
           </div>
         </div>
         <div className="mx-auto flex w-full max-w-[320px] flex-col items-center gap-3">
-          <StampCard design={settings.published} businessName={settings.businessName} logoUrl={settings.logoUrl} stamps={0} memberName="Your customer" code="QY9LSJQ9RF" />
+          <StampCard design={settings.published} businessName={settings.businessName} logoUrl={settings.logoUrl} images={settings.liveImages} stamps={0} memberName="Your customer" code="QY9LSJQ9RF" />
           <span className="text-[13px] text-dim">How your card looks in Apple Wallet</span>
         </div>
       </div>

@@ -24,6 +24,9 @@ export const LOYALTY_THEMES = ["light", "dark", "auto"] as const;
 export type LoyaltyTheme = (typeof LOYALTY_THEMES)[number];
 export const LOYALTY_STAMP_ICONS = ["check", "star", "heart", "coffee", "scissors", "wrench", "paw"] as const;
 export type LoyaltyStampIcon = (typeof LOYALTY_STAMP_ICONS)[number];
+/** How the Wallet card looks: solid color, the cover photo behind the stamps, a big number, or full-card artwork (iOS 27+). */
+export const LOYALTY_CARD_STYLES = ["clean", "photo", "bold", "poster"] as const;
+export type LoyaltyCardStyle = (typeof LOYALTY_CARD_STYLES)[number];
 export const LOYALTY_EVENT_TYPES = ["join", "stamp", "redeem", "undo", "wallet_added", "wallet_removed"] as const;
 export type LoyaltyEventType = (typeof LOYALTY_EVENT_TYPES)[number];
 /** Where a stamp/redeem/undo came from: the staff scanner, the hub Members tab, or the server itself. */
@@ -46,6 +49,11 @@ export type LoyaltyDesign = {
   rewardText: string;
   stampIcon: LoyaltyStampIcon;
   cardColor: string;
+  cardStyle: LoyaltyCardStyle;
+  /** The cropped cover photo (Photo style, and what older iPhones show for Poster). */
+  coverKey: string | null;
+  /** The cropped tall artwork (Poster style). */
+  posterKey: string | null;
   locations: LoyaltyLocation[];
   nearbyText: string;
   // Sign-up form
@@ -70,6 +78,9 @@ export const hubLoyaltySettings = pgTable(
     rewardText: text("reward_text").notNull().default("A free coffee"),
     stampIcon: text("stamp_icon").$type<LoyaltyStampIcon>().notNull().default("star"),
     cardColor: text("card_color").notNull().default("#221F1C"),
+    cardStyle: text("card_style").$type<LoyaltyCardStyle>().notNull().default("clean"),
+    coverKey: text("cover_key"),
+    posterKey: text("poster_key"),
     locations: jsonb("locations").$type<LoyaltyLocation[]>().notNull().default([]),
     nearbyText: text("nearby_text").notNull().default(""),
     accent: text("accent").notNull().default("#FC8464"),

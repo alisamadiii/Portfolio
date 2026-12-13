@@ -10,7 +10,7 @@ import { toast } from "sonner";
 
 import type { LoyaltyDesign } from "@workspace/drizzle/schema";
 import { useTRPC } from "@workspace/trpc/client";
-import { STAMP_ICON_SVG, onAccent, stampsPerRow } from "@workspace/trpc/lib/loyalty/shared";
+import { GIFT_ICON_SVG, STAMP_ICON_SVG, boldTint, onAccent, passColors, stampsLeftText, stampsPerRow } from "@workspace/trpc/lib/loyalty/shared";
 import { cn } from "@workspace/ui/lib/utils";
 
 import { useProjectId } from "@/hooks/use-repo";
@@ -168,8 +168,11 @@ export const StampIcon = ({ name, className }: { name: LoyaltyDesign["stampIcon"
 
 type CardLook = Pick<LoyaltyDesign, "stampsRequired" | "stampIcon" | "accent" | "cardColor">;
 
-/** The stamp grid in rows (4 per row up to 8, 5 for 10, 6 for 12): filled = stamp color + icon, empty = dashed ring. */
-export function StampGrid({ design, stamps, size = 28 }: { design: CardLook; stamps: number; size?: number }) {
+/**
+ * The stamp grid in rows (4 per row up to 8, 5 for 10, 6 for 12): filled = stamp color + icon,
+ * empty = dashed ring, and the last empty circle holds a gift (the reward is on the card).
+ */
+export function StampGrid({ design, stamps, size = 28, ring }: { design: CardLook; stamps: number; size?: number; /** Ring color; the card's text color when not set. */ ring?: string }) {
   const perRow = stampsPerRow(design.stampsRequired);
   return (
     <div className="grid w-max gap-2" style={{ gridTemplateColumns: `repeat(${perRow}, ${size}px)`, gap: Math.round(size * 0.3) }}>
@@ -179,7 +182,15 @@ export function StampGrid({ design, stamps, size = 28 }: { design: CardLook; sta
             <svg viewBox="0 0 24 24" style={{ width: size * 0.56, height: size * 0.56 }} dangerouslySetInnerHTML={icon(design.stampIcon)} />
           </span>
         ) : (
-          <span key={i} className="rounded-full border-[1.5px] border-dashed opacity-50" style={{ width: size, height: size, borderColor: onAccent(design.cardColor) }} />
+          <span
+            key={i}
+            className="flex items-center justify-center rounded-full border-[1.5px] border-dashed border-current/50"
+            style={{ width: size, height: size, color: ring ?? onAccent(design.cardColor) }}
+          >
+            {i === design.stampsRequired - 1 && (
+              <svg viewBox="0 0 24 24" className="opacity-80" style={{ width: size * 0.5, height: size * 0.5 }} dangerouslySetInnerHTML={{ __html: GIFT_ICON_SVG }} />
+            )}
+          </span>
         )
       )}
     </div>
@@ -198,14 +209,62 @@ export function LogoTile({ logoUrl, name, size = 32 }: { logoUrl: string | null;
   );
 }
 
+export type CardImages = { coverUrl: string | null; posterUrl: string | null };
+
+type CardDesign = CardLook & Pick<LoyaltyDesign, "rewardText" | "cardName" | "cardStyle">;
+
+/** The band under the card's header, as Wallet shows the strip image: stamps on the card color, stamps on the cover photo, or the Bold number and bar. */
+function CardBand({ design, stamps, stampSize, coverUrl }: { design: CardDesign; stamps: number; stampSize: number; coverUrl: string | null }) {
+  if (design.cardStyle === "bold") {
+    const fg = onAccent(design.cardColor);
+    const full = stamps >= design.stampsRequired;
+    return (
+      <div className="-mx-5 flex flex-col gap-2 px-5 py-4" style={{ backgroundImage: `linear-gradient(135deg, ${design.cardColor}, ${boldTint(design.cardColor)})` }}>
+        <div className="flex items-start justify-between gap-3">
+          <span className="text-[40px] font-bold leading-none tracking-tight">
+            {stamps} / {design.stampsRequired}
+          </span>
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-full"
+            style={full ? { backgroundColor: design.accent, color: onAccent(design.accent) } : { backgroundColor: `color-mix(in srgb, ${fg} 14%, transparent)` }}
+          >
+            <svg viewBox="0 0 24 24" className="size-4" dangerouslySetInnerHTML={{ __html: GIFT_ICON_SVG }} />
+          </span>
+        </div>
+        <span className="h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: `color-mix(in srgb, ${fg} 20%, transparent)` }}>
+          <span className="block h-full rounded-full" style={{ width: `${(stamps / design.stampsRequired) * 100}%`, backgroundColor: design.accent }} />
+        </span>
+        <span className="truncate text-[13px] font-semibold">{stampsLeftText(stamps, design.stampsRequired, design.rewardText || "your reward")}</span>
+      </div>
+    );
+  }
+  if (design.cardStyle === "clean") return <StampGrid design={design} stamps={stamps} size={stampSize} />;
+  return (
+    <div className="relative -mx-5 overflow-hidden px-5 py-4">
+      {coverUrl && (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- R2 cover photo */}
+          <img src={coverUrl} alt="" className="absolute inset-0 size-full object-cover" />
+          <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.62),rgba(0,0,0,0.15))]" aria-hidden />
+        </>
+      )}
+      <div className="relative">
+        <StampGrid design={design} stamps={stamps} size={stampSize} ring="#FFFFFF" />
+      </div>
+    </div>
+  );
+}
+
 /**
  * The Wallet card everywhere in the hub (member detail, Design preview, empty
- * state): logo, "Stamps x/N", the grid, reward + member, optional QR.
+ * state) in the project's card style: logo, "Stamps x/N", the band (stamps,
+ * photo or Bold), reward + member, optional QR. Poster = the artwork fills the card.
  */
 export function StampCard({
   design,
   businessName,
   logoUrl,
+  images,
   stamps,
   memberName,
   code,
@@ -213,9 +272,11 @@ export function StampCard({
   badge,
   className,
 }: {
-  design: CardLook & Pick<LoyaltyDesign, "rewardText" | "cardName">;
+  design: CardDesign;
   businessName: string | null;
   logoUrl: string | null;
+  /** Cover photo (Photo style) and poster artwork (Poster style). */
+  images?: CardImages;
   stamps: number;
   memberName?: string;
   /** Shows the QR + code under the card (Wallet view). */
@@ -224,11 +285,57 @@ export function StampCard({
   badge?: ReactNode;
   className?: string;
 }) {
-  const fg = onAccent(design.cardColor);
+  const { bg, fg } = passColors(design);
   const name = design.cardName.trim() || businessName || "Your business";
   const shown = Math.min(stamps, design.stampsRequired);
+  const qr = code && (
+    <div className="mx-auto flex flex-col items-center gap-1 rounded-[8px] bg-white px-2.5 pb-1.5 pt-2.5">
+      <QRCodeSVG value={code} size={96} marginSize={0} />
+      <span className="font-mono text-[10px] tracking-[0.2em] text-[#221F1C]">{code}</span>
+    </div>
+  );
+
+  if (design.cardStyle === "poster") {
+    return (
+      <div className={cn("relative flex w-full flex-col overflow-hidden rounded-[14px] p-4 text-white", code ? "aspect-[1035/1515]" : "aspect-[8/5]", className)} style={{ backgroundColor: bg }}>
+        {badge && <span className="absolute right-3 top-2 z-10">{badge}</span>}
+        {images?.posterUrl && (
+          // eslint-disable-next-line @next/next/no-img-element -- R2 poster artwork
+          <img src={images.posterUrl} alt="" className="absolute inset-0 size-full object-cover" />
+        )}
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.5),rgba(0,0,0,0)_30%,rgba(0,0,0,0)_55%,rgba(0,0,0,0.72))]" aria-hidden />
+        <div className="relative flex items-start justify-between gap-3">
+          <span className="flex min-w-0 items-center gap-2">
+            <LogoTile logoUrl={logoUrl} name={name} size={26} />
+            <span className="truncate text-[15px] font-semibold">{name}</span>
+          </span>
+          <span className="shrink-0 text-right">
+            <span className="block text-[9px] font-semibold tracking-wide opacity-80">STAMPS</span>
+            <span className="block text-[17px] font-semibold leading-tight">
+              {shown} / {design.stampsRequired}
+            </span>
+          </span>
+        </div>
+        <div className="relative flex flex-1 items-center justify-center">{qr}</div>
+        <div className="relative flex items-end justify-between gap-3">
+          {memberName && (
+            <span className="min-w-0">
+              <span className="block text-[9px] font-semibold tracking-wide opacity-80">MEMBER</span>
+              <span className="block truncate text-[14px] font-semibold">{memberName}</span>
+            </span>
+          )}
+          <span className={cn("min-w-0", memberName && "text-right")}>
+            <span className="block text-[9px] font-semibold tracking-wide opacity-80">REWARD</span>
+            <span className="block truncate text-[14px] font-semibold">{design.rewardText || "—"}</span>
+          </span>
+        </div>
+        <span className="relative mt-1.5 truncate text-[12px] opacity-90">{stampsLeftText(stamps, design.stampsRequired, design.rewardText || "your reward")}</span>
+      </div>
+    );
+  }
+
   return (
-    <div className={cn("relative flex w-full flex-col gap-4 rounded-[14px] p-5", className)} style={{ backgroundColor: design.cardColor, color: fg }}>
+    <div className={cn("relative flex w-full flex-col gap-4 rounded-[14px] p-5", className)} style={{ backgroundColor: bg, color: fg }}>
       {badge && <span className="absolute -top-2.5 right-3">{badge}</span>}
       <div className="flex items-start justify-between gap-3">
         <LogoTile logoUrl={logoUrl} name={name} />
@@ -239,7 +346,7 @@ export function StampCard({
           </span>
         </span>
       </div>
-      <StampGrid design={design} stamps={shown} size={stampSize} />
+      <CardBand design={design} stamps={shown} stampSize={stampSize} coverUrl={images?.coverUrl ?? null} />
       <div className="flex items-end justify-between gap-3">
         <span className="min-w-0">
           <span className="block text-[11px] opacity-75">{stamps >= design.stampsRequired ? "Reward ready" : "Reward"}</span>
@@ -252,12 +359,7 @@ export function StampCard({
           </span>
         )}
       </div>
-      {code && (
-        <div className="mx-auto flex flex-col items-center gap-1 rounded-[8px] bg-white px-2.5 pb-1.5 pt-2.5">
-          <QRCodeSVG value={code} size={96} marginSize={0} />
-          <span className="font-mono text-[10px] tracking-[0.2em] text-[#221F1C]">{code}</span>
-        </div>
-      )}
+      {qr}
     </div>
   );
 }

@@ -36,7 +36,7 @@ export function MemberCardPage({ token, slug }: { token: string; slug?: string }
 
   const { form, member, reviewUrl, appleUrl, latestMessage, theme, phone, address } = q.data;
   const card = form.card;
-  const design = { stampsRequired: card.stampsRequired, stampIcon: card.stampIcon, accent: form.accent, cardColor: card.color, rewardText: card.rewardText };
+  const design = { stampsRequired: card.stampsRequired, stampIcon: card.stampIcon, accent: form.accent, cardColor: card.color, rewardText: card.rewardText, cardStyle: card.style, coverUrl: card.coverUrl, posterUrl: card.posterUrl };
   const shown = Math.min(member.stamps, card.stampsRequired);
   const left = card.stampsRequired - shown;
   const inWallet = member.walletStatus === "added";

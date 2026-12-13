@@ -9,6 +9,9 @@ export const DEFAULT_LOYALTY_DESIGN: LoyaltyDesign = {
   rewardText: "A free coffee",
   stampIcon: "check",
   cardColor: "#221F1C",
+  cardStyle: "clean",
+  coverKey: null,
+  posterKey: null,
   locations: [],
   nearbyText: "",
   accent: "#FC8464",
@@ -27,6 +30,13 @@ export const MIN_STAMPS = 3;
 export const MAX_STAMPS = 20;
 /** The Design tab's "Stamps to fill" choices. */
 export const STAMP_CHOICES = [6, 8, 10, 12] as const;
+
+/** Card images after the server crop. Cover = the strip at 3x; poster = the full card at 3x. */
+export const COVER_SIZE = { width: 1125, height: 432 } as const;
+export const POSTER_SIZE = { width: 1035, height: 1515 } as const;
+/** Narrower photos look soft in Wallet: refused. */
+export const CARD_IMAGE_MIN_WIDTH = 750;
+export const CARD_IMAGE_MAX_BYTES = 10_000_000;
 
 /** Stamps per row on every card (pass, hub, web): 4 up to 8 (6 = 4+2), 5 for 10, 6 for 12. */
 export const stampsPerRow = (n: number) => (n <= 4 ? n : n <= 8 ? 4 : Math.ceil(n / 2));
@@ -68,6 +78,35 @@ export const onAccent = (hex: string): "#221F1C" | "#FFFFFF" => {
   const ink = 0.0137;
   return contrast(l, ink) >= contrast(l, 1) ? "#221F1C" : "#FFFFFF";
 };
+
+const rgbOf = (hex: string) => {
+  const v = hex.replace("#", "");
+  const n = parseInt(v.length === 3 ? v.split("").map((c) => c + c).join("") : v, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255] as const;
+};
+
+/** The pass behind a photo (Photo and Poster styles): always dark, text white. */
+export const PHOTO_PASS_COLOR = "#141414";
+
+/** Background and text color of the whole card for a style. */
+export const passColors = (d: Pick<LoyaltyDesign, "cardStyle" | "cardColor">): { bg: string; fg: "#221F1C" | "#FFFFFF" } =>
+  d.cardStyle === "photo" || d.cardStyle === "poster" ? { bg: PHOTO_PASS_COLOR, fg: "#FFFFFF" } : { bg: d.cardColor, fg: onAccent(d.cardColor) };
+
+/** The card color mixed 25% toward white: the far end of the Bold style's gradient. */
+export const boldTint = (hex: string) =>
+  `#${rgbOf(hex)
+    .map((c) => Math.round(c + (255 - c) * 0.25).toString(16).padStart(2, "0"))
+    .join("")}`.toUpperCase();
+
+/** The progress line: "3 more for a free coffee", or the reward itself once the card is full. */
+export const stampsLeftText = (stamps: number, required: number, reward: string) => {
+  const left = required - stamps;
+  return left > 0 ? `${left} more for ${rewardInSentence(reward)}` : `Reward ready: ${rewardInSentence(reward)}`;
+};
+
+/** The gift in the last empty circle (the reward is on the card). 24×24, `currentColor`. */
+export const GIFT_ICON_SVG =
+  '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 7h18v3H3zM12 7v13M12 7c-1.2-3-5-3.2-5-1 0 1.2 2.5 1 5 1zm0 0c1.2-3 5-3.2 5-1 0 1.2-2.5 1-5 1z"/></g>';
 
 /**
  * Stamp icons as inner SVG markup in a 24×24 box, drawn in `currentColor`.
@@ -111,5 +150,8 @@ export type LoyaltyFormConfig = {
     stampsRequired: number;
     rewardText: string;
     stampIcon: LoyaltyDesign["stampIcon"];
+    style: LoyaltyDesign["cardStyle"];
+    coverUrl: string | null;
+    posterUrl: string | null;
   };
 };

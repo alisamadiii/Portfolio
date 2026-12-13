@@ -5,14 +5,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CreditCard, Eye, MapPin, Palette, Search, Upload, User, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { LOYALTY_STAMP_ICONS, type LoyaltyDesign, type LoyaltyLocation } from "@workspace/drizzle/schema";
+import { LOYALTY_CARD_STYLES, LOYALTY_STAMP_ICONS, type LoyaltyCardStyle, type LoyaltyDesign, type LoyaltyLocation } from "@workspace/drizzle/schema";
 import { useTRPC } from "@workspace/trpc/client";
 import { HEX_RE } from "@workspace/trpc/lib/ai-chat/shared";
 import {
   DEFAULT_LOYALTY_DESIGN,
   LOYALTY_DESIGN_KEYS,
   NEARBY_MAX,
+  PHOTO_PASS_COLOR,
   STAMP_CHOICES,
+  boldTint,
   defaultHeading,
   defaultNearbyText,
   defaultSubheading,
@@ -29,8 +31,9 @@ import { SegmentedTabs } from "@/components/ds/ui/tabs";
 import { useProjectId } from "@/hooks/use-repo";
 import { handleCmsError } from "@/lib/trpc-errors";
 
+import { CardImageField } from "./card-image-field";
 import { FormFrame } from "./form-frame";
-import { Avatar, LockScreenPreview, LogoTile, PhoneFrame, StampCard, StampIcon, useInvalidateLoyalty, useLoyaltyDesign } from "./shared";
+import { Avatar, LockScreenPreview, LogoTile, PhoneFrame, StampCard, StampIcon, useInvalidateLoyalty, useLoyaltyDesign, type CardImages } from "./shared";
 
 const CARD_COLORS = ["#221F1C", "#1F4D3A", "#3D5A73", "#5A3A2E", "#7A4A6B", "#FFFFFF"] as const;
 const STAMP_COLORS = ["#F2B33D", "#FC8464", "#2563EB", "#16A34A", "#7C3AED", "#E11D48"] as const;
@@ -42,6 +45,13 @@ const VIEWS: { id: View; label: string; short: string }[] = [
   { id: "lock", label: "Lock screen", short: "Lock" },
   { id: "scanner", label: "Scanner", short: "Scanner" },
 ];
+
+const CARD_STYLES: Record<LoyaltyCardStyle, { label: string; text: string }> = {
+  clean: { label: "Clean", text: "Solid color and stamps" },
+  photo: { label: "Photo + stamps", text: "Your photo behind the stamps" },
+  bold: { label: "Bold", text: "Big number and a progress bar" },
+  poster: { label: "Poster", text: "Artwork fills the whole card" },
+};
 
 const SECTIONS = [
   { id: "card", label: "Card", icon: CreditCard },
@@ -63,6 +73,8 @@ export function DesignTab() {
   const { q, design, update, reset, saving } = useLoyaltyDesign();
   const [view, setView] = useState<View>("wallet");
   const [sheet, setSheet] = useState(false);
+  /** Card images set in this visit (key → URL), shown before the next refetch. */
+  const [fresh, setFresh] = useState<Record<string, string>>({});
 
   const publish = useMutation(
     trpc.loyalty.settings.publish.mutationOptions({
@@ -86,6 +98,11 @@ export function DesignTab() {
 
   const logoUrl = design && q.data ? (design.logoKey ? (q.data.draft.logoKey === design.logoKey ? q.data.preview.logoUrl : null) : q.data.projectLogoUrl) : null;
 
+  const imageUrl = (key: string | null, draftKey: "coverKey" | "posterKey", draftUrl: "coverUrl" | "posterUrl") =>
+    key && q.data ? (fresh[key] ?? (q.data.draft[draftKey] === key ? q.data[draftUrl] : null)) : null;
+  const coverUrl = imageUrl(design?.coverKey ?? null, "coverKey", "coverUrl");
+  const posterUrl = imageUrl(design?.posterKey ?? null, "posterKey", "posterUrl");
+
   const formPreview = useMemo<LoyaltyFormConfig | null>(() => {
     if (!design || !q.data) return null;
     const businessName = q.data.businessName?.trim() || "Our shop";
@@ -99,9 +116,18 @@ export function DesignTab() {
       buttonLabel: design.buttonLabel.trim() || DEFAULT_LOYALTY_DESIGN.buttonLabel,
       showPhone: design.showPhone,
       showBirthday: design.showBirthday,
-      card: { name: design.cardName.trim() || businessName, color: design.cardColor, stampsRequired: design.stampsRequired, rewardText: design.rewardText, stampIcon: design.stampIcon },
+      card: {
+        name: design.cardName.trim() || businessName,
+        color: design.cardColor,
+        stampsRequired: design.stampsRequired,
+        rewardText: design.rewardText,
+        stampIcon: design.stampIcon,
+        style: design.cardStyle,
+        coverUrl,
+        posterUrl,
+      },
     };
-  }, [design, q.data, logoUrl]);
+  }, [design, q.data, logoUrl, coverUrl, posterUrl]);
 
   if (q.isPending || !design) return <Skeleton className="m-7 h-[520px] rounded-card" />;
   if (q.isError) return <p className="p-7 text-sm text-dim">{handleCmsError(q.error, "Couldn't load the design.")}</p>;
@@ -109,6 +135,11 @@ export function DesignTab() {
   const published = { ...DEFAULT_LOYALTY_DESIGN, ...data.published };
   const changes = LOYALTY_DESIGN_KEYS.filter((k) => JSON.stringify(design[k]) !== JSON.stringify(published[k])).length;
   const neverPublished = !data.publishedAt;
+  const images: CardImages = { coverUrl, posterUrl };
+  const setImage = (key: "coverKey" | "posterKey") => (image: { key: string; url: string }) => {
+    setFresh((f) => ({ ...f, [image.key]: image.url }));
+    update({ [key]: image.key });
+  };
 
   const preview = (
     <Preview
@@ -117,6 +148,7 @@ export function DesignTab() {
       design={design}
       businessName={data.businessName}
       logoUrl={logoUrl}
+      images={images}
       form={formPreview}
       publishBar={
         <PublishBar
@@ -124,6 +156,7 @@ export function DesignTab() {
           saving={saving}
           canEdit={data.canEdit}
           busy={publish.isPending || discard.isPending}
+          blocked={design.cardStyle === "poster" && !design.posterKey ? "Add poster artwork to publish the Poster style" : undefined}
           onPublish={() => publish.mutate({ projectId })}
           onDiscard={neverPublished ? undefined : () => discard.mutate({ projectId })}
         />
@@ -143,7 +176,17 @@ export function DesignTab() {
           ))}
         </nav>
         <fieldset disabled={!data.canEdit} className="flex flex-col pb-24 lg:pb-10">
-          <CardSection design={design} update={update} businessName={data.businessName} logoUrl={logoUrl} hasOwnLogo={!!design.logoKey} />
+          <CardSection
+            design={design}
+            update={update}
+            businessName={data.businessName}
+            logoUrl={logoUrl}
+            hasOwnLogo={!!design.logoKey}
+            images={images}
+            hasSite={!!data.websiteUrl}
+            onCover={setImage("coverKey")}
+            onPoster={setImage("posterKey")}
+          />
           <ColorsSection design={design} update={update} />
           <SignupSection design={design} update={update} businessName={data.businessName} googleWallet={data.preview.googleWallet} />
           <NearSection design={design} update={update} businessName={data.businessName} limits={data.limits} />
@@ -182,6 +225,7 @@ function Preview({
   design,
   businessName,
   logoUrl,
+  images,
   form,
   publishBar,
 }: {
@@ -190,6 +234,7 @@ function Preview({
   design: LoyaltyDesign;
   businessName: string | null;
   logoUrl: string | null;
+  images: CardImages;
   form: LoyaltyFormConfig | null;
   publishBar: ReactNode;
 }) {
@@ -203,7 +248,8 @@ function Preview({
               <span className="text-[17px] font-semibold">Wallet</span>
               <span className="text-[15px] text-[#007AFF]">Done</span>
             </div>
-            <StampCard design={design} businessName={businessName} logoUrl={logoUrl} stamps={3} memberName="Jordan Lee" code="QY9LSJQ9RF" />
+            <StampCard design={design} businessName={businessName} logoUrl={logoUrl} images={images} stamps={3} memberName="Jordan Lee" code="QY9LSJQ9RF" />
+            {design.cardStyle === "poster" && <p className="text-[12px] text-[#6B6460]">On iOS 26 or older, this card shows the Photo style.</p>}
           </div>
         )}
         {view === "signup" && <FormFrame page config={form} businessName={businessName} className="h-full w-full border-0 bg-white pt-9" />}
@@ -213,14 +259,14 @@ function Preview({
             <p className="px-5 pt-4 text-center text-[12px] text-dim">Shows when a member is near a saved location (Pro and Business).</p>
           </div>
         )}
-        {view === "scanner" && <ScannerMock design={design} businessName={businessName} logoUrl={logoUrl} />}
+        {view === "scanner" && <ScannerMock design={design} businessName={businessName} logoUrl={logoUrl} images={images} />}
       </PhoneFrame>
       {publishBar}
     </>
   );
 }
 
-function ScannerMock({ design, businessName, logoUrl }: { design: LoyaltyDesign; businessName: string | null; logoUrl: string | null }) {
+function ScannerMock({ design, businessName, logoUrl, images }: { design: LoyaltyDesign; businessName: string | null; logoUrl: string | null; images: CardImages }) {
   const stamps = Math.max(0, design.stampsRequired - 1);
   return (
     <div className="flex h-full flex-col gap-4 bg-white px-4 pb-6 pt-12">
@@ -232,7 +278,7 @@ function ScannerMock({ design, businessName, logoUrl }: { design: LoyaltyDesign;
           <span className="text-[12px] text-dim">Last visit 1 day ago</span>
         </span>
       </div>
-      <StampCard design={design} businessName={businessName} logoUrl={logoUrl} stamps={stamps} />
+      <StampCard design={design} businessName={businessName} logoUrl={logoUrl} images={images} stamps={stamps} />
       <span
         className="mt-auto flex h-[60px] items-center justify-center rounded-[10px] text-[17px] font-semibold"
         style={{ backgroundColor: design.accent, color: onAccent(design.accent) }}
@@ -249,6 +295,7 @@ function PublishBar({
   saving,
   canEdit,
   busy,
+  blocked,
   onPublish,
   onDiscard,
 }: {
@@ -256,15 +303,17 @@ function PublishBar({
   saving: boolean;
   canEdit: boolean;
   busy: boolean;
+  /** Why Publish is off (Poster style without artwork). */
+  blocked?: string;
   onPublish: () => void;
   onDiscard?: () => void;
 }) {
   return (
     <div className="flex w-full max-w-[520px] flex-col gap-2">
       <div className="flex items-center gap-3 rounded-card border border-line bg-surface px-4 py-3">
-        <span className={cn("size-2 shrink-0 rounded-full", changes ? "bg-warning" : "bg-success")} aria-hidden />
+        <span className={cn("size-2 shrink-0 rounded-full", changes || blocked ? "bg-warning" : "bg-success")} aria-hidden />
         <span className="min-w-0 flex-1 text-sm">
-          {saving ? "Saving…" : changes ? `${changes} ${changes === 1 ? "change" : "changes"} not published` : "Everything is published"}
+          {saving ? "Saving…" : blocked ? blocked : changes ? `${changes} ${changes === 1 ? "change" : "changes"} not published` : "Everything is published"}
         </span>
         {canEdit && (
           <>
@@ -273,7 +322,7 @@ function PublishBar({
                 Discard
               </Button>
             )}
-            <Button size="sm" variant="primary" disabled={!changes || busy || saving} onClick={onPublish}>
+            <Button size="sm" variant="primary" disabled={!changes || busy || saving || !!blocked} onClick={onPublish}>
               {busy ? "Publishing…" : "Publish"}
             </Button>
           </>
@@ -300,7 +349,83 @@ function Section({ id, title, text, children }: { id: string; title: string; tex
   );
 }
 
-function CardSection({ design, update, businessName, logoUrl, hasOwnLogo }: SectionProps & { businessName: string | null; logoUrl: string | null; hasOwnLogo: boolean }) {
+/** The small picture on a Card style tile: the strip in that style at 3 of 5 stamps. */
+function StyleThumb({ style, design, images }: { style: LoyaltyCardStyle; design: LoyaltyDesign; images: CardImages }) {
+  const dots = (ring: string) => (
+    <span className="relative flex items-center gap-1 px-2">
+      {[0, 1, 2, 3, 4].map((i) =>
+        i < 3 ? (
+          <span key={i} className="size-2.5 rounded-full" style={{ backgroundColor: design.accent }} />
+        ) : (
+          <span key={i} className="size-2.5 rounded-full border border-dashed border-current/60" style={{ color: ring }} />
+        )
+      )}
+    </span>
+  );
+  const photo = (url: string | null, shade: boolean) =>
+    url && (
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element -- R2 card image */}
+        <img src={url} alt="" className="absolute inset-0 size-full object-cover" />
+        {shade && <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.62),rgba(0,0,0,0.15))]" />}
+      </>
+    );
+  return (
+    <span
+      aria-hidden
+      className="hub-light relative flex h-12 w-full items-center overflow-hidden rounded-[6px]"
+      style={
+        style === "clean"
+          ? { backgroundColor: design.cardColor }
+          : style === "bold"
+            ? { backgroundImage: `linear-gradient(135deg, ${design.cardColor}, ${boldTint(design.cardColor)})`, color: onAccent(design.cardColor) }
+            : { backgroundColor: PHOTO_PASS_COLOR }
+      }
+    >
+      {style === "clean" && dots(onAccent(design.cardColor))}
+      {style === "photo" && (
+        <>
+          {photo(images.coverUrl, true)}
+          {dots("#FFFFFF")}
+        </>
+      )}
+      {style === "bold" && (
+        <span className="flex w-full flex-col gap-1 px-2">
+          <span className="text-[15px] font-bold leading-none">3 / {design.stampsRequired}</span>
+          <span className="h-1 overflow-hidden rounded-full bg-current/20">
+            <span className="block h-full rounded-full" style={{ width: `${(3 / design.stampsRequired) * 100}%`, backgroundColor: design.accent }} />
+          </span>
+        </span>
+      )}
+      {style === "poster" && (
+        <>
+          {photo(images.posterUrl, false)}
+          <span className="relative mx-auto size-4 rounded-[3px] bg-white" />
+        </>
+      )}
+    </span>
+  );
+}
+
+function CardSection({
+  design,
+  update,
+  businessName,
+  logoUrl,
+  hasOwnLogo,
+  images,
+  hasSite,
+  onCover,
+  onPoster,
+}: SectionProps & {
+  businessName: string | null;
+  logoUrl: string | null;
+  hasOwnLogo: boolean;
+  images: CardImages;
+  hasSite: boolean;
+  onCover: (image: { key: string; url: string }) => void;
+  onPoster: (image: { key: string; url: string }) => void;
+}) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const projectId = useProjectId();
@@ -338,7 +463,55 @@ function CardSection({ design, update, businessName, logoUrl, hasOwnLogo }: Sect
         </Field>
       </div>
       <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-semibold">Card style</span>
+        <span className="-mt-1 text-[13px] text-dim">How the Wallet card looks.</span>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {LOYALTY_CARD_STYLES.map((style) => (
+            <button
+              key={style}
+              type="button"
+              aria-pressed={design.cardStyle === style}
+              onClick={() => update({ cardStyle: style })}
+              className={cn(
+                "flex flex-col gap-1.5 rounded-control p-2 text-left",
+                design.cardStyle === style ? "border-2 border-coral bg-coral-soft p-[7px]" : "border border-line-strong bg-surface hover:bg-canvas"
+              )}
+            >
+              <StyleThumb style={style} design={design} images={images} />
+              <span className="flex flex-wrap items-center gap-1.5 text-[13px] font-semibold">
+                {CARD_STYLES[style].label}
+                {style === "poster" && <span className="rounded bg-subtle px-1 text-[10px] font-medium text-ink-3">iOS 27+</span>}
+              </span>
+              <span className="text-[12px] leading-snug text-dim">{CARD_STYLES[style].text}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {(design.cardStyle === "photo" || design.cardStyle === "poster") && (
+        <CardImageField
+          kind="cover"
+          label="Cover photo"
+          note={design.cardStyle === "poster" ? "for iPhones on iOS 26 or older" : "for the Photo style"}
+          hint="Wide photo, at least 1125 × 432 px. We darken it so the stamps stay readable."
+          url={images.coverUrl}
+          hasSite={hasSite}
+          onSet={onCover}
+        />
+      )}
+      {design.cardStyle === "poster" && (
+        <CardImageField
+          kind="poster"
+          label="Poster artwork"
+          note="for the Poster style"
+          hint="Tall photo or illustration with no text on it. Your logo, stamps and QR code sit on top. iPhones on iOS 26 or older show the Photo style instead."
+          url={images.posterUrl}
+          hasSite={hasSite}
+          onSet={onPoster}
+        />
+      )}
+      <div className="flex flex-col gap-1.5">
         <span className="text-sm font-semibold">Stamp</span>
+        <span className="-mt-1 text-[13px] text-dim">The last circle shows a gift, so the reward is on the card.</span>
         <div className="flex flex-wrap gap-2">
           {LOYALTY_STAMP_ICONS.map((name) => (
             <button

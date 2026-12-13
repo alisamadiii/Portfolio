@@ -264,13 +264,21 @@ export async function putObject(
 ) {
   const { client, base, bucket, publicBaseUrl } = r2();
   const clean = cleanPath(key);
-  const res = await client.fetch(`${base}/${bucket}/${encodeURI(clean)}`, {
+  // Sign first, then send the bytes ourselves: a signed Request's body goes
+  // out as a stream (no Content-Length) under Next's fetch, and R2 answers 411.
+  const signed = await client.sign(`${base}/${bucket}/${encodeURI(clean)}`, {
     method: "PUT",
     headers: {
       "Content-Type": contentType,
       ...(opts?.cacheControl ? { "Cache-Control": opts.cacheControl } : {}),
     },
     body: body as BodyInit,
+  });
+  const res = await fetch(signed.url, {
+    method: "PUT",
+    headers: signed.headers,
+    body: body as BodyInit,
+    cache: "no-store",
   });
   if (!res.ok) {
     throw new TRPCError({

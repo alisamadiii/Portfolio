@@ -6,13 +6,13 @@ import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { Check, CameraOff, Gift, Pause, Plus, ScanLine, Undo2 } from "lucide-react";
 
 import { useTRPC } from "@workspace/trpc/client";
-import { rewardInSentence } from "@workspace/trpc/lib/loyalty/shared";
+import { boldTint, rewardInSentence } from "@workspace/trpc/lib/loyalty/shared";
 import { UNDO_UI_MS } from "@workspace/trpc/lib/loyalty/stamps";
 import type { RouterOutputs } from "@workspace/trpc/routers/_app";
 import { cn } from "@workspace/ui/lib/utils";
 
 import { Avatar } from "../shared";
-import { IosGroup, IosLogo, IosNav, IosStamps, ios, iosTheme, onColor } from "./ios";
+import { IosCover, IosGroup, IosLogo, IosNav, IosStamps, ios, iosTheme, onColor, passLook } from "./ios";
 
 type View = RouterOutputs["loyalty"]["scan"]["lookup"];
 type Done = { kind: "stamp" | "redeem"; at: number };
@@ -88,7 +88,7 @@ export function ScannerPage({ token }: { token: string }) {
 
   const o = open.data;
   const busy = act.isPending;
-  const design = { stampsRequired: o.required, stampIcon: o.stampIcon, accent: o.accent, cardColor: o.cardColor, rewardText: o.rewardText };
+  const design = { stampsRequired: o.required, stampIcon: o.stampIcon, accent: o.accent, cardColor: o.cardColor, rewardText: o.rewardText, cardStyle: o.cardStyle, coverUrl: o.coverUrl };
   const name = o.businessName ?? "Scanner";
 
   if (camera === "blocked" && !member) {
@@ -234,14 +234,20 @@ function Sheet({ children }: { children: React.ReactNode }) {
 
 function StampsCard({ design, stamps, note, size = 34, popIndex }: { design: Parameters<typeof IosStamps>[0]["design"]; stamps: number; note: string; size?: number; popIndex?: number }) {
   return (
-    <div className="flex w-full flex-col gap-3 rounded-[14px] p-4 text-left shadow-[inset_0_0_0_0.5px_var(--ios-edge)]" style={{ backgroundColor: design.cardColor, color: onColor(design.cardColor) }}>
-      <span className="flex justify-between text-[15px]">
+    <div
+      className="relative flex w-full flex-col gap-3 overflow-hidden rounded-[14px] p-4 text-left shadow-[inset_0_0_0_0.5px_var(--ios-edge)]"
+      style={{ ...passLook(design), ...(design.cardStyle === "bold" && { backgroundImage: `linear-gradient(135deg, ${design.cardColor}, ${boldTint(design.cardColor)})` }) }}
+    >
+      {(design.cardStyle === "photo" || design.cardStyle === "poster") && <IosCover url={design.coverUrl} />}
+      <span className="relative flex justify-between text-[15px]">
         <b className="font-semibold">
           {Math.min(stamps, design.stampsRequired)} of {design.stampsRequired} stamps
         </b>
         <span className="opacity-80">{note}</span>
       </span>
-      <IosStamps design={design} stamps={Math.min(stamps, design.stampsRequired)} size={size} popIndex={popIndex} />
+      <div className="relative">
+        <IosStamps design={design} stamps={Math.min(stamps, design.stampsRequired)} size={size} popIndex={popIndex} />
+      </div>
     </div>
   );
 }

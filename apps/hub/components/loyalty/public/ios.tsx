@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 
 import type { LoyaltyDesign } from "@workspace/drizzle/schema";
-import { STAMP_ICON_SVG, onAccent, stampsPerRow } from "@workspace/trpc/lib/loyalty/shared";
+import { GIFT_ICON_SVG, STAMP_ICON_SVG, boldTint, onAccent, passColors, stampsLeftText, stampsPerRow } from "@workspace/trpc/lib/loyalty/shared";
 import { cn } from "@workspace/ui/lib/utils";
 
 import s from "./ios.module.css";
@@ -43,8 +43,20 @@ export function IosNav({ logoUrl, name, right }: { logoUrl: string | null; name:
   );
 }
 
-type PassDesign = Pick<LoyaltyDesign, "stampsRequired" | "stampIcon" | "accent" | "cardColor" | "rewardText">;
+type PassDesign = Pick<LoyaltyDesign, "stampsRequired" | "stampIcon" | "accent" | "cardColor" | "rewardText"> & {
+  /** The card style and its images; Clean when not sent. */
+  cardStyle?: LoyaltyDesign["cardStyle"];
+  coverUrl?: string | null;
+  posterUrl?: string | null;
+};
 
+/** Card background and text color for the style (photo and poster are always dark). */
+export const passLook = (design: PassDesign) => {
+  const { bg } = passColors({ cardStyle: design.cardStyle ?? "clean", cardColor: design.cardColor });
+  return { backgroundColor: bg, color: onColor(bg) };
+};
+
+/** The stamp circles; the last empty one holds a gift (the reward is on the card). */
 export function IosStamps({ design, stamps, size = 32, popIndex }: { design: PassDesign; stamps: number; size?: number; popIndex?: number }) {
   const on = onColor(design.accent);
   return (
@@ -59,16 +71,69 @@ export function IosStamps({ design, stamps, size = 32, popIndex }: { design: Pas
             <svg viewBox="0 0 24 24" style={{ width: size * 0.56, height: size * 0.56 }} dangerouslySetInnerHTML={{ __html: STAMP_ICON_SVG[design.stampIcon] }} />
           </span>
         ) : (
-          <span key={i} className="rounded-full border-[1.5px] border-dashed border-current opacity-50" style={{ width: size, height: size }} />
+          <span key={i} className="flex items-center justify-center rounded-full border-[1.5px] border-dashed border-current/50" style={{ width: size, height: size }}>
+            {i === design.stampsRequired - 1 && (
+              <svg viewBox="0 0 24 24" className="opacity-80" style={{ width: size * 0.5, height: size * 0.5 }} dangerouslySetInnerHTML={{ __html: GIFT_ICON_SVG }} />
+            )}
+          </span>
         )
       )}
     </div>
   );
 }
 
+/** The cover photo behind the stamps, darkened left to right (Photo style, and Poster on the scanner). */
+export function IosCover({ url }: { url: string | null | undefined }) {
+  if (!url) return null;
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- R2 cover photo */}
+      <img src={url} alt="" className="absolute inset-0 size-full object-cover" />
+      <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.62),rgba(0,0,0,0.15))]" aria-hidden />
+    </>
+  );
+}
+
+/** The band under the pass header: stamps, stamps on the cover photo, or the Bold number and bar. */
+function PassBand({ design, stamps }: { design: PassDesign; stamps: number }) {
+  const style = design.cardStyle ?? "clean";
+  if (style === "clean") return <IosStamps design={design} stamps={stamps} />;
+  if (style === "bold") {
+    const fg = onColor(design.cardColor);
+    const full = stamps >= design.stampsRequired;
+    return (
+      <div className="-mx-[18px] flex flex-col gap-2.5 px-[18px] py-4" style={{ backgroundImage: `linear-gradient(135deg, ${design.cardColor}, ${boldTint(design.cardColor)})` }}>
+        <div className="flex items-start justify-between gap-3">
+          <b className="text-[46px] font-bold leading-none tracking-tight">
+            {stamps} / {design.stampsRequired}
+          </b>
+          <span
+            className="flex size-9 shrink-0 items-center justify-center rounded-full"
+            style={full ? { backgroundColor: design.accent, color: onColor(design.accent) } : { backgroundColor: `color-mix(in srgb, ${fg} 14%, transparent)` }}
+          >
+            <svg viewBox="0 0 24 24" className="size-[18px]" dangerouslySetInnerHTML={{ __html: GIFT_ICON_SVG }} />
+          </span>
+        </div>
+        <span className="h-2 overflow-hidden rounded-full" style={{ backgroundColor: `color-mix(in srgb, ${fg} 20%, transparent)` }}>
+          <span className="block h-full rounded-full" style={{ width: `${(stamps / design.stampsRequired) * 100}%`, backgroundColor: design.accent }} />
+        </span>
+        <span className="truncate text-[14px] font-semibold">{stampsLeftText(stamps, design.stampsRequired, design.rewardText)}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="relative -mx-[18px] overflow-hidden px-[18px] py-4">
+      <IosCover url={design.coverUrl} />
+      <div className="relative">
+        <IosStamps design={design} stamps={stamps} />
+      </div>
+    </div>
+  );
+}
+
 const Label = ({ children }: { children: ReactNode }) => <span className="block text-[10px] font-semibold uppercase tracking-[0.06em] opacity-80">{children}</span>;
 
-/** A Wallet-looking pass: logo + name, STAMPS x/N, the grid, REWARD and MEMBER, optional QR + code. */
+/** A Wallet-looking pass in the card's style: logo + name, STAMPS x/N, the band, REWARD and MEMBER, optional QR + code. Poster = the artwork fills the card. */
 export function IosPass({
   design,
   cardName,
@@ -87,36 +152,44 @@ export function IosPass({
   tag?: ReactNode;
 }) {
   const shown = Math.min(stamps, design.stampsRequired);
+  const poster = design.cardStyle === "poster";
+  const qr = code && (
+    <span className="mx-auto flex flex-col items-center gap-1.5 rounded-[10px] bg-white px-3.5 pb-2 pt-3.5 text-[#1C1C1E]">
+      <QRCodeSVG value={code} size={140} marginSize={0} />
+      <span className="font-mono text-[11px] tracking-[0.22em]">{code}</span>
+    </span>
+  );
   return (
-    <div className="relative flex flex-col gap-4 rounded-[16px] px-[18px] pb-[18px] pt-4 shadow-[0_10px_28px_rgba(0,0,0,0.16),inset_0_0_0_0.5px_var(--ios-edge)]" style={{ backgroundColor: design.cardColor, color: onColor(design.cardColor) }}>
+    <div
+      className={cn("relative flex flex-col gap-4 rounded-[16px] px-[18px] pb-[18px] pt-4 shadow-[0_10px_28px_rgba(0,0,0,0.16),inset_0_0_0_0.5px_var(--ios-edge)]", poster && "aspect-[1035/1515] overflow-hidden")}
+      style={passLook(design)}
+    >
+      {poster && design.posterUrl && (
+        // eslint-disable-next-line @next/next/no-img-element -- R2 poster artwork
+        <img src={design.posterUrl} alt="" className="absolute inset-0 size-full object-cover" />
+      )}
+      {poster && <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.5),rgba(0,0,0,0)_30%,rgba(0,0,0,0)_55%,rgba(0,0,0,0.72))]" aria-hidden />}
       {tag}
-      <div className="flex items-start gap-2.5">
+      <div className="relative flex items-start gap-2.5">
         <IosLogo logoUrl={logoUrl} name={cardName} />
         <span className="min-w-0 flex-1 truncate pt-1 text-[16px] font-semibold">{cardName}</span>
         <span className="text-right leading-tight">
           <Label>Stamps</Label>
-          <b className="text-[20px] font-semibold">
-            {shown}/{design.stampsRequired}
-          </b>
+          <b className="text-[20px] font-semibold">{poster ? `${shown} / ${design.stampsRequired}` : `${shown}/${design.stampsRequired}`}</b>
         </span>
       </div>
-      <IosStamps design={design} stamps={shown} />
-      <div className="flex items-end justify-between gap-3">
-        <span className="min-w-0">
+      {poster ? <div className="relative flex flex-1 items-center justify-center">{qr}</div> : <PassBand design={design} stamps={shown} />}
+      <div className="relative flex items-end justify-between gap-3">
+        <span className={cn("min-w-0", poster && "order-2 text-right")}>
           <Label>Reward</Label>
           <b className="block truncate text-[15px] font-semibold">{design.rewardText}</b>
         </span>
-        <span className="min-w-0 text-right">
+        <span className={cn("min-w-0", !poster && "text-right")}>
           <Label>Member</Label>
           <b className="block truncate text-[15px] font-semibold">{memberName}</b>
         </span>
       </div>
-      {code && (
-        <span className="mx-auto flex flex-col items-center gap-1.5 rounded-[10px] bg-white px-3.5 pb-2 pt-3.5 text-[#1C1C1E]">
-          <QRCodeSVG value={code} size={140} marginSize={0} />
-          <span className="font-mono text-[11px] tracking-[0.22em]">{code}</span>
-        </span>
-      )}
+      {poster ? <span className="relative -mt-2 truncate text-[13px] opacity-90">{stampsLeftText(stamps, design.stampsRequired, design.rewardText)}</span> : qr}
     </div>
   );
 }

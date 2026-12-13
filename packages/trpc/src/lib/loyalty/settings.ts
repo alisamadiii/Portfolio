@@ -1,5 +1,6 @@
 import "server-only";
 
+import { TRPCError } from "@trpc/server";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/pool";
@@ -12,6 +13,7 @@ import {
 } from "@workspace/drizzle/schema";
 
 import { publicObjectUrl } from "../r2";
+import { sweepCardImages } from "./card-images";
 import { isGoogleWalletConfigured } from "./google-wallet";
 import { LIVE_STATUSES } from "../payment/plans";
 import { FREE_LOYALTY_LIMITS, LOYALTY_PLANS, loyaltyTierForLookupKey, isLoyaltyTier, type LoyaltyLimits, type LoyaltyTier } from "./plans";
@@ -49,10 +51,21 @@ export const hasPendingDraft = (row: LoyaltySettingsRow) => {
   return LOYALTY_DESIGN_KEYS.some((k) => k in row.draft! && JSON.stringify(row.draft![k]) !== JSON.stringify(live[k]));
 };
 
+/** Drop the cover / poster crops that neither the published design nor the draft uses. Never blocks. */
+export function sweepLoyaltyImages(projectId: string) {
+  void (async () => {
+    const row = await db.query.hubLoyaltySettings.findFirst({ where: eq(hubLoyaltySettings.projectId, projectId) });
+    if (row) await sweepCardImages(projectId, [row.coverKey, row.posterKey, row.draft?.coverKey, row.draft?.posterKey]);
+  })().catch((e) => console.error("[loyalty] card image sweep failed", projectId, e));
+}
+
 /** Copy the draft onto the published columns. Locations are capped to the plan. */
 export async function publishLoyaltyDesign(projectId: string, limits: LoyaltyLimits) {
   const row = await ensureLoyaltySettings(projectId);
   const design = draftDesign(row);
+  if (design.cardStyle === "poster" && !design.posterKey) {
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Add poster artwork before you publish the Poster style." });
+  }
   design.locations = design.locations.slice(0, limits.locations);
   const now = new Date();
   await db
@@ -74,12 +87,13 @@ export type LoyaltyProject = {
   googlePlaceId: string | null;
   phone: string | null;
   address: string | null;
+  hours: string | null;
 };
 
 export const loyaltyProject = (projectId: string) =>
   db.query.hubProject.findFirst({
     where: eq(hubProject.id, projectId),
-    columns: { id: true, slug: true, name: true, websiteUrl: true, origins: true, logoKey: true, googleReviewUrl: true, googlePlaceId: true, phone: true, address: true },
+    columns: { id: true, slug: true, name: true, websiteUrl: true, origins: true, logoKey: true, googleReviewUrl: true, googlePlaceId: true, phone: true, address: true, hours: true },
   }) as Promise<LoyaltyProject | undefined>;
 
 /** The project's URL name, for joinUrl / cardUrl where no project row is at hand. */
@@ -122,6 +136,9 @@ export const formConfig = (
       stampsRequired: design.stampsRequired,
       rewardText: design.rewardText,
       stampIcon: design.stampIcon,
+      style: design.cardStyle,
+      coverUrl: publicObjectUrl(design.coverKey),
+      posterUrl: publicObjectUrl(design.posterKey),
     },
   };
 };

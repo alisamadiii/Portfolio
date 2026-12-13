@@ -4,6 +4,7 @@ import z from "zod";
 
 import { db } from "@workspace/drizzle/pool";
 import {
+  LOYALTY_CARD_STYLES,
   LOYALTY_STAMP_ICONS,
   LOYALTY_THEMES,
   hubLoyaltyEvent,
@@ -20,6 +21,7 @@ import { isAdminUser } from "../lib/authz-shared";
 import { isProjectOwnerOrAdmin } from "../lib/cms/authz";
 import { resolveProjectRole } from "../lib/cms/project-access";
 import { isAppleWalletConfigured } from "../lib/loyalty/apple-pass";
+import { fetchRemoteImage, saveCardImage, siteImages, takeRawUpload } from "../lib/loyalty/card-images";
 import { changeLoyaltyTier, createLoyaltyCheckout, loyaltyPortalUrl } from "../lib/loyalty/billing";
 import { isGoogleWalletConfigured, upsertGoogleClass } from "../lib/loyalty/google-wallet";
 import {
@@ -52,9 +54,10 @@ import {
   loyaltySubscription,
   memberCount,
   publishLoyaltyDesign,
+  sweepLoyaltyImages,
   publishedDesign,
 } from "../lib/loyalty/settings";
-import { MAX_STAMPS, MESSAGE_MAX, MIN_STAMPS, NEARBY_MAX } from "../lib/loyalty/shared";
+import { CARD_IMAGE_MAX_BYTES, MAX_STAMPS, MESSAGE_MAX, MIN_STAMPS, NEARBY_MAX } from "../lib/loyalty/shared";
 import { searchPlacesLite } from "../lib/places";
 import { applePassUrl, cardUrl, googleSaveUrl, joinUrl, readMemberToken, readStaffToken, scannerUrl } from "../lib/loyalty/token";
 import { publicObjectUrl, presignUpload } from "../lib/r2";
@@ -108,6 +111,9 @@ const designSchema = z.object({
   rewardText: z.string().trim().min(1).max(60),
   stampIcon: z.enum(LOYALTY_STAMP_ICONS),
   cardColor: z.string().regex(HEX_RE, "Use a hex color like #221F1C"),
+  cardStyle: z.enum(LOYALTY_CARD_STYLES),
+  coverKey: z.string().max(300).nullable(),
+  posterKey: z.string().max(300).nullable(),
   locations: z.array(locationSchema).max(10),
   nearbyText: z.string().trim().max(NEARBY_MAX),
   accent: z.string().regex(HEX_RE, "Use a hex color like #FC8464"),
@@ -220,6 +226,11 @@ export const loyaltyRouter = createTRPCRouter({
         projectLogoUrl: publicObjectUrl(project?.logoKey),
         /** The live card's logo (Members, Share); the draft one is preview.logoUrl. */
         logoUrl: publicObjectUrl(row.logoKey ?? project?.logoKey),
+        /** The draft's cover photo and poster artwork (Design tab fields + preview). */
+        coverUrl: publicObjectUrl(draft.coverKey),
+        posterUrl: publicObjectUrl(draft.posterKey),
+        /** The live card's images (Members). */
+        liveImages: { coverUrl: publicObjectUrl(row.coverKey), posterUrl: publicObjectUrl(row.posterKey) },
         reviewUrl: project ? reviewUrlFor(project) : null,
         preview: formConfig(
           draft,
@@ -234,6 +245,11 @@ export const loyaltyRouter = createTRPCRouter({
     }),
     saveDraft: planWriteProcedure.input(z.object({ design: designSchema.partial() })).mutation(async ({ ctx, input }) => {
       const row = await ensureLoyaltySettings(ctx.projectId);
+      // Card images are set by setCardImage (cropped, in this project's folder); a draft save can only clear them.
+      const ownKey = (key: string | null | undefined) => key == null || key.startsWith(`loyalty/${ctx.projectId}/`);
+      if (!ownKey(input.design.coverKey) || !ownKey(input.design.posterKey) || !ownKey(input.design.logoKey)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "That image isn't part of this project." });
+      }
       const draft = { ...(row.draft ?? {}), ...input.design };
       await db.update(hubLoyaltySettings).set({ draft, updatedAt: new Date() }).where(eq(hubLoyaltySettings.id, row.id));
       return { pending: hasPendingDraft({ ...row, draft }) };
@@ -241,9 +257,11 @@ export const loyaltyRouter = createTRPCRouter({
     discardDraft: planWriteProcedure.mutation(async ({ ctx }) => {
       const row = await ensureLoyaltySettings(ctx.projectId);
       await db.update(hubLoyaltySettings).set({ draft: null, updatedAt: new Date() }).where(eq(hubLoyaltySettings.id, row.id));
+      sweepLoyaltyImages(ctx.projectId);
     }),
     publish: planWriteProcedure.mutation(async ({ ctx }) => {
       const design = await publishLoyaltyDesign(ctx.projectId, ctx.limits);
+      sweepLoyaltyImages(ctx.projectId);
       await capProjectStamps(ctx.projectId, design.stampsRequired);
       const project = await loyaltyProject(ctx.projectId);
       // Wallet refreshes never block the publish.
@@ -268,6 +286,41 @@ export const loyaltyRouter = createTRPCRouter({
     presignLogo: planWriteProcedure
       .input(z.object({ filename: z.string().min(1).max(200), contentType: z.string().regex(/^image\/(png|jpe?g|webp)$/), contentLength: z.number().int().positive().max(2_000_000) }))
       .mutation(({ ctx, input }) => presignUpload({ ...input, path: `loyalty/${ctx.projectId}`, naming: "uuid-filename" })),
+    /** A cover photo or poster artwork straight from the browser: the raw file, cropped by setCardImage. */
+    presignImage: planWriteProcedure
+      .input(z.object({ filename: z.string().min(1).max(200), contentType: z.string().regex(/^image\/(png|jpe?g|webp)$/), contentLength: z.number().int().positive().max(CARD_IMAGE_MAX_BYTES) }))
+      .mutation(({ ctx, input }) => presignUpload({ ...input, path: `loyalty/${ctx.projectId}/raw`, naming: "uuid-filename" })),
+    /** Crop an uploaded file (key) or a photo picked from the website (url) and put it on the draft. */
+    setCardImage: planWriteProcedure
+      .input(
+        z
+          .object({ kind: z.enum(["cover", "poster"]), key: z.string().max(300).optional(), url: z.string().url().max(2000).optional() })
+          .refine((v) => !!v.key !== !!v.url, "Send a file or a link.")
+      )
+      .mutation(async ({ ctx, input }) => {
+        let source: Buffer;
+        if (input.key) {
+          if (!input.key.startsWith(`loyalty/${ctx.projectId}/raw/`)) throw new TRPCError({ code: "BAD_REQUEST", message: "That image isn't part of this project." });
+          source = await takeRawUpload(input.key);
+        } else {
+          // Only photos the scan itself found on the project's website, never an arbitrary link.
+          const project = await loyaltyProject(ctx.projectId);
+          const found = await siteImages(project?.websiteUrl ?? null);
+          if (!found.includes(input.url!)) throw new TRPCError({ code: "BAD_REQUEST", message: "Pick a photo from the list." });
+          source = await fetchRemoteImage(input.url!);
+        }
+        const key = await saveCardImage({ projectId: ctx.projectId, kind: input.kind, source });
+        const row = await ensureLoyaltySettings(ctx.projectId);
+        const draft = { ...(row.draft ?? {}), [input.kind === "cover" ? "coverKey" : "posterKey"]: key };
+        await db.update(hubLoyaltySettings).set({ draft, updatedAt: new Date() }).where(eq(hubLoyaltySettings.id, row.id));
+        sweepLoyaltyImages(ctx.projectId);
+        return { key, url: publicObjectUrl(key)! };
+      }),
+    /** Photos found on the project's website, for "Pick from your website". */
+    siteImages: planWriteProcedure.query(async ({ ctx }) => {
+      const project = await loyaltyProject(ctx.projectId);
+      return { websiteUrl: project?.websiteUrl ?? null, images: await siteImages(project?.websiteUrl ?? null) };
+    }),
   }),
 
   // ─── Members tab ────────────────────────────────────────────
@@ -497,6 +550,8 @@ export const loyaltyRouter = createTRPCRouter({
         cardColor: s.design.cardColor,
         accent: s.design.accent,
         stampIcon: s.design.stampIcon,
+        cardStyle: s.design.cardStyle,
+        coverUrl: publicObjectUrl(s.design.coverKey),
         theme: s.design.theme,
         logoUrl: publicObjectUrl(s.design.logoKey ?? s.logoKey),
       };

@@ -757,6 +757,13 @@
       "when": 1797119543729,
       "tag": "0107_project_slug",
       "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1797127953667,
+      "tag": "0108_loyalty_card_styles",
+      "breakpoints": true
     }
   ]
 }

@@ -63,6 +63,10 @@ struct LoyaltyDesign: Codable, Equatable {
     let stampIcon: String
     let logoUrl: String?
     let businessName: String
+    /// Wallet card style: clean | photo | bold | poster (nil from an older api = clean).
+    var cardStyle: String? = nil
+    var coverUrl: String? = nil
+    var posterUrl: String? = nil
 }
 
 struct LoyaltyLimits: Codable, Equatable { let members: Int?; let locations: Int; let geo: Bool; let messages: Bool }

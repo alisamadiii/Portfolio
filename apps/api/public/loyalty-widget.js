@@ -59,6 +59,22 @@
     return (l + 0.05) / (lum(INK) + 0.05) >= 1.05 / (l + 0.05) ? INK : "#FFFFFF";
   };
   // Stamps per row (same as stampsPerRow): 4 up to 8, 5 for 10, 6 for 12.
+  // The reward mid-sentence and the progress line (same rules as lib/loyalty/shared.ts).
+  var inSentence = function (reward) {
+    var r = String(reward || "").trim() || "a reward";
+    return /^[A-Z](?:[a-z]|\s)/.test(r) ? r.charAt(0).toLowerCase() + r.slice(1) : r;
+  };
+  var leftText = function (stamps, n, reward) {
+    return n - stamps > 0 ? n - stamps + " more for " + inSentence(reward) : "Reward ready: " + inSentence(reward);
+  };
+  // The card color mixed 25% toward white: the far end of the Bold gradient.
+  var tint = function (hex) {
+    var v = String(hex).replace("#", "");
+    if (v.length === 3) v = v.replace(/./g, "$&$&");
+    var n = parseInt(v, 16);
+    return "#" + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (c) { return ("0" + Math.round(c + (255 - c) * 0.25).toString(16)).slice(-2); }).join("");
+  };
+  var GIFT = '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 7h18v3H3zM12 7v13M12 7c-1.2-3-5-3.2-5-1 0 1.2 2.5 1 5 1zm0 0c1.2-3 5-3.2 5-1 0 1.2-2.5 1-5 1z"/></g>';
   var perRow = function (n) { return n <= 4 ? n : n <= 8 ? 4 : Math.ceil(n / 2); };
   var firstName = function (n) { return String(n || "").trim().split(/\s+/)[0] || ""; };
   var reduced = function () { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; };
@@ -123,7 +139,16 @@
     ".ps{text-align:right;line-height:1.1}.ps b{font-size:20px;font-weight:600}" +
     ".grid{display:grid;gap:9px;margin:16px 0 18px;width:max-content}" +
     ".st{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}.st svg{width:18px;height:18px}" +
-    ".st.e{border:1.5px dashed currentColor;opacity:.5}" +
+    ".st.e{border:1.5px dashed color-mix(in srgb,currentColor 50%,transparent)}.st.e svg{width:16px;height:16px;opacity:.8}" +
+    // Card styles: photo band, Bold band, poster
+    ".band{position:relative;margin:16px -18px 18px;padding:16px 18px;overflow:hidden}.band .grid{position:relative;margin:0}" +
+    ".band img,.pass.po>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
+    ".band .cshd{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.15))}" +
+    ".bd{display:flex;flex-direction:column;gap:10px}.bd .ctop{display:flex;justify-content:space-between;align-items:flex-start}.bd .bn{font-size:46px;font-weight:700;line-height:1;letter-spacing:-.02em}" +
+    ".bd .gc{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}.bd .gc svg{width:18px;height:18px}" +
+    ".bd .bar{height:8px;border-radius:99px;overflow:hidden}.bd .bar i{display:block;height:100%;border-radius:99px}.bd .bl{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    ".pass.po{overflow:hidden;display:flex;flex-direction:column;aspect-ratio:1035/1515}.pass.po>.cshd{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(0,0,0,.72))}" +
+    ".pass.po .ph,.pass.po .pf,.pass.po .pl{position:relative}.pass.po .pf{margin-top:auto}.pass.po .pl{font-size:13px;opacity:.9;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
     ".pf{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.pf b{display:block;font-size:15px;font-weight:600;margin-top:2px}.pf .r{text-align:right}" +
     ".added{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}" +
     ".strip{display:flex;align-items:center;gap:10px;border-radius:12px;padding:10px 12px;margin-bottom:14px;box-shadow:inset 0 0 0 .5px var(--edge)}.strip .dots{display:flex;gap:5px;flex:1;flex-wrap:wrap}.strip .dots i{width:14px;height:14px;border-radius:50%;border:1.3px dashed currentColor;opacity:.55}.strip b{font-size:15px}" +
@@ -212,21 +237,50 @@
     return '<span class="tile">' + esc(letters) + "</span>";
   };
 
-  var stampDot = function (filled) {
+  var stampDot = function (filled, gift) {
     return filled
       ? '<span class="st" style="background:' + esc(cfg.accent) + ";color:" + onAccent(cfg.accent) + '"><svg viewBox="0 0 24 24">' + (ICONS[cfg.card.stampIcon] || ICONS.check) + "</svg></span>"
-      : '<span class="st e"></span>';
+      : '<span class="st e">' + (gift ? '<svg viewBox="0 0 24 24">' + GIFT + "</svg>" : "") + "</span>";
+  };
+
+  // The band under the pass header in the card's style: stamps, stamps on the cover photo, or the Bold number and bar.
+  var band = function (stamps) {
+    var c = cfg.card;
+    var n = c.stampsRequired;
+    if (c.style === "bold") {
+      var fg = onAccent(c.color);
+      var full = stamps >= n;
+      return '<div class="band bd" style="background:linear-gradient(135deg,' + esc(c.color) + "," + tint(c.color) + ')">' +
+        '<div class="ctop"><b class="bn">' + stamps + " / " + n + '</b><span class="gc" style="' + (full ? "background:" + esc(cfg.accent) + ";color:" + onAccent(cfg.accent) : "background:color-mix(in srgb," + fg + " 14%,transparent)") + '"><svg viewBox="0 0 24 24">' + GIFT + "</svg></span></div>" +
+        '<div class="bar" style="background:color-mix(in srgb,' + fg + ' 20%,transparent)"><i style="width:' + (stamps / n) * 100 + "%;background:" + esc(cfg.accent) + '"></i></div>' +
+        '<span class="bl">' + esc(leftText(stamps, n, c.rewardText)) + "</span></div>";
+    }
+    var out = "";
+    for (var i = 0; i < n; i++) out += stampDot(i < stamps, i === n - 1);
+    var grid = '<div class="grid" style="grid-template-columns:repeat(' + perRow(n) + ',32px)">' + out + "</div>";
+    if (c.style !== "photo") return grid;
+    return '<div class="band">' + (c.coverUrl ? '<img src="' + esc(c.coverUrl) + '" alt=""><span class="cshd"></span>' : "") + grid + "</div>";
   };
 
   var pass = function (stamps, memberName, addedTag) {
     var c = cfg.card;
     var n = c.stampsRequired;
-    var out = "";
-    for (var i = 0; i < n; i++) out += stampDot(i < stamps);
-    return '<div class="pass" style="background:' + esc(c.color) + ";color:" + onAccent(c.color) + '">' + (addedTag ? '<span class="added pop">✓ Added</span>' : "") +
-      '<div class="ph">' + tile() + '<span class="pn">' + esc(c.name) + '</span><span class="ps"><span class="lb">Stamps</span><b>' + Math.min(stamps, n) + "/" + n + "</b></span></div>" +
-      '<div class="grid" style="grid-template-columns:repeat(' + perRow(n) + ',32px)">' + out + "</div>" +
-      '<div class="pf"><span><span class="lb">Reward</span><b>' + esc(c.rewardText) + '</b></span><span class="r"><span class="lb">Member</span><b>' + esc(memberName) + "</b></span></div></div>";
+    var shown = Math.min(stamps, n);
+    // Photo and Poster cards are always dark; the others use the card color.
+    var dark = c.style === "photo" || c.style === "poster";
+    var bg = dark ? "#141414" : c.color;
+    var tag = addedTag ? '<span class="added pop">✓ Added</span>' : "";
+    var head = '<div class="ph">' + tile() + '<span class="pn">' + esc(c.name) + '</span><span class="ps"><span class="lb">Stamps</span><b>' + shown + (c.style === "poster" ? " / " : "/") + n + "</b></span></div>";
+    var reward = '<span class="lb">Reward</span><b>' + esc(c.rewardText) + "</b>";
+    var member = '<span class="lb">Member</span><b>' + esc(memberName) + "</b>";
+    if (c.style === "poster") {
+      // Poster: the artwork fills the card, no stamp circles.
+      return '<div class="pass po" style="background:' + bg + ';color:#fff">' + (c.posterUrl ? '<img src="' + esc(c.posterUrl) + '" alt="">' : "") + '<span class="cshd"></span>' + tag + head +
+        '<div class="pf"><span>' + member + '</span><span class="r">' + reward + "</span></div>" +
+        '<span class="pl">' + esc(leftText(stamps, n, c.rewardText)) + "</span></div>";
+    }
+    return '<div class="pass" style="background:' + esc(bg) + ";color:" + (dark ? "#fff" : onAccent(c.color)) + '">' + tag + head + band(shown) +
+      '<div class="pf"><span>' + reward + '</span><span class="r">' + member + "</span></div></div>";
   };
 
   // The website card's one-line pass (screen 08 #2).
