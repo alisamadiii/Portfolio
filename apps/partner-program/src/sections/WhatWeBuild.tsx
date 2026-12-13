@@ -4,7 +4,7 @@ import { program } from '../config';
 import { money } from '../lib/money';
 
 const CARDS = [
-  { icon: DashboardIcon, title: 'Client Hub dashboard', text: 'See website visitors and Google Ads results, and connect tools they already use, like Google Calendar, Resend email, Netlify hosting and Wix.' },
+  { icon: DashboardIcon, title: 'Client Hub dashboard', text: 'See website visitors and Google Ads results, and connect tools they already use, like Google Calendar, Netlify hosting and Wix.' },
   { icon: CalendarCheckIcon, title: 'Leads & bookings', text: 'Every website form submission lands in a leads inbox. Track each lead and book appointments on Google Calendar.' },
   { icon: MailIcon, title: 'Newsletter', text: 'The business sends its own email newsletter to its customers, right from the dashboard.' },
 ];

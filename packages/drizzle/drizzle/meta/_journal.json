@@ -764,6 +764,13 @@
       "when": 1797127953667,
       "tag": "0108_loyalty_card_styles",
       "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1797163338094,
+      "tag": "0109_drop_resend",
+      "breakpoints": true
     }
   ]
 }

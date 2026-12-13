@@ -31,7 +31,6 @@ const featureLines = (plan: TierPlan) => {
   const def = tierOf(plan);
   const limits = "limits" in def ? def.limits : null;
   return [
-    ...(plan === "website:managed" ? ["No setup fee"] : []),
     `${limitNumber(limits?.chatConversationsPerDay)} chat conversations a day`,
     `${limitNumber(limits?.websiteEditsPerDay)} AI edits a day`,
     `${limitNumber(limits?.websiteEditsPerMonth)} AI edits a month`,
@@ -43,7 +42,7 @@ const featureLines = (plan: TierPlan) => {
 
 /**
  * The sidebar tools every monthly plan opens, read from the sidebar itself so
- * the cards follow it: paid core pages by name (Inbox, Site Monitor, Email),
+ * the cards follow it: paid core pages by name (Inbox, Site Monitor),
  * then each group with its pages (SEO: Local Rank, Analytics, Local SEO),
  * then paid Settings tabs (Speed). Hidden rows (Ads) are left out.
  */

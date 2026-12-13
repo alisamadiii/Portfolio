@@ -34,7 +34,7 @@ export function PlanRequired({ item, managed = false }: { item: NavItem; managed
           {item.description && <p className="text-sm leading-relaxed text-pretty text-dim">{item.description}</p>}
           <p className="text-sm leading-relaxed text-pretty text-dim">
             {managed
-              ? "Local Rank and the Local SEO guide are part of the Managed plan ($297/month, no setup fee). Ask for it on the Plan page and this page opens once it's set up."
+              ? "Local Rank and the Local SEO guide are part of the Managed plan ($297/month). Ask for it on the Plan page and this page opens once it's set up."
               : "Every tool in the sidebar comes with your site's monthly plan. Start one on the Plan page and this page opens right away."}
           </p>
         </div>

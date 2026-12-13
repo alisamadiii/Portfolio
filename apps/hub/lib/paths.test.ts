@@ -16,7 +16,8 @@ describe("appPath", () => {
   it("builds Home and nested pages without a project prefix", () => {
     expect(appPath()).toBe("/");
     expect(appPath("leads")).toBe("/leads");
-    expect(appPath("resend", "em_1")).toBe("/resend/em_1");
+    // DELIBERATE CHANGE (2026-12-13): the Resend app is gone; same check on Orders.
+    expect(appPath("orders", "o_1")).toBe("/orders/o_1");
   });
 
   it("drops empty segments", () => {

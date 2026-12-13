@@ -44,10 +44,11 @@ const CUSTOM = live("agency:custom");
 
 describe("appState", () => {
   it("a feature-less app (Resend) is locked on free, included on any paid plan", () => {
-    const resend = appById("resend")!;
-    expect(appState(resend, [], FREE)).toBe("locked");
-    expect(appState(resend, [], WEBSITE)).toBe("included");
-    expect(appState(resend, ["resend"], FREE)).toBe("installed");
+    // DELIBERATE CHANGE (2026-12-13): the Resend app is gone; Wix is the feature-less sample.
+    const wix = appById("wix")!;
+    expect(appState(wix, [], FREE)).toBe("locked");
+    expect(appState(wix, [], WEBSITE)).toBe("included");
+    expect(appState(wix, ["wix"], FREE)).toBe("installed");
   });
 
   // DELIBERATE CHANGE (2026-11-15, later the same day): the Website plan now
@@ -373,7 +374,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): Grow and Tools rows live in core.
     // DELIBERATE CHANGE (2026-12-09): the Google row became the Javably row (reviews moved to javably.com).
     // DELIBERATE CHANGE (2026-12-13): Analytics and Local Rank moved to the SEO group, the Javably row is gone.
-    expect(groups.core).toEqual(["home", "inbox", "website", "site-monitor", "loyalty", "google-ads", "resend", "mcp-servers", "source-code"]);
+    // DELIBERATE CHANGE (2026-12-13): the Email (Resend) row is gone.
+    expect(groups.core).toEqual(["home", "inbox", "website", "site-monitor", "loyalty", "google-ads", "mcp-servers", "source-code"]);
     expect(groups.search).toEqual(["seo", "analytics", "local-seo"]);
     expect(groups.sell).toEqual(["orders", "shopify", "wix"]);
     expect(groups.grow).toBeUndefined();
@@ -400,7 +402,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     // DELIBERATE CHANGE (2026-12-09): the Google row is gone; Javably keeps its product name.
     // DELIBERATE CHANGE (2026-12-13): the Javably row is gone.
     expect(label("javably")).toBeUndefined();
-    expect(label("resend")).toBe("Email");
+    // DELIBERATE CHANGE (2026-12-13): the Email (Resend) app is gone.
+    expect(label("resend")).toBeUndefined();
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): the Neon assertion was removed.
     expect(label("shopify")).toBe("Shopify");
     expect(label("wix")).toBe("Wix");
@@ -427,7 +430,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     expect(paidNavFor("/orders/uber-eats")?.id).toBe("orders");
     expect(paidNavFor("/inbox/contacts")?.id).toBe("inbox");
     expect(paidNavFor("/inbox/setup/knowledge")?.id).toBe("inbox");
-    expect(paidNavFor("/resend/abc")?.id).toBe("resend");
+    // DELIBERATE CHANGE (2026-12-13): the Email (Resend) app is gone.
+    expect(paidNavFor("/resend/abc")).toBeUndefined();
   });
 
   it("leaves free pages without a plan card", () => {
@@ -444,8 +448,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
       // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): neon dropped.
       // DELIBERATE CHANGE (2026-12-09): google-reviews dropped (Javably row is free).
       // DELIBERATE CHANGE (2026-12-13): Site Monitor comes with the Basic plan.
-      // DELIBERATE CHANGE (2026-12-13): Local SEO is paid (Managed plan only).
-      ["inbox", "site-monitor", "analytics", "seo", "local-seo", "google-ads", "orders", "shopify", "wix", "resend", "speed"].sort()
+      // DELIBERATE CHANGE (2026-12-13): Local SEO is paid (Managed plan only); Email (Resend) removed.
+      ["inbox", "site-monitor", "analytics", "seo", "local-seo", "google-ads", "orders", "shopify", "wix", "speed"].sort()
     );
   });
 });
@@ -493,7 +497,8 @@ describe("hidden sidebar rows (2026-12-06)", () => {
     const visible = (id: string) => full.find((g) => g.id === id)!.items.filter((i) => !i.hidden).map((i) => i.id);
     // DELIBERATE CHANGE (2026-12-09): Google → Javably; Loyalty (2026-12-08) sits after it.
     // DELIBERATE CHANGE (2026-12-13): Analytics moved to the SEO group, Javably left the sidebar.
-    expect(visible("core").slice(4)).toEqual(["loyalty", "resend", "mcp-servers", "source-code"]);
+    // DELIBERATE CHANGE (2026-12-13): the Email (Resend) row is gone.
+    expect(visible("core").slice(4)).toEqual(["loyalty", "mcp-servers", "source-code"]);
   });
 });
 
@@ -579,7 +584,8 @@ describe("flat sidebar, Hosting + Neon removed (2026-12-08)", () => {
   it("lists Analytics, Javably, Loyalty, Email, MCP Servers (and Source Code when allowed) as core rows", () => {
     // DELIBERATE CHANGE (2026-12-09): Google → Javably; Loyalty added 2026-12-08.
     // DELIBERATE CHANGE (2026-12-13): Analytics moved to the SEO group, the Javably row is gone.
-    expect(core({ members: false })).toEqual(["home", "inbox", "website", "site-monitor", "loyalty", "resend", "mcp-servers"]);
+    // DELIBERATE CHANGE (2026-12-13): the Email (Resend) row is gone.
+    expect(core({ members: false })).toEqual(["home", "inbox", "website", "site-monitor", "loyalty", "mcp-servers"]);
     expect(core({ members: true, sourceCode: true }).at(-1)).toBe("source-code");
   });
 
@@ -656,5 +662,14 @@ describe("Local Rank + Local SEO on the Managed plan only (2026-12-13)", () => {
     expect(byId("seo").feature).toBe("local-seo");
     expect(byId("local-seo").feature).toBe("local-seo");
     expect(byId("analytics").feature).toBeUndefined();
+  });
+});
+
+describe("Email (Resend) app removed (2026-12-13)", () => {
+  it("has no app entry, no app id and no sidebar row", () => {
+    expect(appById("resend")).toBeUndefined();
+    expect(APP_IDS as readonly string[]).not.toContain("resend");
+    const ids = projectNav({ members: true, projectSettings: true, sourceCode: true }).flatMap((g) => g.items.map((i) => i.id));
+    expect(ids).not.toContain("resend");
   });
 });

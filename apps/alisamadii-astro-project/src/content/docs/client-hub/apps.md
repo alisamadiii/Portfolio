@@ -1,6 +1,6 @@
 ---
 title: "Apps"
-description: "Add apps to your site: Analytics, Google Ads, Javably, Resend, Wix and your delivery platforms."
+description: "Add apps to your site: Analytics, Google Ads, Javably, Wix and your delivery platforms."
 order: 3
 updatedDate: 2026-12-09
 icon: apps
@@ -22,7 +22,7 @@ Click **Add apps** at the bottom of the Apps list in the sidebar.
 
 <img
   src="/docs-media/client-hub/apps.webp"
-  alt="The Apps page with cards for Leads, Analytics, Google Ads, Resend and Wix"
+  alt="The Apps page with cards for Leads, Analytics, Google Ads and Wix"
   width="1440"
   height="900"
   loading="lazy"
@@ -85,12 +85,6 @@ Ads account linked yet" with a button to contact us.
   height="900"
   loading="lazy"
 />
-
-## Resend
-
-If your website sends email through Resend (contact form confirmations, for
-example), connect your Resend account here to see your sending domains and the
-emails your site sent, and to create API keys.
 
 ## Wix
 

@@ -24,7 +24,6 @@ import {
   Plug,
   ReceiptText,
   Search,
-  Send,
   Settings,
   Settings2,
   ShoppingBag,
@@ -45,9 +44,9 @@ export type { AppId };
 /**
  * Every paid tool a project gets with a monthly plan. Nothing is installed:
  * each one is always in the sidebar (projectNav) and its page shows the
- * "needs an active plan" card until the project subscribes. Names stay
- * neutral (Email, not Resend). Shopify and Wix keep their names because the
- * client connects their own account there. Google reviews are not a hub tool
+ * "needs an active plan" card until the project subscribes. Shopify and Wix
+ * keep their names because the client connects their own account there. The
+ * Email (Resend) app was removed 2026-12-13. Google reviews are not a hub tool
  * anymore: the /javably page hands clients to javably.com (Ali, 2026-12-09),
  * reached from the Javably promo cards, not a sidebar row (2026-12-13).
  *
@@ -123,13 +122,6 @@ export const APPS: AppDef[] = [
     description: "Your Shopify orders and products in one place: ship, cancel, refund, and change prices and stock.",
     icon: ShoppingBag,
     path: "shopify",
-  },
-  {
-    id: "resend",
-    name: "Email",
-    description: "Connect the email account your website sends from and see every message it sent.",
-    icon: Send,
-    path: "resend",
   },
   {
     id: "wix",
@@ -392,7 +384,6 @@ export const projectNav = ({
           ...projectCoreNav({ website }),
           LOYALTY_NAV,
           appNav("google-ads", { hidden: true }),
-          appNav("resend"),
           MCP_SERVERS_NAV,
           ...(sourceCode ? [SOURCE_CODE_NAV] : []),
         ],

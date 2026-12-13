@@ -1,7 +1,6 @@
 import {
   adminClient,
   emailOTPClient,
-  genericOAuthClient,
   inferAdditionalFields,
   magicLinkClient,
 } from "better-auth/client/plugins";
@@ -15,7 +14,6 @@ export const authClient = createAuthClient({
     adminClient(),
     inferAdditionalFields<typeof auth>(),
     emailOTPClient(),
-    genericOAuthClient(),
     magicLinkClient(),
   ],
 });

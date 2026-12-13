@@ -28,7 +28,6 @@ import { projectRouter } from "./project";
 import { notificationsRouter } from "./notifications";
 import { ownerAppRouter } from "./owner-app";
 import { workspaceRouter } from "./workspace";
-import { resendRouter } from "./resend";
 import { shopifyRouter } from "./shopify";
 import { siteMonitorRouter } from "./site-monitor";
 import { uberEatsRouter } from "./uber-eats";
@@ -67,7 +66,6 @@ export const appRouter = createTRPCRouter({
   websites: websitesRouter,
   leads: leadsRouter,
   agency: agencyRouter,
-  resend: resendRouter,
   wix: wixRouter,
   clientUpdates: clientUpdatesRouter,
   clientWebsites: clientWebsitesRouter,

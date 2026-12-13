@@ -87,7 +87,7 @@ export const integrationsRouter = createTRPCRouter({
   disconnect: authenticatedProcedure
     .input(
       z.object({
-        id: z.enum(["google-calendar", "resend"]),
+        id: z.enum(["google-calendar"]),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -142,24 +142,6 @@ export const integrationsRouter = createTRPCRouter({
             body: new URLSearchParams({ token }),
           }).catch(() => {});
         }
-      }
-
-      // Resend: revoking the refresh token ends the whole grant.
-      const resendRefresh =
-        integration.providerId === "resend"
-          ? await readAccountToken(target.refreshToken)
-          : null;
-      if (resendRefresh) {
-        await fetch("https://api.resend.com/oauth/revoke", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({
-            client_id: process.env.RESEND_CLIENT_ID ?? "",
-            client_secret: process.env.RESEND_CLIENT_SECRET ?? "",
-            token: resendRefresh,
-            token_type_hint: "refresh_token",
-          }),
-        }).catch(() => {});
       }
 
       await db.delete(account).where(eq(account.id, target.id));

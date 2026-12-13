@@ -22,7 +22,7 @@ import { account } from "@workspace/drizzle/schema";
 // Event CRUD on the user's calendars (we only touch `primary`) — narrower
 // than the full calendar scope, no calendar-list access needed.
 export const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events";
-export type IntegrationId = "google-calendar" | "resend";
+export type IntegrationId = "google-calendar";
 
 type IntegrationProvider = {
   id: IntegrationId;
@@ -34,8 +34,6 @@ type IntegrationProvider = {
 
 export const INTEGRATIONS: IntegrationProvider[] = [
   { id: "google-calendar", providerId: "google", requiredScope: CALENDAR_SCOPE },
-  // Client's Resend account: domains, recent emails, API keys (lib/resend).
-  { id: "resend", providerId: "resend" },
 ];
 
 /** The integration's token is missing/expired/unscoped — the UI must prompt a reconnect. */

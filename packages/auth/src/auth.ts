@@ -1,13 +1,11 @@
 import { expo } from "@better-auth/expo";
 import { APIError, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import {
   admin,
   bearer,
   emailOTP,
-  genericOAuth,
   magicLink,
 } from "better-auth/plugins";
 import { and, eq, sql } from "drizzle-orm";
@@ -28,26 +26,6 @@ import ResetPassword from "@workspace/email/emails/reset-password";
 import SignInCode from "@workspace/email/emails/sign-in-code";
 import { reviewCodeFor } from "./review-sign-in";
 import VerifyEmail from "@workspace/email/emails/verify-email";
-
-/** JWT payload without verification (the token came straight from the issuer). */
-const decodeJwtPayload = (
-  token: string | undefined
-): Record<string, unknown> | null => {
-  try {
-    const payload = token?.split(".")[1];
-    if (!payload) return null;
-    return JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-  } catch {
-    return null;
-  }
-};
-
-/**
- * Providers the hub only links (Integrations), never signs in with. Their
- * emails are not trusted for identity, so a sign-in through them could log
- * into whichever user owns that email.
- */
-const LINK_ONLY_PROVIDERS = new Set(["resend"]);
 
 type Referral = { code: string; partnerId: string; at: string };
 
@@ -95,18 +73,6 @@ export const auth = betterAuth({
     },
   }),
   trustedOrigins: ALLOWED_ORIGINS,
-  hooks: {
-    before: createAuthMiddleware(async (ctx) => {
-      if (
-        ctx.path === "/sign-in/oauth2" &&
-        LINK_ONLY_PROVIDERS.has(String(ctx.body?.providerId ?? ""))
-      ) {
-        throw new APIError("FORBIDDEN", {
-          message: "This provider can only be connected from Integrations.",
-        });
-      }
-    }),
-  },
   // Partner referrals (data only): the first valid partner_ref cookie seen at
   // sign-up or sign-in is kept in user.metadata.referral, never overwritten.
   databaseHooks: {
@@ -166,9 +132,9 @@ export const auth = betterAuth({
     encryptOAuthTokens: true,
     accountLinking: {
       enabled: true,
-      trustedProviders: ["google", "github", "resend"],
+      trustedProviders: ["google", "github"],
       allowDifferentEmails: true,
-      // Linking an account (Google, GitHub, Resend…) never touches
+      // Linking an account (Google, GitHub) never touches
       // the user row: name/image change only from Account settings.
       updateUserInfoOnLink: false,
     },
@@ -275,43 +241,6 @@ export const auth = betterAuth({
           // Send the OTP for password reset
         }
       },
-    }),
-    genericOAuth({
-      config: [
-        // Resend: link-only, OAuth 2.1 + PKCE. Access tokens live 15 minutes;
-        // refresh tokens rotate on every use (Better Auth stores the new one).
-        // full_access lets the hub read domains/emails and mint API keys.
-        {
-          providerId: "resend",
-          clientId: process.env.RESEND_CLIENT_ID ?? "",
-          clientSecret: process.env.RESEND_CLIENT_SECRET ?? "",
-          authorizationUrl: "https://api.resend.com/oauth/authorize",
-          tokenUrl: "https://api.resend.com/oauth/token",
-          scopes: ["full_access"],
-          pkce: true,
-          // Always show Resend's consent screen: each project links its own team.
-          prompt: "consent",
-          authentication: "post",
-          disableSignUp: true,
-          // No userinfo endpoint: identify the grant from the access-token JWT.
-          getUserInfo: async (tokens) => {
-            const claims = decodeJwtPayload(tokens.accessToken);
-            const id = String(claims?.team_id ?? claims?.sub ?? "");
-            if (!id) return null;
-            const email =
-              typeof claims?.email === "string"
-                ? claims.email
-                : `resend-${id}@users.noreply.alisamadii.com`;
-            // Identity only: the user row is never updated from a link. Better
-            // Auth still requires a name.
-            const name =
-              typeof claims?.team_name === "string"
-                ? claims.team_name
-                : "Resend";
-            return { id, email, name, emailVerified: false };
-          },
-        },
-      ],
     }),
     nextCookies(),
   ],

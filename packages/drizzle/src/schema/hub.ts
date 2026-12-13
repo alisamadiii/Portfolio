@@ -184,12 +184,6 @@ export const hubProject = pgTable(
     // imports (the client's host deploys those).
     backupRepoId: bigint("backup_repo_id", { mode: "number" }),
     vercelProjectId: text("vercel_project_id"),
-    // The project's own Resend team (one team per project, never shared): the
-    // Better Auth user.id who linked it + the Resend team id, which is that
-    // user's account.account_id row for provider "resend". Set from the
-    // project's Resend page right after the OAuth consent.
-    resendConnectedUserId: text("resend_connected_user_id"),
-    resendAccountId: text("resend_account_id"),
     // The project's Wix app: the Wix app instance installed on the client's
     // Wix site (the credential for client-credentials tokens), that site's id,
     // and the Better Auth user.id who installed it from the hub.
@@ -221,10 +215,6 @@ export const hubProject = pgTable(
     uqHubProjectOwnerRepoCi: uniqueIndex("uq_hub_project_owner_repo_ci")
       .on(sql`lower(${table.owner})`, sql`lower(${table.repo})`)
       .where(sql`${table.source} = 'upload'`),
-    // A Resend team belongs to exactly one project.
-    uqHubProjectResendAccount: uniqueIndex("uq_hub_project_resend_account")
-      .on(table.resendAccountId)
-      .where(sql`${table.resendAccountId} is not null`),
     // A Wix site (app instance) belongs to exactly one hub project.
     uqHubProjectWixInstance: uniqueIndex("uq_hub_project_wix_instance")
       .on(table.wixInstanceId)
