@@ -52,9 +52,6 @@ export const LOYALTY_PLANS: Record<LoyaltyTier, LoyaltyPlan> = {
 /** Every project without a Loyalty plan: try it with up to 5 members (Ali, 2026-12-08). */
 export const FREE_LOYALTY_LIMITS: LoyaltyLimits = { members: 5, locations: 1, geo: false, messages: false };
 
-/** Admins (no subscription) get the top tier's limits. */
-export const ADMIN_LOYALTY_LIMITS: LoyaltyLimits = LOYALTY_PLANS.business.limits;
-
 export const loyaltyTierForLookupKey = (key: string | null | undefined): LoyaltyTier | null =>
   LOYALTY_TIERS.find((t) => LOYALTY_PLANS[t].lookupKey === key) ?? null;
 

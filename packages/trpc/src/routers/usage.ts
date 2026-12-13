@@ -2,7 +2,6 @@ import z from "zod";
 
 import { authenticatedProcedure, createTRPCRouter } from "../init";
 import { conversationsToday, nextUtcDayStart, nextUtcMonthStart } from "../lib/ai-chat/limits";
-import { isAdminUser } from "../lib/authz-shared";
 import { assertRepoAccessByProjectId } from "../lib/cms/authz";
 import { getProjectUsage } from "../lib/content-pilot";
 import { getEntitlement } from "../lib/payment/entitlements";
@@ -18,8 +17,6 @@ export type UsageCounter = { used: number | null; limit: number | null };
 export type ProjectUsageReport = {
   plan: PlanKey;
   label: string;
-  /** Admins are never capped on edits; the meter still shows the client's numbers. */
-  exempt: boolean;
   /** The sold tier to upgrade to, or null (then the UI offers a request dialog). */
   upgradeTo: PlanKey | null;
   chat: UsageCounter;
@@ -44,7 +41,6 @@ export const usageRouter = createTRPCRouter({
       return {
         plan: entitlement.plan,
         label: entitlement.label,
-        exempt: isAdminUser(ctx.session.user),
         upgradeTo: upgradeTarget(entitlement.plan),
         chat: { used: chatUsed, limit: limits.chatConversationsPerDay },
         edits: {

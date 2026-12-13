@@ -46,13 +46,11 @@ export function PlanTab() {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="flex flex-col gap-5 px-4 py-6 sm:px-7">
-        {s.isAdmin && !s.subscribed && <p className="text-[13px] text-dim">Admin view · no plan needed. Everything is unlocked.</p>}
-
         <Card className="flex flex-wrap gap-8 p-6">
           <div className="flex min-w-[240px] flex-[1_1_280px] flex-col gap-1.5">
             <span className="text-[13px] text-dim">Your plan</span>
             <span className="flex items-baseline gap-2">
-              <span className="text-[24px] font-semibold">{plan ? plan.label : s.free ? "Free" : "Admin"}</span>
+              <span className="text-[24px] font-semibold">{plan ? plan.label : "Free"}</span>
               {plan && <span className="text-sm text-ink-3">${plan.amount / 100} / month</span>}
             </span>
             <span className="text-[13px] text-dim">
@@ -60,9 +58,7 @@ export function PlanTab() {
                 ? s.currentPeriodEnd
                   ? `${s.cancelAtPeriodEnd ? "Ends" : "Renews"} ${format(parseISO(s.currentPeriodEnd), "MMM d, yyyy")} · billed separately from your website plan`
                   : "Billed separately from your website plan"
-                : s.free
-                  ? `Try it with up to ${cap ?? 0} members. Choose a plan for more.`
-                  : "No Loyalty plan on this project."}
+                : `Try it with up to ${cap ?? 0} members. Choose a plan for more.`}
             </span>
             {s.subscribed && s.canEdit && (
               <div className="mt-2 flex flex-wrap gap-2">

@@ -41,6 +41,9 @@
   /* night = a block that is dark in BOTH themes (code snippets, the MCP promo). */
   --color-night: #221f1c;
   --color-on-night: #ede9e3;
+  /* Javably's brand gradient (its promo cards), the same in BOTH themes; text on it is on-coral. */
+  --color-javably-glow: #ffc531;
+  --color-javably-ember: #ff7a1a;
 
   /* Brand */
   --color-coral: #fc8464;

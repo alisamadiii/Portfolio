@@ -28,17 +28,17 @@ import {
   competitors,
   normalizeKeywords,
 } from "../lib/local-rank-shared";
-import { isAdminUser } from "../lib/authz-shared";
-import { requirePaidPlan } from "../lib/payment/entitlements";
+import { requireFeature } from "../lib/payment/entitlements";
 import { rateLimit } from "../middleware/rate-limit";
 
 // Local Rank (core page): a geo-grid of Google Maps searches around the
 // project's Google listing (Settings), one keyword per scan, through
 // DataForSEO. Reading is open to every role like Site Monitor; setting up and
-// scanning cost us money, so they need a paid plan. Scans are manual only;
-// the scan runs after the response and the page polls it.
+// scanning cost us money, so they need the Managed plan (the only one with
+// "local-seo", Ali 2026-12-13). Scans are manual only; the scan runs after
+// the response and the page polls it.
 const paidGate = <T extends { user: { email: string; role?: string | null }; projectId: string }>(ctx: T) =>
-  requirePaidPlan(ctx.user, ctx.projectId, "Local Rank scanning");
+  requireFeature(ctx.user, ctx.projectId, "local-seo");
 
 // Every point of a scan is a paid DataForSEO call. The per-project count in
 // the DB (finished or running scans) is the real cap; the looser IP limit is
@@ -161,17 +161,14 @@ export const localRankRouter = createTRPCRouter({
       if (running?.n) {
         throw new TRPCError({ code: "CONFLICT", message: "A scan for this keyword is already running." });
       }
-      // Admins skip the caps: the testing escape hatch (Ali, 2026-11-30), not
-      // a bug. Clients keep 3 scans an hour per project.
-      if (!isAdminUser(ctx.user)) {
-        if ((await recentScanCount(ctx.projectId, SCAN_LIMIT.windowMs)) >= SCAN_LIMIT.max) {
-          throw new TRPCError({
-            code: "TOO_MANY_REQUESTS",
-            message: `You can run ${SCAN_LIMIT.max} scans per hour. Try again later.`,
-          });
-        }
-        await rateLimit(IP_LIMIT.max, IP_LIMIT.windowMs, IP_LIMIT.scope);
+      // 3 scans an hour per project, for every user (admins too, 2026-12-13).
+      if ((await recentScanCount(ctx.projectId, SCAN_LIMIT.windowMs)) >= SCAN_LIMIT.max) {
+        throw new TRPCError({
+          code: "TOO_MANY_REQUESTS",
+          message: `You can run ${SCAN_LIMIT.max} scans per hour. Try again later.`,
+        });
       }
+      await rateLimit(IP_LIMIT.max, IP_LIMIT.windowMs, IP_LIMIT.scope);
       const scanId = await startScan(ctx.projectId, keyword);
       after(() => runScan(scanId));
       return { scanId };

@@ -23,8 +23,7 @@ import { reviewTargetUrl } from "../project-business-shared";
 import { publicObjectUrl } from "../r2";
 import { pushPassUpdates } from "./apple-push";
 import { isGoogleWalletConfigured, updateGoogleObject } from "./google-wallet";
-import { ADMIN_LOYALTY_LIMITS, type LoyaltyLimits } from "./plans";
-import type { LoyaltyEntitlement } from "./settings";
+import type { LoyaltyLimits } from "./plans";
 import {
   ensureLoyaltySettings,
   loyaltyEntitlement,
@@ -442,7 +441,3 @@ export async function pushProjectPasses(projectId: string) {
     for (const serial of serials) await markWalletRemovedIfGone(serial);
   }
 }
-
-/** Limits for the hub: the plan's; an admin without a plan gets the top tier's, everyone else the free tier's. */
-export const effectiveLimits = (entitlement: LoyaltyEntitlement, isAdmin: boolean): LoyaltyLimits =>
-  entitlement.paid || !isAdmin ? entitlement.limits : ADMIN_LOYALTY_LIMITS;

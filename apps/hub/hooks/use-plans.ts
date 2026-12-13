@@ -45,8 +45,8 @@ export const usePlans = () => {
 
   const can = useCallback(
     (projectId: string, feature: Feature): boolean =>
-      canUse(byRepo.get(projectId), feature, { isAdmin }),
-    [byRepo, isAdmin]
+      canUse(byRepo.get(projectId), feature),
+    [byRepo]
   );
 
   /** Refetch after a purchase or plan change. */

@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/ds/layout/page-header";
 import { Badge } from "@/components/ds/ui/badge";
 import { ButtonAnchor } from "@/components/ds/ui/button";
 import { Card, CardHeader } from "@/components/ds/ui/card";
+import { APP_URL, SIGNUP_URL } from "@/components/javably/links";
 import { useProjectId } from "@/hooks/use-repo";
 import { track } from "@/lib/posthog";
 
@@ -21,9 +22,6 @@ import { track } from "@/lib/posthog";
  * that Client Hub customers get the Single plan free, and links to sign-up.
  * No data of its own, no plan gate.
  */
-const JAVABLY_URL = "https://javably.com";
-const SIGNUP_URL = `${JAVABLY_URL}/signup?source=clienthub`;
-const APP_URL = `${JAVABLY_URL}/app`;
 const SUPPORT_EMAIL = "a@alisamadii.com";
 
 const FEATURES: { icon: ReactNode; title: string; text: string }[] = [

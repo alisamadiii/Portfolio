@@ -35,7 +35,6 @@ import { appPath } from "@/lib/paths";
 import { handleCmsError } from "@/lib/trpc-errors";
 
 import { CompetitorsCard } from "./competitors-card";
-import { SeoGuideSheet } from "@/components/seo/seo-guide";
 
 import { ConfigDialog } from "./config-dialog";
 import { BUCKET_CLASS, type MapPadding } from "./rank-map";
@@ -74,18 +73,13 @@ export function LocalRankPage() {
   const status = useQuery(trpc.localRank.get.queryOptions({ projectId }));
   const canEdit = useProject()?.role === "full-access";
 
-  const [guideOpen, setGuideOpen] = useState(false);
-
   const header = (
-    <>
-      <PageHeader
-        title="Local Rank"
-        description="Where your business shows up on Google Maps when someone searches from each corner of your area."
-        docs="client-hub/local-rank"
-        actions={<GuideButton onClick={() => setGuideOpen(true)} />}
-      />
-      <SeoGuideSheet open={guideOpen} onOpenChange={setGuideOpen} />
-    </>
+    <PageHeader
+      title="Local Rank"
+      description="Where your business shows up on Google Maps when someone searches from each corner of your area."
+      docs="client-hub/local-rank"
+      actions={<GuideButton />}
+    />
   );
 
   if (status.isPending) {
@@ -131,12 +125,12 @@ export function LocalRankPage() {
   return <Dashboard data={data} config={data.config} canEdit={canEdit} />;
 }
 
-/** Opens the SEO guide (the former SEO page) in a sheet. */
-function GuideButton({ onClick }: { onClick: () => void }) {
+/** Links to the Local SEO guide (/seo). */
+function GuideButton() {
   return (
-    <Button icon={<BookOpen className="size-4" />} onClick={onClick}>
+    <ButtonLink icon={<BookOpen className="size-4" />} href="/seo">
       How to improve SEO
-    </Button>
+    </ButtonLink>
   );
 }
 
@@ -203,7 +197,6 @@ function Dashboard({ data, config, canEdit }: { data: Data; config: Config; canE
   const xl = useXl();
   const [keyword, setKeyword] = useState(config.keywords[0] ?? "");
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
   // Below xl the side panel is a bottom sheet, closed by default.
   const [sheetOpen, setSheetOpen] = useState(false);
   // Phones: the top panel shows only the title + keywords until expanded.
@@ -318,7 +311,7 @@ function Dashboard({ data, config, canEdit }: { data: Data; config: Config; canE
             {current.fetchedCount} of {current.pointCount} points
           </Badge>
         )}
-        <GuideButton onClick={() => setGuideOpen(true)} />
+        <GuideButton />
         <DropdownMenu>
           <DropdownMenuTrigger
             disabled={!done}
@@ -545,7 +538,6 @@ function Dashboard({ data, config, canEdit }: { data: Data; config: Config; canE
           initial={{ gridSize: config.gridSize, radiusMiles: config.radiusMiles, keywords: config.keywords }}
         />
       )}
-      <SeoGuideSheet open={guideOpen} onOpenChange={setGuideOpen} />
     </div>
   );
 }

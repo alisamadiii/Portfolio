@@ -29,6 +29,7 @@ import {
   type ChecklistItem,
 } from "@/components/ds/ui/checklist";
 import { InfoStrip } from "@/components/ds/ui/misc";
+import { JavablyHomePromo } from "@/components/javably/javably-promo";
 import { installedDeliveryApps } from "@/components/orders/providers";
 import { useConnectedStores } from "@/components/orders/use-connected-stores";
 import { UptimeSummary } from "@/components/site-monitor/uptime-cards";
@@ -60,7 +61,7 @@ export function HomePage() {
   const plans = usePlans();
   const entitlement = plans.forRepo(projectId);
   // Every tool is in the sidebar; Home only shows the ones the plan opens.
-  const paid = plans.isAdmin || (!plans.isLoading && entitlement.plan !== FREE_PLAN);
+  const paid = !plans.isLoading && entitlement.plan !== FREE_PLAN;
   const stores = useConnectedStores(paid ? projectId : "");
   // A just-created upload or placeholder site is hosted in the background
   // (org repo + Vercel). Until the row says hosted, re-read it every 3 s so
@@ -214,7 +215,8 @@ export function HomePage() {
   const deliveryApps = installedDeliveryApps(stores.connected);
   const showLeads = agency != null;
   const showAnalytics = paid;
-  const showLocalRank = Boolean(localRank.data?.config);
+  // Managed plan only (2026-12-13): no card that opens a locked page.
+  const showLocalRank = Boolean(localRank.data?.config) && plans.can(projectId, "local-seo");
   const hasDashboard =
     showLeads ||
     showAnalytics ||
@@ -297,6 +299,8 @@ export function HomePage() {
       <AttentionCard />
 
       <McpPromo />
+
+      <JavablyHomePromo />
 
       {noWebsite ? (
         <AddWebsiteCard projectId={projectId} />

@@ -92,9 +92,7 @@ export function MessagesTab() {
                     {d.walletCount ? `Send to ${d.walletCount} ${d.walletCount === 1 ? "card" : "cards"}` : "Send"}
                   </Button>
                   <span className="text-[13px] text-dim">
-                    {d.admin
-                      ? "Admin: no daily limit, so you can test it on your own iPhone."
-                      : nextAt
+                    {nextAt
                       ? `One message a day. The next one can go out ${format(nextAt, "EEE h:mm a")}.`
                       : d.walletCount
                         ? "One message a day, so it never feels like spam."

@@ -2,6 +2,8 @@
 // Google Analytics, Resend). Full color, so they sit on a
 // white tile, never a coral one. Our own apps (Leads) keep their lucide icons.
 
+import { useId } from "react";
+
 type LogoProps = { className?: string };
 
 export function GoogleAnalyticsLogo({ className }: LogoProps) {
@@ -35,32 +37,19 @@ export function GoogleLogo({ className }: LogoProps) {
 // from javably/components/ui/logo.tsx so both apps draw the same shape.
 const JAVABLY_STAR = "M60 36l7.2 14.6 16.1 2.4-11.6 11.3 2.7 16L60 72.7l-14.4 7.6 2.7-16-11.6-11.3 16.1-2.4z";
 
-/** Javably's mark in one colour (currentColor): the sidebar's Javably row. */
-export function JavablyLogo({ className }: LogoProps) {
-  return (
-    <svg className={className} viewBox="0 0 120 120" aria-hidden>
-      <circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="6" />
-      <path d={JAVABLY_STAR} fill="currentColor" stroke="currentColor" strokeWidth="7" strokeLinejoin="round" />
-      <g fill="currentColor">
-        <circle cx="60" cy="16" r="12" />
-        <circle cx="98" cy="82" r="12" />
-        <circle cx="22" cy="82" r="12" />
-      </g>
-    </svg>
-  );
-}
-
-/** Javably's white mark on its brand-gradient tile (yellow to orange): the Javably page header. */
+/** Javably's white mark on its brand-gradient tile (yellow to orange): the Javably page and promo cards. */
 export function JavablyTile({ className }: LogoProps) {
+  // Unique per tile: the page header, the Home promo and the sidebar card can share a page.
+  const id = useId();
   return (
     <svg className={className} viewBox="0 0 120 120" aria-hidden>
       <defs>
-        <linearGradient id="javably-tile" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#FFC531" />
           <stop offset="1" stopColor="#FF7A1A" />
         </linearGradient>
       </defs>
-      <rect width="120" height="120" rx="34" fill="url(#javably-tile)" />
+      <rect width="120" height="120" rx="34" fill={`url(#${id})`} />
       <g transform="translate(60 60) scale(0.84) translate(-60 -60)">
         <circle cx="60" cy="60" r="44" fill="none" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="6" />
         <path d={JAVABLY_STAR} fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="7" strokeLinejoin="round" />

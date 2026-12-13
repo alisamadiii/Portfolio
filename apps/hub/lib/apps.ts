@@ -5,6 +5,7 @@ import {
   Activity,
   BarChart3,
   BookOpen,
+  BookOpenCheck,
   Building2,
   ClipboardList,
   Code,
@@ -22,6 +23,7 @@ import {
   MonitorSmartphone,
   Plug,
   ReceiptText,
+  Search,
   Send,
   Settings,
   Settings2,
@@ -36,7 +38,6 @@ import {
 import type { AppId } from "@workspace/trpc/lib/apps";
 import type { Feature } from "@workspace/trpc/lib/payment/plans";
 
-import { JavablyLogo } from "@/components/ds/brand-logos";
 import { docsUrl } from "@/lib/docs-links";
 
 export type { AppId };
@@ -47,8 +48,8 @@ export type { AppId };
  * "needs an active plan" card until the project subscribes. Names stay
  * neutral (Email, not Resend). Shopify and Wix keep their names because the
  * client connects their own account there. Google reviews are not a hub tool
- * anymore: the Javably row (JAVABLY_NAV) hands clients to javably.com
- * (Ali, 2026-12-09).
+ * anymore: the /javably page hands clients to javably.com (Ali, 2026-12-09),
+ * reached from the Javably promo cards, not a sidebar row (2026-12-13).
  *
  * Calls, ad campaigns and reports live in GoHighLevel, not here. Don't add
  * pages for them. The AI chat app (website assistant + its conversations) is
@@ -154,6 +155,8 @@ export type NavItem = {
   path: string;
   /** Needs a monthly plan: the page shows the "needs an active plan" card on free projects. */
   paid?: boolean;
+  /** Plan feature the page needs on top of a monthly plan (Local Rank + Local SEO: "local-seo", Managed only). */
+  feature?: Feature;
   /** One line about the page, used by that card. */
   description?: string;
   external?: boolean;
@@ -197,13 +200,16 @@ export const PROJECT_CORE: NavItem[] = [
   },
   // Opens the AI Canvas editor (unchanged).
   { id: "website", label: "Website", icon: Globe, path: "website" },
-  // Uptime, problems, pages and check history from sitewatch.
+  // Uptime, problems, pages and check history from sitewatch. Comes with
+  // the Basic plan (Ali, 2026-12-13): paid, so free projects see the lock.
   {
     id: "site-monitor",
     label: "Site Monitor",
     icon: Activity,
     path: "site-monitor",
     addedAt: "2026-11-20",
+    paid: true,
+    description: "Know the moment your website goes down, with the problems and slow pages we find on it.",
   },
 ];
 
@@ -231,7 +237,7 @@ const appNav = (id: AppId, extra?: Partial<NavItem>): NavItem => {
   return { id, label: app.name, icon: app.icon, path: app.path, paid: true, description: app.description, ...extra };
 };
 
-/** Geo-grid Google Maps rank tracking; the SEO guide opens in a sheet from it. */
+/** Geo-grid Google Maps rank tracking; links to the Local SEO guide. Managed plan only (2026-12-13). */
 export const LOCAL_RANK_NAV: NavItem = {
   id: "seo",
   label: "Local Rank",
@@ -239,7 +245,19 @@ export const LOCAL_RANK_NAV: NavItem = {
   path: "local-rank",
   addedAt: "2026-11-30",
   paid: true,
+  feature: "local-seo",
   description: "Where your business shows up on Google Maps, block by block around you.",
+};
+
+/** The local SEO guide (Google profile, website, reviews) at /seo. Managed plan only (2026-12-13). */
+export const LOCAL_SEO_NAV: NavItem = {
+  id: "local-seo",
+  label: "Local SEO",
+  icon: BookOpenCheck,
+  path: "seo",
+  paid: true,
+  feature: "local-seo",
+  description: "What helps you show up on Google Maps and in local search, step by step.",
 };
 
 /**
@@ -252,20 +270,6 @@ export const LOYALTY_NAV: NavItem = {
   icon: Stamp,
   path: "loyalty",
   addedAt: "2026-12-08",
-};
-
-/**
- * Javably: Ali's standalone Google-reviews app (javably.com). The hub page only
- * explains it and links to the sign-up, so it's free (no `paid`) and shows the
- * Javably mark in ink like the other brand rows.
- */
-export const JAVABLY_NAV: NavItem = {
-  id: "javably",
-  label: "Javably",
-  logo: JavablyLogo,
-  path: "javably",
-  addedAt: "2026-12-09",
-  description: "Every Google review answered: AI replies in your voice, old reviews included, in Javably.",
 };
 
 /** Who has access to the project. Full-access only (the server 403s anyone else). */
@@ -304,7 +308,7 @@ export const SPEED_NAV: NavItem = {
 /** This website's plan + upgrade. Invoices and purchases live on account Billing (renamed 2026-12-06). */
 export const BILLING_NAV: NavItem = { id: "billing", label: "Plan", icon: CreditCard, path: "settings/plan" };
 
-/** Download the site's code. Owner and admins, once Website Setup is paid (admins always). */
+/** Download the site's code. Owner and admins, once Website Setup is paid. */
 export const SOURCE_CODE_NAV: NavItem = {
   id: "source-code",
   label: "Source Code",
@@ -346,9 +350,9 @@ export const settingsTabFor = (pathname: string, items: NavItem[]): NavItem | un
 export const projectCoreNav = ({ website = true }: { website?: boolean } = {}): NavItem[] =>
   website ? PROJECT_CORE : PROJECT_CORE.filter((i) => i.id !== "website");
 
-/** A sidebar group. Labelled groups open as their own panel; `icon` is the group row's icon. */
+/** A sidebar group. Labelled groups expand inline under their row; `icon` is the group row's icon. */
 export type NavGroup = {
-  id: "core" | "sell" | "settings";
+  id: "core" | "search" | "sell" | "settings";
   label?: string;
   icon?: LucideIcon;
   items: NavItem[];
@@ -373,29 +377,28 @@ export const projectNav = ({
   website?: boolean;
   /** Owner or admin: the project Settings page. */
   projectSettings?: boolean;
-  /** Agency-hosted project with Website Setup paid (or admin). */
+  /** Agency-hosted project with Website Setup paid. */
   sourceCode?: boolean;
 }): NavGroup[] =>
   (
     [
       // Grow and Tools are gone (Ali, 2026-12-08): their pages are plain
       // rows under the core pages. Hosting and the Neon Database app were
-      // removed; Local Rank and Ads stay routable but hidden. The Google
-      // reviews page became the Javably row (2026-12-09).
+      // removed; Ads stays routable but hidden. Javably has no row, only
+      // promo cards (2026-12-13).
       {
         id: "core",
         items: [
           ...projectCoreNav({ website }),
-          appNav("analytics"),
-          JAVABLY_NAV,
           LOYALTY_NAV,
-          { ...LOCAL_RANK_NAV, hidden: true },
           appNav("google-ads", { hidden: true }),
           appNav("resend"),
           MCP_SERVERS_NAV,
           ...(sourceCode ? [SOURCE_CODE_NAV] : []),
         ],
       },
+      // Local Rank, Analytics and the Local SEO guide (Ali, 2026-12-13).
+      { id: "search", label: "SEO", icon: Search, items: [LOCAL_RANK_NAV, appNav("analytics"), LOCAL_SEO_NAV] },
       { id: "sell", label: "Sell", icon: ShoppingBag, items: [ORDERS_NAV, appNav("shopify"), appNav("wix")] },
       {
         id: "settings",

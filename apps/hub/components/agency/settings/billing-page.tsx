@@ -10,6 +10,7 @@ import { useTRPC } from "@workspace/trpc/client";
 import { useEntitlement } from "@/hooks/use-plans";
 import { useProjectId } from "@/hooks/use-repo";
 
+import { WebsitePlanCards } from "@/components/billing/website-plan-cards";
 import { AdminOfferCard } from "@/components/billing/plan-offer-panel";
 import {
   ProjectManage,
@@ -58,7 +59,8 @@ export function AgencyBillingPage() {
         description="What this website is on and what it includes. Invoices live on account Billing."
         docs="client-hub/settings#billing-your-site"
       />
-      <div className="max-w-screen-md">
+      {/* Wide for the four tier cards; the other cards keep max-w-screen-md. */}
+      <div className="max-w-screen-xl">
         {error ? (
           <PanelError
             title="Failed to load billing"
@@ -74,13 +76,19 @@ export function AgencyBillingPage() {
           <ProjectPlans projectId={data.projectId} />
         ) : (
           <div className="space-y-6">
-            <ProjectManage
-              projectId={data.projectId}
-              subscription={data.subscription}
-              canManage={data.canManage}
-            />
+            <div className="max-w-screen-md">
+              <ProjectManage
+                projectId={data.projectId}
+                subscription={data.subscription}
+                canManage={data.canManage}
+              />
+            </div>
+            {/* Every tier, so the client can ask to switch (Ali, 2026-12-13). */}
+            <WebsitePlanCards projectId={data.projectId} />
             {/* Admins can still prepare a replacement plan. */}
-            <AdminOfferCard projectId={data.projectId} />
+            <div className="max-w-screen-md">
+              <AdminOfferCard projectId={data.projectId} />
+            </div>
           </div>
         )}
       </div>

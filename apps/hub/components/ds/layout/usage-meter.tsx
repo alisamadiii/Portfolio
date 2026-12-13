@@ -28,7 +28,7 @@ export function UsageMeter({ projectId, className }: { projectId: string; classN
   const chatLevel = d ? usageLevel(d.chat.used, d.chat.limit) : "ok";
   const dayLevel = d ? usageLevel(d.edits.day.used, d.edits.day.limit) : "ok";
   const monthLevel = d ? usageLevel(d.edits.month.used, d.edits.month.limit) : "ok";
-  const level = worst(chatLevel, d?.exempt ? "ok" : worst(dayLevel, monthLevel));
+  const level = worst(chatLevel, worst(dayLevel, monthLevel));
 
   return (
     <Popover>
@@ -75,7 +75,6 @@ export function UsageMeter({ projectId, className }: { projectId: string; classN
             value={d ? Math.max(ratio(d.edits.day.used, d.edits.day.limit), ratio(d.edits.month.used, d.edits.month.limit)) : 0}
             level={worst(dayLevel, monthLevel)}
           />
-          {d?.exempt && <p className="text-xs text-dim">Not enforced for admins.</p>}
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-divider px-4 py-3">
           <span className="whitespace-nowrap text-xs text-dim">{d ? formatResetsIn(d.resetsAt.day) : ""}</span>

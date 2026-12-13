@@ -7,14 +7,7 @@ import { toast } from "sonner";
 
 import { useTRPC } from "@workspace/trpc/client";
 
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@workspace/ui/components/sheet";
-
+import { DocumentTitle } from "@/components/document-title";
 import { GoogleLogo } from "@/components/ds/brand-logos";
 import {
   AppleLogo,
@@ -30,6 +23,7 @@ import {
   YelpLogo,
   YouTubeLogo,
 } from "@/components/ds/social-logos";
+import { PageHeader } from "@/components/ds/layout/page-header";
 import { ButtonAnchor, ButtonLink, IconButton } from "@/components/ds/ui/button";
 import { Card, CardHeader } from "@/components/ds/ui/card";
 import { IconTile } from "@/components/ds/ui/misc";
@@ -132,29 +126,18 @@ const copy = (text: string) =>
   navigator.clipboard.writeText(text).then(() => toast.success("Copied."));
 
 /**
- * The SEO guide (the former SEO page), opened from Local Rank in a sheet on
- * the right. The owner's own details are only fetched while it's open.
+ * The Local SEO page (/seo): how to show up on Google, Maps and AI chats, the
+ * owner's own details to copy, and the checklist. Sidebar SEO group; Local
+ * Rank links here.
  */
-export function SeoGuideSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function SeoGuidePage() {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="scrollbar-thin w-full gap-0 overflow-y-auto bg-canvas p-0 sm:max-w-[640px]">
-        {open && <Content />}
-      </SheetContent>
-    </Sheet>
-  );
-}
-
-function Content() {
-  return (
-    <div className="flex flex-col gap-6 p-6">
-      <SheetHeader className="p-0">
-        <SheetTitle className="text-xl font-semibold tracking-[-0.01em] text-ink">How to improve your SEO</SheetTitle>
-        <SheetDescription className="text-sm text-dim">
-          How to show up on Google, Google Maps and AI chats like ChatGPT. Work through the checklist: each step
-          makes it easier for new customers to find you.
-        </SheetDescription>
-      </SheetHeader>
+    <>
+      <DocumentTitle title="Local SEO" />
+      <PageHeader
+        title="Local SEO"
+        description="How to show up on Google, Google Maps and AI chats like ChatGPT. Work through the checklist: each step makes it easier for new customers to find you."
+      />
 
       <section className="grid gap-3 sm:grid-cols-3">
         {CHANNELS.map((c) => (
@@ -185,7 +168,7 @@ function Content() {
           ))}
         </ol>
       </section>
-    </div>
+    </>
   );
 }
 

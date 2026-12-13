@@ -95,12 +95,9 @@ describe("Javably row (2026-12-09)", () => {
     expect(appById("javably")).toBeUndefined();
   });
   it("is a free core row opening /javably with the Javably mark", () => {
-    const row = projectNav({ members: false }).flatMap((g) => g.items).find((i) => i.id === "javably")!;
-    expect(row.path).toBe("javably");
-    expect(row.paid).toBeUndefined();
-    expect(row.logo).toBeTypeOf("function");
-    expect(row.label).toBe("Javably");
-    expect(row.addedAt).toBe("2026-12-09");
+    // DELIBERATE CHANGE (2026-12-13): the Javably row left the sidebar (promo cards link to /javably instead).
+    const row = projectNav({ members: false }).flatMap((g) => g.items).find((i) => i.id === "javably");
+    expect(row).toBeUndefined();
     expect(paidNavFor("/javably")).toBeUndefined();
   });
 });
@@ -360,12 +357,14 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
 
   it("renders the core pages, then Grow, Sell, Tools, Settings", () => {
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened).
+    // DELIBERATE CHANGE (2026-12-13): the SEO group (id "search") sits before Sell.
     expect(projectNav({ members: true, projectSettings: true }).map((g) => g.id)).toEqual([
       "core",
+      "search",
       "sell",
       "settings",
     ]);
-    expect(projectNav({ members: true }).map((g) => g.label)).toEqual([undefined, "Sell", "Settings"]);
+    expect(projectNav({ members: true }).map((g) => g.label)).toEqual([undefined, "SEO", "Sell", "Settings"]);
   });
 
   it("puts every tool in its group, always listed", () => {
@@ -373,7 +372,9 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     // DELIBERATE CHANGE (2026-12-08): Reviews + Review replies became one Google page.
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): Grow and Tools rows live in core.
     // DELIBERATE CHANGE (2026-12-09): the Google row became the Javably row (reviews moved to javably.com).
-    expect(groups.core).toEqual(["home", "inbox", "website", "site-monitor", "analytics", "javably", "loyalty", "seo", "google-ads", "resend", "mcp-servers", "source-code"]);
+    // DELIBERATE CHANGE (2026-12-13): Analytics and Local Rank moved to the SEO group, the Javably row is gone.
+    expect(groups.core).toEqual(["home", "inbox", "website", "site-monitor", "loyalty", "google-ads", "resend", "mcp-servers", "source-code"]);
+    expect(groups.search).toEqual(["seo", "analytics", "local-seo"]);
     expect(groups.sell).toEqual(["orders", "shopify", "wix"]);
     expect(groups.grow).toBeUndefined();
     expect(groups.tools).toBeUndefined();
@@ -386,9 +387,9 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
   it("no nav item carries a third-party logo", () => {
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): Google's row shows Google's G in ink.
     // DELIBERATE CHANGE (2026-12-09): the Javably row shows the Javably mark in ink instead.
+    // DELIBERATE CHANGE (2026-12-13): no Javably row, so no row has a logo.
     for (const item of all({ members: true, projectSettings: true, sourceCode: true })) {
-      if (item.id === "javably") expect(item.logo).toBeTypeOf("function");
-      else expect(item.logo, item.id).toBeUndefined();
+      expect(item.logo, item.id).toBeUndefined();
     }
     for (const app of APPS) expect("logo" in app, app.id).toBe(false);
   });
@@ -397,7 +398,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     const label = (id: string) => all({ members: false }).find((i) => i.id === id)?.label;
     expect(label("google-ads")).toBe("Ads");
     // DELIBERATE CHANGE (2026-12-09): the Google row is gone; Javably keeps its product name.
-    expect(label("javably")).toBe("Javably");
+    // DELIBERATE CHANGE (2026-12-13): the Javably row is gone.
+    expect(label("javably")).toBeUndefined();
     expect(label("resend")).toBe("Email");
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): the Neon assertion was removed.
     expect(label("shopify")).toBe("Shopify");
@@ -441,7 +443,9 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
       // DELIBERATE CHANGE (2026-12-08): reviews-ai merged into google-reviews (/google).
       // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): neon dropped.
       // DELIBERATE CHANGE (2026-12-09): google-reviews dropped (Javably row is free).
-      ["inbox", "analytics", "seo", "google-ads", "orders", "shopify", "wix", "resend", "speed"].sort()
+      // DELIBERATE CHANGE (2026-12-13): Site Monitor comes with the Basic plan.
+      // DELIBERATE CHANGE (2026-12-13): Local SEO is paid (Managed plan only).
+      ["inbox", "site-monitor", "analytics", "seo", "local-seo", "google-ads", "orders", "shopify", "wix", "resend", "speed"].sort()
     );
   });
 });
@@ -478,7 +482,8 @@ describe("hidden sidebar rows (2026-12-06)", () => {
     const hidden = full.flatMap((g) => g.items).filter((i) => i.hidden).map((i) => i.id).sort();
     // DELIBERATE CHANGE (2026-12-08): Review replies is gone (part of Google).
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): neon dropped.
-    expect(hidden).toEqual(["google-ads", "seo"]);
+    // DELIBERATE CHANGE (2026-12-13): Local Rank is a visible row of the SEO group.
+    expect(hidden).toEqual(["google-ads"]);
   });
   it("hidden pages stay plan-gated", () => {
     for (const path of ["/local-rank", "/google-ads"]) expect(paidNavFor(path), path).toBeDefined();
@@ -487,7 +492,8 @@ describe("hidden sidebar rows (2026-12-06)", () => {
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): the visible Grow and Tools rows are core rows now.
     const visible = (id: string) => full.find((g) => g.id === id)!.items.filter((i) => !i.hidden).map((i) => i.id);
     // DELIBERATE CHANGE (2026-12-09): Google → Javably; Loyalty (2026-12-08) sits after it.
-    expect(visible("core").slice(4)).toEqual(["analytics", "javably", "loyalty", "resend", "mcp-servers", "source-code"]);
+    // DELIBERATE CHANGE (2026-12-13): Analytics moved to the SEO group, Javably left the sidebar.
+    expect(visible("core").slice(4)).toEqual(["loyalty", "resend", "mcp-servers", "source-code"]);
   });
 });
 
@@ -572,7 +578,8 @@ describe("flat sidebar, Hosting + Neon removed (2026-12-08)", () => {
 
   it("lists Analytics, Javably, Loyalty, Email, MCP Servers (and Source Code when allowed) as core rows", () => {
     // DELIBERATE CHANGE (2026-12-09): Google → Javably; Loyalty added 2026-12-08.
-    expect(core({ members: false })).toEqual(["home", "inbox", "website", "site-monitor", "analytics", "javably", "loyalty", "resend", "mcp-servers"]);
+    // DELIBERATE CHANGE (2026-12-13): Analytics moved to the SEO group, the Javably row is gone.
+    expect(core({ members: false })).toEqual(["home", "inbox", "website", "site-monitor", "loyalty", "resend", "mcp-servers"]);
     expect(core({ members: true, sourceCode: true }).at(-1)).toBe("source-code");
   });
 
@@ -593,10 +600,61 @@ describe("flat sidebar, Hosting + Neon removed (2026-12-08)", () => {
   it("shows a brand mark on the Javably row only", () => {
     // DELIBERATE CHANGE (2026-12-09): was Google's G on the Google row.
     const rows = projectNav({ members: true, projectSettings: true, sourceCode: true }).flatMap((g) => g.items);
-    expect(rows.filter((i) => i.logo).map((i) => i.id)).toEqual(["javably"]);
+    // DELIBERATE CHANGE (2026-12-13): the Javably row left the sidebar, so no row has a mark.
+    expect(rows.filter((i) => i.logo).map((i) => i.id)).toEqual([]);
   });
 
   it("keeps the hidden Local Rank page plan-gated", () => {
     expect(paidNavFor("/local-rank")?.id).toBe("seo");
+  });
+});
+
+describe("SEO group (2026-12-13)", () => {
+  const search = () => projectNav({ members: false }).find((g) => g.id === "search")!;
+  it("is labelled SEO and holds Local Rank, Analytics and Local SEO in that order, all visible", () => {
+    expect(search().label).toBe("SEO");
+    expect(search().items.map((i) => i.label)).toEqual(["Local Rank", "Analytics", "Local SEO"]);
+    expect(search().items.some((i) => i.hidden)).toBe(false);
+  });
+  it("Local SEO is the free guide at /seo", () => {
+    // DELIBERATE CHANGE (2026-12-13): Local SEO became paid, Managed plan only.
+    const item = search().items.find((i) => i.id === "local-seo")!;
+    expect(item.path).toBe("seo");
+    expect(item.paid).toBe(true);
+    expect(paidNavFor("/seo")?.id).toBe("local-seo");
+  });
+  it("Local Rank and Analytics stay plan-gated", () => {
+    expect(paidNavFor("/local-rank")?.id).toBe("seo");
+    expect(paidNavFor("/analytics")?.id).toBe("analytics");
+  });
+});
+
+describe("Javably promo instead of a sidebar row (2026-12-13)", () => {
+  it("no group lists /javably", () => {
+    for (const members of [true, false]) {
+      const paths = projectNav({ members, projectSettings: true, sourceCode: true }).flatMap((g) => g.items).map((i) => i.path);
+      expect(paths).not.toContain("javably");
+    }
+  });
+});
+
+describe("Site Monitor needs a plan (2026-12-13)", () => {
+  it("is a paid core row, plan-gated with its sub-pages", () => {
+    const row = projectCoreNav().find((i) => i.id === "site-monitor")!;
+    expect(row.paid).toBe(true);
+    expect(row.description).toBeTruthy();
+    for (const path of ["/site-monitor", "/site-monitor/problems", "/site-monitor/history"]) {
+      expect(paidNavFor(path)?.id, path).toBe("site-monitor");
+    }
+  });
+});
+
+describe("Local Rank + Local SEO on the Managed plan only (2026-12-13)", () => {
+  const search = () => projectNav({ members: false }).find((g) => g.id === "search")!;
+  it("both rows need the local-seo feature; Analytics doesn't", () => {
+    const byId = (id: string) => search().items.find((i) => i.id === id)!;
+    expect(byId("seo").feature).toBe("local-seo");
+    expect(byId("local-seo").feature).toBe("local-seo");
+    expect(byId("analytics").feature).toBeUndefined();
   });
 });

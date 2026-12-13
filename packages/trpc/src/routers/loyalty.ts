@@ -17,7 +17,6 @@ import { capture } from "@workspace/posthog/server";
 
 import { authenticatedProcedure, baseProcedure, createTRPCRouter } from "../init";
 import { HEX_RE } from "../lib/ai-chat/shared";
-import { isAdminUser } from "../lib/authz-shared";
 import { isProjectOwnerOrAdmin } from "../lib/cms/authz";
 import { resolveProjectRole } from "../lib/cms/project-access";
 import { isAppleWalletConfigured } from "../lib/loyalty/apple-pass";
@@ -27,7 +26,6 @@ import { isGoogleWalletConfigured, upsertGoogleClass } from "../lib/loyalty/goog
 import {
   capProjectStamps,
   deleteMember,
-  effectiveLimits,
   loyaltyOpen,
   memberActivity,
   memberById,
@@ -67,7 +65,7 @@ import { rateLimit } from "../middleware/rate-limit";
 // Loyalty app: a stamp card per project in Apple / Google Wallet, sold as its
 // own subscription (lib/loyalty/plans.ts). Hub procedures need project access
 // (DB-only, no GitHub token); everything but Billing also needs a live
-// Loyalty plan (admins pass). Writes need full access. The public procedures
+// Loyalty plan (admins too, 2026-12-13). Writes need full access. The public procedures
 // serve the hosted card page and the staff scanner (signed tokens).
 
 const projectProcedure = authenticatedProcedure
@@ -89,10 +87,10 @@ const writeProcedure = projectProcedure.use(async ({ next, ctx }) => {
   return next({ ctx });
 });
 
-/** The plan's limits (free tier without one; admins get the top tier). Loyalty itself is never locked. */
-const withPlan = async <T extends { user: { email: string; role?: string | null }; projectId: string }>(ctx: T) => {
+/** The plan's limits (free tier without one), the same for every user. Loyalty itself is never locked. */
+const withPlan = async <T extends { projectId: string }>(ctx: T) => {
   const entitlement = await loyaltyEntitlement(ctx.projectId);
-  return { entitlement, limits: effectiveLimits(entitlement, isAdminUser(ctx.user)) };
+  return { entitlement, limits: entitlement.limits };
 };
 
 const planProcedure = projectProcedure.use(async ({ next, ctx }) => next({ ctx: { ...ctx, ...(await withPlan(ctx)) } }));
@@ -181,11 +179,7 @@ export const loyaltyRouter = createTRPCRouter({
   // ─── Header: plan state for every tab ───────────────────────
   status: projectProcedure.query(async ({ ctx }) => {
     const sub = await loyaltySubscription(ctx.projectId);
-    const isAdmin = isAdminUser(ctx.user);
-    const limits = effectiveLimits(
-      sub ? { paid: true, tier: sub.tier, limits: LOYALTY_PLANS[sub.tier].limits } : { paid: false, tier: null, limits: FREE_LOYALTY_LIMITS },
-      isAdmin
-    );
+    const limits = sub ? LOYALTY_PLANS[sub.tier].limits : FREE_LOYALTY_LIMITS;
     const settings = await ensureLoyaltySettings(ctx.projectId);
     return {
       /** Header badge: never published = draft; the Pause switch = paused. */
@@ -195,10 +189,9 @@ export const loyaltyRouter = createTRPCRouter({
       rewardText: settings.rewardText,
       scannerUrl: ctx.canEdit ? scannerUrl(ctx.projectId, settings.scannerVersion) : null,
       walletCount: await walletCount(ctx.projectId),
-      isAdmin,
       subscribed: !!sub,
-      /** On the free tier (no plan, not an admin). */
-      free: !sub && !isAdmin,
+      /** On the free tier (no plan). */
+      free: !sub,
       tier: sub?.tier ?? null,
       cancelAtPeriodEnd: sub?.cancelAtPeriodEnd ?? false,
       currentPeriodEnd: sub?.currentPeriodEnd?.toISOString() ?? null,
@@ -432,20 +425,16 @@ export const loyaltyRouter = createTRPCRouter({
   messages: createTRPCRouter({
     list: planProcedure.query(async ({ ctx }) => {
       const [rows, next, inWallet] = await Promise.all([listMessages(ctx.projectId), nextMessageAt(ctx.projectId), walletCount(ctx.projectId)]);
-      const admin = isAdminUser(ctx.user);
       return {
-        allowed: ctx.limits.messages || admin,
-        /** Admins skip the one-a-day limit (testing). */
-        admin,
+        allowed: ctx.limits.messages,
         walletCount: inWallet,
-        nextAt: admin ? null : (next?.toISOString() ?? null),
+        nextAt: next?.toISOString() ?? null,
         rows: rows.map((r) => ({ id: r.id, body: r.body, recipients: r.recipients, sentAt: r.sentAt.toISOString() })),
       };
     }),
     send: planWriteProcedure.input(z.object({ body: z.string().trim().min(1).max(MESSAGE_MAX) })).mutation(async ({ ctx, input }) => {
-      if (!ctx.limits.messages && !isAdminUser(ctx.user)) throw new TRPCError({ code: "FORBIDDEN", message: "Wallet messages come with the Pro and Business plans." });
-      // Admins (account role, not project role) can always send: that's how the agency tests it.
-      const result = await sendMessage(ctx.projectId, input.body, ctx.user.id, isAdminUser(ctx.user));
+      if (!ctx.limits.messages) throw new TRPCError({ code: "FORBIDDEN", message: "Wallet messages come with the Pro and Business plans." });
+      const result = await sendMessage(ctx.projectId, input.body, ctx.user.id);
       if (!result.ok) throw new TRPCError({ code: "CONFLICT", message: result.message });
       capture({ distinctId: ctx.user.id, event: "loyalty_message_sent", properties: { project_id: ctx.projectId, recipients: result.recipients } });
       return result;

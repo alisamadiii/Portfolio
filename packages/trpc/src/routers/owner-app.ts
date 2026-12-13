@@ -12,7 +12,7 @@ import { accessibleProjectsWhere } from "../lib/cms/accessible-projects";
 import { isProjectOwnerOrAdmin } from "../lib/cms/authz";
 import { resolveProjectRole } from "../lib/cms/project-access";
 import { isAppleWalletConfigured } from "../lib/loyalty/apple-pass";
-import { effectiveLimits, joinLoyalty, memberById, memberBySerial, scanView, updateMember, type Actor, type MemberRow } from "../lib/loyalty/members";
+import { joinLoyalty, memberById, memberBySerial, scanView, updateMember, type Actor, type MemberRow } from "../lib/loyalty/members";
 import { ensureLoyaltySettings, loyaltyEntitlement, loyaltyProject, loyaltySlug, loyaltySubscription, memberCount, publishedDesign, type LoyaltySettingsRow } from "../lib/loyalty/settings";
 import { DEFAULT_LOYALTY_DESIGN } from "../lib/loyalty/shared";
 import { applePassUrl, cardUrl, joinUrl } from "../lib/loyalty/token";
@@ -192,7 +192,7 @@ export const ownerAppRouter = createTRPCRouter({
         tier: entitlement.tier,
         free: !entitlement.paid,
         isAdmin,
-        limits: effectiveLimits(entitlement, isAdmin),
+        limits: entitlement.limits,
         members,
         joinUrl: joinUrl(project?.slug ?? (await loyaltySlug(ctx.projectId))),
         plansUrl: `${HUB_URL}/loyalty/plan`,

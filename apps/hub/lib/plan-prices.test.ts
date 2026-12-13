@@ -185,3 +185,39 @@ describe("website tiers: Basic / Pro / Business / Managed (Ali, 2026-12-07)", ()
     expect(findTierItem([{ price: { id: pricesFor("agency:launch")!.recurring } }])).toBeNull();
   });
 });
+
+describe("Plan page tier cards (2026-12-13)", () => {
+  it("lists Basic, Pro, Business, Managed in that order, each with a monthly price", async () => {
+    const { PLANS, TIER_PLANS, tierMonthly } = await import("@workspace/trpc/lib/payment/plans");
+    expect(TIER_PLANS.map((p) => PLANS.website.tiers[p.split(":")[1] as keyof typeof PLANS.website.tiers].label)).toEqual([
+      "Basic",
+      "Pro",
+      "Business",
+      "Managed",
+    ]);
+    for (const plan of TIER_PLANS) expect(tierMonthly(plan)?.amount, plan).toBeGreaterThan(0);
+  });
+  it("only Managed has no source code download", async () => {
+    const { TIER_PLANS, planIncludesSource } = await import("@workspace/trpc/lib/payment/plans");
+    expect(TIER_PLANS.filter((p) => !planIncludesSource(p))).toEqual(["website:managed"]);
+  });
+  it("has a shared 'every plan includes' list", async () => {
+    const { WEBSITE_INCLUDED } = await import("@workspace/trpc/lib/payment/plans");
+    expect(WEBSITE_INCLUDED.length).toBeGreaterThan(0);
+  });
+});
+
+describe("local-seo feature (2026-12-13)", () => {
+  it("only the Managed plan includes Local Rank + Local SEO", async () => {
+    const { canUse, entitlementFor, TIER_PLANS } = await import("@workspace/trpc/lib/payment/plans");
+    const { PLANS } = await import("@workspace/trpc/lib/payment/plans");
+    for (const plan of TIER_PLANS) {
+      const tier = PLANS.website.tiers[plan.split(":")[1] as keyof typeof PLANS.website.tiers];
+      expect((tier.features as readonly string[]).includes("local-seo"), plan).toBe(plan === "website:managed");
+    }
+    for (const tier of Object.values(PLANS.agency.tiers)) {
+      expect((tier.features as readonly string[]).includes("local-seo"), tier.label).toBe(false);
+    }
+    expect(canUse(entitlementFor("p1", null), "local-seo")).toBe(false);
+  });
+});

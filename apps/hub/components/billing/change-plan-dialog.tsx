@@ -22,9 +22,9 @@ import { Badge } from "@/components/ds/ui/badge";
 import { Button } from "@/components/ds/ui/button";
 import { useEntitlement } from "@/hooks/use-plans";
 
-type Tier = RouterOutputs["cms"]["subscription"]["planOptions"]["tiers"][number];
+import { limitNumber as number } from "./website-plan-cards";
 
-const number = (n: number | null | undefined) => (n == null ? "Unlimited" : n.toLocaleString("en-US"));
+type Tier = RouterOutputs["cms"]["subscription"]["planOptions"]["tiers"][number];
 
 /**
  * Upgrade / Downgrade between the monthly website tiers. Only the tier item

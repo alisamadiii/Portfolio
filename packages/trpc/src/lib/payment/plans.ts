@@ -35,6 +35,8 @@ export const FEATURES = {
   "ai-chat": "AI chat",
   leads: "Leads",
   ads: "Google Ads reports",
+  // Managed plan only (Ali, 2026-12-13): the Local Rank page and the Local SEO guide.
+  "local-seo": "Local Rank and Local SEO",
 } as const;
 
 export type Feature = keyof typeof FEATURES;
@@ -194,7 +196,8 @@ export const PLANS = {
         prices: null,
         monthly: { lookupKey: "website_managed_monthly", amount: 29700 },
         noSource: true,
-        features: ALL_FEATURES,
+        // The only plan with Local Rank + Local SEO (Ali, 2026-12-13).
+        features: [...ALL_FEATURES, "local-seo"],
         limits: BUSINESS_USAGE_LIMITS,
       },
     },
@@ -291,6 +294,13 @@ export const TIER_PLANS = [
   "website:managed",
 ] as const satisfies readonly PlanKey[];
 export type TierPlan = (typeof TIER_PLANS)[number];
+
+/** What every monthly website plan includes (the Plan page lists these under the tier cards). */
+export const WEBSITE_INCLUDED = [
+  "Edit your website by chatting with AI, then publish in one click",
+  "Edit from Claude, ChatGPT or Gemini with a live preview",
+  "Changes and requests handled by our team",
+] as const;
 
 // ─── Helpers ────────────────────────────────────────────────────
 
@@ -444,11 +454,8 @@ export const usageLevel = (used: number | null, limit: number | null): UsageLeve
   return used / limit >= 0.8 ? "warn" : "ok";
 };
 
-/** The one access rule: admins get everything, everyone else gets their tier. */
+/** The one access rule: the project's tier, for every user (admins too, 2026-12-13). */
 export const canUse = (
   entitlement: Pick<Entitlement, "features"> | null | undefined,
-  feature: Feature,
-  options?: { isAdmin?: boolean }
-): boolean =>
-  Boolean(options?.isAdmin) ||
-  (entitlement ?? entitlementFor("", null)).features.includes(feature);
+  feature: Feature
+): boolean => (entitlement ?? entitlementFor("", null)).features.includes(feature);

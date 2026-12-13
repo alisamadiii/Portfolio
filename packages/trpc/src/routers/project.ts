@@ -11,7 +11,6 @@ import {
 import { db } from "@workspace/drizzle/index";
 import { hubProject } from "@workspace/drizzle/schema";
 
-import { isAdminUser } from "@workspace/trpc/lib/authz-shared";
 import { assertProjectOwnerOrAdmin, isProjectOwnerOrAdmin } from "@workspace/trpc/lib/cms/authz";
 import { toTRPCError } from "@workspace/trpc/lib/cms/errors";
 import { deleteImport } from "@workspace/trpc/lib/content-pilot";
@@ -149,7 +148,7 @@ export const projectRouter = createTRPCRouter({
       }
     }),
 
-  /** Source Code download: upload projects whose client paid Website Setup (admins always). */
+  /** Source Code download: upload projects whose client paid Website Setup (admins too follow the plan). */
   sourceCode: authenticatedProcedure
     .input(z.object({ projectId: z.string().uuid() }))
     .query(async ({ ctx, input }) => ({
@@ -193,7 +192,7 @@ export const projectRouter = createTRPCRouter({
     .input(z.object({ projectId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
       await assertAgencyOwnerOrAdmin(ctx.session.user, input.projectId);
-      if (!isAdminUser(ctx.session.user) && !planIncludesSource((await getEntitlement(input.projectId)).plan)) {
+      if (!planIncludesSource((await getEntitlement(input.projectId)).plan)) {
         return { repo: null, head: null };
       }
       const info = await backupRepoInfo(input.projectId);
@@ -228,7 +227,6 @@ async function assertAgencyOwnerOrAdmin(user: Parameters<typeof assertProjectOwn
 async function canDownloadSource(user: Parameters<typeof assertProjectOwnerOrAdmin>[0], projectId: string) {
   await assertProjectOwnerOrAdmin(user, projectId);
   if (!(await isAgencyProject(projectId))) return false;
-  if (isAdminUser(user)) return true;
   // Managed is done for you: the code stays with us.
   if (!planIncludesSource((await getEntitlement(projectId)).plan)) return false;
   return hasWebsiteSetup(projectId);

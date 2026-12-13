@@ -339,13 +339,12 @@ export function SessionChatPanel({
 
   // The plan's AI-edit caps (one message = one edit). content-pilot enforces
   // them with a 402 `limit_reached`; the hub also knows today's numbers from
-  // usage.get, so a reload shows the pane before a send fails. Admins are
-  // never capped (their token carries no limits).
+  // usage.get, so a reload shows the pane before a send fails. Admins get
+  // the same caps (2026-12-13).
   const usage = useUsage(projectId);
   const [editLimit, setEditLimit] = useState<EditLimitInfo | null>(null);
   const limitedFromUsage = Boolean(
     usage.data &&
-      !usage.data.exempt &&
       ((usage.data.edits.day.limit !== null &&
         usage.data.edits.day.used !== null &&
         usage.data.edits.day.used >= usage.data.edits.day.limit) ||

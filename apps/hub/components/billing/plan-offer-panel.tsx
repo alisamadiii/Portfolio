@@ -21,23 +21,25 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
-import { RequestDialog } from "@workspace/ui/custom/request-dialog";
 
 import { useTRPC } from "@workspace/trpc/client";
 import { useCurrentUser } from "@workspace/auth/hooks/use-user";
 
 import { formatCurrency } from "@/components/billing/shared";
 import { Badge } from "@/components/ds/ui/badge";
-import { Button, ButtonAnchor, buttonClass, IconButton } from "@/components/ds/ui/button";
+import { Button, ButtonAnchor, IconButton } from "@/components/ds/ui/button";
 import { Card, CardHeader } from "@/components/ds/ui/card";
 import { Field, Input, Select } from "@/components/ds/ui/field";
 import { PAID_NAV } from "@/lib/apps";
+
+import { WebsitePlanCards } from "./website-plan-cards";
 import { isAdminUser } from "@/lib/authz-shared";
 
 /**
- * Plans are priced per client, so there is no public plan. The client sees
- * the plan an admin prepared for this project (and pays it), or a note to
- * contact us. Admins also get the builder below.
+ * The client sees the plan an admin prepared for this project (and pays it),
+ * or, with none, every monthly tier with its price and a button to ask for
+ * one (Ali, 2026-12-13; the agency website still shows no prices). Admins
+ * also get the builder below.
  */
 export function PlanOfferPanel({ projectId }: { projectId: string }) {
   const trpc = useTRPC();
@@ -46,26 +48,13 @@ export function PlanOfferPanel({ projectId }: { projectId: string }) {
   if (offer.isPending) return null;
   const data = offer.data;
 
-  if (!data) {
-    return (
-      <Card className="flex flex-col items-start gap-3 p-6">
-        <h2 className="text-base font-semibold">No plan yet</h2>
-        <p className="text-sm text-dim">
-          Plans are priced for each website, so your plan is set up by our team. If you want to
-          see your plan, contact us.
-        </p>
-        <RequestDialog defaultSubject="Set up a plan for my website">
-          <span className={buttonClass("primary")}>Contact us</span>
-        </RequestDialog>
-      </Card>
-    );
-  }
+  if (!data) return <WebsitePlanCards />;
 
   const monthly = data.amount > 0;
   const dueToday = data.amount + (data.setupAmount ?? 0);
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="max-w-screen-md overflow-hidden">
       <div className="grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* What they get */}
         <div className="flex flex-col gap-6 p-6 md:p-8">

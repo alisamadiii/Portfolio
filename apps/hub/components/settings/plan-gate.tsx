@@ -19,7 +19,7 @@ import { paidNavFor, type NavItem } from "@/lib/apps";
  * does and one way forward, the project's Billing page. Scrolls in its own box
  * so it also fits the edge-to-edge pages (Analytics, Local Rank).
  */
-export function PlanRequired({ item }: { item: NavItem }) {
+export function PlanRequired({ item, managed = false }: { item: NavItem; managed?: boolean }) {
   const Icon = item.icon ?? LockKeyhole;
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center overflow-auto px-4 py-16">
@@ -29,12 +29,13 @@ export function PlanRequired({ item }: { item: NavItem }) {
         </IconTile>
         <div className="flex flex-col gap-2">
           <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-balance text-ink">
-            {item.label} needs an active plan
+            {managed ? `${item.label} comes with the Managed plan` : `${item.label} needs an active plan`}
           </h1>
           {item.description && <p className="text-sm leading-relaxed text-pretty text-dim">{item.description}</p>}
           <p className="text-sm leading-relaxed text-pretty text-dim">
-            Every tool in the sidebar comes with your site&apos;s monthly plan. Start one on the Plan page and this
-            page opens right away.
+            {managed
+              ? "Local Rank and the Local SEO guide are part of the Managed plan ($297/month, no setup fee). Ask for it on the Plan page and this page opens once it's set up."
+              : "Every tool in the sidebar comes with your site's monthly plan. Start one on the Plan page and this page opens right away."}
           </p>
         </div>
         <ButtonLink variant="primary" href="/settings/plan" trailingIcon={<ArrowRight className="size-4" />}>
@@ -48,7 +49,7 @@ export function PlanRequired({ item }: { item: NavItem }) {
 /**
  * Wraps every paid page (the (paid) route group): a project on the free plan
  * gets PlanRequired instead of the page, so the page's own queries never run
- * and never hit the server's 402. Admins always pass.
+ * and never hit the server's 402. Admins see what the plan allows, like everyone.
  */
 export function PlanGate({ children }: { children: ReactNode }) {
   const projectId = useProjectId();
@@ -56,7 +57,7 @@ export function PlanGate({ children }: { children: ReactNode }) {
   const plans = usePlans();
   const item = paidNavFor(pathname);
 
-  if (!item || !projectId || plans.isAdmin) return children;
+  if (!item || !projectId) return children;
   if (plans.isLoading) {
     return (
       <div className="flex justify-center py-24">
@@ -65,5 +66,7 @@ export function PlanGate({ children }: { children: ReactNode }) {
     );
   }
   if (plans.forRepo(projectId).plan === FREE_PLAN) return <PlanRequired item={item} />;
+  // Pages that need more than any monthly plan (Local Rank + Local SEO: Managed only).
+  if (item.feature && !plans.can(projectId, item.feature)) return <PlanRequired item={item} managed />;
   return children;
 }

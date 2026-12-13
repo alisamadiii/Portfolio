@@ -6,7 +6,6 @@ import { db } from "@workspace/drizzle/index";
 import { subscriptions } from "@workspace/drizzle/schema";
 
 import { type AppId, planAllowsApp } from "../apps";
-import { isAdminUser } from "../authz-shared";
 import { createHttpError, toTRPCError } from "../cms/errors";
 import {
   FREE_PLAN,
@@ -59,7 +58,7 @@ const getEntitlement = async (projectId: string): Promise<Entitlement> => {
 
 /**
  * The feature gate for procedures: throws 402 unless the project's tier
- * includes `feature` (admins pass). 402 is reserved for this gate, the hub
+ * includes `feature`, for every user (admins too). 402 is reserved for this gate, the hub
  * opens the purchase dialog on it. A DB failure is a 503, so "store is down"
  * never reads as "not subscribed". Thrown as a ready TRPCError because gate
  * calls sit outside the routers' try/toTRPCError blocks.
@@ -69,8 +68,6 @@ const requireFeature = async (
   projectId: string,
   feature: Feature
 ): Promise<void> => {
-  if (isAdminUser(user)) return;
-
   let entitlement: Entitlement;
   try {
     entitlement = await getEntitlement(projectId);
@@ -90,7 +87,7 @@ const requireFeature = async (
 
 /**
  * The app gate for procedures: same 402 as requireFeature unless the
- * project's plan allows `appId` (planAllowsApp). Admins pass. Without this
+ * project's plan allows `appId` (planAllowsApp). Without this
  * the hub's "needs an active plan" card (PlanGate) would only be UI.
  */
 const requireApp = async (
@@ -98,8 +95,6 @@ const requireApp = async (
   projectId: string,
   appId: AppId
 ): Promise<void> => {
-  if (isAdminUser(user)) return;
-
   let entitlement: Entitlement;
   try {
     entitlement = await getEntitlement(projectId);
@@ -119,15 +114,13 @@ const requireApp = async (
 
 /**
  * Paid-plan gate for core pages whose actions cost us money (Local Rank
- * scans): 402 on the free plan, admins pass. Same 503 rule as requireFeature.
+ * scans): 402 on the free plan. Same 503 rule as requireFeature.
  */
 const requirePaidPlan = async (
   user: { email: string; role?: string | null },
   projectId: string,
   what = "This"
 ): Promise<void> => {
-  if (isAdminUser(user)) return;
-
   let entitlement: Entitlement;
   try {
     entitlement = await getEntitlement(projectId);
@@ -145,7 +138,7 @@ const requirePaidPlan = async (
 
 /**
  * Of these projects, the ones whose plan includes the app. For crons and
- * public feeds (no user, so no admin bypass): a connected store only syncs
+ * public feeds: a connected store only syncs
  * while the project pays.
  */
 const projectsAllowingApp = async (projectIds: string[], appId: AppId): Promise<Set<string>> => {

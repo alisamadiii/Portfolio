@@ -1114,7 +1114,7 @@ export const agencyRouter = createTRPCRouter({
 
       const entitlement = await getEntitlement(input.projectId);
       // Any monthly plan with Leads (website plans included since 2026-11-15).
-      if (!entitlement.features.includes("leads") && !isAdminUser(user)) return null;
+      if (!entitlement.features.includes("leads")) return null;
 
       const project = await db.query.hubProject.findFirst({
         where: eq(hubProject.id, input.projectId),

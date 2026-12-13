@@ -108,7 +108,9 @@ export const ProjectBillingPanel = () => {
 export const ProjectPlans = ({ projectId }: { projectId: string }) => (
   <div className="space-y-6">
     <PlanOfferPanel projectId={projectId} />
-    <AdminOfferCard projectId={projectId} />
+    <div className="max-w-screen-md">
+      <AdminOfferCard projectId={projectId} />
+    </div>
   </div>
 );
 

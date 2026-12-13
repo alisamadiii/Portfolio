@@ -40,11 +40,11 @@ export async function nextMessageAt(projectId: string, now = new Date()): Promis
 
 export type SendResult = { ok: true; recipients: number } | { ok: false; message: string };
 
-/** `testing`: agency admins skip the daily limit so they can try it on their own iPhone. */
-export async function sendMessage(projectId: string, body: string, userId: string, testing = false): Promise<SendResult> {
+/** One message per project per day, for every user (admins too, 2026-12-13). */
+export async function sendMessage(projectId: string, body: string, userId: string): Promise<SendResult> {
   const text = body.trim();
   if (!text) return { ok: false, message: "Write a message first." };
-  const next = testing ? null : await nextMessageAt(projectId);
+  const next = await nextMessageAt(projectId);
   if (next) return { ok: false, message: "One message a day. Try again tomorrow." };
   const recipients = await walletCount(projectId);
   await ensureLoyaltySettings(projectId);

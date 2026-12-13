@@ -8,7 +8,7 @@ import { getEntitlement, requireFeature } from "@workspace/trpc/lib/payment/enti
 import { usageLevel } from "@workspace/trpc/lib/payment/plans";
 
 import { cmsProcedure, createTRPCRouter } from "../../init";
-import { isAdminUser, roleAtLeast } from "../../lib/authz-shared";
+import { roleAtLeast } from "../../lib/authz-shared";
 
 // content-pilot enforces the edit caps without calling back, so the hub bell
 // checks usage whenever the editor mints a token (background, best effort).
@@ -56,13 +56,11 @@ export const aiEditsRouter = createTRPCRouter({
     }
 
     // The plan's edit caps ride in the token so content-pilot can enforce
-    // them on every message without calling back. Admins get no caps.
+    // them on every message without calling back. Admins get the same caps.
     let limits: EditTokenLimits | undefined;
-    if (!isAdminUser(ctx.user)) {
-      const { limits: l } = await getEntitlement(ctx.projectId);
-      if (l.websiteEditsPerDay !== null || l.websiteEditsPerMonth !== null) {
-        limits = { editsPerDay: l.websiteEditsPerDay, editsPerMonth: l.websiteEditsPerMonth };
-      }
+    const { limits: l } = await getEntitlement(ctx.projectId);
+    if (l.websiteEditsPerDay !== null || l.websiteEditsPerMonth !== null) {
+      limits = { editsPerDay: l.websiteEditsPerDay, editsPerMonth: l.websiteEditsPerMonth };
     }
     const token = signEditToken({ projectId: ctx.projectId, ...(limits ? { limits } : {}) }, secret);
     if (limits) void notifyEditUsage(ctx.projectId, limits);
