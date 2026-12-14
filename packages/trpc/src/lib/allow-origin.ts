@@ -35,6 +35,8 @@ export const ALLOWED_ORIGINS = [
   "https://app.alisamadii.com",
   "https://leads.alisamadii.com",
   "https://partners.alisamadii.com",
+  "https://hub-preview.alisamadii.com",
+  "https://api-preview.alisamadii.com",
   // Vercel preview of the hub
   "https://ali-agency-hub.vercel.app",
 ];

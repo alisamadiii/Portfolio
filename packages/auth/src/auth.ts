@@ -171,6 +171,13 @@ export const auth = betterAuth({
     },
   },
   advanced: {
+    // The Vercel preview (hub-preview / api-preview.alisamadii.com, TESTING db)
+    // shares the alisamadii.com cookie domain with prod, so it sets
+    // AUTH_COOKIE_PREFIX=preview: otherwise a preview sign-in would overwrite
+    // the prod session cookie.
+    ...(process.env.AUTH_COOKIE_PREFIX
+      ? { cookiePrefix: process.env.AUTH_COOKIE_PREFIX }
+      : {}),
     crossSubDomainCookies: {
       enabled: true,
       domain:
