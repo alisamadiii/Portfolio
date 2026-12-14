@@ -89,7 +89,7 @@ export function WorkspaceSidebar({
   const isActive = useIsActive();
   const isAdmin = isAdminUser(useCurrentUser().data?.user);
   const url = (p: string) => `/${p}`;
-  // No monthly plan: paid rows get a lock (the page shows PlanRequired). Not
+  // No monthly plan: paid rows get a lock (the page shows LockedFeature). Not
   // while plans load, so a paying project never flashes locks.
   const projectId = useProjectId();
   const plans = usePlans();

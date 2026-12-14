@@ -89,6 +89,14 @@ describe("RESERVED_SLUGS", () => {
     const sql = readFileSync(path.join(root, "packages/drizzle/drizzle/0107_project_slug.sql"), "utf8");
     const list = sql.match(/reserved text\[\] := ARRAY\[([\s\S]*?)\];/)?.[1] ?? "";
     const inSql = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]!);
-    expect(inSql.sort()).toEqual([...RESERVED_SLUGS].sort());
+    // DELIBERATE CHANGE (2026-12-13): routes added after 0107 are checked by the migration that reserved them.
+    const addedLater = new Set(["ranking"]);
+    expect(inSql.sort()).toEqual([...RESERVED_SLUGS].filter((s) => !addedLater.has(s)).sort());
+  });
+
+  it("reserves /ranking (2026-12-13, 0110 moves any project already named ranking)", () => {
+    expect(RESERVED_SLUGS.has("ranking")).toBe(true);
+    const sql = readFileSync(path.join(root, "packages/drizzle/drizzle/0110_ranking.sql"), "utf8");
+    expect(sql).toContain("'ranking'");
   });
 });

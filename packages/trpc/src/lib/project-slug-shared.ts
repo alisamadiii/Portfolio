@@ -41,6 +41,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "orders",
   "p",
   "partner",
+  "ranking",
   "resend",
   "reset-password",
   "s",

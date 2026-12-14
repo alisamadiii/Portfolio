@@ -11,6 +11,11 @@ export type ProjectBusiness = {
   googlePlaceId: string | null;
   /** Normalized https://g.page/r/<code>/review, or null. */
   googleReviewUrl: string | null;
+  /** More master details Ranking's Compare listings checks every site against. */
+  businessCategory: string | null;
+  shortBio: string | null;
+  description: string | null;
+  serviceArea: string | null;
 };
 
 export const BUSINESS_FIELD_KEYS = [
@@ -20,6 +25,10 @@ export const BUSINESS_FIELD_KEYS = [
   "hours",
   "googlePlaceId",
   "googleReviewUrl",
+  "businessCategory",
+  "shortBio",
+  "description",
+  "serviceArea",
 ] as const satisfies readonly (keyof ProjectBusiness)[];
 
 export const BUSINESS_LIMITS = {
@@ -29,6 +38,10 @@ export const BUSINESS_LIMITS = {
   hours: 1000,
   googlePlaceId: 300,
   googleReviewUrl: 500,
+  businessCategory: 120,
+  shortBio: 300,
+  description: 1500,
+  serviceArea: 500,
 } as const satisfies Record<keyof ProjectBusiness, number>;
 
 /** A Google place id as Places and Maps hand them out. */

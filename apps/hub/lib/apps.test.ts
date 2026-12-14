@@ -376,7 +376,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     // DELIBERATE CHANGE (2026-12-13): Analytics and Local Rank moved to the SEO group, the Javably row is gone.
     // DELIBERATE CHANGE (2026-12-13): the Email (Resend) row is gone.
     expect(groups.core).toEqual(["home", "inbox", "website", "site-monitor", "loyalty", "google-ads", "mcp-servers", "source-code"]);
-    expect(groups.search).toEqual(["seo", "analytics", "local-seo"]);
+    // DELIBERATE CHANGE (2026-12-13): the Local SEO row became Ranking.
+    expect(groups.search).toEqual(["seo", "analytics", "ranking"]);
     expect(groups.sell).toEqual(["orders", "shopify", "wix"]);
     expect(groups.grow).toBeUndefined();
     expect(groups.tools).toBeUndefined();
@@ -449,7 +450,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
       // DELIBERATE CHANGE (2026-12-09): google-reviews dropped (Javably row is free).
       // DELIBERATE CHANGE (2026-12-13): Site Monitor comes with the Basic plan.
       // DELIBERATE CHANGE (2026-12-13): Local SEO is paid (Managed plan only); Email (Resend) removed.
-      ["inbox", "site-monitor", "analytics", "seo", "local-seo", "google-ads", "orders", "shopify", "wix", "speed"].sort()
+      // DELIBERATE CHANGE (2026-12-13): Local SEO became Ranking.
+      ["inbox", "site-monitor", "analytics", "seo", "ranking", "google-ads", "orders", "shopify", "wix", "speed"].sort()
     );
   });
 });
@@ -617,17 +619,19 @@ describe("flat sidebar, Hosting + Neon removed (2026-12-08)", () => {
 
 describe("SEO group (2026-12-13)", () => {
   const search = () => projectNav({ members: false }).find((g) => g.id === "search")!;
-  it("is labelled SEO and holds Local Rank, Analytics and Local SEO in that order, all visible", () => {
+  // DELIBERATE CHANGE (2026-12-13): Local SEO became Ranking.
+  it("is labelled SEO and holds Local Rank, Analytics and Ranking in that order, all visible", () => {
     expect(search().label).toBe("SEO");
-    expect(search().items.map((i) => i.label)).toEqual(["Local Rank", "Analytics", "Local SEO"]);
+    expect(search().items.map((i) => i.label)).toEqual(["Local Rank", "Analytics", "Ranking"]);
     expect(search().items.some((i) => i.hidden)).toBe(false);
   });
   it("Local SEO is the free guide at /seo", () => {
     // DELIBERATE CHANGE (2026-12-13): Local SEO became paid, Managed plan only.
-    const item = search().items.find((i) => i.id === "local-seo")!;
-    expect(item.path).toBe("seo");
+    // DELIBERATE CHANGE (2026-12-13): /seo became Ranking at /ranking (/seo redirects).
+    const item = search().items.find((i) => i.id === "ranking")!;
+    expect(item.path).toBe("ranking");
     expect(item.paid).toBe(true);
-    expect(paidNavFor("/seo")?.id).toBe("local-seo");
+    expect(paidNavFor("/ranking")?.id).toBe("ranking");
   });
   it("Local Rank and Analytics stay plan-gated", () => {
     expect(paidNavFor("/local-rank")?.id).toBe("seo");
@@ -660,7 +664,8 @@ describe("Local Rank + Local SEO on the Managed plan only (2026-12-13)", () => {
   it("both rows need the local-seo feature; Analytics doesn't", () => {
     const byId = (id: string) => search().items.find((i) => i.id === id)!;
     expect(byId("seo").feature).toBe("local-seo");
-    expect(byId("local-seo").feature).toBe("local-seo");
+    // DELIBERATE CHANGE (2026-12-13): the Local SEO row became Ranking.
+    expect(byId("ranking").feature).toBe("local-seo");
     expect(byId("analytics").feature).toBeUndefined();
   });
 });

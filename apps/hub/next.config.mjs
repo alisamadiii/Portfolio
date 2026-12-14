@@ -59,6 +59,8 @@ const nextConfig = {
       { source: "/speed", destination: "/settings/speed", permanent: false },
       { source: "/billing", destination: "/settings/plan", permanent: false },
       { source: "/leads", destination: "/inbox/contacts", permanent: false },
+      // The Local SEO guide became Ranking (2026-12-13).
+      { source: "/seo", destination: "/ranking", permanent: false },
       { source: "/leads/:leadId(\\d+)", destination: "/inbox?c=lead-:leadId", permanent: false },
       { source: "/p/:projectId/leads", destination: "/p/:projectId/inbox/contacts", permanent: false },
       { source: "/p/:projectId/leads/:leadId(\\d+)", destination: "/p/:projectId/inbox?c=lead-:leadId", permanent: false },

@@ -125,10 +125,10 @@ export function LocalRankPage() {
   return <Dashboard data={data} config={data.config} canEdit={canEdit} />;
 }
 
-/** Links to the Local SEO guide (/seo). */
+/** Links to Ranking, the Local SEO checklist. */
 function GuideButton() {
   return (
-    <ButtonLink icon={<BookOpen className="size-4" />} href="/seo">
+    <ButtonLink icon={<BookOpen className="size-4" />} href="/ranking">
       How to improve SEO
     </ButtonLink>
   );

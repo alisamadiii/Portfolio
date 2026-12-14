@@ -43,12 +43,12 @@ const featureLines = (plan: TierPlan) => {
 /**
  * The sidebar tools every monthly plan opens, read from the sidebar itself so
  * the cards follow it: paid core pages by name (Inbox, Site Monitor),
- * then each group with its pages (SEO: Local Rank, Analytics, Local SEO),
+ * then each group with its pages (SEO: Local Rank, Analytics, Ranking),
  * then paid Settings tabs (Speed). Hidden rows (Ads) are left out.
  */
 const toolLines = (plan: TierPlan) =>
   projectNav({ members: true, projectSettings: true }).flatMap((group) => {
-    // Pages behind a feature the tier lacks are left out (Local Rank + Local SEO: Managed only).
+    // Pages behind a feature the tier lacks are left out (Local Rank + Ranking: Business and Managed).
     const features: readonly string[] = tierOf(plan).features;
     const items = group.items.filter((i) => !i.hidden && (!i.feature || features.includes(i.feature)));
     if (!group.label || group.tabs) return items.filter((i) => i.paid).map((i) => i.label);

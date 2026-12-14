@@ -208,12 +208,13 @@ describe("Plan page tier cards (2026-12-13)", () => {
 });
 
 describe("local-seo feature (2026-12-13)", () => {
-  it("only the Managed plan includes Local Rank + Local SEO", async () => {
+  // DELIBERATE CHANGE (2026-12-13, Ranking): Business includes local-seo too.
+  it("only Business and Managed include Local Rank + Ranking", async () => {
     const { canUse, entitlementFor, TIER_PLANS } = await import("@workspace/trpc/lib/payment/plans");
     const { PLANS } = await import("@workspace/trpc/lib/payment/plans");
     for (const plan of TIER_PLANS) {
       const tier = PLANS.website.tiers[plan.split(":")[1] as keyof typeof PLANS.website.tiers];
-      expect((tier.features as readonly string[]).includes("local-seo"), plan).toBe(plan === "website:managed");
+      expect((tier.features as readonly string[]).includes("local-seo"), plan).toBe(plan === "website:managed" || plan === "website:business");
     }
     for (const tier of Object.values(PLANS.agency.tiers)) {
       expect((tier.features as readonly string[]).includes("local-seo"), tier.label).toBe(false);

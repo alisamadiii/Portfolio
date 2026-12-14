@@ -5,7 +5,7 @@ import {
   Activity,
   BarChart3,
   BookOpen,
-  BookOpenCheck,
+  TrendingUp,
   Building2,
   ClipboardList,
   Code,
@@ -147,7 +147,7 @@ export type NavItem = {
   path: string;
   /** Needs a monthly plan: the page shows the "needs an active plan" card on free projects. */
   paid?: boolean;
-  /** Plan feature the page needs on top of a monthly plan (Local Rank + Local SEO: "local-seo", Managed only). */
+  /** Plan feature the page needs on top of a monthly plan (Local Rank + Ranking: "local-seo", Business + Managed). */
   feature?: Feature;
   /** One line about the page, used by that card. */
   description?: string;
@@ -229,7 +229,7 @@ const appNav = (id: AppId, extra?: Partial<NavItem>): NavItem => {
   return { id, label: app.name, icon: app.icon, path: app.path, paid: true, description: app.description, ...extra };
 };
 
-/** Geo-grid Google Maps rank tracking; links to the Local SEO guide. Managed plan only (2026-12-13). */
+/** Geo-grid Google Maps rank tracking; links to Ranking. Business + Managed (2026-12-13). */
 export const LOCAL_RANK_NAV: NavItem = {
   id: "seo",
   label: "Local Rank",
@@ -241,15 +241,16 @@ export const LOCAL_RANK_NAV: NavItem = {
   description: "Where your business shows up on Google Maps, block by block around you.",
 };
 
-/** The local SEO guide (Google profile, website, reviews) at /seo. Managed plan only (2026-12-13). */
-export const LOCAL_SEO_NAV: NavItem = {
-  id: "local-seo",
-  label: "Local SEO",
-  icon: BookOpenCheck,
-  path: "seo",
+/** Ranking (2026-12-13, replaced the /seo guide): the tracked Local SEO checklist the agency works through. Business + Managed. */
+export const RANKING_NAV: NavItem = {
+  id: "ranking",
+  label: "Ranking",
+  icon: TrendingUp,
+  path: "ranking",
+  addedAt: "2026-12-13",
   paid: true,
   feature: "local-seo",
-  description: "What helps you show up on Google Maps and in local search, step by step.",
+  description: "The steps that help you show up higher on Google, and where each one stands.",
 };
 
 /**
@@ -388,8 +389,8 @@ export const projectNav = ({
           ...(sourceCode ? [SOURCE_CODE_NAV] : []),
         ],
       },
-      // Local Rank, Analytics and the Local SEO guide (Ali, 2026-12-13).
-      { id: "search", label: "SEO", icon: Search, items: [LOCAL_RANK_NAV, appNav("analytics"), LOCAL_SEO_NAV] },
+      // Local Rank, Analytics and Ranking (Ali, 2026-12-13).
+      { id: "search", label: "SEO", icon: Search, items: [LOCAL_RANK_NAV, appNav("analytics"), RANKING_NAV] },
       { id: "sell", label: "Sell", icon: ShoppingBag, items: [ORDERS_NAV, appNav("shopify"), appNav("wix")] },
       {
         id: "settings",

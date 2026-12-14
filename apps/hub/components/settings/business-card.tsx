@@ -13,7 +13,18 @@ import { Card, CardHeader } from "@/components/ds/ui/card";
 import { Field, Input, Textarea } from "@/components/ds/ui/field";
 import { NameLinkHint, useNameCheck } from "@/components/project/name-link-hint";
 
-const EMPTY = { name: "", phone: "", address: "", hours: "" };
+const EMPTY = {
+  name: "",
+  phone: "",
+  address: "",
+  hours: "",
+  businessCategory: "",
+  shortBio: "",
+  description: "",
+  serviceArea: "",
+};
+type DraftKey = keyof typeof EMPTY;
+const KEYS = Object.keys(EMPTY) as DraftKey[];
 
 /**
  * The business details every app reads (hub_project): name, phone, address
@@ -32,7 +43,7 @@ export function BusinessCard({ projectId }: { projectId: string }) {
   useEffect(() => {
     if (!business.data) return;
     const b = business.data;
-    setDraft({ name: b.name ?? "", phone: b.phone ?? "", address: b.address ?? "", hours: b.hours ?? "" });
+    setDraft(Object.fromEntries(KEYS.map((k) => [k, b[k] ?? ""])) as typeof EMPTY);
   }, [business.data]);
 
   const save = useMutation(
@@ -50,15 +61,10 @@ export function BusinessCard({ projectId }: { projectId: string }) {
   );
 
   const saved = business.data;
-  const dirty =
-    !!saved &&
-    (draft.name.trim() !== (saved.name ?? "") ||
-      draft.phone.trim() !== (saved.phone ?? "") ||
-      draft.address.trim() !== (saved.address ?? "") ||
-      draft.hours.trim() !== (saved.hours ?? ""));
+  const dirty = !!saved && KEYS.some((k) => draft[k].trim() !== (saved[k] ?? ""));
   const nameChanged = !!saved && draft.name.trim() !== (saved.name ?? "");
   const nameCheck = useNameCheck(draft.name, projectId);
-  const set = (key: keyof typeof EMPTY) => (e: { target: { value: string } }) =>
+  const set = (key: DraftKey) => (e: { target: { value: string } }) =>
     setDraft((d) => ({ ...d, [key]: e.target.value }));
 
   return (
@@ -129,6 +135,43 @@ export function BusinessCard({ projectId }: { projectId: string }) {
               placeholder={"Mon to Fri, 9am to 5pm\nSat, 10am to 2pm"}
               disabled={!canEdit}
               onChange={set("hours")}
+            />
+          </Field>
+          <Field label="Main category" optional hint="As on Google, e.g. Website designer. Ranking checks every listing against these details.">
+            <Input
+              value={draft.businessCategory}
+              maxLength={BUSINESS_LIMITS.businessCategory}
+              placeholder="Plumber"
+              disabled={!canEdit}
+              onChange={set("businessCategory")}
+              className="max-w-sm"
+            />
+          </Field>
+          <Field label="Short bio" optional hint="One or two lines. Most listing sites allow 160 characters.">
+            <Textarea
+              rows={2}
+              value={draft.shortBio}
+              maxLength={BUSINESS_LIMITS.shortBio}
+              disabled={!canEdit}
+              onChange={set("shortBio")}
+            />
+          </Field>
+          <Field label="Description" optional hint="The longer one. Google allows 750 characters.">
+            <Textarea
+              rows={4}
+              value={draft.description}
+              maxLength={BUSINESS_LIMITS.description}
+              disabled={!canEdit}
+              onChange={set("description")}
+            />
+          </Field>
+          <Field label="Service area" optional hint="The towns you serve, comma separated.">
+            <Input
+              value={draft.serviceArea}
+              maxLength={BUSINESS_LIMITS.serviceArea}
+              placeholder="Jacksonville, St. Johns County, Orange Park"
+              disabled={!canEdit}
+              onChange={set("serviceArea")}
             />
           </Field>
           {canEdit && (

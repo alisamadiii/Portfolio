@@ -81,6 +81,10 @@ export const projectBusinessRouter = createTRPCRouter({
         hours: field(BUSINESS_LIMITS.hours),
         googlePlaceId: field(BUSINESS_LIMITS.googlePlaceId),
         googleReviewUrl: field(BUSINESS_LIMITS.googleReviewUrl),
+        businessCategory: field(BUSINESS_LIMITS.businessCategory),
+        shortBio: field(BUSINESS_LIMITS.shortBio),
+        description: field(BUSINESS_LIMITS.description),
+        serviceArea: field(BUSINESS_LIMITS.serviceArea),
       })
     )
     .mutation(async ({ ctx, input }) => {

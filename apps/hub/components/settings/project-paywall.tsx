@@ -39,7 +39,7 @@ const PITCH: Record<Feature, { title: string; body: string }> = {
   },
   "local-seo": {
     title: "Show up on Google Maps around you",
-    body: "Local Rank maps where you rank block by block, and the Local SEO guide shows what to fix. Managed plan.",
+    body: "Local Rank maps where you rank block by block, and Ranking tracks every step that moves you up. Business and Managed plans.",
   },
 };
 

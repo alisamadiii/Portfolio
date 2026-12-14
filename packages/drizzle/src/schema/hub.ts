@@ -205,6 +205,12 @@ export const hubProject = pgTable(
     googlePlaceId: text("google_place_id"),
     // The Business Profile review link, normalized https://g.page/r/<code>/review.
     googleReviewUrl: text("google_review_url"),
+    // More of the master business details (Ranking › Compare listings checks
+    // every listing site against these, 2026-12-13).
+    businessCategory: text("business_category"),
+    shortBio: text("short_bio"),
+    description: text("description"),
+    serviceArea: text("service_area"),
     // Hidden row: an upload reserved but not yet finalized (legacy: old
     // delete tombstones). Every project listing filters hidden=false.
     hidden: boolean("hidden").notNull().default(false),
@@ -490,6 +496,114 @@ export const hubLocalRankPoint = pgTable(
     uqScanCell: uniqueIndex("uq_hub_local_rank_point_scan_cell").on(table.scanId, table.row, table.col),
   })
 );
+
+// ─── Ranking (Local SEO checklist, 2026-12-13) ──────────────────
+// Steps live in code (packages/trpc/src/lib/ranking/steps.ts, ids are stable
+// keys). A row = the agency's tick and/or note on one step. period "" for the
+// one-time sections, "YYYY-MM" for the Every month section: a new month is a
+// new period, so last month's rows stay as history. Google steps are computed
+// from hub_gbp_connection.snapshot; their rows only ever hold a note.
+export const hubRankingStep = pgTable(
+  "hub_ranking_step",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id").notNull(),
+    stepId: text("step_id").notNull(),
+    period: text("period").notNull().default(""),
+    done: boolean("done").notNull().default(false),
+    doneAt: timestamp("done_at"),
+    doneBy: text("done_by"),
+    note: text("note"),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    uqProjectStepPeriod: uniqueIndex("uq_hub_ranking_step").on(table.projectId, table.stepId, table.period),
+  })
+);
+
+export type RankingListingStatus = "live" | "submitted" | "not_started";
+/** Values the agency pasted from a listing site, same keys as the master. */
+export type RankingListingValues = Partial<
+  Record<"name" | "phone" | "website" | "category" | "shortBio" | "description" | "hours" | "serviceArea" | "logo", string>
+>;
+
+// A listing site the business is on (or should be): Clutch, Yelp, BBB, ...
+// site = a key from lib/ranking/sites.ts, or "other" with its own name.
+export const hubRankingListing = pgTable(
+  "hub_ranking_listing",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id").notNull(),
+    site: text("site").notNull(),
+    name: text("name").notNull(),
+    status: text("status").$type<RankingListingStatus>().notNull().default("not_started"),
+    url: text("url"),
+    note: text("note"),
+    values: jsonb("values").$type<RankingListingValues>().notNull().default({}),
+    pastedAt: timestamp("pasted_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => ({
+    idxProject: index("idx_hub_ranking_listing_project").on(table.projectId),
+  })
+);
+
+/** What the last Google Business Profile sync read. null = that call failed or isn't known. */
+export type GbpSnapshot = {
+  /** "YYYY-MM" the month counts below belong to (UTC). */
+  month: string;
+  title: string | null;
+  phone: string | null;
+  websiteUri: string | null;
+  description: string | null;
+  primaryCategory: string | null;
+  /** Storefront address shown on Google. */
+  hasStorefront: boolean | null;
+  serviceArea: string[] | null;
+  servicesTotal: number | null;
+  servicesWithDescription: number | null;
+  hasRegularHours: boolean | null;
+  hoursText: string | null;
+  verified: boolean | null;
+  mediaTotal: number | null;
+  mediaThisMonth: number | null;
+  postsThisMonth: number | null;
+  reviews: {
+    total: number;
+    rating: number | null;
+    waiting: number;
+    waitingOver2Days: number;
+    waitingThisMonth: number;
+  } | null;
+  /** Views, calls, website clicks: this month so far vs the same days last month. */
+  performance: {
+    views: number;
+    calls: number;
+    clicks: number;
+    prevViews: number;
+    prevCalls: number;
+    prevClicks: number;
+  } | null;
+  /** Calls that failed in the last sync, e.g. ["media"]. */
+  errors: string[];
+};
+
+// The project's Google Business Profile link (business.manage, linked with
+// linkSocial by whoever connected). accountId = the Better Auth account row
+// (account.account_id, Google's sub) holding the token; location =
+// "locations/123", gbpAccount = "accounts/456" (v4 calls need both).
+export const hubGbpConnection = pgTable("hub_gbp_connection", {
+  projectId: uuid("project_id").primaryKey(),
+  userId: text("user_id").notNull(),
+  accountId: text("account_id").notNull(),
+  gbpAccount: text("gbp_account").notNull(),
+  location: text("location").notNull(),
+  title: text("title"),
+  snapshot: jsonb("snapshot").$type<GbpSnapshot>(),
+  syncedAt: timestamp("synced_at"),
+  lastError: text("last_error"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
 
 // ─── Client updates ─────────────────────────────────────────────
 // An admin-written page inside a project: notes, lists, tables, "which one

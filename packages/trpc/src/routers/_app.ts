@@ -17,6 +17,7 @@ import { inspirationRouter } from "./inspiration";
 import { integrationsRouter } from "./integrations/index";
 import { leadsRouter } from "./leads";
 import { localRankRouter } from "./local-rank";
+import { rankingRouter } from "./ranking";
 import { loyaltyRouter } from "./loyalty";
 import { mcpRouter } from "./mcp";
 import { partnersRouter } from "./partners";
@@ -71,6 +72,7 @@ export const appRouter = createTRPCRouter({
   clientWebsites: clientWebsitesRouter,
   inspiration: inspirationRouter,
   localRank: localRankRouter,
+  ranking: rankingRouter,
   loyalty: loyaltyRouter,
   ownerApp: ownerAppRouter,
   uberEats: uberEatsRouter,

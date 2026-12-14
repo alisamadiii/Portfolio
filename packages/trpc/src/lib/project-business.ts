@@ -33,6 +33,10 @@ export async function getProjectBusiness(projectId: string): Promise<ProjectBusi
       hours: true,
       googlePlaceId: true,
       googleReviewUrl: true,
+      businessCategory: true,
+      shortBio: true,
+      description: true,
+      serviceArea: true,
       websiteUrl: true,
       logoKey: true,
     },
@@ -54,6 +58,10 @@ const COLUMNS = {
   hours: hubProject.hours,
   googlePlaceId: hubProject.googlePlaceId,
   googleReviewUrl: hubProject.googleReviewUrl,
+  businessCategory: hubProject.businessCategory,
+  shortBio: hubProject.shortBio,
+  description: hubProject.description,
+  serviceArea: hubProject.serviceArea,
 } as const;
 
 /**

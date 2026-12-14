@@ -35,8 +35,8 @@ export const FEATURES = {
   "ai-chat": "AI chat",
   leads: "Leads",
   ads: "Google Ads reports",
-  // Managed plan only (Ali, 2026-12-13): the Local Rank page and the Local SEO guide.
-  "local-seo": "Local Rank and Local SEO",
+  // Business + Managed (Ali, 2026-12-13): the Local Rank and Ranking pages.
+  "local-seo": "Local Rank and Ranking",
 } as const;
 
 export type Feature = keyof typeof FEATURES;
@@ -185,7 +185,8 @@ export const PLANS = {
         prices: null,
         monthly: { lookupKey: "website_business_monthly", amount: 9900 },
         switchable: true,
-        features: ALL_FEATURES,
+        // Local Rank + Ranking from Business up (Ali, 2026-12-13).
+        features: [...ALL_FEATURES, "local-seo"],
         limits: BUSINESS_USAGE_LIMITS,
       },
       // Done for you (Ali, 2026-12-07): we build and run the site. The client
@@ -196,7 +197,6 @@ export const PLANS = {
         prices: null,
         monthly: { lookupKey: "website_managed_monthly", amount: 29700 },
         noSource: true,
-        // The only plan with Local Rank + Local SEO (Ali, 2026-12-13).
         features: [...ALL_FEATURES, "local-seo"],
         limits: BUSINESS_USAGE_LIMITS,
       },
