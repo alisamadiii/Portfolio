@@ -37,7 +37,7 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 | `public/og/` + `scripts/og.ts` | **Share images (1200x630), one per page**: `<page-key>.png` (Layout uses `/og/<page>.png` by default). Made by `npm run og` (satori + sharp, templates in `src/lib/og/cards.ts`, colors read from the `@theme` tokens, card copy per page in the `COPY` map in `scripts/og.ts`). Re-run and commit after adding a page, post or guide. **Showcase cards are never files**: `/showcase/og/<path>.jpg` and `/showcase/og/index.jpg` are drawn on request from R2 (`src/pages/showcase/og/`, cached in memory), so new previews get one automatically. |
 | `astro.config.mjs` `redirects` | 301s from old URLs (e.g. `/services/seo-analytics` → `/services/seo-aeo`). |
 | `src/styles/global.css` | Tailwind import, **`@theme` design tokens** (every color, fonts), base resets, page keyframes. |
-| `src/layouts/Layout.astro` | `<html>`/`<head>` (SEO, Open Graph, JSON-LD, fonts, ClientRouter), Header, Footer. |
+| `src/layouts/Layout.astro` | `<html>`/`<head>` (SEO, Open Graph, JSON-LD, fonts, ClientRouter, the hub AI chat widget `chat-widget.js`), Header, Footer. The widget's `#agency-chat` is moved into each new page on `astro:before-swap`. |
 | `src/components/` | Shared: `Header`, `Footer`, `CtaBand`, `Faq` (+ FAQPage schema), `PostHero`, `PostEnd`, `StepForm.tsx` (Preact 3-step form). Page-specific parts live in `src/components/<page>/`. |
 | `src/pages/` | One file per page (see the route list in `.claude/skills/alisamadii-site/SKILL.md`). |
 | `src/pages/sitemap.xml.ts`, `robots.txt.ts`, `llms.txt.ts` | Generated from `_site.json` (the sitemap also lists every docs guide and every showcase preview, on demand). |
@@ -63,7 +63,7 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
   the Home hero (`src/components/home/Hero.tsx`), the contact wizard (`src/components/contact/ContactWizard.tsx`)
   and the 3-step request form (`src/components/StepForm.tsx`). Islands take colors as token names and apply
   them through CSS variables.
-- **Links are clean and extensionless** (`/contact`, `/#industries`):
+- **Links are clean and extensionless** (`/contact`, `/#work`):
   `trailingSlash: "never"` with `build.format: "directory"` (the node server resolves `about/index.html` this way).
 - **Fonts** come from `@fontsource-variable/*` imports in the Layout (with preloads). Never add Google Fonts
   links and never use Astro's `<Font />` (it flashes on every page swap with the ClientRouter).
@@ -74,7 +74,7 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 - **Jacksonville only (2026-12-13).** The one search target is "Jacksonville web design" / "web design agency
   Jacksonville", and the **homepage is the Jacksonville page**: its title is "Ali Samadi Agency | Jacksonville Web Design
   & Development" (brand first, the word "Agency" once), the H1 carries the small line "Jacksonville web design agency" above the headline, and the local
-  sections (Why local helps, the client map, the Jacksonville FAQs) live in `src/pages/index.astro`.
+  sections (the client map, the Jacksonville FAQs) live in `src/pages/index.astro`.
   There are **no city pages**: `/locations` and `/locations/*` 301 to `/`. Never add a page for another city
   and never write copy that targets one. Nearby places (Orange Park, St. Augustine, Fernandina Beach, Ponte
   Vedra) are plain text only. We still take clients elsewhere by video call; say so, don't target it.

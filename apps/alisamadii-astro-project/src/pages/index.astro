@@ -12,14 +12,6 @@ import { entries as journal } from "../data/journal";
 import { serviceSchema } from "../data/seo";
 import ClientMap from "../components/locations/ClientMap.astro";
 
-// Industry cards: per-industry colors as full utility classes
-const inds = [
-  { name: "Pest control", short: "pest control", text: "Click-to-call, a page for every pest, and your reviews up front.", href: "/pest-control", ring: "border-pest" },
-  { name: "Handyman & remodeling", short: "handyman", text: "Before & after gallery and an estimate form that takes photos.", href: "/handyman", ring: "border-handy-yellow" },
-  { name: "Restaurants & food", short: "restaurant", text: "Menu first, ordering one tap away, hours always right.", href: "/restaurants", ring: "border-food-red" },
-  { name: "Barbershops", short: "barbershop", text: "Services, barbers and your booking app, all on one page.", href: "/barbershops", ring: "border-barber" },
-];
-
 const benefits = [
   { title: "Live in about a day", text: "Simple sites go live the day after you approve them.", icon: "M13 3L5 14h6l-1 7 8-11h-6l1-7z", card: "bg-coral text-ink", iconBox: "bg-ink text-coral" },
   { title: "Edit it yourself", text: "Change text, photos and hours in Client Hub.", icon: "M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4", card: "bg-white text-ink border border-ink/8", iconBox: "bg-tint text-ink" },
@@ -30,12 +22,6 @@ const works = projects.filter((p) => p.featured);
 // Clients in Jacksonville: the pins on the map.
 const local = projectsIn("Jacksonville");
 
-// Why a Jacksonville business is built differently.
-const localPoints = [
-  { title: "Say which side of town", text: "Southside, Riverside, Arlington, the Beaches. Your pages name the areas you really serve." },
-  { title: "Made for phones first", text: "Local customers look you up on a phone. Call, directions and booking are always one tap away." },
-  { title: "Meet the person building it", text: "We can sit down at your shop, take the photos and walk through the site together." },
-];
 const nearby = ["Orange Park", "St. Augustine", "Fernandina Beach", "Ponte Vedra"];
 
 const steps = [
@@ -84,31 +70,8 @@ const faq5 = [
   </a>
 </section>
 
-<!-- ============ INDUSTRIES ============ -->
-<section class="max-w-[1440px] mx-auto pt-10 px-[clamp(20px,4vw,40px)] pb-26 box-border flex flex-col gap-10" id="industries">
-  <div class="flex flex-wrap justify-between items-end gap-5">
-    <div class="flex flex-col gap-4 max-w-[680px]">
-      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Who we build for</span>
-      <h2 class="m-0 text-[clamp(36px,4.2vw,56px)] leading-[1.04] font-semibold tracking-[-0.04em]">Websites made for your trade.</h2>
-    </div>
-    <p class="m-0 max-w-[340px] text-[16px] leading-[1.55] text-body">Each industry gets a site that looks and works the way your customers expect.</p>
-  </div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-0 border-t border-solid border-ink/10">
-    {inds.map((i) => (
-      <a class="group flex flex-col gap-3 py-8 sm:odd:pr-7 sm:even:pl-7 lg:px-7 lg:first:pl-0 lg:last:pr-0 no-underline text-ink border-0 border-b border-solid border-ink/10 sm:even:border-l lg:border-l lg:first:border-l-0" href={i.href}>
-        <span class="flex items-center gap-3">
-          <span class={`w-3.5 h-3.5 shrink-0 rounded-[50%] border-[5px] border-solid ${i.ring}`} aria-hidden="true"></span>
-          <span class="text-[22px] font-semibold tracking-[-0.025em]">{i.name}</span>
-        </span>
-        <span class="flex-1 text-[15px] leading-[1.5] text-body">{i.text}</span>
-        <span class="text-[15px] font-medium group-hover:text-black">See {i.short} websites <span class="inline-block transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span></span>
-      </a>
-    ))}
-  </div>
-</section>
-
 <!-- ============ BENEFITS ============ -->
-<section class="max-w-[1440px] mx-auto pt-0 px-[clamp(20px,4vw,40px)] pb-26 box-border">
+<section class="max-w-[1440px] mx-auto pt-10 px-[clamp(20px,4vw,40px)] pb-26 box-border">
   <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
     {benefits.map((b) => (
       <div class={`p-8.5 rounded-[30px] flex flex-col gap-4.5 min-h-75 ${b.card}`}>
@@ -119,27 +82,6 @@ const faq5 = [
     ))}
   </div>
   <p class="mt-4.5 mb-0 text-[15px] text-body text-center">Already on Shopify, Wix or Square? Keep it. We build on top. <a class="text-ink hover:text-black" href="/services">See all services →</a></p>
-</section>
-
-<!-- ============ JACKSONVILLE ============ -->
-<section class="max-w-[1440px] mx-auto pt-0 px-[clamp(20px,4vw,40px)] pb-26 box-border flex flex-wrap gap-12" id="jacksonville">
-  <div class="flex-[1_1_440px] flex flex-col gap-5">
-    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Why local helps</span>
-    <h2 class="m-0 text-[clamp(36px,4.2vw,56px)] leading-[1.04] font-semibold tracking-[-0.04em]">A big city, built out of neighborhoods.</h2>
-    <p class="m-0 text-[17px] leading-[1.6] text-body max-w-[560px]">Jacksonville covers more land than any other city in the lower 48 states. A customer in Mandarin and a customer at the Beaches are a long drive apart, and both search for a business close to them.</p>
-    <p class="m-0 text-[17px] leading-[1.6] text-body max-w-[560px]">So a Jacksonville website has to say clearly where you are and which parts of town you cover. We build that in from the start: your neighborhoods, your service area and your hours, written as real text that Google and AI assistants can read.</p>
-  </div>
-  <div class="flex-[1_1_440px] flex flex-col gap-3.5">
-    {localPoints.map((c, i) => (
-      <div class="box-border p-6.5 rounded-[24px] bg-white border border-ink/8 flex gap-4.5 items-start">
-        <span class="font-mono text-[13px] text-coral-deep pt-1">0{i + 1}</span>
-        <span class="flex flex-col gap-1.5">
-          <span class="text-[20px] font-semibold tracking-[-0.02em]">{c.title}</span>
-          <span class="text-[15px] leading-[1.55] text-body">{c.text}</span>
-        </span>
-      </div>
-    ))}
-  </div>
 </section>
 
 <!-- ============ WORK ============ -->

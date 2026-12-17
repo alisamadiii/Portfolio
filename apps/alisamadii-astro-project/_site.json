@@ -281,11 +281,6 @@
         "label": "Services"
       },
       {
-        "key": "Industries",
-        "href": "/#industries",
-        "label": "Industries"
-      },
-      {
         "key": "Work",
         "href": "/work",
         "label": "Work"

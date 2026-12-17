@@ -77,6 +77,8 @@ const preloadFonts = [geistLatin, geistMonoLatin];
     <script type="application/ld+json" is:inline set:html={graph} />
     <slot name="head" />
     <ClientRouter />
+    <!-- Ali Samadi Agency · AI chat -->
+    <script is:inline src="https://api.alisamadii.com/chat-widget.js" data-key="46fcf77a-5308-4518-abb3-8a6245a2dc56" async></script>
   </head>
   <body class={bodyClass} data-box={boxSizing === "content" ? "content" : undefined}>
     <slot name="top" />
@@ -89,6 +91,11 @@ const preloadFonts = [geistLatin, geistMonoLatin];
       // Partner links (?ref=CODE): verified once, then sent with every form (src/lib/send-form.ts).
       import { initPartnerRef } from "../lib/send-form";
       document.addEventListener("astro:page-load", initPartnerRef);
+      // The AI chat widget mounts on <body> once; carry it into each swapped page.
+      document.addEventListener("astro:before-swap", (e) => {
+        const chat = document.getElementById("agency-chat");
+        if (chat) e.newDocument.body.append(chat);
+      });
     </script>
   </body>
 </html>

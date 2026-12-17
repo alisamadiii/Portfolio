@@ -1,5 +1,5 @@
 ---
-// Floating intro from Ali, bottom-right on every page except /docs, /blog and /journal. A muted
+// Floating intro from Ali, bottom-left (the AI chat launcher is bottom-right) on every page except /docs, /blog and /journal. A muted
 // 8 s loop sits in a small bubble; clicking it opens the full intro with sound and a CTA. The X
 // hides it for 3 days (timestamp in localStorage). Nothing is requested during render: media
 // URLs live in data attributes and are attached after the window load event + an idle moment,
@@ -9,7 +9,7 @@ const POSTER = `${CDN}-poster-2.jpg`;
 const PREVIEW = `${CDN}-preview.mp4`;
 const MAIN = `${CDN}.mp4`;
 ---
-<div class="group fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40 font-sans text-ink antialiased opacity-0 [transform:translateY(16px)] [transition:opacity_.35s_cubic-bezier(.2,.7,.2,1),transform_.35s_cubic-bezier(.2,.7,.2,1)] data-open:opacity-100 data-open:[transform:none] motion-reduce:transition-none" hidden data-intro-video data-poster={POSTER} data-preview={PREVIEW} data-main={MAIN}>
+<div class="group fixed bottom-4 left-4 md:bottom-6 md:left-6 z-40 font-sans text-ink antialiased opacity-0 [transform:translateY(16px)] [transition:opacity_.35s_cubic-bezier(.2,.7,.2,1),transform_.35s_cubic-bezier(.2,.7,.2,1)] data-open:opacity-100 data-open:[transform:none] motion-reduce:transition-none" hidden data-intro-video data-poster={POSTER} data-preview={PREVIEW} data-main={MAIN}>
   <div class="relative group-data-expanded:hidden">
     <button class="relative block w-[96px] h-[170px] md:w-[132px] md:h-[234px] p-0 rounded-[20px] overflow-hidden border-2 border-white bg-ink shadow-[0_12px_32px_rgba(34,31,28,.25)] cursor-pointer [transition:transform_.2s] hover:[transform:translateY(-2px)] motion-reduce:transition-none" type="button" aria-label="Play a short intro from Ali" data-intro-open>
       <video class="absolute inset-0 w-full h-full object-cover" muted loop playsinline preload="none" data-intro-preview></video>

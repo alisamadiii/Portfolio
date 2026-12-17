@@ -31,7 +31,7 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 | Home promo bar (above the header) | `src/components/home/PromoBar.astro` |
 | Google "write a review" link | `_site.json` → `variables.links.writeReview` |
 | Old URL redirects | `astro.config.mjs` → `redirects` |
-| Jacksonville sections on Home (why local, client map, nearby places, local FAQs) | `src/pages/index.astro` |
+| Jacksonville sections on Home (client map, nearby places, local FAQs) | `src/pages/index.astro` |
 
 ## Pages (route → file, `_site.json` key)
 | Route | File | Key |
