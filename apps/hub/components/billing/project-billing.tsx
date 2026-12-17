@@ -19,7 +19,6 @@ import {
   AdminOfferCard,
   PlanOfferPanel,
 } from "@/components/billing/plan-offer-panel";
-import { ChangePlanButton } from "@/components/billing/change-plan-dialog";
 import { StatusPill } from "@/components/billing/shared";
 import { Button, buttonClass } from "@/components/ds/ui/button";
 import { Globe } from "@/components/icon";
@@ -185,7 +184,6 @@ export const ProjectManage = ({
           <RequestDialog>
             <span className={buttonClass("outline")}>Request a change</span>
           </RequestDialog>
-          {canManage && <ChangePlanButton projectId={projectId} />}
           {canManage && (
             <Button
               variant="primary"

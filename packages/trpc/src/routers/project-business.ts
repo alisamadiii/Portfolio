@@ -8,7 +8,6 @@ import { hubProject } from "@workspace/drizzle/schema";
 import { authenticatedProcedure, createTRPCRouter } from "../init";
 import { isProjectOwnerOrAdmin } from "../lib/cms/authz";
 import { resolveProjectRole } from "../lib/cms/project-access";
-import { recenterIfConfigured } from "../lib/local-rank";
 import { getPlaceDetails, isAddressResult } from "../lib/places";
 import { getProjectBusiness, searchBusinessListings, setProjectBusiness } from "../lib/project-business";
 import {
@@ -103,9 +102,6 @@ export const projectBusinessRouter = createTRPCRouter({
         patch.googleReviewUrl = url;
       }
       await setProjectBusiness(ctx.projectId, patch);
-      if (patch.googlePlaceId) {
-        await recenterIfConfigured(ctx.projectId, patch.googlePlaceId);
-      }
       return { ok: true };
     }),
 
@@ -153,7 +149,6 @@ export async function adoptPlace(projectId: string, placeId: string, opts: { ove
     });
   }
   await setProjectBusiness(projectId, { googlePlaceId: place.id });
-  await recenterIfConfigured(projectId, place.id);
   await setProjectBusiness(
     projectId,
     {

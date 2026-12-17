@@ -14,26 +14,6 @@ import type { LockedConfig } from "./locked-feature";
 // are sample data only: nothing here reads the project.
 
 export const LOCKED_CONFIGS: Record<string, LockedConfig> = {
-  seo: {
-    headline: "See where you show up on Google Maps, block by block",
-    benefits: [
-      "A map around your business colored by your rank",
-      "Track the searches your customers use",
-      "Spot the neighborhoods where competitors win",
-    ],
-    preview: <RankMapSample />,
-    alsoIn: "Ranking, the step-by-step Local SEO checklist",
-  },
-  ranking: {
-    headline: "Every step that moves you up on Google, tracked for you",
-    benefits: [
-      "29 Local SEO steps, done and checked by our team",
-      "13 of them checked straight from your Google profile",
-      "Your listings compared to your details, site by site",
-    ],
-    preview: <ChecklistSample />,
-    alsoIn: "Local Rank, the map of where you show up",
-  },
   inbox: {
     headline: "Never miss a customer again",
     benefits: [
@@ -70,65 +50,6 @@ function Frame({ children, className }: { children: ReactNode; className?: strin
 
 function Bar({ w, className }: { w: string; className?: string }) {
   return <span className={cn("block h-2.5 rounded-full bg-tile", className)} style={{ width: w }} />;
-}
-
-const RANKS = [
-  3, 2, 4, 6, 9, 12, 16, 2, 1, 1, 3, 5, 8, 14, 3, 1, 1, 2, 4, 7, 11, 4, 2, 1, 1, 3, 6, 10, 6, 3, 2, 2, 4, 8, 13, 9, 5, 4, 3, 6, 11, 18,
-  14, 9, 7, 6, 9, 15, 20,
-];
-
-/** 7 × 7 grid of rank dots popping in one by one. Dots are brand-neutral status colors. */
-function RankMapSample() {
-  return (
-    <Frame>
-      <div className="flex gap-3">
-        {["Average rank 4.2", "Top 3 in 41%", "Found in 49 of 49"].map((k) => (
-          <div key={k} className="flex-1 rounded-card border border-line bg-surface px-4 py-3 text-sm font-semibold">
-            {k}
-          </div>
-        ))}
-      </div>
-      <div className="hub-light relative flex-1 overflow-hidden rounded-card border border-line bg-[repeating-linear-gradient(0deg,var(--color-divider)_0_1px,transparent_1px_48px),repeating-linear-gradient(90deg,var(--color-divider)_0_1px,transparent_1px_48px)] bg-canvas">
-        <div className="absolute inset-0 grid grid-cols-7 place-items-center p-10">
-          {RANKS.map((r, i) => (
-            <span
-              key={i}
-              style={{ animationDelay: `${i * 40}ms` }}
-              className={cn(
-                "flex size-9 items-center justify-center rounded-full text-xs font-bold text-white shadow-md animate-in zoom-in-50 fade-in fill-mode-both duration-500 motion-reduce:animate-none",
-                r <= 3 ? "bg-success" : r <= 10 ? "bg-warning" : "bg-danger"
-              )}
-            >
-              {r}
-            </span>
-          ))}
-        </div>
-      </div>
-    </Frame>
-  );
-}
-
-function ChecklistSample() {
-  const rows = ["Profile verified", "Main category set", "At least 10 real photos", "Find old or duplicate listings", "Reply to every review within 2 days", "A page for each city you serve"];
-  return (
-    <Frame>
-      <div className="rounded-[12px] border border-coral-line bg-next-row px-5 py-4">
-        <span className="text-[11px] font-bold tracking-[0.08em] text-coral-text uppercase">Next up · Listings</span>
-        <p className="text-lg font-semibold">Find old or duplicate listings</p>
-      </div>
-      <div className="flex-1 rounded-card border border-line bg-surface">
-        {rows.map((r, i) => (
-          <div key={r} className="flex h-[52px] items-center gap-4 border-b border-divider px-5 text-sm">
-            <span className={cn("flex size-5 items-center justify-center rounded-[5px]", i < 2 ? "bg-coral text-on-coral" : "border-[1.5px] border-ring-idle")}>
-              {i < 2 && <Check className="size-3" strokeWidth={3} />}
-            </span>
-            <span className="flex-1">{r}</span>
-            <span className={i < 2 ? "text-faint" : "text-coral-text"}>{i < 2 ? "Done Dec 4" : "To do"}</span>
-          </div>
-        ))}
-      </div>
-    </Frame>
-  );
 }
 
 function InboxSample() {

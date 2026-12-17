@@ -32,7 +32,7 @@ export function PlanGate({ children }: { children: ReactNode }) {
     );
   }
   const entitlement = plans.forRepo(projectId);
-  // No plan, or a page that needs more than this plan (Local Rank + Ranking: Business and Managed).
+  // No plan, or a page that needs a feature this plan lacks.
   if (entitlement.plan === FREE_PLAN || (item.feature && !plans.can(projectId, item.feature))) {
     return <LockedFeature item={item} entitlement={entitlement} />;
   }

@@ -16,8 +16,6 @@ import { emailsRouter } from "./emails";
 import { inspirationRouter } from "./inspiration";
 import { integrationsRouter } from "./integrations/index";
 import { leadsRouter } from "./leads";
-import { localRankRouter } from "./local-rank";
-import { rankingRouter } from "./ranking";
 import { loyaltyRouter } from "./loyalty";
 import { mcpRouter } from "./mcp";
 import { partnersRouter } from "./partners";
@@ -29,12 +27,7 @@ import { projectRouter } from "./project";
 import { notificationsRouter } from "./notifications";
 import { ownerAppRouter } from "./owner-app";
 import { workspaceRouter } from "./workspace";
-import { shopifyRouter } from "./shopify";
 import { siteMonitorRouter } from "./site-monitor";
-import { uberEatsRouter } from "./uber-eats";
-import { doordashRouter } from "./doordash";
-import { grubhubRouter } from "./grubhub";
-import { wixRouter } from "./wix";
 import { sourcesRouter } from "./sources";
 import { statsRouter } from "./stats";
 import { uploadsRouter } from "./uploads";
@@ -67,18 +60,11 @@ export const appRouter = createTRPCRouter({
   websites: websitesRouter,
   leads: leadsRouter,
   agency: agencyRouter,
-  wix: wixRouter,
   clientUpdates: clientUpdatesRouter,
   clientWebsites: clientWebsitesRouter,
   inspiration: inspirationRouter,
-  localRank: localRankRouter,
-  ranking: rankingRouter,
   loyalty: loyaltyRouter,
   ownerApp: ownerAppRouter,
-  uberEats: uberEatsRouter,
-  shopify: shopifyRouter,
-  doordash: doordashRouter,
-  grubhub: grubhubRouter,
   siteMonitor: siteMonitorRouter,
   mcp: mcpRouter,
 });

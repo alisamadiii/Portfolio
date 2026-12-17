@@ -60,7 +60,7 @@ function useOpenGroups() {
 
 /**
  * The one sidebar. The project's core pages (Inbox with its sub-pages as
- * indented rows), then one row per labelled group (SEO, Sell, Settings; every
+ * indented rows) and Analytics, then the labelled groups (Settings; every
  * tool always listed, roles hide rows), then the account pages. A group row
  * expands its pages inline (remembered per browser; the group holding the
  * current page opens by itself). Settings is a tab group: one row, its pages
@@ -94,7 +94,7 @@ export function WorkspaceSidebar({
   const projectId = useProjectId();
   const plans = usePlans();
   const free = !!projectId && !plans.isLoading && plans.forRepo(projectId).plan === FREE_PLAN;
-  // Also pages a monthly plan doesn't cover (Local Rank + Local SEO: Managed only).
+  // Also pages the plan's features don't cover.
   const locked = (i: NavItem) =>
     !!projectId && !plans.isLoading && !!i.paid && (free || (!!i.feature && !plans.can(projectId, i.feature)));
   const groups = hasProject

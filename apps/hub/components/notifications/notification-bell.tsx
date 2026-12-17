@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNowStrict } from "date-fns";
-import { Bell, ClipboardList, CreditCard, Gauge, MessageCircle, Rocket, ShoppingBag, Star, User as UserIcon, UserPlus, Users } from "lucide-react";
+import { Bell, ClipboardList, CreditCard, Gauge, MessageCircle, Rocket, Star, User as UserIcon, UserPlus, Users } from "lucide-react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { useTRPC } from "@workspace/trpc/client";
@@ -25,7 +25,6 @@ const ICONS: Record<NotificationIcon, typeof Bell> = {
   rocket: Rocket,
   gauge: Gauge,
   users: Users,
-  "shopping-bag": ShoppingBag,
   clipboard: ClipboardList,
   bell: Bell,
 };
@@ -115,7 +114,7 @@ export function NotificationBell({ className }: { className?: string }) {
             <EmptyState
               icon={<Bell className="size-5" />}
               title="No notifications yet"
-              text="New leads, chats, orders and billing updates show up here."
+              text="New leads, chats and billing updates show up here."
             />
           ) : (
             <ul>

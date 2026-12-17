@@ -125,7 +125,7 @@ async function syncCmsSubscription(customerId: string, subscriptionId: string | 
       .where(and(eq(user.id, userId), isNull(user.stripeCustomerId)));
   }
 
-  // A monthly website tier (Basic/Pro/Business/Managed) can sit anywhere in an
+  // A monthly website tier (Basic/Managed) can sit anywhere in an
   // admin-built checkout next to extras: that item is the plan.
   const tier = findTierItem(sub.items.data);
   const item = tier?.item ?? sub.items.data[0];

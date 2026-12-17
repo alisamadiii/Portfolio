@@ -1041,7 +1041,7 @@ export function SessionChatPanel({
             <div className="mb-8 shrink-0 border-t p-2.5 max-lg:mb-0 max-lg:pb-[max(env(safe-area-inset-bottom),10px)]">
               <McpBadge />
               {limited && limitInfo ? (
-                <LimitPane info={limitInfo} upgradeTo={usage.data?.upgradeTo ?? null} />
+                <LimitPane info={limitInfo} />
               ) : (
               <>
               <SkillChips
@@ -1291,13 +1291,7 @@ function CapacityPane({
  * composer until the window resets; the two ways on are the owner's own
  * Claude/ChatGPT over MCP (never counted) or a bigger plan.
  */
-function LimitPane({
-  info,
-  upgradeTo,
-}: {
-  info: EditLimitInfo;
-  upgradeTo: string | null;
-}) {
+function LimitPane({ info }: { info: EditLimitInfo }) {
   const fmt = (used: number, limit: number | null) => (limit === null ? `${used}` : `${used} / ${limit}`);
   return (
     <div className="flex flex-col gap-3 rounded-lg border p-3.5">
@@ -1323,18 +1317,12 @@ function LimitPane({
         .
       </p>
       <div className="flex items-center gap-2">
-        {upgradeTo ? (
-          <Button size="sm" nativeButton={false} render={<Link href="/settings/plan" />}>
-            Upgrade
-          </Button>
-        ) : (
-          // RequestDialog renders its own <button> trigger, so the child is a styled span.
-          <RequestDialog defaultSubject="Upgrade My Plan">
-            <span className="border-input bg-background hover:bg-muted inline-flex h-8 items-center rounded-md border px-3 text-[12px] font-medium">
-              Request more
-            </span>
-          </RequestDialog>
-        )}
+        {/* RequestDialog renders its own <button> trigger, so the child is a styled span. */}
+        <RequestDialog defaultSubject="Upgrade My Plan">
+          <span className="border-input bg-background hover:bg-muted inline-flex h-8 items-center rounded-md border px-3 text-[12px] font-medium">
+            Request more
+          </span>
+        </RequestDialog>
         <Button size="sm" variant="ghost" nativeButton={false} render={<Link href="/mcp-servers" />}>
           Connect your own AI
         </Button>

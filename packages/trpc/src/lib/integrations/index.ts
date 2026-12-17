@@ -22,9 +22,7 @@ import { account } from "@workspace/drizzle/schema";
 // Event CRUD on the user's calendars (we only touch `primary`) — narrower
 // than the full calendar scope, no calendar-list access needed.
 export const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events";
-// Google Business Profile (Ranking's Google steps, 2026-12-13).
-export const GBP_SCOPE = "https://www.googleapis.com/auth/business.manage";
-export type IntegrationId = "google-calendar" | "google-business";
+export type IntegrationId = "google-calendar";
 
 type IntegrationProvider = {
   id: IntegrationId;
@@ -36,7 +34,6 @@ type IntegrationProvider = {
 
 export const INTEGRATIONS: IntegrationProvider[] = [
   { id: "google-calendar", providerId: "google", requiredScope: CALENDAR_SCOPE },
-  { id: "google-business", providerId: "google", requiredScope: GBP_SCOPE },
 ];
 
 /** The integration's token is missing/expired/unscoped — the UI must prompt a reconnect. */

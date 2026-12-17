@@ -6,7 +6,7 @@ import { isProjectId } from "@/lib/paths";
 import { WORKSPACE_COOKIE, WORKSPACE_COOKIE_MAX_AGE } from "@/lib/workspace";
 
 // Legacy /p/<projectId>/<page> links (invite and lead emails, Stripe return
-// URLs, Uber Eats / DoorDash / Wix callbacks, old bookmarks). Focus the
+// URLs, old bookmarks). Focus the
 // workspace on that project, then open the id-less page with the same query.
 
 // Relative Location headers: behind Coolify the request URL is the container

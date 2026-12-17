@@ -249,30 +249,6 @@ export const notificationTemplates = {
     })
   ),
 
-  // ─── Orders ────────────────────────────────────────────────────
-  "order.uber": template(
-    "order.uber",
-    "New Uber Eats order",
-    { orderId: "test-order", customer: "Sam" as string | null, totalCents: 3450 as number | null, currency: "usd" },
-    (p: { orderId: string; customer: string | null; totalCents: number | null; currency: string }) => ({
-      title: `New Uber Eats order${p.customer ? ` from ${p.customer}` : ""}`,
-      body: p.totalCents != null ? money(p.totalCents, p.currency) : null,
-      href: "/orders/uber-eats",
-      dedupeKey: `order:uber:${p.orderId}`,
-    })
-  ),
-  "order.grubhub": template(
-    "order.grubhub",
-    "New Grubhub order",
-    { orderId: "test-order", customer: "Sam" as string | null, totalCents: 2875 as number | null, currency: "usd" },
-    (p: { orderId: string; customer: string | null; totalCents: number | null; currency: string }) => ({
-      title: `New Grubhub order${p.customer ? ` from ${p.customer}` : ""}`,
-      body: p.totalCents != null ? money(p.totalCents, p.currency) : null,
-      href: "/orders/grubhub",
-      dedupeKey: `order:grubhub:${p.orderId}`,
-    })
-  ),
-
   // ─── Client updates ────────────────────────────────────────────
   "update.reminder": template(
     "update.reminder",

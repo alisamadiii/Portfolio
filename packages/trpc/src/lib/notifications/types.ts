@@ -9,7 +9,6 @@ export type NotificationIcon =
   | "rocket"
   | "gauge"
   | "users"
-  | "shopping-bag"
   | "clipboard"
   | "bell";
 
@@ -23,7 +22,6 @@ const ICON_BY_FAMILY: Record<string, NotificationIcon> = {
   publish: "rocket",
   usage: "gauge",
   team: "users",
-  order: "shopping-bag",
   update: "clipboard",
 };
 

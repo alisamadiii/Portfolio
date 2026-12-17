@@ -36,7 +36,6 @@ import {
   mapFeedRow,
   replaceProducts,
   syncFeedCatalog,
-  syncShopifyCatalog,
   syncStoreCatalog,
 } from "../lib/ai-chat/catalog";
 import { appendMessage, conversationById, messagesFor } from "../lib/ai-chat/conversations";
@@ -62,7 +61,6 @@ import { projectNotifyEmail } from "../lib/project-owner";
 import { signScopedToken } from "../lib/cms/edit-token";
 import { resolveProjectRole } from "../lib/cms/project-access";
 import { requireApp } from "../lib/payment/entitlements";
-import { shopifyStoreFor } from "../lib/shopify";
 import { deletePrivateObject, getPrivateObjectBytes, presignPrivatePut, presignUpload, publicObjectUrl } from "../lib/r2";
 import { rateLimit } from "../middleware/rate-limit";
 
@@ -306,7 +304,6 @@ export const aiChatRouter = createTRPCRouter({
   catalog: createTRPCRouter({
     get: projectProcedure.query(async ({ ctx }) => {
       const catalogs = await catalogsFor(ctx.projectId);
-      const shopify = await shopifyStoreFor(ctx.projectId);
       const manual = catalogs.find((c) => c.provider === "manual");
       const products = manual
         ? await db.query.hubChatProduct.findMany({ where: eq(hubChatProduct.catalogId, manual.id), orderBy: [desc(hubChatProduct.updatedAt)], limit: 200 })
@@ -323,8 +320,6 @@ export const aiChatRouter = createTRPCRouter({
               : { kind: "wix" as const, clientId: mask(c.config.clientId), wixKind: c.config.wixKind ?? null }
             : null,
         })),
-        shopifyConnected: Boolean(shopify),
-        shopDomain: shopify?.shopDomain ?? null,
         manualProducts: products,
         total: catalogs.reduce((n, c) => n + c.productCount, 0),
       };

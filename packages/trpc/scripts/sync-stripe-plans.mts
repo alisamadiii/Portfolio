@@ -1,6 +1,5 @@
 /**
- * Makes Stripe match the monthly website tiers in plans.ts (Basic, Pro,
- * Business, Managed). Runs on every api build, after migrations and before
+ * Makes Stripe match the monthly website tiers in plans.ts (Basic, Managed). Runs on every api build, after migrations and before
  * `next build`, so a price change pushed to main reaches live Stripe in the
  * same deploy:
  *   pnpm --filter @workspace/trpc stripe:sync-plans
@@ -16,7 +15,11 @@
  *   subscribers stay on the old price until they switch. Nothing is archived.
  * - Backfill: live project subscriptions that bill a tier price but still say
  *   metadata.plan = agency:custom get the tier key (metadata only, no charge);
- *   the webhook then resyncs the row and the client gets Upgrade / Downgrade.
+ *   the webhook then resyncs the row.
+ * - Retired tiers (Pro, Business; RETIRED_TIERS): live subscriptions naming
+ *   them in metadata.plan move to agency:custom (metadata only, they keep
+ *   billing the same price), then the price is archived, its lookup key
+ *   cleared and the product archived. Nothing to retire = no writes.
  */
 
 import * as path from "path";
@@ -29,6 +32,7 @@ import {
   planLabel,
   priceIdVariants,
   pricesFor,
+  RETIRED_TIERS,
   TIER_PLANS,
   tierMonthly,
   type TierPlan,
@@ -48,8 +52,6 @@ const log = (msg: string) => console.log(`[stripe:sync-plans:${mode}] ${msg}`);
 
 const DESCRIPTION: Record<TierPlan, string> = {
   "website:paid": "Your website with the AI editor, AI chat widget and every hub app.",
-  "website:pro": "More AI chat conversations and website edits for busier sites.",
-  "website:business": "The highest AI chat and website edit limits.",
   "website:managed": "Done for you: we build and run your website, you keep the AI editor and chat.",
 };
 
@@ -151,11 +153,34 @@ async function backfillPlanMetadata() {
   if (updated) log(`backfill: ${updated} subscription(s) updated`);
 }
 
+async function retireTiers() {
+  for (const [plan, lookupKey] of Object.entries(RETIRED_TIERS)) {
+    // Subscriptions first, while the price still carries its lookup key.
+    for await (const sub of stripe.subscriptions.list({ status: "all", limit: 100 })) {
+      if (!LIVE.has(sub.status) || sub.metadata.plan !== plan) continue;
+      await stripe.subscriptions.update(sub.id, { metadata: { ...sub.metadata, plan: "agency:custom" } });
+      log(`retire ${plan}: ${sub.id} (project ${sub.metadata.projectId ?? "?"}) -> agency:custom`);
+    }
+    const { data } = await stripe.prices.list({ lookup_keys: [lookupKey], limit: 10 });
+    for (const price of data) {
+      // A product's default price can't be archived, so the product goes first.
+      const product = await stripe.products.retrieve(productId(price));
+      if (product.active || product.default_price) {
+        await stripe.products.update(product.id, { default_price: "", active: false });
+        log(`retire ${plan}: archived product ${product.id}`);
+      }
+      await stripe.prices.update(price.id, { active: false, lookup_key: "" });
+      log(`retire ${plan}: archived price ${price.id}`);
+    }
+  }
+}
+
 try {
   const products: Stripe.Product[] = [];
   for await (const product of stripe.products.list({ active: true, limit: 100 })) products.push(product);
   for (const plan of TIER_PLANS) await syncTier(plan, products);
   await backfillPlanMetadata();
+  await retireTiers();
   process.exit(0);
 } catch (error) {
   console.error(`[stripe:sync-plans:${mode}]`, error);

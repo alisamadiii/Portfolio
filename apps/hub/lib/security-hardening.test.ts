@@ -1,4 +1,3 @@
-import { createHmac } from "crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -11,7 +10,6 @@ import {
   providerFeeCents,
 } from "@workspace/trpc/lib/partners-shared";
 import { normalizeWebsiteUrl } from "@workspace/trpc/lib/website-url";
-import { verifySignedInstance } from "@workspace/trpc/lib/wix-shared";
 
 // Security pass 2026-11-15: each finding that has a pure helper gets a test.
 
@@ -39,32 +37,8 @@ describe("normalizeWebsiteUrl: only public websites (server fetches it)", () => 
   });
 });
 
-describe("verifySignedInstance with maxAgeMs (Wix install callback)", () => {
-  const SECRET = "app-secret";
-  const sign = (data: object) => {
-    const payload = Buffer.from(JSON.stringify(data)).toString("base64url");
-    const sig = createHmac("sha256", SECRET).update(payload).digest("base64url");
-    return `${sig}.${payload}`;
-  };
-  const now = Date.parse("2026-11-15T12:00:00Z");
-  const opts = { maxAgeMs: 10 * 60_000, now };
-
-  it("accepts a freshly signed instance", () => {
-    const signed = sign({ instanceId: "i", signDate: "2026-11-15T11:58:00Z" });
-    expect(verifySignedInstance(signed, SECRET, opts)).toMatchObject({ instanceId: "i" });
-  });
-
-  it("rejects a stale one (replayed install URL)", () => {
-    const signed = sign({ instanceId: "i", signDate: "2026-11-15T10:00:00Z" });
-    expect(verifySignedInstance(signed, SECRET, opts)).toBeNull();
-  });
-
-  it("rejects a missing or future signDate", () => {
-    expect(verifySignedInstance(sign({ instanceId: "i" }), SECRET, opts)).toBeNull();
-    const future = sign({ instanceId: "i", signDate: "2026-11-15T13:00:00Z" });
-    expect(verifySignedInstance(future, SECRET, opts)).toBeNull();
-  });
-});
+// DELIBERATE CHANGE (2026-12-17): the Wix app and its install callback were
+// removed, so the verifySignedInstance tests went with it.
 
 describe("senderDisplayName (email From display names)", () => {
   it("strips anything that could forge an address or break headers", () => {

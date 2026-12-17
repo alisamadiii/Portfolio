@@ -198,7 +198,7 @@ function CatalogCard() {
   return (
     <Card>
       <CardHeader title={<CardTitle title="Product catalog" text="Products the assistant can show in the chat as a swipeable carousel. Tapping one opens its page on your website." />} divided />
-      <StoreRow platform="shopify" catalog={shopify ?? null} fallback={c.shopifyConnected ? `Pull products from ${c.shopDomain}, or add a Storefront token for checkout links.` : "Products and checkout links from your store, with a public Storefront token. No app install."} onEdit={() => setStoreOpen("shopify")} sync={() => sync.mutate({ projectId, provider: "shopify" })} busy={sync.isPending || disconnect.isPending} />
+      <StoreRow platform="shopify" catalog={shopify ?? null} fallback="Products and checkout links from your store, with a public Storefront token. No app install." onEdit={() => setStoreOpen("shopify")} sync={() => sync.mutate({ projectId, provider: "shopify" })} busy={sync.isPending || disconnect.isPending} />
       <StoreRow platform="wix" catalog={wix ?? null} fallback="Products or menu items and checkout links, with your Wix Headless client id." onEdit={() => setStoreOpen("wix")} sync={() => sync.mutate({ projectId, provider: "wix" })} busy={sync.isPending || disconnect.isPending} />
       <SourceRow
         icon={<Code2 className="size-5" />}

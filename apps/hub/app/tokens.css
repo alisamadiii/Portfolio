@@ -61,9 +61,6 @@
   --color-success-text: #1e7a45;
   --color-success-soft: #e6f4ec;
   --color-success-tint: #e9f4ec;
-  --color-google-tint: #f1f3f4; /* Ranking: box of a step Google checks */
-  --color-coral-line: #f3d9cf; /* Ranking: Next up card + Google banner border */
-  --color-danger-tint: #fff6f4; /* Ranking: listing row with a wrong name/phone */
   --color-danger-text: #c2382b;
   --color-diff-add: #ddf1e4; /* Compare listings: words only in your details */
   --color-diff-add-text: #14532d;
@@ -161,9 +158,6 @@
   --color-success-text: #6fd39b;
   --color-success-soft: #17301f;
   --color-success-tint: #17301f;
-  --color-google-tint: #2b2724;
-  --color-coral-line: #4a2f25;
-  --color-danger-tint: #2e1c19;
   --color-danger-text: #ff8a75;
   --color-diff-add: #173523;
   --color-diff-add-text: #9be0b4;
@@ -221,9 +215,6 @@
   --color-success-text: #1e7a45;
   --color-success-soft: #e6f4ec;
   --color-success-tint: #e9f4ec;
-  --color-google-tint: #f1f3f4; /* Ranking: box of a step Google checks */
-  --color-coral-line: #f3d9cf; /* Ranking: Next up card + Google banner border */
-  --color-danger-tint: #fff6f4; /* Ranking: listing row with a wrong name/phone */
   --color-danger-text: #c2382b;
   --color-diff-add: #ddf1e4; /* Compare listings: words only in your details */
   --color-diff-add-text: #14532d;

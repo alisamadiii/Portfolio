@@ -10,7 +10,6 @@ import {
   type ChatFieldMap,
 } from "@workspace/drizzle/schema";
 
-import { shopifyGql, shopifyStoreFor } from "../shopify";
 import { parseCsv } from "./files";
 import { formatPrice, sanitizeText } from "./shared";
 import { fetchShopifyProducts } from "./stores/shopify-storefront";
@@ -20,8 +19,8 @@ import type { ProductCard } from "./types";
 
 export type { ProductInput } from "./stores/types";
 
-// Product catalogs the assistant can show: Shopify (synced through the
-// connected store), a custom feed (JSON array or CSV on the client's site)
+// Product catalogs the assistant can show: Shopify / Wix (synced from the
+// store's public value), a custom feed (JSON array or CSV on the client's site)
 // and a manual list. Search is Postgres full text over name + details + attrs.
 
 export type CatalogRow = typeof hubChatCatalog.$inferSelect;
@@ -267,85 +266,6 @@ export async function syncFeedCatalog(catalog: CatalogRow) {
   }
 }
 
-// ─── Shopify ────────────────────────────────────────────────────
-
-const SHOPIFY_PRODUCTS = /* GraphQL */ `
-  query ChatProducts($first: Int!, $after: String) {
-    products(first: $first, after: $after, query: "status:active", sortKey: UPDATED_AT, reverse: true) {
-      nodes {
-        id
-        title
-        handle
-        productType
-        vendor
-        tags
-        onlineStoreUrl
-        totalInventory
-        tracksInventory
-        description(truncateAt: 160)
-        featuredMedia { preview { image { url(transform: { maxWidth: 600, maxHeight: 600 }) } } }
-        priceRangeV2 { minVariantPrice { amount currencyCode } }
-      }
-      pageInfo { hasNextPage endCursor }
-    }
-  }
-`;
-type ShopifyNode = {
-  id: string;
-  title: string;
-  handle: string;
-  productType: string | null;
-  vendor: string | null;
-  tags: string[];
-  onlineStoreUrl: string | null;
-  totalInventory: number | null;
-  tracksInventory: boolean;
-  description: string | null;
-  featuredMedia: { preview: { image: { url: string } | null } | null } | null;
-  priceRangeV2: { minVariantPrice: { amount: string; currencyCode: string } };
-};
-
-export async function syncShopifyCatalog(catalog: CatalogRow) {
-  const store = await shopifyStoreFor(catalog.projectId);
-  if (!store) throw new Error("Connect Shopify in the Shopify app first.");
-  try {
-    const products: ProductInput[] = [];
-    let after: string | null = null;
-    do {
-      const data: { products: { nodes: ShopifyNode[]; pageInfo: { hasNextPage: boolean; endCursor: string | null } } } = await shopifyGql(
-        store,
-        SHOPIFY_PRODUCTS,
-        { first: 100, after }
-      );
-      for (const n of data.products.nodes) {
-        const url = n.onlineStoreUrl ?? `https://${store.shopDomain}/products/${n.handle}`;
-        products.push({
-          externalId: n.id,
-          name: sanitizeText(n.title, 120),
-          priceCents: toCents(n.priceRangeV2.minVariantPrice.amount),
-          currency: n.priceRangeV2.minVariantPrice.currencyCode,
-          imageUrl: n.featuredMedia?.preview?.image?.url ?? null,
-          url,
-          details: sanitizeText(n.description ?? n.productType ?? "", 160),
-          attrs: {
-            ...(n.productType ? { type: n.productType } : {}),
-            ...(n.vendor ? { brand: n.vendor } : {}),
-            ...(n.tags.length ? { tags: n.tags.slice(0, 10).join(", ") } : {}),
-          },
-          available: !n.tracksInventory || (n.totalInventory ?? 0) > 0,
-        });
-      }
-      after = data.products.pageInfo.hasNextPage ? data.products.pageInfo.endCursor : null;
-    } while (after && products.length < FEED_MAX_PRODUCTS);
-    await replaceProducts(catalog, products);
-    return { count: products.length };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Sync failed";
-    await db.update(hubChatCatalog).set({ status: "error", error: message, updatedAt: new Date() }).where(eq(hubChatCatalog.id, catalog.id));
-    throw error;
-  }
-}
-
 // ─── Stores with a public value (Storefront token / Wix client id) ──
 
 const hostOfUrl = (u: string | null | undefined) => {
@@ -360,10 +280,9 @@ const hostOfUrl = (u: string | null | undefined) => {
 export const storeCatalogFor = async (projectId: string) =>
   (await catalogsFor(projectId)).find((c) => c.config && c.productCount > 0 && c.status === "ready") ?? null;
 
-/** Re-sync a shopify / wix catalog from its public config (Shopify without a token falls back to the connected Admin app). */
+/** Re-sync a shopify / wix catalog from its public config. */
 export async function syncStoreCatalog(catalog: CatalogRow, siteUrl: string | null = null) {
   const cfg = catalog.config;
-  if (catalog.provider === "shopify" && !cfg) return syncShopifyCatalog(catalog);
   if (!cfg) throw new Error("This store has no access set up. Open Connect and add it.");
   try {
     let products: ProductInput[];

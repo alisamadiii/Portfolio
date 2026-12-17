@@ -313,7 +313,7 @@ function NoteForm({ defaultDate, onClose }: { defaultDate: string; onClose: () =
     handleSubmit,
     formState: { errors },
   } = useForm<FormValues>({
-    // Same cast as local-rank/config-dialog.tsx: hoisted zod v4 types leak
+    // Hoisted zod v4 types leak
     // into the resolver signature while the app itself is on zod v3.
     resolver: zodResolver(schema as unknown as Parameters<typeof zodResolver>[0]),
     defaultValues: { date: defaultDate, title: "", detail: "" },

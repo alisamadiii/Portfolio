@@ -89,7 +89,7 @@ export function UsageMeter({ projectId, className }: { projectId: string; classN
         </div>
         {d && level === "full" && (
           <div className="border-t border-divider px-4 py-3">
-            <UpgradeCta upgradeTo={d.upgradeTo} />
+            <UpgradeCta />
           </div>
         )}
       </PopoverContent>
@@ -97,15 +97,8 @@ export function UsageMeter({ projectId, className }: { projectId: string; classN
   );
 }
 
-/** "Upgrade" when a higher tier is sold, otherwise a request to Ali. */
-export function UpgradeCta({ upgradeTo, className }: { upgradeTo: string | null; className?: string }) {
-  if (upgradeTo) {
-    return (
-      <Link href="/settings/plan" className={buttonClass("primary", "sm", className)}>
-        Upgrade
-      </Link>
-    );
-  }
+/** Plans are set up by our team, so more room is a request to Ali. */
+export function UpgradeCta({ className }: { className?: string }) {
   // RequestDialog renders its own <button> trigger, so the child is a styled span.
   return (
     <RequestDialog defaultSubject="Upgrade My Plan">

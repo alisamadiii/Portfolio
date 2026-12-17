@@ -58,9 +58,8 @@ team) can see it.
   empty to use your website address.
 - **Website address**: where your live site is, like `https://www.yourbusiness.com`.
   The speed test and search settings use it.
-- **Google listing**: your business on Google Maps. Local Rank tracks it, and
-  the Google review link you paste is where your loyalty cards send happy
-  customers.
+- **Google listing**: your business on Google Maps. The Google review link you
+  paste is where your loyalty cards send happy customers.
 - **Notification email**: where new lead and form emails go. Leave it empty to
   use the account email.
 - **Allowed domains**: your lead forms only work on the domains listed here, so

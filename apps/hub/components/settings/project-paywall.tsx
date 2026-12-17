@@ -37,10 +37,6 @@ const PITCH: Record<Feature, { title: string; body: string }> = {
     title: "See what your ads bring in",
     body: "Spend, clicks and leads from Google Ads, side by side.",
   },
-  "local-seo": {
-    title: "Show up on Google Maps around you",
-    body: "Local Rank maps where you rank block by block, and Ranking tracks every step that moves you up. Business and Managed plans.",
-  },
 };
 
 /**

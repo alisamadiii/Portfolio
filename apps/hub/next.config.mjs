@@ -59,8 +59,10 @@ const nextConfig = {
       { source: "/speed", destination: "/settings/speed", permanent: false },
       { source: "/billing", destination: "/settings/plan", permanent: false },
       { source: "/leads", destination: "/inbox/contacts", permanent: false },
-      // The Local SEO guide became Ranking (2026-12-13).
-      { source: "/seo", destination: "/ranking", permanent: false },
+      // Local SEO guide, Local Rank and Ranking were removed (2026-12-17).
+      { source: "/seo", destination: "/", permanent: false },
+      { source: "/local-rank", destination: "/", permanent: false },
+      { source: "/ranking", destination: "/", permanent: false },
       { source: "/leads/:leadId(\\d+)", destination: "/inbox?c=lead-:leadId", permanent: false },
       { source: "/p/:projectId/leads", destination: "/p/:projectId/inbox/contacts", permanent: false },
       { source: "/p/:projectId/leads/:leadId(\\d+)", destination: "/p/:projectId/inbox?c=lead-:leadId", permanent: false },
@@ -102,10 +104,11 @@ const nextConfig = {
       { source: "/vercel/:path*", destination: "/", permanent: false },
       { source: "/hosting", destination: "/", permanent: false },
       { source: "/hosting/:path*", destination: "/", permanent: false },
-      // No more installing apps (2026-12-04): every tool is in the sidebar,
-      // delivery apps live under Orders. Query strings (OAuth results) carry over.
+      // No more installing apps (2026-12-04). The Sell apps were removed
+      // (2026-12-17); old links land on Home.
       { source: "/apps", destination: "/", permanent: false },
-      { source: "/:provider(uber-eats|doordash|grubhub)", destination: "/orders/:provider", permanent: false },
+      { source: "/:app(orders|uber-eats|doordash|grubhub|shopify|wix)", destination: "/", permanent: false },
+      { source: "/:app(orders|shopify|wix)/:path*", destination: "/", permanent: false },
       { source: "/billing/support", destination: "/account/billing/support", permanent: false },
       {
         source: "/billing",

@@ -137,7 +137,7 @@ export function BusinessCard({ projectId }: { projectId: string }) {
               onChange={set("hours")}
             />
           </Field>
-          <Field label="Main category" optional hint="As on Google, e.g. Website designer. Ranking checks every listing against these details.">
+          <Field label="Main category" optional hint="As on Google, e.g. Website designer.">
             <Input
               value={draft.businessCategory}
               maxLength={BUSINESS_LIMITS.businessCategory}

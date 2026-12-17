@@ -1,8 +1,8 @@
 ---
 title: "Apps"
-description: "Add apps to your site: Analytics, Google Ads, Javably, Wix and your delivery platforms."
+description: "Add apps to your site: Analytics, Google Ads and Javably."
 order: 3
-updatedDate: 2026-12-09
+updatedDate: 2026-12-17
 icon: apps
 ---
 
@@ -22,7 +22,7 @@ Click **Add apps** at the bottom of the Apps list in the sidebar.
 
 <img
   src="/docs-media/client-hub/apps.webp"
-  alt="The Apps page with cards for Leads, Analytics, Google Ads and Wix"
+  alt="The Apps page with cards for Leads, Analytics and Google Ads"
   width="1440"
   height="900"
   loading="lazy"
@@ -85,30 +85,3 @@ Ads account linked yet" with a button to contact us.
   height="900"
   loading="lazy"
 />
-
-## Wix
-
-For sites built on Wix: install the Hub on your Wix site to manage its blog,
-form leads, contacts, orders and bookings from here. Wix form submissions show
-up in your Inbox.
-
-## Uber Eats
-
-For restaurants on Uber Eats: connect your store to see orders and sales here
-and pause orders on busy nights. You keep accepting orders on your Uber Eats
-tablet, or accept them in Client Hub. Orders also appear on Home and under
-**Orders**. See [Uber Eats orders in Client Hub](/docs/client-hub/uber-eats)
-and [Orders](/docs/client-hub/orders).
-
-## DoorDash
-
-For restaurants on DoorDash: sign in with your DoorDash account, pick the
-store, and Client Hub asks DoorDash to connect it. The page follows the
-request step by step. See [Connecting your DoorDash store](/docs/client-hub/doordash).
-
-## Grubhub
-
-For restaurants on Grubhub: enter your merchant ID, confirm the restaurant,
-and we arrange the switch-on with Grubhub. Staff then confirm, reject and mark
-orders ready from any phone, and the owner can pause the store. See
-[Grubhub orders in Client Hub](/docs/client-hub/grubhub).

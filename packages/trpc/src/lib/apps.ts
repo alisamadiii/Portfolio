@@ -5,11 +5,6 @@ import { FREE_PLAN, type Entitlement, type Feature } from "./payment/plans";
 export const APP_IDS = [
   "analytics",
   "google-ads",
-  "wix",
-  "uber-eats",
-  "doordash",
-  "grubhub",
-  "shopify",
   "inbox",
 ] as const;
 export type AppId = (typeof APP_IDS)[number];

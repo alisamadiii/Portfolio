@@ -5,7 +5,6 @@ import {
   Activity,
   BarChart3,
   BookOpen,
-  TrendingUp,
   Building2,
   ClipboardList,
   Code,
@@ -18,19 +17,14 @@ import {
   Images,
   Inbox,
   LayoutGrid,
-  MapPinned,
   Megaphone,
   MonitorSmartphone,
   Plug,
-  ReceiptText,
-  Search,
   Settings,
   Settings2,
-  ShoppingBag,
   Stamp,
   User,
   Users,
-  UtensilsCrossed,
 } from "lucide-react";
 
 
@@ -38,15 +32,15 @@ import type { AppId } from "@workspace/trpc/lib/apps";
 import type { Feature } from "@workspace/trpc/lib/payment/plans";
 
 import { docsUrl } from "@/lib/docs-links";
-
 export type { AppId };
 
 /**
  * Every paid tool a project gets with a monthly plan. Nothing is installed:
  * each one is always in the sidebar (projectNav) and its page shows the
- * "needs an active plan" card until the project subscribes. Shopify and Wix
- * keep their names because the client connects their own account there. The
- * Email (Resend) app was removed 2026-12-13. Google reviews are not a hub tool
+ * "needs an active plan" card until the project subscribes. The Email
+ * (Resend) app was removed 2026-12-13; the Sell apps (Orders, Uber Eats,
+ * DoorDash, Grubhub, Shopify, Wix) and Local Rank / Ranking on 2026-12-17:
+ * the hub is for the web agency only. Google reviews are not a hub tool
  * anymore: the /javably page hands clients to javably.com (Ali, 2026-12-09),
  * reached from the Javably promo cards, not a sidebar row (2026-12-13).
  *
@@ -60,12 +54,10 @@ export type AppDef = {
   /** One line: the plan card and the "needs an active plan" page. */
   description: string;
   icon: LucideIcon;
-  /** Route under the project, e.g. leads, orders/uber-eats */
+  /** Route under the project, e.g. inbox */
   path: string;
   /** Plan feature that unlocks the app's data. Unset = any monthly plan. */
   feature?: Feature;
-  /** Still waiting on the platform's partner approval: a "Coming soon" badge. */
-  comingSoon?: boolean;
 };
 
 export const APPS: AppDef[] = [
@@ -93,43 +85,6 @@ export const APPS: AppDef[] = [
     path: "google-ads",
     feature: "ads",
   },
-  {
-    id: "uber-eats",
-    name: "Uber Eats",
-    description: "Your Uber Eats orders and sales in one place, and a Pause button for busy nights.",
-    icon: UtensilsCrossed,
-    path: "orders/uber-eats",
-  },
-  {
-    id: "doordash",
-    name: "DoorDash",
-    description: "Connect your DoorDash store to Client Hub and follow the integration from sign-in to live.",
-    icon: UtensilsCrossed,
-    path: "orders/doordash",
-    comingSoon: true,
-  },
-  {
-    id: "grubhub",
-    name: "Grubhub",
-    description: "Grubhub orders in one place: confirm, reject, mark ready, and pause the store on busy nights.",
-    icon: UtensilsCrossed,
-    path: "orders/grubhub",
-    comingSoon: true,
-  },
-  {
-    id: "shopify",
-    name: "Shopify",
-    description: "Your Shopify orders and products in one place: ship, cancel, refund, and change prices and stock.",
-    icon: ShoppingBag,
-    path: "shopify",
-  },
-  {
-    id: "wix",
-    name: "Wix",
-    description: "Manage your Wix site's blog, form leads, contacts, orders and bookings.",
-    icon: Globe,
-    path: "wix",
-  },
 ];
 
 export const appById = (id: string) => APPS.find((a) => a.id === id);
@@ -147,7 +102,7 @@ export type NavItem = {
   path: string;
   /** Needs a monthly plan: the page shows the "needs an active plan" card on free projects. */
   paid?: boolean;
-  /** Plan feature the page needs on top of a monthly plan (Local Rank + Ranking: "local-seo", Business + Managed). */
+  /** Plan feature the page needs on top of a monthly plan. */
   feature?: Feature;
   /** One line about the page, used by that card. */
   description?: string;
@@ -229,30 +184,6 @@ const appNav = (id: AppId, extra?: Partial<NavItem>): NavItem => {
   return { id, label: app.name, icon: app.icon, path: app.path, paid: true, description: app.description, ...extra };
 };
 
-/** Geo-grid Google Maps rank tracking; links to Ranking. Business + Managed (2026-12-13). */
-export const LOCAL_RANK_NAV: NavItem = {
-  id: "seo",
-  label: "Local Rank",
-  icon: MapPinned,
-  path: "local-rank",
-  addedAt: "2026-11-30",
-  paid: true,
-  feature: "local-seo",
-  description: "Where your business shows up on Google Maps, block by block around you.",
-};
-
-/** Ranking (2026-12-13, replaced the /seo guide): the tracked Local SEO checklist the agency works through. Business + Managed. */
-export const RANKING_NAV: NavItem = {
-  id: "ranking",
-  label: "Ranking",
-  icon: TrendingUp,
-  path: "ranking",
-  addedAt: "2026-12-13",
-  paid: true,
-  feature: "local-seo",
-  description: "The steps that help you show up higher on Google, and where each one stands.",
-};
-
 /**
  * Loyalty stamp cards in Apple / Google Wallet. Its own subscription
  * (Basic / Pro / Business), so not `paid`: the page shows its own plan cards.
@@ -280,16 +211,6 @@ export const MCP_SERVERS_NAV: NavItem = {
   path: "mcp-servers",
   addedAt: "2026-11-29",
 };
-/** Every order from Uber Eats, DoorDash, Grubhub and Shopify in one list, plus where each one is connected. */
-export const ORDERS_NAV: NavItem = {
-  id: "orders",
-  label: "Orders",
-  icon: ReceiptText,
-  path: "orders",
-  paid: true,
-  description: "Every Uber Eats, DoorDash, Grubhub and Shopify order in one list, with a Pause button for busy nights.",
-};
-
 export const SPEED_NAV: NavItem = {
   id: "speed",
   label: "Speed",
@@ -345,7 +266,7 @@ export const projectCoreNav = ({ website = true }: { website?: boolean } = {}): 
 
 /** A sidebar group. Labelled groups expand inline under their row; `icon` is the group row's icon. */
 export type NavGroup = {
-  id: "core" | "search" | "sell" | "settings";
+  id: "core" | "settings";
   label?: string;
   icon?: LucideIcon;
   items: NavItem[];
@@ -383,15 +304,14 @@ export const projectNav = ({
         id: "core",
         items: [
           ...projectCoreNav({ website }),
+          // Its own row, in no group (Ali, 2026-12-17).
+          appNav("analytics"),
           LOYALTY_NAV,
           appNav("google-ads", { hidden: true }),
           MCP_SERVERS_NAV,
           ...(sourceCode ? [SOURCE_CODE_NAV] : []),
         ],
       },
-      // Local Rank, Analytics and Ranking (Ali, 2026-12-13).
-      { id: "search", label: "SEO", icon: Search, items: [LOCAL_RANK_NAV, appNav("analytics"), RANKING_NAV] },
-      { id: "sell", label: "Sell", icon: ShoppingBag, items: [ORDERS_NAV, appNav("shopify"), appNav("wix")] },
       {
         id: "settings",
         label: "Settings",
@@ -408,8 +328,7 @@ export const PAID_NAV: NavItem[] = projectNav({ members: true, projectSettings: 
   .filter((i) => i.paid);
 
 /**
- * The paid page a project path belongs to (/orders/uber-eats is Orders,
- * /inbox/contacts is Inbox, /settings/speed is Speed), or undefined for a free
+ * The paid page a project path belongs to (/inbox/contacts is Inbox, /settings/speed is Speed), or undefined for a free
  * page. Settings pages match on their two segments; others on the first.
  */
 export const paidNavFor = (pathname: string): NavItem | undefined => {

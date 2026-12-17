@@ -30,8 +30,6 @@ import {
 } from "@/components/ds/ui/checklist";
 import { InfoStrip } from "@/components/ds/ui/misc";
 import { JavablyHomePromo } from "@/components/javably/javably-promo";
-import { installedDeliveryApps } from "@/components/orders/providers";
-import { useConnectedStores } from "@/components/orders/use-connected-stores";
 import { UptimeSummary } from "@/components/site-monitor/uptime-cards";
 
 import { AddWebsiteCard } from "./add-website";
@@ -39,9 +37,7 @@ import { GithubRepoDialog } from "./github-repo-dialog";
 import { AnalyticsSection } from "./home/analytics-section";
 import { AttentionCard } from "./home/attention-card";
 import { LeadsSection } from "./home/leads-section";
-import { LocalRankSection } from "./home/local-rank-section";
 import { McpPromo } from "./home/mcp-promo";
-import { OrdersSection } from "./home/orders-section";
 import { RangeMenu } from "./home/range-menu";
 import { useHomeRange } from "./home/use-home-range";
 import { ReplaceSourceDialog } from "./replace-source-dialog";
@@ -62,7 +58,6 @@ export function HomePage() {
   const entitlement = plans.forRepo(projectId);
   // Every tool is in the sidebar; Home only shows the ones the plan opens.
   const paid = !plans.isLoading && entitlement.plan !== FREE_PLAN;
-  const stores = useConnectedStores(paid ? projectId : "");
   // A just-created upload or placeholder site is hosted in the background
   // (org repo + Vercel). Until the row says hosted, re-read it every 3 s so
   // the preview appears without a refresh; polling stops on its own after.
@@ -101,13 +96,6 @@ export function HomePage() {
   );
   const sites = useQuery(
     trpc.websites.getMine.queryOptions(undefined, { enabled: !!websiteUrl })
-  );
-  // Local Rank is a core page: its Home section shows once a grid is set up.
-  const localRank = useQuery(
-    trpc.localRank.get.queryOptions(
-      { projectId },
-      { retry: false, staleTime: 5 * 60_000 }
-    )
   );
   const site = sites.data?.find(
     (s) =>
@@ -212,16 +200,9 @@ export function HomePage() {
 
   // Dashboard sections, one per tool that has numbers to show.
   const { range, setRange, days, leadsRange } = useHomeRange();
-  const deliveryApps = installedDeliveryApps(stores.connected);
   const showLeads = agency != null;
   const showAnalytics = paid;
-  // Managed plan only (2026-12-13): no card that opens a locked page.
-  const showLocalRank = Boolean(localRank.data?.config) && plans.can(projectId, "local-seo");
-  const hasDashboard =
-    showLeads ||
-    showAnalytics ||
-    deliveryApps.length > 0 ||
-    showLocalRank;
+  const hasDashboard = showLeads || showAnalytics;
   const allDone = items.every((i) => i.state === "done");
 
   return (
@@ -371,14 +352,6 @@ export function HomePage() {
           {showAnalytics && (
             <AnalyticsSection projectId={projectId} range={range} />
           )}
-          {deliveryApps.length > 0 && (
-            <OrdersSection
-              projectId={projectId}
-              days={days}
-              providers={deliveryApps}
-            />
-          )}
-          {showLocalRank && <LocalRankSection projectId={projectId} />}
         </div>
       )}
 

@@ -6,15 +6,14 @@ import {
   planForPrice,
   priceIdVariants,
   pricesFor,
-  upgradeTarget,
   usageLevel,
   findTierItem,
-  isSwitchable,
+  asPlanKey,
   planForLookupKey,
   planForStripePrice,
   planIncludesSource,
   planLabel,
-  SWITCHABLE_PLANS,
+  RETIRED_TIERS,
   TIER_PLANS,
   tierMonthly,
 } from "@workspace/trpc/lib/payment/plans";
@@ -85,13 +84,6 @@ describe("usage limits in the registry", () => {
     expect(hasUsageLimits({ ...entitlementFor("p", null).limits, websiteEditsPerMonth: 10 })).toBe(true);
   });
 
-  it("upgradeTarget(website:paid) is null while only one paid website tier is sold", () => {
-    // Deliberately updated (2026-12-07): Pro and Business tiers now exist, so
-    // Basic (website:paid) upgrades to Pro. Agency plans still have none.
-    expect(upgradeTarget("website:paid")).toBe("website:pro");
-    expect(upgradeTarget("agency:launch")).toBeNull();
-  });
-
   it("usageLevel: ok below 80%, warn from 80%, full at the cap, ok for unlimited/unknown", () => {
     expect(usageLevel(0, 100)).toBe("ok");
     expect(usageLevel(79, 100)).toBe("ok");
@@ -114,60 +106,72 @@ describe("usage limits on admin-built Custom plans", () => {
   });
 });
 
-describe("website tiers: Basic / Pro / Business / Managed (Ali, 2026-12-07)", () => {
+// DELIBERATE CHANGE (2026-12-17): Pro and Business were retired, there is no
+// public tier list and no self-serve Upgrade / Downgrade. The 2026-12-07 and
+// 2026-12-13 tier, switching, Plan-page and local-seo assertions were removed
+// with them; what replaces them is below.
+describe("website tiers after 2026-12-17: Basic + Managed only, admin-built plans", () => {
   const live = (metaPlan: string) =>
     entitlementFor("p", { status: "active", priceId: null, cancelAtPeriodEnd: false, metaPlan });
 
-  it("prices: Basic $25, Pro $59, Business $99, Managed $297, each with its own lookup key", () => {
-    expect(TIER_PLANS.map((p) => tierMonthly(p)!.amount)).toEqual([2500, 5900, 9900, 29700]);
-    const keys = TIER_PLANS.map((p) => tierMonthly(p)!.lookupKey);
-    expect(new Set(keys).size).toBe(4);
+  it("TIER_PLANS is Basic $25 and Managed $297, each with its own lookup key", () => {
+    expect(TIER_PLANS).toEqual(["website:paid", "website:managed"]);
+    expect(TIER_PLANS.map((p) => tierMonthly(p)!.amount)).toEqual([2500, 29700]);
+    expect(TIER_PLANS.map(planLabel)).toEqual(["Basic", "Managed"]);
     expect(tierMonthly("website:paid")!.lookupKey).toBe("website_basic_monthly");
+    expect(tierMonthly("website:managed")!.lookupKey).toBe("website_managed_monthly");
     expect(tierMonthly("agency:custom")).toBeNull();
   });
 
-  it("labels: website:paid keeps its key but reads Basic", () => {
-    expect(TIER_PLANS.map(planLabel)).toEqual(["Basic", "Pro", "Business", "Managed"]);
-  });
-
-  it("caps per tier", () => {
-    expect(live("website:pro").limits).toMatchObject({ chatConversationsPerDay: 300, websiteEditsPerDay: 30, websiteEditsPerMonth: 150 });
-    expect(live("website:business").limits).toMatchObject({ chatConversationsPerDay: 1000, websiteEditsPerDay: 50, websiteEditsPerMonth: 300 });
+  it("Managed caps stay 1,000 chats a day, 50 edits a day, 300 a month", () => {
     expect(live("website:managed").limits).toMatchObject({ chatConversationsPerDay: 1000, websiteEditsPerDay: 50, websiteEditsPerMonth: 300 });
   });
 
-  it("every tier unlocks every app, Managed included", () => {
+  it("every tier unlocks every app", () => {
     for (const plan of TIER_PLANS) {
       expect(live(plan).features).toEqual(expect.arrayContaining(["ai-chat", "leads", "analytics", "ads", "emails", "speed"]));
     }
   });
 
-  it("switching: Basic, Pro, Business switch; Managed and Custom never do", () => {
-    expect(SWITCHABLE_PLANS).toEqual(["website:paid", "website:pro", "website:business"]);
-    expect(isSwitchable("website:managed")).toBe(false);
-    expect(isSwitchable("agency:custom")).toBe(false);
+  it("Pro and Business are not in the catalog anymore", async () => {
+    const { PLAN_KEYS } = await import("@workspace/trpc/lib/payment/plans");
+    expect(PLAN_KEYS).not.toContain("website:pro");
+    expect(PLAN_KEYS).not.toContain("website:business");
+    expect(RETIRED_TIERS).toEqual({ "website:pro": "website_pro_monthly", "website:business": "website_business_monthly" });
   });
 
-  it("upgradeTarget walks Basic -> Pro -> Business -> none; Managed/Custom fall back to a request", () => {
-    expect(upgradeTarget("website:pro")).toBe("website:business");
-    expect(upgradeTarget("website:business")).toBeNull();
-    expect(upgradeTarget("website:managed")).toBeNull();
-    expect(upgradeTarget("agency:custom")).toBeNull();
-    expect(upgradeTarget("website:free")).toBeNull();
+  it("a subscription still saying website:pro / website:business counts as a custom plan, never free", () => {
+    expect(asPlanKey("website:pro")).toBe("agency:custom");
+    expect(asPlanKey("website:business")).toBe("agency:custom");
+    expect(live("website:pro").plan).toBe("agency:custom");
+    expect(live("website:business").plan).toBe("agency:custom");
+  });
+
+  it("retired lookup keys no longer map to a tier", () => {
+    expect(planForLookupKey("website_pro_monthly")).toBeNull();
+    expect(planForLookupKey("website_business_monthly")).toBeNull();
+    expect(findTierItem([{ price: { id: "price_x", lookup_key: "website_pro_monthly" } }])).toBeNull();
+  });
+
+  it("no switching helpers and no 'every plan includes' list are exported", async () => {
+    const mod = (await import("@workspace/trpc/lib/payment/plans")) as Record<string, unknown>;
+    for (const name of ["upgradeTarget", "isSwitchable", "SWITCHABLE_PLANS", "WEBSITE_INCLUDED"]) {
+      expect(mod[name], name).toBeUndefined();
+    }
   });
 
   it("Managed never includes the source code; every other plan does", () => {
     expect(planIncludesSource("website:managed")).toBe(false);
-    for (const plan of ["website:paid", "website:pro", "website:business", "agency:custom", "website:free"] as const) {
+    for (const plan of ["website:paid", "agency:custom", "website:free"] as const) {
       expect(planIncludesSource(plan)).toBe(true);
     }
   });
 
   it("planForLookupKey / planForStripePrice: lookup key first, legacy ids still match, unknown is null", () => {
-    expect(planForLookupKey("website_pro_monthly")).toBe("website:pro");
+    expect(planForLookupKey("website_managed_monthly")).toBe("website:managed");
     expect(planForLookupKey("nope")).toBeNull();
     expect(planForLookupKey(null)).toBeNull();
-    expect(planForStripePrice({ id: "price_new", lookup_key: "website_business_monthly" })).toBe("website:business");
+    expect(planForStripePrice({ id: "price_new", lookup_key: "website_basic_monthly" })).toBe("website:paid");
     expect(planForStripePrice({ id: pricesFor("website:paid")!.recurring, lookup_key: null })).toBe("website:paid");
     expect(planForStripePrice({ id: "price_unknown", lookup_key: null })).toBeNull();
   });
@@ -175,50 +179,23 @@ describe("website tiers: Basic / Pro / Business / Managed (Ali, 2026-12-07)", ()
   it("findTierItem picks the tier out of a custom checkout's items (extras first)", () => {
     const items = [
       { id: "si_extra", price: { id: "price_hosting", lookup_key: null } },
-      { id: "si_tier", price: { id: "price_x", lookup_key: "website_pro_monthly" } },
+      { id: "si_tier", price: { id: "price_x", lookup_key: "website_managed_monthly" } },
     ];
-    expect(findTierItem(items)).toEqual({ item: items[1], plan: "website:pro" });
+    expect(findTierItem(items)).toEqual({ item: items[1], plan: "website:managed" });
     expect(findTierItem([items[0]!])).toBeNull();
     // The old $25 Website Management price (no lookup key yet) counts as Basic.
     expect(findTierItem([{ price: { id: pricesFor("website:paid")!.recurring } }])?.plan).toBe("website:paid");
     // The agency Launch price is not a monthly website tier.
     expect(findTierItem([{ price: { id: pricesFor("agency:launch")!.recurring } }])).toBeNull();
   });
-});
 
-describe("Plan page tier cards (2026-12-13)", () => {
-  it("lists Basic, Pro, Business, Managed in that order, each with a monthly price", async () => {
-    const { PLANS, TIER_PLANS, tierMonthly } = await import("@workspace/trpc/lib/payment/plans");
-    expect(TIER_PLANS.map((p) => PLANS.website.tiers[p.split(":")[1] as keyof typeof PLANS.website.tiers].label)).toEqual([
-      "Basic",
-      "Pro",
-      "Business",
-      "Managed",
-    ]);
-    for (const plan of TIER_PLANS) expect(tierMonthly(plan)?.amount, plan).toBeGreaterThan(0);
-  });
-  it("only Managed has no source code download", async () => {
-    const { TIER_PLANS, planIncludesSource } = await import("@workspace/trpc/lib/payment/plans");
-    expect(TIER_PLANS.filter((p) => !planIncludesSource(p))).toEqual(["website:managed"]);
-  });
-  it("has a shared 'every plan includes' list", async () => {
-    const { WEBSITE_INCLUDED } = await import("@workspace/trpc/lib/payment/plans");
-    expect(WEBSITE_INCLUDED.length).toBeGreaterThan(0);
-  });
-});
-
-describe("local-seo feature (2026-12-13)", () => {
-  // DELIBERATE CHANGE (2026-12-13, Ranking): Business includes local-seo too.
-  it("only Business and Managed include Local Rank + Ranking", async () => {
-    const { canUse, entitlementFor, TIER_PLANS } = await import("@workspace/trpc/lib/payment/plans");
-    const { PLANS } = await import("@workspace/trpc/lib/payment/plans");
-    for (const plan of TIER_PLANS) {
-      const tier = PLANS.website.tiers[plan.split(":")[1] as keyof typeof PLANS.website.tiers];
-      expect((tier.features as readonly string[]).includes("local-seo"), plan).toBe(plan === "website:managed" || plan === "website:business");
+  it("the local-seo feature is gone from every plan (Local Rank + Ranking removed)", async () => {
+    const { FEATURES, PLANS } = await import("@workspace/trpc/lib/payment/plans");
+    expect(Object.keys(FEATURES)).not.toContain("local-seo");
+    for (const product of Object.values(PLANS)) {
+      for (const tier of Object.values(product.tiers)) {
+        expect((tier.features as readonly string[]).includes("local-seo"), tier.label).toBe(false);
+      }
     }
-    for (const tier of Object.values(PLANS.agency.tiers)) {
-      expect((tier.features as readonly string[]).includes("local-seo"), tier.label).toBe(false);
-    }
-    expect(canUse(entitlementFor("p1", null), "local-seo")).toBe(false);
   });
 });

@@ -46,8 +46,6 @@ pick at the top right (last 7, 28 or 90 days).
   [Inbox](/docs/client-hub/inbox).
 - **Analytics**: visitors, sessions, pages per session, time on site, the
   traffic chart and your busiest pages. We set up Google Analytics for you.
-- **Orders**: orders, sales, average order and estimated payout from your
-  delivery apps, with the latest orders. See [Orders](/docs/client-hub/orders).
 - **Reviews**: your Google rating and review count.
 
 Below the dashboard:

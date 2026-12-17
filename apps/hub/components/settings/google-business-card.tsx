@@ -15,8 +15,7 @@ import { Input } from "@/components/ds/ui/field";
 
 /**
  * The project's Google listing (hub_project.googlePlaceId + the Business
- * Profile review link). Local Rank centers its grid on it and Loyalty passes
- * link to the review URL; the create wizard fills it in from the Maps pick.
+ * Profile review link). Loyalty passes link to the review URL; the create wizard fills it in from the Maps pick.
  */
 export function GoogleBusinessCard({ projectId }: { projectId: string }) {
   const trpc = useTRPC();
@@ -70,8 +69,7 @@ export function GoogleBusinessCard({ projectId }: { projectId: string }) {
       ) : (
         <div className="flex flex-col gap-4 px-6 py-5">
           <p className="text-[13px] text-dim">
-            Your business on Google Maps. Local Rank tracks this listing and your loyalty cards send happy
-            customers to its review link.
+            Your business on Google Maps. Your loyalty cards send happy customers to its review link.
           </p>
           {b.googlePlaceId && !changing && (
             <div className="flex flex-col gap-2 rounded-inner border border-line px-4 py-3">

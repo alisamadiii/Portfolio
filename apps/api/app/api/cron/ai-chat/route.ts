@@ -22,7 +22,7 @@ export const maxDuration = 300;
  * AI chat tick (Coolify scheduled task on the api service, hourly):
  *   node -e "require('http').get({host:'localhost',port:3000,path:'/api/cron/ai-chat',headers:{authorization:'Bearer '+process.env.INTERNAL_API_SECRET}})"
  * - hands stale human chats back to the AI (30 min of owner silence)
- * - re-syncs feed and Shopify catalogs
+ * - re-syncs feed and store catalogs
  * - re-learns websites once a week (sources older than 7 days)
  * - deletes conversations past retention (12 months)
  * `?projectId=…` limits catalog + website work to one project.

@@ -45,10 +45,11 @@ const CUSTOM = live("agency:custom");
 describe("appState", () => {
   it("a feature-less app (Resend) is locked on free, included on any paid plan", () => {
     // DELIBERATE CHANGE (2026-12-13): the Resend app is gone; Wix is the feature-less sample.
-    const wix = appById("wix")!;
-    expect(appState(wix, [], FREE)).toBe("locked");
-    expect(appState(wix, [], WEBSITE)).toBe("included");
-    expect(appState(wix, ["wix"], FREE)).toBe("installed");
+    // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): no feature-less app is left, Ads is the sample.
+    const ads = appById("google-ads")!;
+    expect(appState(ads, [], FREE)).toBe("locked");
+    expect(appState(ads, [], WEBSITE)).toBe("included");
+    expect(appState(ads, ["google-ads"], FREE)).toBe("installed");
   });
 
   // DELIBERATE CHANGE (2026-11-15, later the same day): the Website plan now
@@ -77,13 +78,11 @@ describe("Neon app", () => {
   });
 });
 
+// DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): the Wix app test now asserts it stays gone.
 describe("Wix app", () => {
-  it("needs a paid plan and opens /wix", () => {
-    const wix = appById("wix")!;
-    expect(wix.path).toBe("wix");
-    expect(wix.feature).toBeUndefined();
-    expect(appState(wix, [], FREE)).toBe("locked");
-    expect(APP_IDS).toContain("wix");
+  it("is gone: no app entry, no app id", () => {
+    expect(appById("wix")).toBeUndefined();
+    expect(APP_IDS as readonly string[]).not.toContain("wix");
   });
 });
 
@@ -188,45 +187,11 @@ describe("legacy Website plan", () => {
   });
 });
 
-describe("Uber Eats app", () => {
-  it("needs a paid plan, no feature, and opens /uber-eats", () => {
-    const app = appById("uber-eats")!;
-    // DELIBERATE CHANGE (2026-12-04): delivery apps moved under Orders and
-    // lost their brand logo in the registry (neutral sidebar, no logos).
-    expect(app.path).toBe("orders/uber-eats");
-    expect(app.feature).toBeUndefined();
-    expect(appState(app, [], FREE)).toBe("locked");
-    expect(appState(app, [], WEBSITE)).toBe("included");
-    expect(appState(app, ["uber-eats"], WEBSITE)).toBe("installed");
-    expect(APP_IDS).toContain("uber-eats");
-  });
-});
-
-describe("DoorDash app", () => {
-  it("needs a paid plan, no feature, and opens /doordash", () => {
-    const app = appById("doordash")!;
-    // DELIBERATE CHANGE (2026-12-04): delivery apps moved under Orders and
-    // lost their brand logo in the registry (neutral sidebar, no logos).
-    expect(app.path).toBe("orders/doordash");
-    expect(app.feature).toBeUndefined();
-    expect(appState(app, [], FREE)).toBe("locked");
-    expect(appState(app, [], WEBSITE)).toBe("included");
-    expect(appState(app, ["doordash"], WEBSITE)).toBe("installed");
-    expect(APP_IDS).toContain("doordash");
-  });
-});
-
-describe("Grubhub app (2026-11-19)", () => {
-  it("needs a paid plan, no feature, and opens /grubhub", () => {
-    const app = appById("grubhub")!;
-    // DELIBERATE CHANGE (2026-12-04): delivery apps moved under Orders and
-    // lost their brand logo in the registry (neutral sidebar, no logos).
-    expect(app.path).toBe("orders/grubhub");
-    expect(app.feature).toBeUndefined();
-    expect(appState(app, [], FREE)).toBe("locked");
-    expect(appState(app, [], WEBSITE)).toBe("included");
-    expect(appState(app, ["grubhub"], WEBSITE)).toBe("installed");
-    expect(APP_IDS).toContain("grubhub");
+// DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): the Uber Eats, DoorDash and Grubhub app tests now assert they stay gone.
+describe("delivery apps removed (2026-12-17)", () => {
+  it.each(["uber-eats", "doordash", "grubhub", "shopify", "wix"])("%s has no app entry and no app id", (id) => {
+    expect(appById(id)).toBeUndefined();
+    expect(APP_IDS as readonly string[]).not.toContain(id);
   });
 });
 
@@ -247,13 +212,12 @@ describe("workspace sidebar account group (2026-11-19)", () => {
 });
 
 describe("Orders in the core nav (2026-11-19)", () => {
-  // DELIBERATE CHANGE (2026-12-04): nothing is installed any more. Orders is
-  // always listed, first in the Sell group, instead of trailing the core nav
-  // only when a delivery app was installed.
-  it("is always listed, first in the Sell group, at /orders", () => {
-    const sell = projectNav({ members: false }).find((g) => g.id === "sell")!;
-    expect(sell.items[0]).toMatchObject({ id: "orders", path: "orders" });
-    expect(projectCoreNav().some((i) => i.id === "orders")).toBe(false);
+  // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): Orders and the Sell group are gone.
+  it("is not listed anywhere and has no Sell group", () => {
+    const groups = projectNav({ members: true, projectSettings: true, sourceCode: true });
+    expect(groups.some((g) => (g.id as string) === "sell")).toBe(false);
+    expect(groups.flatMap((g) => g.items).some((i) => i.id === "orders")).toBe(false);
+    expect(paidNavFor("/orders")).toBeUndefined();
   });
 });
 
@@ -279,16 +243,9 @@ describe("MCP Servers in the project nav (2026-11-30)", () => {
 });
 
 describe("Coming soon badge (2026-11-19)", () => {
-  it("flags DoorDash and Grubhub while their partner approvals are pending", () => {
-    expect(appById("doordash")!.comingSoon).toBe(true);
-    expect(appById("grubhub")!.comingSoon).toBe(true);
-  });
-
-  it("leaves every other app without the flag", () => {
-    for (const app of APPS) {
-      if (app.id === "doordash" || app.id === "grubhub") continue;
-      expect(app.comingSoon, app.id).toBeUndefined();
-    }
+  // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): DoorDash and Grubhub were the only flagged apps; the flag is gone.
+  it("no app carries a comingSoon flag", () => {
+    for (const app of APPS) expect("comingSoon" in app, app.id).toBe(false);
   });
 });
 
@@ -308,7 +265,8 @@ describe("Site Monitor in the core nav (2026-11-20)", () => {
 // page and useInstalledApps drop them instead of crashing.
 describe("removed apps (2026-11-28)", () => {
   // 2026-11-30: Local Rank became the core "seo" page (path /local-rank).
-  it.each(["gcal", "newsletter", "feedback", "automations", "local-rank"])("%s is gone from the registry", (id) => {
+  // 2026-12-17: the Sell apps, Orders, Local Rank ("seo") and Ranking left too.
+  it.each(["gcal", "newsletter", "feedback", "automations", "local-rank", "seo", "ranking", "orders", "uber-eats", "doordash", "grubhub", "shopify", "wix"])("%s is gone from the registry", (id) => {
     expect(appById(id)).toBeUndefined();
     expect((APP_IDS as readonly string[]).includes(id)).toBe(false);
     // DELIBERATE CHANGE (2026-12-04): checked across the whole grouped nav.
@@ -331,11 +289,10 @@ describe("isNewNav (sidebar New badge, 2026-11-28)", () => {
 });
 
 describe("Local Rank core page (2026-11-30)", () => {
-  it("replaces the SEO entry: same id, new label and path", () => {
-    // DELIBERATE CHANGE (2026-12-04): Local Rank moved from the core pages into the Grow group.
-    const item = projectNav({ members: false }).flatMap((g) => g.items).find((i) => i.id === "seo")!;
-    expect(item.label).toBe("Local Rank");
-    expect(item.path).toBe("local-rank");
+  // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): Local Rank is gone.
+  it("has no row and no plan card", () => {
+    expect(projectNav({ members: true }).flatMap((g) => g.items).find((i) => i.id === "seo")).toBeUndefined();
+    expect(paidNavFor("/local-rank")).toBeUndefined();
   });
 });
 
@@ -359,13 +316,9 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
   it("renders the core pages, then Grow, Sell, Tools, Settings", () => {
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened).
     // DELIBERATE CHANGE (2026-12-13): the SEO group (id "search") sits before Sell.
-    expect(projectNav({ members: true, projectSettings: true }).map((g) => g.id)).toEqual([
-      "core",
-      "search",
-      "sell",
-      "settings",
-    ]);
-    expect(projectNav({ members: true }).map((g) => g.label)).toEqual([undefined, "SEO", "Sell", "Settings"]);
+    // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): only core and Settings are left.
+    expect(projectNav({ members: true, projectSettings: true }).map((g) => g.id)).toEqual(["core", "settings"]);
+    expect(projectNav({ members: true }).map((g) => g.label)).toEqual([undefined, "Settings"]);
   });
 
   it("puts every tool in its group, always listed", () => {
@@ -375,10 +328,10 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     // DELIBERATE CHANGE (2026-12-09): the Google row became the Javably row (reviews moved to javably.com).
     // DELIBERATE CHANGE (2026-12-13): Analytics and Local Rank moved to the SEO group, the Javably row is gone.
     // DELIBERATE CHANGE (2026-12-13): the Email (Resend) row is gone.
-    expect(groups.core).toEqual(["home", "inbox", "website", "site-monitor", "loyalty", "google-ads", "mcp-servers", "source-code"]);
-    // DELIBERATE CHANGE (2026-12-13): the Local SEO row became Ranking.
-    expect(groups.search).toEqual(["seo", "analytics", "ranking"]);
-    expect(groups.sell).toEqual(["orders", "shopify", "wix"]);
+    // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): Analytics is its own core row, in no group.
+    expect(groups.core).toEqual(["home", "inbox", "website", "site-monitor", "analytics", "loyalty", "google-ads", "mcp-servers", "source-code"]);
+    expect(groups.search).toBeUndefined();
+    expect(groups.sell).toBeUndefined();
     expect(groups.grow).toBeUndefined();
     expect(groups.tools).toBeUndefined();
     // DELIBERATE CHANGE (2026-12-08): Settings is one tab group: General
@@ -406,8 +359,9 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     // DELIBERATE CHANGE (2026-12-13): the Email (Resend) app is gone.
     expect(label("resend")).toBeUndefined();
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): the Neon assertion was removed.
-    expect(label("shopify")).toBe("Shopify");
-    expect(label("wix")).toBe("Wix");
+    // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed).
+    expect(label("shopify")).toBeUndefined();
+    expect(label("wix")).toBeUndefined();
   });
 
   it("hides Members, Speed and Billing without full access", () => {
@@ -425,10 +379,11 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
 
   it("maps every paid route (and its sub-pages) to its nav item for the plan card", () => {
     for (const item of PAID_NAV) {
-      expect(paidNavFor(`/${item.path}`)?.id, item.path).toBe(item.id === "uber-eats" ? "orders" : item.id);
+      expect(paidNavFor(`/${item.path}`)?.id, item.path).toBe(item.id);
       expect(item.description, item.id).toBeTruthy();
     }
-    expect(paidNavFor("/orders/uber-eats")?.id).toBe("orders");
+    // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed).
+    expect(paidNavFor("/orders/uber-eats")).toBeUndefined();
     expect(paidNavFor("/inbox/contacts")?.id).toBe("inbox");
     expect(paidNavFor("/inbox/setup/knowledge")?.id).toBe("inbox");
     // DELIBERATE CHANGE (2026-12-13): the Email (Resend) app is gone.
@@ -451,7 +406,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
       // DELIBERATE CHANGE (2026-12-13): Site Monitor comes with the Basic plan.
       // DELIBERATE CHANGE (2026-12-13): Local SEO is paid (Managed plan only); Email (Resend) removed.
       // DELIBERATE CHANGE (2026-12-13): Local SEO became Ranking.
-      ["inbox", "site-monitor", "analytics", "seo", "ranking", "google-ads", "orders", "shopify", "wix", "speed"].sort()
+      // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed).
+      ["inbox", "site-monitor", "analytics", "google-ads", "speed"].sort()
     );
   });
 });
@@ -463,12 +419,13 @@ describe("group New count (2026-12-04)", () => {
   it("counts the group's pages still inside their New window", () => {
     const now = new Date("2026-12-04T12:00:00");
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): Grow and Tools merged into core.
-    expect(newIn("sell", now)).toBe(0);
+    // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): no Sell group to count.
+    expect(projectNav({ members: true }).some((g) => (g.id as string) === "sell")).toBe(false);
   });
 
   it("drops to zero once every page is older than NEW_NAV_DAYS", () => {
     const later = new Date("2027-01-15T12:00:00");
-    for (const group of ["sell", "settings"]) expect(newIn(group, later)).toBe(0);
+    for (const group of ["settings"]) expect(newIn(group, later)).toBe(0);
   });
 });
 
@@ -492,7 +449,9 @@ describe("hidden sidebar rows (2026-12-06)", () => {
     expect(hidden).toEqual(["google-ads"]);
   });
   it("hidden pages stay plan-gated", () => {
-    for (const path of ["/local-rank", "/google-ads"]) expect(paidNavFor(path), path).toBeDefined();
+    // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): /local-rank has no page anymore.
+    for (const path of ["/google-ads"]) expect(paidNavFor(path), path).toBeDefined();
+    expect(paidNavFor("/local-rank")).toBeUndefined();
   });
   it("Grow and Tools still have visible rows", () => {
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): the visible Grow and Tools rows are core rows now.
@@ -500,7 +459,8 @@ describe("hidden sidebar rows (2026-12-06)", () => {
     // DELIBERATE CHANGE (2026-12-09): Google → Javably; Loyalty (2026-12-08) sits after it.
     // DELIBERATE CHANGE (2026-12-13): Analytics moved to the SEO group, Javably left the sidebar.
     // DELIBERATE CHANGE (2026-12-13): the Email (Resend) row is gone.
-    expect(visible("core").slice(4)).toEqual(["loyalty", "mcp-servers", "source-code"]);
+    // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): Analytics is back in core.
+    expect(visible("core").slice(4)).toEqual(["analytics", "loyalty", "mcp-servers", "source-code"]);
   });
 });
 
@@ -587,7 +547,8 @@ describe("flat sidebar, Hosting + Neon removed (2026-12-08)", () => {
     // DELIBERATE CHANGE (2026-12-09): Google → Javably; Loyalty added 2026-12-08.
     // DELIBERATE CHANGE (2026-12-13): Analytics moved to the SEO group, the Javably row is gone.
     // DELIBERATE CHANGE (2026-12-13): the Email (Resend) row is gone.
-    expect(core({ members: false })).toEqual(["home", "inbox", "website", "site-monitor", "loyalty", "mcp-servers"]);
+    // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): Analytics is back in core.
+    expect(core({ members: false })).toEqual(["home", "inbox", "website", "site-monitor", "analytics", "loyalty", "mcp-servers"]);
     expect(core({ members: true, sourceCode: true }).at(-1)).toBe("source-code");
   });
 
@@ -613,29 +574,21 @@ describe("flat sidebar, Hosting + Neon removed (2026-12-08)", () => {
   });
 
   it("keeps the hidden Local Rank page plan-gated", () => {
-    expect(paidNavFor("/local-rank")?.id).toBe("seo");
+    // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed).
+    expect(paidNavFor("/local-rank")).toBeUndefined();
   });
 });
 
 describe("SEO group (2026-12-13)", () => {
-  const search = () => projectNav({ members: false }).find((g) => g.id === "search")!;
-  // DELIBERATE CHANGE (2026-12-13): Local SEO became Ranking.
-  it("is labelled SEO and holds Local Rank, Analytics and Ranking in that order, all visible", () => {
-    expect(search().label).toBe("SEO");
-    expect(search().items.map((i) => i.label)).toEqual(["Local Rank", "Analytics", "Ranking"]);
-    expect(search().items.some((i) => i.hidden)).toBe(false);
-  });
-  it("Local SEO is the free guide at /seo", () => {
-    // DELIBERATE CHANGE (2026-12-13): Local SEO became paid, Managed plan only.
-    // DELIBERATE CHANGE (2026-12-13): /seo became Ranking at /ranking (/seo redirects).
-    const item = search().items.find((i) => i.id === "ranking")!;
-    expect(item.path).toBe("ranking");
-    expect(item.paid).toBe(true);
-    expect(paidNavFor("/ranking")?.id).toBe("ranking");
-  });
-  it("Local Rank and Analytics stay plan-gated", () => {
-    expect(paidNavFor("/local-rank")?.id).toBe("seo");
+  // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): the SEO group is gone; Analytics is a core row on its own.
+  it("has no SEO group; Analytics is a plan-gated core row, in no group", () => {
+    const groups = projectNav({ members: false });
+    expect(groups.some((g) => (g.id as string) === "search")).toBe(false);
+    const core = groups.find((g) => g.id === "core")!.items;
+    expect(core.find((i) => i.id === "analytics")?.hidden).toBeFalsy();
+    expect(groups.filter((g) => g.id !== "core").flatMap((g) => g.items).some((i) => i.id === "analytics")).toBe(false);
     expect(paidNavFor("/analytics")?.id).toBe("analytics");
+    expect(paidNavFor("/ranking")).toBeUndefined();
   });
 });
 
@@ -660,13 +613,10 @@ describe("Site Monitor needs a plan (2026-12-13)", () => {
 });
 
 describe("Local Rank + Local SEO on the Managed plan only (2026-12-13)", () => {
-  const search = () => projectNav({ members: false }).find((g) => g.id === "search")!;
-  it("both rows need the local-seo feature; Analytics doesn't", () => {
-    const byId = (id: string) => search().items.find((i) => i.id === id)!;
-    expect(byId("seo").feature).toBe("local-seo");
-    // DELIBERATE CHANGE (2026-12-13): the Local SEO row became Ranking.
-    expect(byId("ranking").feature).toBe("local-seo");
-    expect(byId("analytics").feature).toBeUndefined();
+  // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): no row needs a local-seo feature anymore.
+  it("no nav row needs the local-seo feature", () => {
+    const rows = projectNav({ members: true, projectSettings: true, sourceCode: true }).flatMap((g) => g.items);
+    expect(rows.some((i) => (i.feature as string | undefined) === "local-seo")).toBe(false);
   });
 });
 

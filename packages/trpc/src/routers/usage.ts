@@ -5,7 +5,7 @@ import { conversationsToday, nextUtcDayStart, nextUtcMonthStart } from "../lib/a
 import { assertRepoAccessByProjectId } from "../lib/cms/authz";
 import { getProjectUsage } from "../lib/content-pilot";
 import { getEntitlement } from "../lib/payment/entitlements";
-import { upgradeTarget, type PlanKey } from "../lib/payment/plans";
+import type { PlanKey } from "../lib/payment/plans";
 
 // Usage against the plan's caps, for the hub header meter and the editor's
 // limit pane. Chat conversations are counted here (hub DB); AI edits are
@@ -17,8 +17,6 @@ export type UsageCounter = { used: number | null; limit: number | null };
 export type ProjectUsageReport = {
   plan: PlanKey;
   label: string;
-  /** The sold tier to upgrade to, or null (then the UI offers a request dialog). */
-  upgradeTo: PlanKey | null;
   chat: UsageCounter;
   edits: { day: UsageCounter; month: UsageCounter };
   /** ISO timestamps of the next UTC day / month boundary. */
@@ -41,7 +39,6 @@ export const usageRouter = createTRPCRouter({
       return {
         plan: entitlement.plan,
         label: entitlement.label,
-        upgradeTo: upgradeTarget(entitlement.plan),
         chat: { used: chatUsed, limit: limits.chatConversationsPerDay },
         edits: {
           day: { used: wantsEdits ? (pilot?.editsToday ?? null) : 0, limit: limits.websiteEditsPerDay },
