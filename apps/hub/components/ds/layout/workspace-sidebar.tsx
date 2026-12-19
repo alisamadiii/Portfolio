@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { useCurrentUser } from "@workspace/auth/hooks/use-user";
 import { FREE_PLAN } from "@workspace/trpc/lib/payment/plans";
 
-import { JavablySidebarCard } from "@/components/javably/javably-promo";
 import { usePlans } from "@/hooks/use-plans";
 import { useProjectId } from "@/hooks/use-repo";
 import {
@@ -124,7 +123,7 @@ export function WorkspaceSidebar({
     visible(g).reduce((n, i) => n + (counts?.[i.id] ?? 0), 0);
 
   return (
-    <Sidebar label="Workspace" footer={hasProject ? <JavablySidebarCard /> : undefined}>
+    <Sidebar label="Workspace">
       {hasProject && (
         <>
           {core && visible(core).map((i) => (

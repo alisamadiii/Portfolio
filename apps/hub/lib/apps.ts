@@ -31,6 +31,7 @@ import {
 import type { AppId } from "@workspace/trpc/lib/apps";
 import type { Feature } from "@workspace/trpc/lib/payment/plans";
 
+import { JavablyTile } from "@/components/ds/brand-logos";
 import { docsUrl } from "@/lib/docs-links";
 export type { AppId };
 
@@ -196,6 +197,18 @@ export const LOYALTY_NAV: NavItem = {
   addedAt: "2026-12-08",
 };
 
+/**
+ * Javably (Google reviews, www.javably.com) inside the hub (Ali, 2026-12-19): its own row again,
+ * opening /javably (the framed app). Free with every plan, so not `paid`.
+ */
+export const JAVABLY_NAV: NavItem = {
+  id: "javably",
+  label: "Javably",
+  logo: JavablyTile,
+  path: "javably",
+  addedAt: "2026-12-19",
+};
+
 /** Who has access to the project. Full-access only (the server 403s anyone else). */
 export const MEMBERS_NAV: NavItem = {
   id: "members",
@@ -298,14 +311,15 @@ export const projectNav = ({
     [
       // Grow and Tools are gone (Ali, 2026-12-08): their pages are plain
       // rows under the core pages. Hosting and the Neon Database app were
-      // removed; Ads stays routable but hidden. Javably has no row, only
-      // promo cards (2026-12-13).
+      // removed; Ads stays routable but hidden. Javably is a row again
+      // (2026-12-19, the app is framed inside the hub).
       {
         id: "core",
         items: [
           ...projectCoreNav({ website }),
           // Its own row, in no group (Ali, 2026-12-17).
           appNav("analytics"),
+          JAVABLY_NAV,
           LOYALTY_NAV,
           appNav("google-ads", { hidden: true }),
           MCP_SERVERS_NAV,
