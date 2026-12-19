@@ -16,11 +16,10 @@ import { useProjectId } from "@/hooks/use-repo";
 import { track } from "@/lib/posthog";
 
 /**
- * Javably: the hand-off page for Google reviews. The hub stopped syncing
- * reviews on 2026-12-09; Ali's standalone app javably.com does it (every
- * review ever, AI replies, widget). This page says what it is, who made it,
- * that Client Hub customers get the Single plan free, and links to sign-up.
- * No data of its own, no plan gate.
+ * Javably intro: what it is, who made it, that Client Hub customers get the
+ * Single plan free, and links to sign-up. Shown by /javably (javably-frame.tsx)
+ * only when Javably can't be opened inside the hub (not configured, or the
+ * account couldn't be set up). No data of its own, no plan gate.
  */
 const SUPPORT_EMAIL = "a@alisamadii.com";
 
@@ -58,7 +57,7 @@ const STEPS = [
   "Set your reply rules and tone. Drafts for the old unanswered reviews are waiting the same day.",
 ];
 
-export function JavablyPage() {
+export function JavablyIntro({ notice }: { notice?: string }) {
   const projectId = useProjectId();
   const email = useCurrentUser().data?.user?.email ?? null;
 
@@ -89,6 +88,12 @@ export function JavablyPage() {
           </ButtonAnchor>
         }
       />
+
+      {notice && (
+        <p role="status" className="rounded-card border border-line bg-warning-soft px-4 py-3 text-[13px] text-warning-text">
+          {notice}
+        </p>
+      )}
 
       <Card>
         <CardHeader title="What Javably does" divided />

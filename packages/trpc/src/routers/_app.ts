@@ -5,6 +5,7 @@ import { agencyRouter } from "./agency";
 import { aiChatRouter } from "./ai-chat";
 import { homeRouter } from "./home";
 import { inboxRouter } from "./inbox";
+import { javablyRouter } from "./javably";
 import { analyticsRouter } from "./integrations/analytics";
 import { searchConsoleRouter } from "./integrations/search-console";
 import { authRouter } from "./auth";
@@ -39,6 +40,7 @@ export const appRouter = createTRPCRouter({
   aiChat: aiChatRouter,
   home: homeRouter,
   inbox: inboxRouter,
+  javably: javablyRouter,
   notifications: notificationsRouter,
   auth: authRouter,
   users: usersRouter,
