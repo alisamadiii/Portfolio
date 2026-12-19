@@ -3,6 +3,7 @@ import { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import { createTRPCRouter } from "../init";
 import { agencyRouter } from "./agency";
 import { aiChatRouter } from "./ai-chat";
+import { homeRouter } from "./home";
 import { inboxRouter } from "./inbox";
 import { analyticsRouter } from "./integrations/analytics";
 import { searchConsoleRouter } from "./integrations/search-console";
@@ -36,6 +37,7 @@ import { websitesRouter } from "./stripe/websites";
 
 export const appRouter = createTRPCRouter({
   aiChat: aiChatRouter,
+  home: homeRouter,
   inbox: inboxRouter,
   notifications: notificationsRouter,
   auth: authRouter,

@@ -298,6 +298,8 @@ export const inboxRouter = createTRPCRouter({
         needsReply: boolean;
         chatStatus: "ai" | "human" | "closed" | null;
         stage: AgencyLeadStatus | null;
+        /** Where the contact came from ("Direct", "Organic search"); null for anonymous chats. */
+        channelLabel: string | null;
       };
       const items: Item[] = [
         ...leads.map(({ lead, needsReply, at }): Item => {
@@ -312,6 +314,7 @@ export const inboxRouter = createTRPCRouter({
             needsReply: Boolean(needsReply),
             chatStatus: (chat?.status as Item["chatStatus"]) ?? null,
             stage: lead.status,
+            channelLabel: CHANNEL_LABELS[channelOf(lead)],
           };
         }),
         ...visitors.map(({ c, needsReply }): Item => ({
@@ -324,6 +327,7 @@ export const inboxRouter = createTRPCRouter({
           needsReply: Boolean(needsReply),
           chatStatus: c.status,
           stage: null,
+          channelLabel: null,
         })),
       ]
         .sort((a, b) => b.at.localeCompare(a.at))

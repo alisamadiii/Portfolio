@@ -9,10 +9,10 @@ import { useProjectId } from "@/hooks/use-repo";
 import { track } from "@/lib/posthog";
 
 /**
- * Javably promo cards (Ali, 2026-12-13): Javably has no sidebar row anymore;
- * a card on Home and one at the bottom of the sidebar open the hub's /javably
- * page. Always shown (no close button, Ali 2026-12-13), except on /javably. Both
- * use Javably's gradient, the same in light and dark, with dark text.
+ * Javably promo card (Ali, 2026-12-13): Javably has no sidebar row; this card
+ * at the bottom of the sidebar opens the hub's /javably page (Home has a quiet
+ * tile in Your tools since 2026-12-19). Always shown (no close button), except
+ * on /javably. Javably's gradient, the same in light and dark, dark text.
  */
 type Surface = "home" | "sidebar";
 
@@ -23,43 +23,6 @@ function usePromo(surface: Surface) {
     if (projectId) track("javably_promo_clicked", { project_id: projectId, surface });
   };
   return { hidden: onJavably, onClick };
-}
-
-/** Home card, under the MCP promo. */
-export function JavablyHomePromo() {
-  const { hidden, onClick } = usePromo("home");
-  if (hidden) return null;
-
-  return (
-    <section className="from-javably-glow to-javably-ember text-on-coral relative isolate overflow-hidden rounded-3xl bg-linear-135">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 opacity-[0.12]"
-        style={{
-          backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)",
-          backgroundSize: "18px 18px",
-        }}
-      />
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-6 py-5">
-        <JavablyTile className="size-12 shrink-0 rounded-xl ring-[3px] ring-white/55" />
-        <div className="flex min-w-[240px] flex-1 flex-col gap-1">
-          <span className="text-[13px] font-medium opacity-75">Javably · Free with your plan</span>
-          <p className="text-base font-semibold tracking-[-0.01em]">Every Google review, answered.</p>
-          <p className="text-sm opacity-80">
-            Replies in your voice to every review, old ones included, and your best reviews on your website.
-          </p>
-        </div>
-        <Link
-          href="/javably"
-          onClick={onClick}
-          className="bg-night text-on-night rounded-control inline-flex h-9 shrink-0 items-center gap-1.5 px-4 text-sm font-semibold transition hover:brightness-125 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
-        >
-          See how it works
-          <ArrowRight className="size-4" />
-        </Link>
-      </div>
-    </section>
-  );
 }
 
 /** Small card pinned at the bottom of the sidebar, above Contact support. */

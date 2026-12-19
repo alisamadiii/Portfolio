@@ -505,3 +505,32 @@ export const hubNotification = pgTable(
     uqUserDedupe: uniqueIndex("uq_hub_notification_user_dedupe").on(table.userId, table.dedupeKey),
   })
 );
+
+// ─── Home alerts state ──────────────────────────────────────────
+// Home's alerts are computed at read time from their sources (sitewatch,
+// billing, inbox, updates, business info), so they resolve themselves. This
+// table only keeps what a person chose: a warning snoozed for a day or an
+// announcement dismissed for good. alertId = "<kind>:<subject>" (lib/home).
+export const hubAlertState = pgTable(
+  "hub_alert_state",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => hubProject.id, { onDelete: "cascade" }),
+    alertId: text("alert_id").notNull(),
+    snoozedUntil: timestamp("snoozed_until", { withTimezone: true }),
+    dismissedAt: timestamp("dismissed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    uqUserProjectAlert: uniqueIndex("uq_hub_alert_state_user_project_alert").on(
+      table.userId,
+      table.projectId,
+      table.alertId
+    ),
+  })
+);

@@ -1,52 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { ArrowUpRight, Building2, Sparkles } from "lucide-react";
 
 import { useTRPC } from "@workspace/trpc/client";
 import { isAdminUser } from "@workspace/trpc/lib/authz-shared";
 import { useCurrentUser } from "@workspace/auth/hooks/use-user";
 
-import { FREE_PLAN } from "@workspace/trpc/lib/payment/plans";
-
-import { usePlans } from "@/hooks/use-plans";
 import { useProject } from "@/hooks/use-project";
 import { useProjectId } from "@/hooks/use-repo";
 
-import { BUSINESS_STEPS } from "@/components/agency/business-info-config";
-import {
-  doneCount,
-  stepStatuses,
-} from "@/components/agency/business-info/status";
 import { useAgencyOptional } from "@/components/agency/use-agency";
-import { ButtonAnchor, ButtonLink } from "@/components/ds/ui/button";
-import { Card } from "@/components/ds/ui/card";
-import {
-  SetupChecklist,
-  type ChecklistItem,
-} from "@/components/ds/ui/checklist";
-import { InfoStrip } from "@/components/ds/ui/misc";
-import { JavablyHomePromo } from "@/components/javably/javably-promo";
-import { UptimeSummary } from "@/components/site-monitor/uptime-cards";
 
 import { AddWebsiteCard } from "./add-website";
 import { GithubRepoDialog } from "./github-repo-dialog";
-import { AnalyticsSection } from "./home/analytics-section";
-import { AttentionCard } from "./home/attention-card";
-import { LeadsSection } from "./home/leads-section";
-import { McpPromo } from "./home/mcp-promo";
+import { AnnouncementCard, CriticalBanner, TodoCard } from "./home/alerts-ui";
+import { LatestLeadsCard, VisitorsCard } from "./home/detail-cards";
 import { RangeMenu } from "./home/range-menu";
+import { ReplyChip, Sparkline, StatCards, UptimeBars } from "./home/stat-cards";
+import { useHomeAlerts } from "./home/use-home-alerts";
 import { useHomeRange } from "./home/use-home-range";
+import { WebsiteRow, YourTools } from "./home/website-row";
 import { ReplaceSourceDialog } from "./replace-source-dialog";
-import { hostOf, SitePreview } from "./site-preview";
+
+// Home (spec: client-hub-design/home-handoff/): what needs me (banner, To do,
+// one new app), how the business is doing (4 number cards), then details.
 
 function greeting() {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
+
+const formatDuration = (seconds: number) => {
+  const m = Math.floor(seconds / 60);
+  const s = Math.round(seconds % 60);
+  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+};
+
+const DASH = <span className="text-faint">—</span>;
 
 export function HomePage() {
   const trpc = useTRPC();
@@ -54,13 +45,10 @@ export function HomePage() {
   const project = useProject();
   const agency = useAgencyOptional();
   const user = useCurrentUser().data?.user ?? null;
-  const plans = usePlans();
-  const entitlement = plans.forRepo(projectId);
-  // Every tool is in the sidebar; Home only shows the ones the plan opens.
-  const paid = !plans.isLoading && entitlement.plan !== FREE_PLAN;
+  const { range, setRange, leadsRange } = useHomeRange();
+
   // A just-created upload or placeholder site is hosted in the background
-  // (org repo + Vercel). Until the row says hosted, re-read it every 3 s so
-  // the preview appears without a refresh; polling stops on its own after.
+  // (org repo + Vercel). Until the row says hosted, re-read it every 3 s.
   const projects = useQuery(
     trpc.cms.repos.listMine.queryOptions(undefined, {
       enabled: !!projectId,
@@ -72,291 +60,168 @@ export function HomePage() {
   );
   const row = projects.data?.find((p) => p.projectId === projectId);
   const publishing = row?.source === "upload" && !row.hosted;
-  // Remember that this visit watched a publish: the first deploy can still be
-  // building after hosting is set up, so the preview keeps waiting for it.
-  const [sawPublishing, setSawPublishing] = useState(false);
-  useEffect(() => {
-    if (publishing) setSawPublishing(true);
-  }, [publishing]);
-  // Agency-hosted (our GitHub org + Vercel), or an upload not moved there yet:
-  // Import a new version and the GitHub dialog.
-  // Workspace without a site yet (source "none"): Home asks for one.
   const noWebsite = project?.source === "none";
-  const agencyHosted =
-    project?.source === "upload" ||
-    (row?.hosted ?? false);
-
+  const agencyHosted = project?.source === "upload" || (row?.hosted ?? false);
   const websiteUrl = project?.websiteUrl ?? null;
-  // Site Monitor status inside the website card, once the site is monitored.
-  const monitor = useQuery(
-    trpc.siteMonitor.overview.queryOptions(
-      { projectId },
-      { enabled: !!websiteUrl, retry: false, staleTime: 60_000 }
+
+  // Analytics: the selected period, plus 90 days for "Best week yet".
+  const gaStatus = useQuery(trpc.analytics.status.queryOptions({ projectId }, { staleTime: 60_000 }));
+  const gaConnected = gaStatus.data?.connected === true;
+  const overview = useQuery(
+    trpc.analytics.overview.queryOptions(
+      { projectId, range },
+      { enabled: gaConnected, retry: false, placeholderData: keepPreviousData, staleTime: 5 * 60_000 }
     )
   );
-  const sites = useQuery(
-    trpc.websites.getMine.queryOptions(undefined, { enabled: !!websiteUrl })
+  const ninety = useQuery(
+    trpc.analytics.overview.queryOptions(
+      { projectId, range: "90d" },
+      { enabled: gaConnected && overview.isSuccess, retry: false, staleTime: 30 * 60_000 }
+    )
   );
-  const site = sites.data?.find(
-    (s) =>
-      s.id.toLowerCase() === `${project?.owner}/${project?.repo}`.toLowerCase()
-  );
+  const gaCode = (overview.error as { data?: { code?: string } } | null)?.data?.code;
+  const gaState = gaStatus.isPending || (gaConnected && overview.isPending)
+    ? "loading"
+    : !gaConnected
+      ? "not-connected"
+      : overview.isError
+        ? gaCode === "PAYMENT_REQUIRED"
+          ? "not-in-plan"
+          : "reconnect"
+        : "ready";
 
-  // Business info is free on every project.
-  const info = useQuery(
-    trpc.agency.businessInfo.get.queryOptions({ projectId })
-  );
-  const campaigns = useQuery(
-    trpc.agency.campaigns.list.queryOptions({ projectId })
-  );
-  const infoDone = doneCount(
-    stepStatuses(info.data ?? {}, campaigns.data ?? [], project?.name)
-  );
+  const alerts = useHomeAlerts({ ninetyDay: ninety.data?.daily.map((d) => d.activeUsers) });
 
-  // GitHub projects without the App installed can't be edited: surface the
-  // install link here (the editor shows its own overlay).
-  const installation = useQuery(
-    trpc.cms.repos.installationStatus.queryOptions(
-      { projectId },
-      { enabled: !!projectId && project?.source === "github" }
+  // Leads: who's waiting, the latest 4, and the period's count once everyone's answered.
+  const inboxOn = alerts.inboxAllowed;
+  const attention = useQuery(trpc.inbox.attention.queryOptions({ projectId }, { enabled: inboxOn, retry: false }));
+  const latest = useQuery(trpc.inbox.list.queryOptions({ projectId, filter: "all", limit: 4 }, { enabled: inboxOn, retry: false }));
+  const leadStats = useQuery(
+    trpc.agency.leads.stats.queryOptions(
+      { projectId, ...leadsRange },
+      { enabled: agency != null && attention.data?.needsReply === 0, retry: false, staleTime: 5 * 60_000 }
     )
   );
 
-  const base = "";
+  const needsReply = attention.data?.needsReply ?? null;
+  const k = overview.data?.kpis;
+  const current = overview.data ? overview.data.daily.filter((d) => d.date >= overview.data.range.from) : [];
+  const monitor = alerts.monitor;
+  const fallback = alerts.site ? { up: alerts.site.status.up, checkedAt: alerts.site.status.checkedAt } : null;
+  const down = monitor ? monitor.site.uptimeStatus === "down" : fallback ? !fallback.up : false;
   const firstName = user?.name?.split(" ")[0];
 
-  const live = site?.status.up === true;
-  const domainSet = Boolean(websiteUrl);
-  const items: ChecklistItem[] = [
-    {
-      id: "live",
-      title: "Your website is live",
-      state: live ? "done" : "todo",
-      href: noWebsite ? undefined : domainSet ? undefined : `${base}/settings`,
-      meta:
-        domainSet && !live
-          ? sites.isPending
-            ? "Checking…"
-            : "Not reachable"
-          : undefined,
-    },
-    {
-      id: "domain",
-      title: "Connect your domain",
-      state: domainSet ? "done" : "todo",
-      href: `${base}/settings`,
-    },
-    {
-      id: "business-info",
-      title: "Complete your business info",
-      state: infoDone >= BUSINESS_STEPS.length ? "done" : "todo",
-      meta: agency
-        ? `${infoDone} of ${BUSINESS_STEPS.length} sections`
-        : undefined,
-      href: `${base}/business-info`,
-    },
-    {
-      id: "leads",
-      title: "Start getting leads from your website",
-      state: agency ? "done" : "todo",
-      linkLabel: "Open Inbox",
-      href: `${base}/inbox/contacts`,
-    },
-  ];
-  if (installation.data?.status === "missing") {
-    items.unshift({
-      id: "github",
-      title: "Install the GitHub App on your repository",
-      state: "active",
-      description:
-        "The editor can't read or publish your site until the app is installed.",
-      action: installation.data.installUrl ? (
-        <ButtonAnchor
-          variant="primary"
-          size="sm"
-          href={installation.data.installUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Install GitHub App
-        </ButtonAnchor>
-      ) : (
-        <span className="text-dim text-[13px]">
-          Ask the repository owner to install it.
-        </span>
-      ),
-    });
-  } else {
-    const firstTodo = items.find((i) => i.state === "todo");
-    if (firstTodo) {
-      firstTodo.state = "active";
-      firstTodo.action = firstTodo.href ? (
-        <ButtonLink variant="primary" size="sm" href={firstTodo.href}>
-          {firstTodo.linkLabel ?? "Continue"}
-        </ButtonLink>
-      ) : undefined;
-    }
-  }
-
-  // Dashboard sections, one per tool that has numbers to show.
-  const { range, setRange, days, leadsRange } = useHomeRange();
-  const showLeads = agency != null;
-  const showAnalytics = paid;
-  const hasDashboard = showLeads || showAnalytics;
-  const allDone = items.every((i) => i.state === "done");
-
   return (
-    <>
+    <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-5">
+      {alerts.banner && <CriticalBanner alert={alerts.banner} />}
+
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-dim text-[13px]">
-            {format(new Date(), "EEEE, MMMM d")}
-          </span>
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-dim">{format(new Date(), "EEEE, MMMM d")}</span>
           <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">
             {greeting()}
             {firstName ? `, ${firstName}` : ""}
           </h1>
         </div>
-        {hasDashboard && <RangeMenu range={range} onChange={setRange} />}
+        <RangeMenu range={range} onChange={setRange} />
       </div>
 
-      <InfoStrip
-        items={[
-          {
-            label: plans.isLoading ? "—" : entitlement.label,
-            value: (
-              <Link
-                href={`${base}/billing`}
-                className="text-coral-text font-medium"
-              >
-                View plan
-              </Link>
-            ),
-          },
-          {
-            label: websiteUrl
-              ? hostOf(websiteUrl)
-              : publishing
-                ? "Publishing…"
-                : "No domain yet",
-            value: publishing && !websiteUrl ? (
-              <span className="text-faint">—</span>
-            ) : !websiteUrl ? (
-              <Link
-                href={`${base}/settings`}
-                className="text-coral-text font-medium"
-              >
-                Add your domain
-              </Link>
-            ) : sites.isPending ? (
-              <span className="text-faint">—</span>
-            ) : live ? (
-              <span className="text-success-text inline-flex items-center gap-1.5">
-                <span className="bg-success size-[7px] rounded-full" />
-                Online
-                {site?.status.responseTimeMs != null &&
-                  ` · ${site.status.responseTimeMs} ms`}
-              </span>
-            ) : (
-              <span className="text-danger inline-flex items-center gap-1.5">
-                <span className="bg-danger size-[7px] rounded-full" />
-                Offline
-              </span>
-            ),
-          },
-        ]}
-        trailing={
-          <ButtonLink
-            variant="ghost"
-            href={`${base}/business-info`}
-            icon={<Building2 className="size-4" />}
-            className="text-ink hover:text-ink-2"
-          >
-            Edit business info
-          </ButtonLink>
-        }
+      {alerts.ready && <TodoCard todo={alerts.todo} setup={alerts.setup} onSnooze={alerts.snooze} />}
+
+      {alerts.announcement && (
+        <AnnouncementCard alert={alerts.announcement} onDismiss={() => alerts.dismiss(alerts.announcement!.id)} />
+      )}
+
+      <StatCards
+        badges={alerts.badges}
+        data={{
+          leads: !inboxOn || needsReply == null
+            ? { value: DASH }
+            : needsReply > 0
+              ? { value: needsReply, sub: <span className="text-warning-text">need a reply</span>, extra: <ReplyChip /> }
+              : { value: leadStats.data?.leads ?? 0, sub: <span className="text-success-text">all answered</span> },
+          visitors: k
+            ? {
+                value: k.activeUsers.current,
+                sub: <span className="text-dim">{k.sessions.current} visits</span>,
+                extra: <Sparkline values={current.map((d) => d.activeUsers)} />,
+              }
+            : { value: DASH },
+          time: k
+            ? {
+                value: formatDuration(k.averageSessionDuration.current),
+                sub: (
+                  <span className="text-dim">
+                    {k.sessions.current ? (k.screenPageViews.current / k.sessions.current).toFixed(1) : "—"} pages per visit
+                  </span>
+                ),
+              }
+            : { value: DASH },
+          website: !websiteUrl
+            ? { value: DASH, sub: <span className="text-dim">No domain yet</span> }
+            : monitor
+              ? {
+                  value: down ? "Down" : monitor.site.uptimeStatus === "up" ? "Up" : DASH,
+                  sub: down ? (
+                    <span className="text-danger-text">
+                      {monitor.uptime.downSince
+                        ? `since ${new Date(monitor.uptime.downSince).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`
+                        : "right now"}
+                    </span>
+                  ) : (
+                    <span className="text-success-text">
+                      {monitor.uptime.pct24h != null ? `${Math.round(monitor.uptime.pct24h * 10) / 10}%` : "—"}
+                      {monitor.uptime.avgResponseMs != null && ` · ${Math.round(monitor.uptime.avgResponseMs)} ms`}
+                    </span>
+                  ),
+                  extra: <UptimeBars slots={monitor.uptime.bar24h} />,
+                }
+              : fallback
+                ? {
+                    value: fallback.up ? "Up" : "Down",
+                    sub: fallback.up ? (
+                      <span className="text-success-text">
+                        {alerts.site?.status.responseTimeMs != null ? `${alerts.site.status.responseTimeMs} ms` : "Online"}
+                      </span>
+                    ) : (
+                      <span className="text-danger-text">Not reachable</span>
+                    ),
+                  }
+                : { value: DASH },
+        }}
       />
 
-      <AttentionCard />
-
-      <McpPromo />
-
-      <JavablyHomePromo />
+      <div className="grid gap-5 lg:grid-cols-2">
+        <LatestLeadsCard
+          items={latest.data?.items ?? []}
+          state={!alerts.ready || (inboxOn && latest.isPending) ? "loading" : inboxOn && !latest.isError ? "ready" : "off"}
+        />
+        <VisitorsCard overview={overview.data} state={gaState} />
+      </div>
 
       {noWebsite ? (
         <AddWebsiteCard projectId={projectId} />
       ) : (
-        <Card className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
-          <SitePreview
-            projectId={projectId}
-            websiteUrl={websiteUrl}
-            publishing={publishing}
-            waitForSite={sawPublishing}
-          />
-          <div className="flex flex-col gap-3">
-            <span className="text-dim text-[13px]">Your website</span>
-            <h2 className="text-xl font-semibold tracking-[-0.01em]">
-              Change your site by describing it
-            </h2>
-            <p className="text-dim text-sm leading-relaxed">
-              Tell the AI what to update, like new photos, prices or a new
-              section, and see it on your site before you publish.
-            </p>
-            <div className="mt-1 flex flex-wrap gap-2">
-              <ButtonLink
-                variant="primary"
-                href={`${base}/website`}
-                icon={<Sparkles className="size-[15px]" />}
-              >
-                Edit with AI
-              </ButtonLink>
-              {websiteUrl && (
-                <ButtonAnchor
-                  href={websiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  trailingIcon={<ArrowUpRight className="size-3.5" />}
-                >
-                  View site
-                </ButtonAnchor>
+        <WebsiteRow
+          websiteUrl={websiteUrl}
+          monitor={monitor}
+          fallback={fallback}
+          publishing={publishing}
+          actions={
+            <>
+              {agencyHosted && (project?.role == null || project.role === "full-access") && (
+                <ReplaceSourceDialog projectId={projectId} />
               )}
-              {agencyHosted &&
-                (project?.role == null || project.role === "full-access") && (
-                  <ReplaceSourceDialog projectId={projectId} />
-                )}
-              {agencyHosted && (isAdminUser(user) || project?.ownerOrAdmin) && (
-                <GithubRepoDialog projectId={projectId} />
-              )}
-            </div>
-            {monitor.data?.state === "ok" && (
-              <div className="mt-2">
-                <UptimeSummary
-                  site={monitor.data.site}
-                  uptime={monitor.data.uptime}
-                />
-              </div>
-            )}
-          </div>
-        </Card>
+              {agencyHosted && (isAdminUser(user) || project?.ownerOrAdmin) && <GithubRepoDialog projectId={projectId} />}
+            </>
+          }
+        />
       )}
 
-      {hasDashboard && (
-        <div className="grid gap-5 xl:grid-cols-2">
-          {showLeads && (
-            <LeadsSection
-              projectId={projectId}
-              days={days}
-              leadsRange={leadsRange}
-            />
-          )}
-          {showAnalytics && (
-            <AnalyticsSection projectId={projectId} range={range} />
-          )}
-        </div>
-      )}
-
-      {!allDone && <SetupChecklist title="Getting started" items={items} />}
-
-    </>
+      <YourTools
+        showLoyalty={alerts.announcementDismissed || alerts.loyaltyPublished}
+        loyaltyPublished={alerts.loyaltyPublished}
+      />
+    </div>
   );
 }
