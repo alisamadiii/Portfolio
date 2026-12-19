@@ -35,9 +35,8 @@ const toBase64 = async (blob: Blob) => {
 };
 
 /**
- * The site's logo (hub_project.logo_key), one card for project Settings and
- * Business info › Your business. Saves on pick: the image is shrunk to a
- * 512px WebP in the browser, then stored in R2. Replacing it deletes the old
+ * The site's logo (hub_project.logo_key) on Settings › General. Saves on
+ * pick: the image is shrunk to a 512px WebP in the browser, then stored in R2. Replacing it deletes the old
  * file. The review page and the site switcher read the same logo.
  */
 export function SiteLogoCard({ name }: { name: string }) {
@@ -48,17 +47,17 @@ export function SiteLogoCard({ name }: { name: string }) {
   const canEdit = !!role && roleAtLeast(role, "content-editor");
   const input = useRef<HTMLInputElement>(null);
 
-  const logo = useQuery(trpc.agency.businessInfo.logo.get.queryOptions({ projectId }));
+  const logo = useQuery(trpc.project.business.logo.get.queryOptions({ projectId }));
   const logoUrl = logo.data?.logoUrl ?? null;
 
   const refresh = () => {
-    void queryClient.invalidateQueries({ queryKey: trpc.agency.businessInfo.logo.pathKey() });
+    void queryClient.invalidateQueries({ queryKey: trpc.project.business.logo.pathKey() });
     // The project switcher shows the logo too.
     void queryClient.invalidateQueries({ queryKey: trpc.cms.repos.listMine.queryKey() });
   };
 
   const set = useMutation(
-    trpc.agency.businessInfo.logo.set.mutationOptions({
+    trpc.project.business.logo.set.mutationOptions({
       onSuccess: () => {
         toast.success("Logo saved.");
         refresh();
@@ -67,7 +66,7 @@ export function SiteLogoCard({ name }: { name: string }) {
     })
   );
   const remove = useMutation(
-    trpc.agency.businessInfo.logo.remove.mutationOptions({
+    trpc.project.business.logo.remove.mutationOptions({
       onSuccess: () => {
         toast.success("Logo removed.");
         refresh();

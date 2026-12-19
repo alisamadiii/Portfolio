@@ -5,7 +5,7 @@ import { BookOpen, Code2, Palette, SlidersHorizontal, Sparkles, type LucideIcon 
 // rows, the sub-page titles and the Setup nav all read the same list.
 
 export const SETUP_SECTION_LIST = [
-  { id: "knowledge", label: "Knowledge", description: "Business info, website pages, products, Q&A", icon: BookOpen },
+  { id: "knowledge", label: "Knowledge", description: "Business details, website pages, products, Q&A", icon: BookOpen },
   { id: "skills", label: "Skills", description: "Booking link, products, leads, hand off to you", icon: Sparkles },
   { id: "design", label: "Design", description: "Color, launcher, welcome message", icon: Palette },
   { id: "install", label: "Install", description: "The website code", icon: Code2 },

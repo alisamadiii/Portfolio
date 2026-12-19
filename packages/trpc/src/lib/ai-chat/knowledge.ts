@@ -4,7 +4,6 @@ import { and, asc, eq } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/pool";
 import {
-  agencyClient,
   hubChatFaq,
   hubChatKnowledgeChunk,
   hubChatKnowledgeSource,
@@ -26,27 +25,12 @@ export type BusinessFacts = {
   address: string | null;
   hours: string | null;
   bookingUrl: string | null;
-  info: Record<string, string[]>;
-};
-
-const INFO_LABELS: Record<string, string> = {
-  productDescription: "What the business sells",
-  features: "Features and services",
-  segments: "Who it serves",
-  tagline: "Tagline",
-  messages: "Key messages",
-  differentiators: "What makes it different",
-  offers: "Offers",
 };
 
 export async function businessFacts(projectId: string, bookingUrl: string | null): Promise<BusinessFacts> {
   const project = await db.query.hubProject.findFirst({
     where: eq(hubProject.id, projectId),
     columns: { name: true, websiteUrl: true, phone: true, address: true, hours: true },
-  });
-  const client = await db.query.agencyClient.findFirst({
-    where: eq(agencyClient.projectId, projectId),
-    columns: { businessInfo: true },
   });
   return {
     name: project?.name ?? null,
@@ -55,7 +39,6 @@ export async function businessFacts(projectId: string, bookingUrl: string | null
     address: project?.address ?? null,
     hours: project?.hours ?? null,
     bookingUrl,
-    info: client?.businessInfo ?? {},
   };
 }
 
@@ -67,11 +50,6 @@ export const businessInfoText = (facts: BusinessFacts): string => {
   if (facts.address) lines.push(`Address: ${facts.address}`);
   if (facts.hours) lines.push(`Hours:\n${facts.hours}`);
   if (facts.bookingUrl) lines.push(`Online booking page: ${facts.bookingUrl}`);
-  for (const [key, values] of Object.entries(facts.info)) {
-    const clean = (values ?? []).map((v) => sanitizeText(v, 400)).filter(Boolean);
-    if (!clean.length) continue;
-    lines.push(`${INFO_LABELS[key] ?? key}: ${clean.join("; ")}`);
-  }
   return lines.join("\n");
 };
 

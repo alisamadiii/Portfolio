@@ -238,7 +238,7 @@ const iconSvg = (letter: string, color: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="87" height="87"><rect width="87" height="87" rx="18" fill="${color}"/>${textPath(letter, { x: 43.5, y: 59, size: 44, weight: 700, color: onAccent(color), center: true })}</svg>`;
 
 /**
- * The back of the card, filled from Business info; empty ones are skipped.
+ * The back of the card, filled from the business details (Settings); empty ones are skipped.
  * "latest": changeMessage "%@" = Wallet shows the new text itself as the
  * notification. Always on the pass (even before the first message), so the
  * first message is a change Wallet notifies about, not a brand-new field.

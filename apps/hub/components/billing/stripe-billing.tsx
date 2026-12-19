@@ -392,7 +392,7 @@ const SubscriptionCard = ({
 }) => {
   const trpc = useTRPC();
   const projectId = useProjectId();
-  // Business info (Settings › Business) names the subscriber; nothing invented.
+  // Business details (Settings › General) name the subscriber; nothing invented.
   const { data: business } = useQuery(
     trpc.project.business.get.queryOptions({ projectId }, { enabled: !!projectId })
   );

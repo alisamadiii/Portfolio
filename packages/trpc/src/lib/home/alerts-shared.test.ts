@@ -52,7 +52,7 @@ describe("buildHomeAlerts", () => {
   it("sorts To do broken > urgent > waiting > upcoming", () => {
     const r = buildHomeAlerts(
       {
-        setup: [{ id: "business-info", title: "Finish your business info", body: "0 of 7", href: "/settings/business-info", done: false }],
+        setup: [{ id: "domain", title: "Connect your domain", body: "Add your website address", href: "/settings", done: false }],
         site: { down: false, domainExpiry: daysFromNow(5), host: "example.com" },
         waitingLeads: [{ key: "lead-1", name: "Gabby", since: hoursAgo(30) }],
         openUpdates: [{ id: "u1", title: "SEO", answered: 0, total: 41, answeredAt: null }],

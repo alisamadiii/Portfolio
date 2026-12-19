@@ -73,6 +73,7 @@ export function WorkspaceSidebar({
   showSettings = true,
   showProjectSettings = false,
   showSourceCode = false,
+  showJavably = false,
 }: {
   hasProject: boolean;
   /** The project has a website (source isn't "none"): the Website editor. */
@@ -84,6 +85,8 @@ export function WorkspaceSidebar({
   showProjectSettings?: boolean;
   /** Agency-hosted project with Website Setup paid: the Source Code page. */
   showSourceCode?: boolean;
+  /** The project's owner only, admins excluded: the Javably row. */
+  showJavably?: boolean;
 }) {
   const isActive = useIsActive();
   const isAdmin = isAdminUser(useCurrentUser().data?.user);
@@ -102,6 +105,7 @@ export function WorkspaceSidebar({
         website,
         projectSettings: showProjectSettings,
         sourceCode: showSourceCode,
+        javably: showJavably,
       })
     : [];
   // Hidden rows keep their page and plan gate; they just don't render here.

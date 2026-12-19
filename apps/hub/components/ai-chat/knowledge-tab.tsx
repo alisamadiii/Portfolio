@@ -125,7 +125,7 @@ function SourcesCard({ k }: { k: Knowledge }) {
   return (
     <Card>
       <CardHeader title={<CardTitle title="Sources" text="Where the assistant learns about the business. It only answers from these." />} divided />
-      <SourceRow icon={<Building2 className="size-5" />} title="Business info" text="Name, phone, address, hours and what you sell, from Settings and Business info." action={<Badge tone={k.businessSynced ? "success" : "neutral"}>{k.businessSynced ? "Synced" : "Empty"}</Badge>} />
+      <SourceRow icon={<Building2 className="size-5" />} title="Business details" text="Name, phone, address and hours, from Settings." action={<Badge tone={k.businessSynced ? "success" : "neutral"}>{k.businessSynced ? "Synced" : "Empty"}</Badge>} />
       <SourceRow
         icon={<Globe className="size-5" />}
         title="Website pages"

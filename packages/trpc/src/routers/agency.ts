@@ -31,7 +31,6 @@ import {
   hubProject,
   subscriptions,
   user as userTable,
-  type AdCampaign,
   type CollaboratorRole,
 } from "@workspace/drizzle/schema";
 
@@ -48,9 +47,6 @@ import {
   ttlForRange,
 } from "../lib/agency/ads-cache";
 import { budgetPacing } from "../lib/agency/budget-pacing";
-import { removeProjectLogo, setProjectLogo } from "../lib/logo";
-import { LOGO_MAX_BYTES } from "../lib/logo-shared";
-import { publicObjectUrl } from "../lib/r2";
 import {
   buildUpdate,
   EDITABLE_CATEGORIES,
@@ -172,15 +168,9 @@ const agencyWriteProcedure = agencyProcedure.use(async ({ next, ctx }) => {
   return next({ ctx });
 });
 
-// Business info + planned ad campaigns are free on every plan and every
-// project: project access is enough (no agency plan, no Leads feature). The
-// agency_client row that holds them is created on the first save.
-// Business info keys that moved to hub_project; never written again.
-const LEGACY_BUSINESS_KEYS = new Set(["website", "businessPhone", "businessAddress", "businessHours"]);
-
 /**
- * The project's agency_client row (Leads, Google Ads, Business info live on
- * it), created when missing. Its owner becomes a project owner, so it is
+ * The project's agency_client row (Leads and Google Ads live on it),
+ * created when missing. Its owner becomes a project owner, so it is
  * always the project owner (or the admin asking, when the project has none),
  * never a collaborator. Null when nobody may own it yet.
  */
@@ -230,22 +220,6 @@ const businessProcedure = authenticatedProcedure
       },
     });
   });
-
-const businessWriteProcedure = businessProcedure.use(async ({ next, ctx }) => {
-  if (!roleAtLeast(ctx.role, "content-editor")) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "You have view-only access." });
-  }
-  if (ctx.client) return next({ ctx: { ...ctx, client: ctx.client } });
-  if (!ctx.ownerId && !isAdminUser(ctx.session.user)) {
-    throw new TRPCError({
-      code: "PRECONDITION_FAILED",
-      message: "Ask the site owner to save business info first.",
-    });
-  }
-  const client = await ensureAgencyClient(ctx.projectId, ctx.ownerId, ctx.session.user);
-  if (!client) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-  return next({ ctx: { ...ctx, client } });
-});
 
 // Templates are free on every project and plan: project access is enough,
 // keyed on projectId (no agency_client row needed).
@@ -1100,7 +1074,7 @@ async function unwireAction(
 export const agencyRouter = createTRPCRouter({
   // The project's agency data, or null when it has none (no client row, no
   // access, or no live agency subscription; admins skip the plan check). The
-  // hub's Leads / Business info pages render behind this.
+  // hub's Leads pages render behind this.
   project: authenticatedProcedure
     .input(z.object({ projectId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
@@ -1235,166 +1209,6 @@ export const agencyRouter = createTRPCRouter({
               eq(agencyTemplate.projectId, ctx.projectId)
             )
           );
-        return { ok: true };
-      }),
-  }),
-
-  // Per-client brand assets: a map of resourceKey -> list of value options.
-  // (Business name/phone/address/hours live on hub_project: project.business.)
-  // Keys/shape are driven by the hub's BUSINESS_RESOURCES config, so adding a
-  // new list is a config change only — no schema or router change here.
-  businessInfo: createTRPCRouter({
-    get: businessProcedure.query(({ ctx }) => ctx.client?.businessInfo ?? {}),
-    set: businessWriteProcedure
-      .input(
-        z.object({
-          businessInfo: z.record(
-            z.string().max(64),
-            z.array(z.string().trim().max(2000)).max(50)
-          ),
-        })
-      )
-      .mutation(async ({ ctx, input }) => {
-        // Trim values but KEEP interior empties: several lists are positional
-        // (brand purpose answers, per-segment problem/solution/key message
-        // arrays aligned by index). Only trailing empties and lists with no
-        // content at all are dropped.
-        const cleaned = Object.fromEntries(
-          Object.entries(input.businessInfo)
-            // Name, phone, address and hours moved to hub_project (Settings).
-            .filter(([key]) => !LEGACY_BUSINESS_KEYS.has(key))
-            .map(([key, values]) => {
-              const trimmed = values.map((v) => v.trim());
-              while (trimmed.length && !trimmed[trimmed.length - 1])
-                trimmed.pop();
-              return [key, trimmed] as const;
-            })
-            .filter(([, values]) => values.some(Boolean))
-        );
-        await db
-          .update(agencyClient)
-          .set({ businessInfo: cleaned })
-          .where(eq(agencyClient.id, ctx.client.id));
-        return cleaned;
-      }),
-
-    // The site logo (public R2, one object per project) on hub_project, not
-    // business info: Settings and Business info share one card for it, and
-    // the review page and site switcher read it.
-    logo: createTRPCRouter({
-      get: businessProcedure.query(async ({ ctx }) => {
-        const row = await db.query.hubProject.findFirst({
-          where: eq(hubProject.id, ctx.projectId),
-          columns: { logoKey: true },
-        });
-        return { logoUrl: publicObjectUrl(row?.logoKey) };
-      }),
-      set: templateWriteProcedure
-        .input(
-          z.object({ data: z.string().max(Math.ceil((LOGO_MAX_BYTES * 4) / 3) + 4) })
-        )
-        .mutation(({ ctx, input }) =>
-          setProjectLogo(
-            ctx.projectId,
-            new Uint8Array(Buffer.from(input.data, "base64"))
-          )
-        ),
-      remove: templateWriteProcedure.mutation(({ ctx }) =>
-        removeProjectLogo(ctx.projectId)
-      ),
-    }),
-  }),
-
-  // Planned ad campaigns: keyword categories with per-keyword metrics and the
-  // kept ad copy, stored as one jsonb list on the client.
-  campaigns: createTRPCRouter({
-    list: businessProcedure.query(({ ctx }) => ctx.client?.adCampaigns ?? []),
-    create: businessWriteProcedure
-      .input(z.object({ name: z.string().trim().min(1).max(200) }))
-      .mutation(async ({ ctx, input }) => {
-        const campaign: AdCampaign = {
-          id: crypto.randomUUID(),
-          name: input.name,
-          niche: "",
-          keywords: [],
-          adText: { headlines: [], descriptions: [], callouts: [] },
-        };
-        await db
-          .update(agencyClient)
-          .set({ adCampaigns: [...(ctx.client.adCampaigns ?? []), campaign] })
-          .where(eq(agencyClient.id, ctx.client.id));
-        return campaign;
-      }),
-    update: businessWriteProcedure
-      .input(
-        z.object({
-          id: z.string().max(64),
-          name: z.string().trim().min(1).max(200).optional(),
-          niche: z.string().trim().max(500).optional(),
-          keywords: z
-            .array(
-              z.object({
-                text: z.string().trim().max(200),
-                avgMonthlySearches: z.string().trim().max(50),
-                maxCpc: z.string().trim().max(50),
-              })
-            )
-            .max(100)
-            .optional(),
-          adText: z
-            .object({
-              headlines: z.array(z.string().trim().max(200)).max(30),
-              descriptions: z.array(z.string().trim().max(500)).max(30),
-              callouts: z.array(z.string().trim().max(200)).max(30),
-            })
-            .optional(),
-        })
-      )
-      .mutation(async ({ ctx, input }) => {
-        const campaigns = ctx.client.adCampaigns ?? [];
-        const current = campaigns.find((c) => c.id === input.id);
-        if (!current)
-          throw new TRPCError({
-            code: "NOT_FOUND",
-            message: "Category not found.",
-          });
-        const updated: AdCampaign = {
-          ...current,
-          ...(input.name !== undefined && { name: input.name }),
-          ...(input.niche !== undefined && { niche: input.niche }),
-          ...(input.keywords !== undefined && {
-            // Keep only rows with a keyword; metrics alone mean nothing.
-            keywords: input.keywords.filter((k) => k.text),
-          }),
-          ...(input.adText !== undefined && {
-            adText: {
-              headlines: input.adText.headlines.filter(Boolean),
-              descriptions: input.adText.descriptions.filter(Boolean),
-              callouts: input.adText.callouts.filter(Boolean),
-            },
-          }),
-        };
-        await db
-          .update(agencyClient)
-          .set({
-            adCampaigns: campaigns.map((c) =>
-              c.id === input.id ? updated : c
-            ),
-          })
-          .where(eq(agencyClient.id, ctx.client.id));
-        return updated;
-      }),
-    remove: businessWriteProcedure
-      .input(z.object({ id: z.string().max(64) }))
-      .mutation(async ({ ctx, input }) => {
-        await db
-          .update(agencyClient)
-          .set({
-            adCampaigns: (ctx.client.adCampaigns ?? []).filter(
-              (c) => c.id !== input.id
-            ),
-          })
-          .where(eq(agencyClient.id, ctx.client.id));
         return { ok: true };
       }),
   }),

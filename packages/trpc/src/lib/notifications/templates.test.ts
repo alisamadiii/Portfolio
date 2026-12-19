@@ -8,7 +8,7 @@ describe("notification links after the Settings move (2026-12-08)", () => {
   it("never links to the old top-level settings pages", () => {
     for (const href of hrefs) {
       if (!href) continue;
-      expect(href, href).not.toMatch(/^\/(billing|members|updates|business-info|templates|speed)(\/|$)/);
+      expect(href, href).not.toMatch(/^\/(billing|members|updates|templates|speed)(\/|$)/);
     }
   });
 

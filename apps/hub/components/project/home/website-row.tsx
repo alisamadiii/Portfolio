@@ -13,6 +13,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { JavablyTile } from "@/components/ds/brand-logos";
 import { ButtonAnchor, ButtonLink } from "@/components/ds/ui/button";
 import { Card } from "@/components/ds/ui/card";
+import { useProject } from "@/hooks/use-project";
 import { useProjectId } from "@/hooks/use-repo";
 import { track } from "@/lib/posthog";
 
@@ -125,13 +126,15 @@ function ToolTile({
 export function YourTools({ showLoyalty, loyaltyPublished }: { showLoyalty: boolean; loyaltyPublished: boolean }) {
   const trpc = useTRPC();
   const projectId = useProjectId();
+  // Javably is for the project's own owner only (2026-12-19).
+  const showJavably = useProject()?.isOwner ?? false;
   const { data: connections } = useQuery(trpc.mcp.connections.queryOptions({ projectId }, { enabled: !!projectId }));
   const connected = (connections ?? []).length > 0;
 
   return (
     <section className="flex flex-col gap-2.5">
       <h2 className="text-[13px] text-dim">Your tools</h2>
-      <div className={cn("grid gap-3 md:grid-cols-2", showLoyalty && "lg:grid-cols-3")}>
+      <div className={cn("grid gap-3", (showJavably || showLoyalty) && "md:grid-cols-2", showJavably && showLoyalty && "lg:grid-cols-3")}>
         <ToolTile
           href="/mcp-servers"
           icon={<Bot className="size-4" aria-hidden />}
@@ -148,14 +151,16 @@ export function YourTools({ showLoyalty, loyaltyPublished }: { showLoyalty: bool
             )
           }
         />
-        <ToolTile
-          href="/javably"
-          onClick={() => projectId && track("javably_promo_clicked", { project_id: projectId, surface: "home" })}
-          icon={<JavablyTile className="size-5 rounded" />}
-          name="Javably"
-          text="Answer every Google review in your voice"
-          status={<span className="text-dim">Free with your plan</span>}
-        />
+        {showJavably && (
+          <ToolTile
+            href="/javably"
+            onClick={() => projectId && track("javably_promo_clicked", { project_id: projectId, surface: "home" })}
+            icon={<JavablyTile className="size-5 rounded" />}
+            name="Javably"
+            text="Answer every Google review in your voice"
+            status={<span className="text-dim">Free with your plan</span>}
+          />
+        )}
         {showLoyalty && (
           <ToolTile
             href="/loyalty"

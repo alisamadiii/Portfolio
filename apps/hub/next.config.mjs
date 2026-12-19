@@ -49,10 +49,12 @@ const nextConfig = {
       // Inbox (2026-12-06): Leads and the AI chat Conversations tab merged into
       // /inbox; the AI chat settings tabs live under /inbox/setup. Old lead and
       // hand-off emails carry ?c=<conversation uuid>.
-      // Settings (2026-12-08): Business info, Updates, Templates, Members,
-      // Speed and the project Plan page moved under /settings with header tabs.
+      // Settings (2026-12-08): Updates, Templates, Members, Speed and the
+      // project Plan page moved under /settings with header tabs.
       // /billing is also Stripe's old return URL (?purchase=success is kept).
-      { source: "/business-info/:path*", destination: "/settings/business-info/:path*", permanent: false },
+      // Business info was removed (2026-12-19).
+      { source: "/business-info/:path*", destination: "/settings", permanent: false },
+      { source: "/settings/business-info/:path*", destination: "/settings", permanent: false },
       { source: "/updates/:path*", destination: "/settings/updates/:path*", permanent: false },
       { source: "/templates", destination: "/settings/templates", permanent: false },
       { source: "/members", destination: "/settings/members", permanent: false },

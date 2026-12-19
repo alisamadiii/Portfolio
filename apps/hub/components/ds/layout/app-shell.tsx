@@ -27,7 +27,7 @@ export function AppShell({
   topBar: ReactNode;
   sidebar: ReactNode;
   children: ReactNode;
-  /** Business info steps use the full width. */
+  /** Home uses the full width. */
   wide?: boolean;
   /** Edge to edge, one viewport tall (the page scrolls inside itself): Calendar. */
   bleed?: boolean;
@@ -70,7 +70,7 @@ export function AppShell({
 }
 
 /**
- * Two-column body used by Business info steps & Apps: content (grows) + 300–360px side column. Stacks on phones.
+ * Two-column body: content (grows) + 300–360px side column. Stacks on phones.
  * `compact` lowers both minimums (440 + 280) for pages that sit beside a second nav column (Inbox › Setup), so the
  * side column still fits next to the content on a 1280px screen.
  */

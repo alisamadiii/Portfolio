@@ -118,7 +118,7 @@ describe("passBackFields", () => {
     expect(passBackFields(base).map((f) => f.key)).toEqual(["latest", "address", "hours", "review", "website", "how", "card", "redeemed"]);
   });
 
-  it("skips what Business info doesn't have", () => {
+  it("skips what the business details don't have", () => {
     const fields = passBackFields({ ...base, project: { slug: "jax-auto-lab", address: " ", hours: null, websiteUrl: null }, reviewUrl: null });
     expect(fields.map((f) => f.key)).toEqual(["latest", "how", "card", "redeemed"]);
   });

@@ -5,7 +5,6 @@ import {
   Activity,
   BarChart3,
   BookOpen,
-  Building2,
   ClipboardList,
   Code,
   CreditCard,
@@ -130,7 +129,8 @@ export const isNewNav = (addedAt: string | undefined, now: Date = new Date()) =>
 
 /** Project sidebar, top group (no label). Always shown for every client. */
 export const PROJECT_CORE: NavItem[] = [
-  { id: "home", label: "Home", icon: Home, path: "" },
+  // "Dashboard" in the sidebar (Ali, 2026-12-19); the id stays "home".
+  { id: "home", label: "Dashboard", icon: Home, path: "" },
   // Leads + AI chats in one place (paid; Ali, 2026-12-06: a main row, not under Grow).
   {
     id: "inbox",
@@ -146,8 +146,9 @@ export const PROJECT_CORE: NavItem[] = [
       { id: "inbox-setup", label: "Setup", path: "inbox/setup" },
     ],
   },
-  // Opens the AI Canvas editor (unchanged).
-  { id: "website", label: "Website", icon: Globe, path: "website" },
+  // Opens the AI Canvas editor (unchanged). Not in the sidebar (Ali,
+  // 2026-12-19): reached from the Dashboard's website row.
+  { id: "website", label: "Website", icon: Globe, path: "website", hidden: true },
   // Uptime, problems, pages and check history from sitewatch. Comes with
   // the Basic plan (Ali, 2026-12-13): paid, so free projects see the lock.
   {
@@ -161,13 +162,8 @@ export const PROJECT_CORE: NavItem[] = [
   },
 ];
 
-// Business info, Updates and Templates moved under Settings (Ali, 2026-12-08).
-export const BUSINESS_INFO_NAV: NavItem = {
-  id: "business-info",
-  label: "Business info",
-  icon: Building2,
-  path: "settings/business-info",
-};
+// Updates and Templates moved under Settings (Ali, 2026-12-08). Business
+// info was removed (2026-12-19).
 /** Admin-written pages (notes, comparisons, questions) the client answers. */
 export const UPDATES_NAV: NavItem = {
   id: "updates",
@@ -254,12 +250,11 @@ export const SETTINGS_NAV: NavItem = {
 /**
  * The Settings tabs, in order (Ali, 2026-12-08): one sidebar row opens the
  * first one, the page header switches between them. General is owner/admin
- * only; Business info, Updates and Templates are for everyone; Members, Speed
+ * only; Updates and Templates are for everyone; Members, Speed
  * and Plan need full access.
  */
 export const settingsNav = ({ members, projectSettings = false }: { members: boolean; projectSettings?: boolean }): NavItem[] => [
   ...(projectSettings ? [SETTINGS_NAV] : []),
-  BUSINESS_INFO_NAV,
   UPDATES_NAV,
   TEMPLATES_NAV,
   ...(members ? [MEMBERS_NAV, SPEED_NAV, BILLING_NAV] : []),
@@ -297,6 +292,7 @@ export const projectNav = ({
   website = true,
   projectSettings = false,
   sourceCode = false,
+  javably = false,
 }: {
   /** Full access: Members, Speed and Billing. */
   members: boolean;
@@ -306,6 +302,8 @@ export const projectNav = ({
   projectSettings?: boolean;
   /** Agency-hosted project with Website Setup paid. */
   sourceCode?: boolean;
+  /** The project's own owner (never an admin or member): Javably (2026-12-19). */
+  javably?: boolean;
 }): NavGroup[] =>
   (
     [
@@ -319,7 +317,7 @@ export const projectNav = ({
           ...projectCoreNav({ website }),
           // Its own row, in no group (Ali, 2026-12-17).
           appNav("analytics"),
-          JAVABLY_NAV,
+          ...(javably ? [JAVABLY_NAV] : []),
           LOYALTY_NAV,
           appNav("google-ads", { hidden: true }),
           MCP_SERVERS_NAV,

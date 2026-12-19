@@ -6,8 +6,11 @@ import { db } from "@workspace/drizzle/pool";
 import { hubProject } from "@workspace/drizzle/schema";
 
 import { authenticatedProcedure, createTRPCRouter } from "../init";
+import { roleAtLeast } from "../lib/authz-shared";
 import { isProjectOwnerOrAdmin } from "../lib/cms/authz";
 import { resolveProjectRole } from "../lib/cms/project-access";
+import { removeProjectLogo, setProjectLogo } from "../lib/logo";
+import { LOGO_MAX_BYTES } from "../lib/logo-shared";
 import { getPlaceDetails, isAddressResult } from "../lib/places";
 import { getProjectBusiness, searchBusinessListings, setProjectBusiness } from "../lib/project-business";
 import {
@@ -47,6 +50,13 @@ const ownerProcedure = projectProcedure.use(async ({ next, ctx }) => {
       code: "FORBIDDEN",
       message: "Only the site owner can change business details.",
     });
+  }
+  return next({ ctx });
+});
+
+const editorProcedure = projectProcedure.use(async ({ next, ctx }) => {
+  if (!roleAtLeast(ctx.role, "content-editor")) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "You have view-only access." });
   }
   return next({ ctx });
 });
@@ -104,6 +114,24 @@ export const projectBusinessRouter = createTRPCRouter({
       await setProjectBusiness(ctx.projectId, patch);
       return { ok: true };
     }),
+
+  // The site logo (public R2, one object per project): Settings shows it,
+  // the review page and the site switcher read it.
+  logo: createTRPCRouter({
+    get: projectProcedure.query(async ({ ctx }) => {
+      const row = await db.query.hubProject.findFirst({
+        where: eq(hubProject.id, ctx.projectId),
+        columns: { logoKey: true },
+      });
+      return { logoUrl: publicObjectUrl(row?.logoKey) };
+    }),
+    set: editorProcedure
+      .input(z.object({ data: z.string().max(Math.ceil((LOGO_MAX_BYTES * 4) / 3) + 4) }))
+      .mutation(({ ctx, input }) =>
+        setProjectLogo(ctx.projectId, new Uint8Array(Buffer.from(input.data, "base64")))
+      ),
+    remove: editorProcedure.mutation(({ ctx }) => removeProjectLogo(ctx.projectId)),
+  }),
 
   /** Find the business on Google Maps. Runs on submit, never per keystroke. */
   searchPlaces: ownerProcedure

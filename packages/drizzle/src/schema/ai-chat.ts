@@ -87,7 +87,7 @@ export const hubChatSettings = pgTable(
   })
 );
 
-export const CHAT_SOURCE_TYPES = ["business_info", "website", "file"] as const;
+export const CHAT_SOURCE_TYPES = ["website", "file"] as const;
 export type ChatSourceType = (typeof CHAT_SOURCE_TYPES)[number];
 export const CHAT_SOURCE_STATUSES = ["ready", "learning", "error"] as const;
 export type ChatSourceStatus = (typeof CHAT_SOURCE_STATUSES)[number];

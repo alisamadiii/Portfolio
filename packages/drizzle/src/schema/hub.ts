@@ -189,7 +189,7 @@ export const hubProject = pgTable(
     // replacing it deletes the previous key.
     logoKey: text("logo_key"),
     // Business details, the one copy every app reads: edited in project
-    // Settings (Business info), auto-filled (empties only) by the create
+    // Settings (General), auto-filled (empties only) by the create
     // wizard's place pick. Maps + write-review URLs derive from the place id;
     // Local Rank centers on the place, Loyalty passes link to the review URL.
     phone: text("phone"),
@@ -508,7 +508,7 @@ export const hubNotification = pgTable(
 
 // ─── Home alerts state ──────────────────────────────────────────
 // Home's alerts are computed at read time from their sources (sitewatch,
-// billing, inbox, updates, business info), so they resolve themselves. This
+// billing, inbox, updates, setup steps), so they resolve themselves. This
 // table only keeps what a person chose: a warning snoozed for a day or an
 // announcement dismissed for good. alertId = "<kind>:<subject>" (lib/home).
 export const hubAlertState = pgTable(

@@ -42,7 +42,7 @@ export function SidebarLink({
   href: string;
   active?: boolean;
   muted?: boolean;
-  /** Things left to do on this page (Updates, Business info, Billing). */
+  /** Things left to do on this page (Updates, Billing). */
   count?: number;
   /** Paid page on a project without a monthly plan: a lock at the end of the row. */
   locked?: boolean;

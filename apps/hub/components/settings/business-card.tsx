@@ -28,8 +28,7 @@ const KEYS = Object.keys(EMPTY) as DraftKey[];
 
 /**
  * The business details every app reads (hub_project): name, phone, address
- * and hours. One card for project Settings and Business info › Your
- * business. Feeds the [[business …]] template placeholders, appointments
+ * and hours, on Settings › General. Feeds the [[business …]] template placeholders, appointments
  * booked from Leads, the review page and the site switcher. Owner or admin
  * edits; everyone else sees it read-only.
  */

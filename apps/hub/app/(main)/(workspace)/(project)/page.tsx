@@ -8,7 +8,7 @@ import { HomePage } from "@/components/project/home-page";
 export default function ProjectHomePage() {
   return (
     <>
-      <DocumentTitle title="Home" />
+      <DocumentTitle title="Dashboard" />
       <Suspense fallback={null}>
         <CreatedConfetti />
       </Suspense>

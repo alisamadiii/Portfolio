@@ -10,7 +10,7 @@ import { useProject } from "@/hooks/use-project";
 import { settingsNav, settingsTabFor } from "@/lib/apps";
 
 /**
- * The Settings tabs above every /settings page (General, Business info,
+ * The Settings tabs above every /settings page (General,
  * Updates, Templates, Members, Speed, Plan). Real routes; roles hide tabs the
  * same way they used to hide sidebar rows. Counts match the sidebar badge.
  */

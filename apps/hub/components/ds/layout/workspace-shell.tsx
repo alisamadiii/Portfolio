@@ -57,6 +57,7 @@ export function WorkspaceShell({
           showSettings={project?.role == null || project.role === "full-access"}
           showProjectSettings={project?.ownerOrAdmin ?? false}
           showSourceCode={sourceCode.data?.available ?? false}
+          showJavably={project?.isOwner ?? false}
         />
       }
     >

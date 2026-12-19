@@ -97,7 +97,8 @@ describe("Javably row (2026-12-09)", () => {
   it("is a free core row opening /javably with the Javably mark", () => {
     // DELIBERATE CHANGE (2026-12-13): the Javably row left the sidebar (promo cards link to /javably instead).
     // DELIBERATE CHANGE (2026-12-19): the row is back, Javably is framed inside the hub.
-    const row = projectNav({ members: false }).flatMap((g) => g.items).find((i) => i.id === "javably");
+    // DELIBERATE CHANGE (2026-12-19): Javably is the owner's only row, so these calls pass javably: true.
+    const row = projectNav({ members: false, javably: true }).flatMap((g) => g.items).find((i) => i.id === "javably");
     expect(row?.path).toBe("javably");
     expect(row?.logo).toBeDefined();
     expect(row?.paid).toBeFalsy();
@@ -325,7 +326,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
   });
 
   it("puts every tool in its group, always listed", () => {
-    const groups = Object.fromEntries(projectNav({ members: true, projectSettings: true, sourceCode: true }).map((g) => [g.id, g.items.map((i) => i.id)]));
+    // DELIBERATE CHANGE (2026-12-19): Javably is the owner's only row, so these calls pass javably: true.
+    const groups = Object.fromEntries(projectNav({ members: true, projectSettings: true, sourceCode: true, javably: true }).map((g) => [g.id, g.items.map((i) => i.id)]));
     // DELIBERATE CHANGE (2026-12-08): Reviews + Review replies became one Google page.
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): Grow and Tools rows live in core.
     // DELIBERATE CHANGE (2026-12-09): the Google row became the Javably row (reviews moved to javably.com).
@@ -341,7 +343,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     // DELIBERATE CHANGE (2026-12-08): Settings is one tab group: General
     // first, then Business info, Updates, Templates (moved from core), then
     // Members, Speed, Plan.
-    expect(groups.settings).toEqual(["settings", "business-info", "updates", "templates", "members", "speed", "billing"]);
+    // DELIBERATE CHANGE (2026-12-19): Business info was removed.
+    expect(groups.settings).toEqual(["settings", "updates", "templates", "members", "speed", "billing"]);
   });
 
   it("no nav item carries a third-party logo", () => {
@@ -361,7 +364,7 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     // DELIBERATE CHANGE (2026-12-09): the Google row is gone; Javably keeps its product name.
     // DELIBERATE CHANGE (2026-12-13): the Javably row is gone.
     // DELIBERATE CHANGE (2026-12-19): the Javably row is back under its product name.
-    expect(label("javably")).toBe("Javably");
+    expect(all({ members: false, javably: true }).find((i) => i.id === "javably")?.label).toBe("Javably");
     // DELIBERATE CHANGE (2026-12-13): the Email (Resend) app is gone.
     expect(label("resend")).toBeUndefined();
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): the Neon assertion was removed.
@@ -379,8 +382,9 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     // DELIBERATE CHANGE (2026-12-08): Settings always has Business info,
     // Updates and Templates now, so it is never dropped; the first
     // assertion flipped and the second gained those three tabs.
+    // DELIBERATE CHANGE (2026-12-19): Business info was removed.
     expect(projectNav({ members: false }).some((g) => g.id === "settings")).toBe(true);
-    expect(projectNav({ members: false, projectSettings: true }).find((g) => g.id === "settings")?.items.map((i) => i.id)).toEqual(["settings", "business-info", "updates", "templates"]);
+    expect(projectNav({ members: false, projectSettings: true }).find((g) => g.id === "settings")?.items.map((i) => i.id)).toEqual(["settings", "updates", "templates"]);
   });
 
   it("maps every paid route (and its sub-pages) to its nav item for the plan card", () => {
@@ -446,13 +450,15 @@ describe("sidebar group rows", () => {
 });
 
 describe("hidden sidebar rows (2026-12-06)", () => {
-  const full = projectNav({ members: true, projectSettings: true, sourceCode: true });
+  // DELIBERATE CHANGE (2026-12-19): Javably is the owner's only row, so this passes javably: true.
+  const full = projectNav({ members: true, projectSettings: true, sourceCode: true, javably: true });
   it("Local Rank, Ads, Review replies and Database keep their page but get no row", () => {
     const hidden = full.flatMap((g) => g.items).filter((i) => i.hidden).map((i) => i.id).sort();
     // DELIBERATE CHANGE (2026-12-08): Review replies is gone (part of Google).
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): neon dropped.
     // DELIBERATE CHANGE (2026-12-13): Local Rank is a visible row of the SEO group.
-    expect(hidden).toEqual(["google-ads"]);
+    // DELIBERATE CHANGE (2026-12-19): the Website row left the sidebar (page stays).
+    expect(hidden).toEqual(["google-ads", "website"]);
   });
   it("hidden pages stay plan-gated", () => {
     // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): /local-rank has no page anymore.
@@ -467,7 +473,8 @@ describe("hidden sidebar rows (2026-12-06)", () => {
     // DELIBERATE CHANGE (2026-12-13): the Email (Resend) row is gone.
     // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): Analytics is back in core.
     // DELIBERATE CHANGE (2026-12-19): the Javably row is back, after Analytics.
-    expect(visible("core").slice(4)).toEqual(["analytics", "javably", "loyalty", "mcp-servers", "source-code"]);
+    // DELIBERATE CHANGE (2026-12-19): the Website row is hidden, so the slice starts one earlier.
+    expect(visible("core").slice(3)).toEqual(["analytics", "javably", "loyalty", "mcp-servers", "source-code"]);
   });
 });
 
@@ -508,12 +515,13 @@ describe("Inbox sidebar children (2026-12-06)", () => {
 describe("Settings tabs (2026-12-08)", () => {
   const ids = (o: Parameters<typeof settingsNav>[0]) => settingsNav(o).map((i) => i.id);
 
-  it("orders the tabs General, Business info, Updates, Templates, Members, Speed, Plan for owners", () => {
-    expect(ids({ members: true, projectSettings: true })).toEqual(["settings", "business-info", "updates", "templates", "members", "speed", "billing"]);
+  // DELIBERATE CHANGE (2026-12-19): Business info was removed from both lists.
+  it("orders the tabs General, Updates, Templates, Members, Speed, Plan for owners", () => {
+    expect(ids({ members: true, projectSettings: true })).toEqual(["settings", "updates", "templates", "members", "speed", "billing"]);
   });
 
-  it("gives content editors Business info, Updates and Templates only", () => {
-    expect(ids({ members: false })).toEqual(["business-info", "updates", "templates"]);
+  it("gives content editors Updates and Templates only", () => {
+    expect(ids({ members: false })).toEqual(["updates", "templates"]);
   });
 
   it("puts every tab under /settings, General at /settings itself", () => {
@@ -539,7 +547,9 @@ describe("Settings tabs (2026-12-08)", () => {
   it("lights the longest matching tab (steps and update details keep theirs)", () => {
     const items = settingsNav({ members: true, projectSettings: true });
     expect(settingsTabFor("/settings", items)?.id).toBe("settings");
-    expect(settingsTabFor("/settings/business-info/keywords", items)?.id).toBe("business-info");
+    // DELIBERATE CHANGE (2026-12-19): Business info was removed; its old
+    // paths redirect to /settings and match no tab.
+    expect(settingsTabFor("/settings/business-info/keywords", items)).toBeUndefined();
     expect(settingsTabFor("/settings/updates/12", items)?.id).toBe("updates");
     expect(settingsTabFor("/settings/plan", items)?.id).toBe("billing");
     expect(settingsTabFor("/settings/nope", items)).toBeUndefined();
@@ -556,7 +566,9 @@ describe("flat sidebar, Hosting + Neon removed (2026-12-08)", () => {
     // DELIBERATE CHANGE (2026-12-13): the Email (Resend) row is gone.
     // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): Analytics is back in core.
     // DELIBERATE CHANGE (2026-12-19): the Javably row is back, after Analytics.
-    expect(core({ members: false })).toEqual(["home", "inbox", "website", "site-monitor", "analytics", "javably", "loyalty", "mcp-servers"]);
+    // DELIBERATE CHANGE (2026-12-19): the Website row left the sidebar.
+    // DELIBERATE CHANGE (2026-12-19): Javably is the owner's only row, so these calls pass javably: true.
+    expect(core({ members: false, javably: true })).toEqual(["home", "inbox", "site-monitor", "analytics", "javably", "loyalty", "mcp-servers"]);
     expect(core({ members: true, sourceCode: true }).at(-1)).toBe("source-code");
   });
 
@@ -576,7 +588,8 @@ describe("flat sidebar, Hosting + Neon removed (2026-12-08)", () => {
 
   it("shows a brand mark on the Javably row only", () => {
     // DELIBERATE CHANGE (2026-12-09): was Google's G on the Google row.
-    const rows = projectNav({ members: true, projectSettings: true, sourceCode: true }).flatMap((g) => g.items);
+    // DELIBERATE CHANGE (2026-12-19): Javably is the owner's only row, so these calls pass javably: true.
+    const rows = projectNav({ members: true, projectSettings: true, sourceCode: true, javably: true }).flatMap((g) => g.items);
     // DELIBERATE CHANGE (2026-12-13): the Javably row left the sidebar, so no row has a mark.
     // DELIBERATE CHANGE (2026-12-19): the Javably row is back with the Javably tile.
     expect(rows.filter((i) => i.logo).map((i) => i.id)).toEqual(["javably"]);
@@ -605,7 +618,8 @@ describe("Javably promo instead of a sidebar row (2026-12-13)", () => {
   // DELIBERATE CHANGE (2026-12-19): every role's sidebar lists /javably again (once).
   it("every role's sidebar lists /javably once", () => {
     for (const members of [true, false]) {
-      const paths = projectNav({ members, projectSettings: true, sourceCode: true }).flatMap((g) => g.items).map((i) => i.path);
+      // DELIBERATE CHANGE (2026-12-19): only the owner's sidebar (javably: true) has it.
+      const paths = projectNav({ members, projectSettings: true, sourceCode: true, javably: true }).flatMap((g) => g.items).map((i) => i.path);
       expect(paths.filter((p) => p === "javably")).toHaveLength(1);
     }
   });
@@ -636,5 +650,33 @@ describe("Email (Resend) app removed (2026-12-13)", () => {
     expect(APP_IDS as readonly string[]).not.toContain("resend");
     const ids = projectNav({ members: true, projectSettings: true, sourceCode: true }).flatMap((g) => g.items.map((i) => i.id));
     expect(ids).not.toContain("resend");
+  });
+});
+
+describe("Business info removed (2026-12-19)", () => {
+  it("is in no Settings tab list and no sidebar group", () => {
+    for (const o of [{ members: true, projectSettings: true }, { members: false }]) {
+      expect(settingsNav(o).map((i) => i.id)).not.toContain("business-info");
+      expect(projectNav(o).flatMap((g) => g.items.map((i) => i.path))).not.toContain("settings/business-info");
+    }
+  });
+});
+
+describe("Dashboard + no Website row (2026-12-19)", () => {
+  const core = projectNav({ members: true, projectSettings: true }).find((g) => g.id === "core")!.items;
+  it("labels the home row Dashboard", () => {
+    expect(core.find((i) => i.id === "home")?.label).toBe("Dashboard");
+  });
+  it("keeps the Website page but hides its row", () => {
+    expect(core.find((i) => i.id === "website")?.hidden).toBe(true);
+  });
+});
+
+describe("Javably for the project owner only (2026-12-19)", () => {
+  it("has no Javably row unless the caller owns the project, admins and members included", () => {
+    for (const o of [{ members: true, projectSettings: true }, { members: false }]) {
+      expect(projectNav(o).flatMap((g) => g.items).some((i) => i.id === "javably")).toBe(false);
+      expect(projectNav({ ...o, javably: true }).flatMap((g) => g.items).some((i) => i.id === "javably")).toBe(true);
+    }
   });
 });

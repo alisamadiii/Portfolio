@@ -65,7 +65,7 @@ export function SkillChips({
             <p className="mb-1 font-medium">What are skills?</p>
             <p className="text-background/85 leading-snug">
               Ready-made tasks set up for this site, like adding a page or
-              updating your business info. Click one and the AI does it,
+              updating your opening hours. Click one and the AI does it,
               asking you for anything it needs. You can also type / in the
               chat to pick one.
             </p>

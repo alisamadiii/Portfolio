@@ -13,7 +13,7 @@
   --color-hover: #f0ede9; /* nav + icon button hover */
   --color-selected: #efebe6; /* active nav item */
   --color-tile: #f2efeb; /* neutral icon tiles, avatars */
-  --color-next-row: #fffaf7; /* "up next" row in business info */
+  --color-next-row: #fffaf7; /* highlighted "up next" row */
   --color-avatar: #e9e5e0; /* avatar fallback circle */
 
   /* Lines */

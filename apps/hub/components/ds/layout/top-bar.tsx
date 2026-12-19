@@ -118,7 +118,7 @@ function UpdatesAlert() {
 /**
  * Detail pages (/settings/updates/12) don't exist on another project:
  * switching from one lands on Home. Section pages (/inbox/contacts,
- * /settings/business-info/keywords) exist on every project and stay.
+ * /settings/templates) exist on every project and stay.
  */
 const switchDestination = (pathname: string) => {
   const parts = pathname.split("/").filter(Boolean);

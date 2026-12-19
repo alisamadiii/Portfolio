@@ -50,7 +50,7 @@ describe("sniffLogoType", () => {
 });
 
 // 2026-12-09: moved from google-reviews.test.ts when the Google page moved to
-// Javably. writeReviewUrl stays: Loyalty passes and Business info use it.
+// Javably. writeReviewUrl stays: Loyalty passes and Settings use it.
 describe("writeReviewUrl", () => {
   it("builds Google's write-a-review page for a place id", () => {
     expect(writeReviewUrl("ChIJabc")).toBe("https://search.google.com/local/writereview?placeid=ChIJabc");

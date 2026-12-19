@@ -1,33 +1,13 @@
 ---
 title: "Settings & Account"
-description: "Site settings (name, logo, website address, form emails, delete), business info, members, speed test, billing, integrations and the Partner Program."
+description: "Site settings (name, logo, business details, website address, form emails, delete), members, speed test, billing, integrations and the Partner Program."
 order: 7
-updatedDate: 2026-12-09
+updatedDate: 2026-12-19
 icon: gear
 ---
 
 Everything that isn't day-to-day work lives here: the facts about your
 business, who has access, your site's settings and plan, and your account.
-
-## Business info
-
-Seven short sections about your business: what you sell, who your customers
-are, the problem you solve, your taglines and brand purpose, plus your Google
-Ads keywords. Answer them once in your own words. We use them for your website
-copy, your Google Ads and your emails. Your business name, phone, address,
-hours and logo are the ones from [Settings](#settings), shown here too.
-
-Stuck on a section? Each one has a ready-made AI prompt. Copy it into ChatGPT,
-then paste back the answers you like. The progress bar at the top shows what's
-left and what to do next.
-
-<img
-  src="/docs-media/client-hub/business-info.webp"
-  alt="The Business info page with seven sections, progress bar and Continue setup button"
-  width="1440"
-  height="900"
-  loading="lazy"
-/>
 
 ## Members
 

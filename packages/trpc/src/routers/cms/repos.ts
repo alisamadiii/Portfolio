@@ -85,6 +85,8 @@ export const reposRouter = createTRPCRouter({
           // view-only (agency-owned sites reach here through ownedAgency).
           // Owner (importer or agency owner) or admin: the project Settings page.
           ownerOrAdmin: ctx.isAdmin || isOwner(row),
+          // The real owner only, admins excluded (Javably, 2026-12-19).
+          isOwner: isOwner(row),
           role: (ctx.isAdmin || isOwner(row)
             ? "full-access"
             : (ctx.collaborations?.find((c) => c.projectId === row.projectId)

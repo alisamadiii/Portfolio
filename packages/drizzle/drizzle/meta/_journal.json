@@ -792,6 +792,13 @@
       "when": 1797681302352,
       "tag": "0112_home_alert_state",
       "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1797714282657,
+      "tag": "0113_drop_business_info",
+      "breakpoints": true
     }
   ]
 }

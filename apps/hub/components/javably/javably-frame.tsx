@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
 
@@ -11,6 +12,7 @@ import { JavablyTile } from "@/components/ds/brand-logos";
 import { Padded } from "@/components/ds/layout/padded";
 import { Button } from "@/components/ds/ui/button";
 import { JavablyIntro } from "@/components/javably/javably-page";
+import { useProject } from "@/hooks/use-project";
 import { useProjectId } from "@/hooks/use-repo";
 import { track } from "@/lib/posthog";
 
@@ -20,24 +22,32 @@ import { track } from "@/lib/posthog";
  * (javably.open) and returns a one-time sign-in URL for the frame. Javably
  * keeps its own (partitioned) session; the hub's never leaves the hub. "Open in
  * new tab" asks for another one-time link. Falls back to the intro page.
+ * Only the project's owner gets it (2026-12-19): admins and members go Home.
  */
 export function JavablyPage() {
   const trpc = useTRPC();
   const projectId = useProjectId();
+  const router = useRouter();
+  const project = useProject();
+  const isOwner = project?.isOwner ?? false;
   const open = useMutation(trpc.javably.open.mutationOptions());
   const newTab = useMutation(trpc.javably.open.mutationOptions());
   const [loaded, setLoaded] = useState(false);
   const started = useRef(false);
 
   useEffect(() => {
-    if (started.current) return;
+    if (project && !isOwner) router.replace("/");
+  }, [project, isOwner, router]);
+
+  useEffect(() => {
+    if (started.current || !isOwner || !projectId) return;
     started.current = true;
-    open.mutate(undefined, {
+    open.mutate({ projectId }, {
       onSuccess: (r) => {
         if (r.url && projectId) track("javably_opened", { project_id: projectId });
       },
     });
-  }, [open, projectId]);
+  }, [open, projectId, isOwner]);
 
   const data = open.data;
   if (open.isError || (data && !data.url)) {
@@ -66,7 +76,7 @@ export function JavablyPage() {
             // the frame's Javably session isn't shared with a top-level tab.
             const tab = window.open("about:blank", "_blank");
             newTab.mutate(
-              { next: "/app/reviews" },
+              { projectId, next: "/app/reviews" },
               {
                 onSuccess: (r) => {
                   if (tab && r.url) tab.location.href = r.url;

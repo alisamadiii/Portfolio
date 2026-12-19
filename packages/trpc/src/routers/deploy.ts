@@ -357,7 +357,7 @@ export const deployRouter = createTRPCRouter({
     }),
 
   // ─── Attach a website to a workspace that has none (source "none") ──
-  // Same project id throughout, so business info, apps and billing stay put.
+  // Same project id throughout, so business details, apps and billing stay put.
 
   attachGithub: authenticatedProcedure
     .input(

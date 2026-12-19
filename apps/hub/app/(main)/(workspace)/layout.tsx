@@ -7,8 +7,8 @@ import { WorkspaceShell } from "@/components/ds/layout/workspace-shell";
 /** Every page except the editor: top bar with the project switcher + the one sidebar. */
 export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "";
-  // Home and the Business info steps use the full width.
-  const wide = pathname === "/" || pathname.startsWith("/settings/business-info/");
+  // Home uses the full width.
+  const wide = pathname === "/";
   // Edge to edge, scrolling inside: the Source Code browser, a client
   // website preview, Analytics (full-height charts), the
   // Inbox (three panes, own slim bar) and Loyalty (header + member list |

@@ -7,8 +7,6 @@ import { roleAtLeast } from "@workspace/trpc/lib/authz-shared";
 import { bestWeek, buildHomeAlerts, type HomeSignals } from "@workspace/trpc/lib/home/alerts-shared";
 import { siteHost } from "@workspace/trpc/lib/sitewatch-shared";
 
-import { BUSINESS_STEPS } from "@/components/agency/business-info-config";
-import { doneCount, stepStatuses } from "@/components/agency/business-info/status";
 import { useAgencyOptional } from "@/components/agency/use-agency";
 import { useProject } from "@/hooks/use-project";
 import { useProjectId } from "@/hooks/use-repo";
@@ -43,8 +41,6 @@ export function useHomeAlerts({ ninetyDay }: { ninetyDay?: number[] }) {
   const sites = useQuery(trpc.websites.getMine.queryOptions(undefined, { enabled: on && !!websiteUrl }));
   const site = sites.data?.find((s) => s.id.toLowerCase() === `${project?.owner}/${project?.repo}`.toLowerCase());
   const updates = useQuery(trpc.clientUpdates.list.queryOptions({ projectId }, { enabled: on && canAnswer }));
-  const info = useQuery(trpc.agency.businessInfo.get.queryOptions({ projectId }, { enabled: on && fullAccess }));
-  const campaigns = useQuery(trpc.agency.campaigns.list.queryOptions({ projectId }, { enabled: on && fullAccess }));
   const offer = useQuery(trpc.cms.subscription.offer.queryOptions({ projectId }, { enabled: on && canBill }));
   const subscription = useQuery(trpc.cms.subscription.getProject.queryOptions({ projectId }, { enabled: on && canBill }));
   const installation = useQuery(
@@ -57,8 +53,7 @@ export function useHomeAlerts({ ninetyDay }: { ninetyDay?: number[] }) {
   const down = monitored?.site.uptimeStatus === "down";
   const host = websiteUrl ? siteHost(websiteUrl) : null;
 
-  // Setup: the 4 steps behind "Setup n of 4 done". Undone ones are To do rows.
-  const infoDone = info.data && campaigns.data ? doneCount(stepStatuses(info.data, campaigns.data, project?.name)) : null;
+  // Setup: the steps behind "Setup n of m done". Undone ones are To do rows.
   const setup: NonNullable<HomeSignals["setup"]> = [];
   if (installation.data?.status === "missing") {
     setup.push({
@@ -87,16 +82,6 @@ export function useHomeAlerts({ ninetyDay }: { ninetyDay?: number[] }) {
     // A down site already shows as the banner; don't say it twice.
     done: live || down || !websiteUrl || sites.isPending,
   });
-  if (fullAccess && infoDone != null) {
-    setup.push({
-      id: "business-info",
-      title: "Finish your business info",
-      body: `${infoDone} of ${BUSINESS_STEPS.length} sections · we use it to write your pages`,
-      href: "/settings/business-info",
-      cta: infoDone > 0 ? "Continue" : "Start",
-      done: infoDone >= BUSINESS_STEPS.length,
-    });
-  }
   setup.push({
     id: "leads",
     title: "Start getting leads from your website",

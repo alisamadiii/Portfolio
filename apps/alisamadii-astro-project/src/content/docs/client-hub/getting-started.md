@@ -60,7 +60,7 @@ Below the dashboard:
   workspace that exact commit. Like Import, your live site keeps the old
   version until you redeploy.
 - **Getting started** is a short checklist: website live, domain connected,
-  business info filled in, and so on. Tick through it once and you're set up.
+  leads coming in, and so on. Tick through it once and you're set up.
 
 <img
   src="/docs-media/client-hub/home.webp"
@@ -81,9 +81,6 @@ The left sidebar is the map of your site. It has three parts.
   a red number for people waiting on you. See [Inbox](/docs/client-hub/inbox)
   and [AI chat for your website](/docs/client-hub/ai-chat).
 - **Website**: the AI editor with a live preview of your site.
-- **Business info**: the facts about your business (name, address, phone,
-  services, audience). The AI, your ads and your review page all read from it.
-  See [Settings & Account](/docs/client-hub/settings).
 - **Templates**: reusable messages and appointment types for your leads.
 - **Members**: who can open this site and what they can do (owners and full
   access members only).

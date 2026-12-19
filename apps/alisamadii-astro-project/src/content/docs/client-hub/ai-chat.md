@@ -1,6 +1,6 @@
 ---
 title: "AI chat for your website"
-description: "An AI assistant on your website that answers from your business info, shows your products, builds Shopify or Wix checkout links, captures leads and hands people to you."
+description: "An AI assistant on your website that answers from your business details, shows your products, builds Shopify or Wix checkout links, captures leads and hands people to you."
 order: 5
 updatedDate: 2026-12-07
 icon: chat
@@ -61,8 +61,8 @@ Changes stay a draft until you press **Publish changes**.
 
 The assistant only answers from what you give it here.
 
-- **Business info**: your name, phone, address, hours and what you sell, synced
-  from Settings and Business info.
+- **Business details**: your name, phone, address and hours, synced from
+  Settings.
 - **Website pages**: it reads your website. Press **Re-learn** after you change
   your site.
 - **Files**: menus, price lists or PDFs your website doesn't show. PDF, TXT,
@@ -74,7 +74,7 @@ The assistant only answers from what you give it here.
 
 <img
   src="/docs-media/client-hub/ai-chat-knowledge.webp"
-  alt="Knowledge with Business info synced, website pages learned, file upload and the product catalog"
+  alt="Knowledge with business details synced, website pages learned, file upload and the product catalog"
   width="1440"
   height="900"
   loading="lazy"

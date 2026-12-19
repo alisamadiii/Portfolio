@@ -29,6 +29,8 @@ export type Project = {
   role: CollaboratorRole | null;
   /** Owner or admin: may open project Settings. */
   ownerOrAdmin: boolean;
+  /** The project's owner (importer or agency client), never an admin: Javably. */
+  isOwner: boolean;
 };
 
 /**
@@ -66,6 +68,7 @@ export const useProject = (): Project | null => {
       source: toProjectSource(repo.source ?? "github"),
       role: repo.myRole ?? row?.role ?? null,
       ownerOrAdmin: row?.ownerOrAdmin || repo.isOwner || false,
+      isOwner: repo.isOwner || row?.isOwner || false,
     };
   }
 
@@ -80,6 +83,7 @@ export const useProject = (): Project | null => {
       source: toProjectSource(row.source),
       role: row.role,
       ownerOrAdmin: row.ownerOrAdmin,
+      isOwner: row.isOwner,
     };
   }
 
@@ -95,5 +99,6 @@ export const useProject = (): Project | null => {
     source: "github",
     role: client.role ?? null,
     ownerOrAdmin: false,
+    isOwner: false,
   };
 };

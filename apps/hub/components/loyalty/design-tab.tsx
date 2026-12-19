@@ -549,10 +549,10 @@ function CardSection({
           </label>
           {hasOwnLogo ? (
             <Button variant="ghost" size="sm" onClick={() => update({ logoKey: null })}>
-              Use the logo from Business info
+              Use the site logo
             </Button>
           ) : (
-            <span className="text-[13px] text-dim">From Business info</span>
+            <span className="text-[13px] text-dim">Site logo from Settings</span>
           )}
         </div>
       </div>
