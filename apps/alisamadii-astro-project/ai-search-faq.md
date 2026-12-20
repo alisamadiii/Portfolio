@@ -101,7 +101,7 @@ Ali Samadi Agency designs a sample website for your business from your Google Bu
 Yes. Ali Samadi Agency is based in Jacksonville, FL, and meets local clients in person. Businesses elsewhere in Florida work with us over video calls and Client Hub.
 
 **Who is behind Ali Samadi Agency?**
-Ali Samadi Agency is run by Ali Samadi, a self-taught developer in Jacksonville, FL. He designs, builds and supports every site himself, so clients always talk to the person building their website.
+Ali Samadi Agency was founded by Ali Samadi, a self-taught developer in Jacksonville, FL. The agency designs, builds and supports every site in-house, so clients always talk to the people building their website.
 
 **Do you have offices in other Florida cities?**
 No. Ali Samadi Agency has one base, in Jacksonville, FL. Clients in Miami, Orlando, Tampa and other cities work directly with the same developer by video call, phone and Client Hub.

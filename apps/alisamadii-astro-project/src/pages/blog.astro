@@ -38,9 +38,15 @@ const [featured, ...rest] = posts;
   <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-y-10 gap-x-6">
     {rest.map((p) => (
       <a class="group/post [transition:transform_.35s_cubic-bezier(.2,.7,.2,1)] flex flex-col gap-4.5 no-underline text-ink hover:[transform:translateY(-4px)]" href={p.href}>
-        <div class:list={["aspect-[16/10] rounded-[24px] relative overflow-hidden flex items-center justify-center", p.bg]} aria-hidden="true">
-          <span class:list={["text-[64px] font-bold tracking-[-0.06em]", p.ink]}>{p.mark}</span>
-          <span class:list={["absolute -right-10 -bottom-10 w-40 h-40 rounded-[50%] border-[28px] border-solid", p.ring]}></span>
+        <div class:list={["aspect-video rounded-[24px] relative overflow-hidden flex items-center justify-center", p.bg]} aria-hidden="true">
+          {p.image ? (
+            <img class="absolute inset-0 w-full h-full object-cover block [transition:transform_.8s_cubic-bezier(.2,.7,.2,1)] group-hover/post:[transform:scale(1.03)]" src={p.image} alt="" loading="lazy" />
+          ) : (
+            <>
+              <span class:list={["text-[64px] font-bold tracking-[-0.06em]", p.ink]}>{p.mark}</span>
+              <span class:list={["absolute -right-10 -bottom-10 w-40 h-40 rounded-[50%] border-[28px] border-solid", p.ring]}></span>
+            </>
+          )}
         </div>
         <div class="flex flex-col gap-2.5 py-0 px-1">
           <span class="font-mono text-[12px] tracking-[.04em] text-muted">{p.date}</span>
@@ -59,7 +65,7 @@ const [featured, ...rest] = posts;
       <span class="text-[16px] text-body">One practical note at a time. No spam. Unsubscribe anytime.</span>
     </div>
     <div class="flex-[1_1_380px] flex flex-col gap-2">
-      <form class="flex-[1_1_380px] flex gap-2 p-1.5 bg-white rounded-full" data-subscribe>
+      <form class="flex gap-2 p-1.5 bg-white rounded-full" data-subscribe>
         <label class="absolute w-[1px] h-[1px] overflow-hidden [clip:rect(0_0_0_0)]" for="blog-email">Email address</label>
         <input class="focus:outline-[2px] focus:outline-solid focus:outline-ink focus:outline-offset-[1px] flex-1 min-w-[0] min-h-12.5 py-0 px-5 border-0 rounded-full bg-transparent text-[15px]" id="blog-email" type="email" required="" placeholder="you@business.com" />
         <button class="inline-flex items-center justify-center gap-2.5 py-0 px-6.5 rounded-full no-underline text-[16px] font-medium border-0 cursor-pointer [transition:transform_.2s] min-h-12.5 bg-ink text-white" type="submit" data-subscribe-label>Subscribe</button>

@@ -7,11 +7,6 @@ import { site } from "../data/site";
 import photo from "../assets/about/ali-samadi.jpg";
 import { contactFor } from "../data/contact";
 
-const story = [
-  { big: "5+", text: "years building for the web as a self-taught full-stack developer.", tone: "bg-coral text-ink" },
-  { big: "1 person", text: "Ali designs, builds and supports every site himself. No hand-offs.", tone: "bg-ink-2 text-linen" },
-];
-
 const promises = [
   { title: "A written quote first", text: "You know the price before any work starts.", icon: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5" },
   { title: "Live fast", text: "Simple sites go live the day after you approve them.", icon: "M13 3L5 14h6l-1 7 8-11h-6l1-7z" },
@@ -35,7 +30,7 @@ const builds = [
 
 // AI-search FAQ (ai-search-faq.md)
 const faqs = [
-  { q: "Who is behind Ali Samadi Agency?", a: "Ali Samadi Agency is run by Ali Samadi, a self-taught developer in Jacksonville, FL. He designs, builds and supports every site himself, so clients always talk to the person building their website." },
+  { q: "Who is behind Ali Samadi Agency?", a: "Ali Samadi Agency was founded by Ali Samadi, a self-taught developer in Jacksonville, FL. The agency designs, builds and supports every site in-house, so clients always talk to the people building their website." },
   { q: "What does Ali Samadi Agency build?", a: "Ali Samadi Agency is a custom web design and development agency. It designs and hand-codes websites for small businesses, rebuilds slow or outdated sites, sets up technical SEO, and looks after sites after launch. Online stores, newsletters and iOS apps are add-ons." },
   { q: "Where does Ali Samadi Agency work?", a: "Ali Samadi Agency is based in Jacksonville, FL, and has no other offices. Jacksonville clients can meet in person. Businesses across Florida and in other states work with the agency by video call, phone and Client Hub." },
 ];
@@ -47,7 +42,7 @@ const faqs = [
   <div class="flex-[1_1_520px] flex flex-col gap-6 items-start">
     <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">About</span>
     <h1 class="m-0 text-[clamp(44px,5.4vw,80px)] leading-none font-semibold tracking-[-0.05em]">A web design agency that builds sites <span class="text-coral-deep">you own.</span></h1>
-    <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[520px]">Custom websites for small businesses, designed and hand-coded by one person. You talk to the developer who builds your site, not a sales rep.</p>
+    <p class="m-0 text-[19px] leading-[1.55] text-body max-w-[520px]">Custom websites for small businesses, designed and hand-coded in-house. You talk to the people who build your site, not a sales rep.</p>
     <div class="flex gap-3 flex-wrap">
       <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] bg-ink text-white hover:[transform:translateY(-1px)]" href={contactFor(Astro.url.pathname)}>Get a free call</a>
       <a class="inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium [transition:transform_.2s] border border-ink/16 text-ink hover:[transform:translateY(-1px)]" href="/work">See our work</a>
@@ -58,24 +53,6 @@ const faqs = [
     <div class="absolute -left-5 bottom-7 py-3.5 px-4.5 rounded-[20px] bg-white shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--color-ink)_40%,transparent)] flex flex-col gap-0.5">
       <span class="text-[17px] font-semibold">Ali Samadi</span>
       <span class="text-[13px] text-muted">Founder · Jacksonville, FL</span>
-    </div>
-  </div>
-</section>
-
-<!-- story -->
-<section class="bg-ink text-paper">
-  <div class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] py-26 flex flex-wrap gap-12">
-    <div class="flex-[1_1_380px] flex flex-col gap-4">
-      <span class="font-mono text-[13px] tracking-[.06em] uppercase text-stone">The story</span>
-      <h2 class="m-0 text-[clamp(34px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.04em]">From code to your corner shop.</h2>
-    </div>
-    <div class="flex-[999_1_520px] grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
-      {story.map((s) => (
-        <div class:list={["p-6.5 rounded-[24px] flex flex-col gap-2.5", s.tone]}>
-          <span class="text-[44px] font-[650] tracking-[-0.05em] leading-none">{s.big}</span>
-          <span class="text-[16px] leading-[1.5]">{s.text}</span>
-        </div>
-      ))}
     </div>
   </div>
 </section>

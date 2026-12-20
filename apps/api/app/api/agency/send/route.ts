@@ -15,10 +15,16 @@ import { attachFormReferral, referralLine } from "@workspace/trpc/lib/partners";
 
 import { clientIp, isRateLimited } from "@/lib/agency-public";
 
+import { setSubscription } from "../newsletter/lib";
+
 // ─── Agency site form relay ─────────────────────────────────────
 // Every form on alisamadii.com (quote, showcase request, free preview, ...)
 // posts here and lands in Ali's inbox as one email. No Hub lead, no
 // attribution cookie: just the fields, the form name and the page it came from.
+
+// The blog's "Get new notes by email" form: the address also joins the
+// newsletter contact book (USESEND_CONTACT_BOOK_ID). No email goes to the subscriber.
+const SUBSCRIBE_FORM = "Blog subscribe";
 
 const FROM = "Website <noreply@alisamadii.com>";
 const TO = "a@alisamadii.com";
@@ -141,6 +147,16 @@ export async function POST(req: Request) {
 
   const page = stripUrl(data.pageUrl);
   const replyTo = data.fields.email?.trim();
+
+  if (data.form === SUBSCRIBE_FORM && isEmail(replyTo)) {
+    try {
+      await setSubscription(replyTo, true);
+    } catch (error) {
+      // Still emails Ali below, so the address isn't lost.
+      console.error("Blog subscribe: contact book add failed", error);
+      data.fields.note = "Not added to the contact book (see api logs)";
+    }
+  }
   try {
     await sendEmail({
       from: FROM,

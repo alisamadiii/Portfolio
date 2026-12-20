@@ -106,7 +106,7 @@ I went looking for a straight number on the local agency pages that rank for thi
 | Agency, the wide version | $1,000 to $48,000 | [WebFX](https://www.webfx.com/blog/web-design/how-much-does-it-cost-to-build-a-website-for-a-small-business/?utm_source=alisamadii.com&utm_medium=referral&utm_campaign=blog-website-cost) |
 | Me, simple local site | One written price, sized for a local business, plus a small monthly plan | this page |
 
-Why do I come in under most of those? No office downtown, no account manager between you and the person building the site, no plugin licenses because the code is written for your site, and a toolchain that lets one person build in days what used to take a team weeks. And one more reason, which gets its own section.
+Why do I come in under most of those? No office downtown, no account manager between you and the people building the site, no plugin licenses because the code is written for your site, and a toolchain that lets a small team build in days what used to take a big one weeks. And one more reason, which gets its own section.
 
 ![Ali Samadi with a client in their shop on launch day, the new website on the screen behind them](/blog/jax-cost-hero.webp)
 

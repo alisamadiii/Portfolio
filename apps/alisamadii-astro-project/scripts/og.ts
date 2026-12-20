@@ -66,6 +66,7 @@ const COPY: Record<string, Copy> = {
   ecommerce: { eyebrow: "Online stores", title: "Custom Shopify, Wix and Square stores", sub: "A store that looks like your brand, not a template.", icon: I.bag },
   newsletter: { eyebrow: "Newsletter", title: "A managed newsletter for your business", sub: "We set it up and send it. You stay in touch with customers.", icon: I.mail },
   blog: { eyebrow: "Blog", title: "Plain-English notes on websites", sub: "Speed, domains, design and what actually matters." },
+  "post-google-review-management-tool": { eyebrow: "Blog", title: "A Google review tool that replies for you", photo: "public/blog/javably-reviews-inbox.webp" },
   "post-how-much-does-a-website-cost-jacksonville": { eyebrow: "Blog", title: "How Much Does a Website Cost in Jacksonville? (2026)", photo: "public/blog/jax-cost-hero.webp" },
   "post-hazara": { eyebrow: "Case study", title: "How to fix a slow website", sub: "One image did most of it: 19.9s down to about 2s.", mark: "19.9s" },
   docs: { eyebrow: "Docs", title: "How everything works", sub: "Guides for the Client Hub, our process and ownership.", icon: I.book, theme: THEMES.sand() },

@@ -1,0 +1,90 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Geist;src:url(geist.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:GMono;src:url(mono.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#999;font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.c{width:1600px;height:900px;position:relative;overflow:hidden;color:#221F1C;margin-bottom:20px}
+.brand{position:absolute;left:84px;top:84px;display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600;letter-spacing:-.03em}
+.brand img{width:52px;height:52px;border-radius:13px}
+.left{position:absolute;left:84px;top:200px;width:700px}
+h1{font-size:112px;line-height:.94;font-weight:700;letter-spacing:-.055em}
+.sub{margin-top:36px;font-size:34px;line-height:1.3;font-weight:500;letter-spacing:-.02em;max-width:640px}
+.pill{position:absolute;left:84px;bottom:84px;display:inline-flex;align-items:center;gap:14px;padding:18px 30px;border-radius:999px;font-size:26px;font-weight:600;letter-spacing:-.02em}
+.pill b{width:13px;height:13px;border-radius:50%;display:inline-block}
+.mono{font-family:GMono,monospace}
+.card{background:#fff;border-radius:28px;box-shadow:0 40px 80px -40px rgba(34,31,28,.45)}
+.ring{position:absolute;border-radius:50%;border-style:solid}
+
+
+.photo{position:absolute;right:84px;top:150px;width:690px;height:518px;border-radius:28px;object-fit:cover;box-shadow:0 40px 80px -40px rgba(34,31,28,.55);outline:10px solid rgba(255,255,255,.55);outline-offset:-1px}
+#hazara{background:#FC8464}#hazara h1 em{font-style:normal;color:#fff}#hazara .pill{background:#221F1C;color:#fff}#hazara .pill b{background:#3ddc84}#hazara .brand img{box-shadow:0 0 0 3px #221F1C}
+#slow{background:#221F1C;color:#FBFAF8}#slow h1{color:#FC8464}#slow .sub{color:#E5DED7}#slow .pill{background:#FC8464;color:#221F1C}#slow .pill b{background:#221F1C}#slow .photo{outline-color:rgba(252,132,100,.35)}
+#colors{background:#FFC857;color:#3A1E14}#colors .pill{background:#3A1E14;color:#FFF3EA}#colors .pill b{background:#E2557A}
+#domain{background:#CFE6D8;color:#123B2A}#domain .pill{background:#123B2A;color:#EEF7F1}#domain .pill b{background:#3ddc84}
+#process{background:#FFE4DA}#process .pill{background:#221F1C;color:#fff}#process .pill b{background:#FC8464}#process h1 em{font-style:normal;color:#E0603A}
+</style></head><body>
+
+
+<!-- 1 -->
+<div class="c" id="hazara">
+  <div class="ring" style="right:-170px;bottom:-200px;width:520px;height:520px;border-width:90px;border-color:rgba(255,255,255,.22)"></div>
+  <div class="brand"><img src="mark.png" alt="">Ali Samadi Agency</div>
+  <div class="left" style="top:210px">
+    <h1>One image made it <em>slow.</em></h1>
+    <p class="sub">A real case study: 19.9 seconds to about 2, mostly by fixing one photo.</p>
+  </div>
+  <div class="pill"><b></b>Case study</div>
+  <img class="photo" src="photo-hazara.jpg" alt="">
+</div>
+
+<!-- 2 -->
+<div class="c" id="slow">
+  <div class="ring" style="left:520px;bottom:-260px;width:520px;height:520px;border-width:90px;border-color:rgba(252,132,100,.14)"></div>
+  <div class="brand"><img src="mark.png" alt="">Ali Samadi Agency</div>
+  <div class="left" style="top:210px">
+    <h1>Why is my website slow?</h1>
+    <p class="sub">Images, hosting and bloat: the usual causes, and the fix for each.</p>
+  </div>
+  <div class="pill"><b></b>Speed guide</div>
+  <img class="photo" src="photo-slow.jpg" alt="">
+</div>
+
+<!-- 3 -->
+<div class="c" id="colors">
+  <div class="ring" style="right:-180px;bottom:-230px;width:520px;height:520px;border-width:90px;border-color:rgba(226,85,122,.35)"></div>
+  <div class="brand"><img src="mark.png" alt="">Ali Samadi Agency</div>
+  <div class="left" style="top:210px">
+    <h1>Website colors from your logo.</h1>
+    <p class="sub">Pull the exact hex codes. Then use the <span style="white-space:nowrap">60-30-10</span> rule.</p>
+  </div>
+  <div class="pill"><b></b>Design guide</div>
+  <img class="photo" src="photo-colors.jpg" alt="">
+</div>
+
+<!-- 4 -->
+<div class="c" id="domain">
+  <div class="ring" style="right:-170px;bottom:-220px;width:520px;height:520px;border-width:90px;border-color:rgba(18,59,42,.09)"></div>
+  <div class="brand"><img src="mark.png" alt="">Ali Samadi Agency</div>
+  <div class="left" style="top:210px">
+    <h1>Your domain. In your name.</h1>
+    <p class="sub">Who should own your domain name? You. Always you.</p>
+  </div>
+  <div class="pill"><b></b>Ownership</div>
+  <img class="photo" src="photo-domain.jpg" alt="">
+</div>
+
+<!-- 5 -->
+<div class="c" id="process">
+  <div class="ring" style="left:540px;bottom:-260px;width:520px;height:520px;border-width:90px;border-color:rgba(252,132,100,.3)"></div>
+  <div class="brand"><img src="mark.png" alt="">Ali Samadi Agency</div>
+  <div class="left" style="top:210px">
+    <h1>From idea to <em>live</em> in four steps.</h1>
+    <p class="sub">How a site really gets built.</p>
+  </div>
+  <div class="pill"><b></b>Process</div>
+  <img class="photo" src="photo-process.jpg" alt="">
+</div>
+
+</body></html>

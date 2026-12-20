@@ -4,7 +4,7 @@
 
 ## Who is writing
 
-**Ali Samadi.** Web developer and founder of Ali Samadi Agency (Ali Samadii LLC), based in Jacksonville, FL. Builds hand-coded websites for local businesses: restaurants, auto shops, contractors, barbershops, nonprofits. One person, answers his own email, sits in the client's shop when the site goes live. Immigrant background, direct, allergic to agency theater.
+**Ali Samadi.** Web developer and founder of Ali Samadi Agency (Ali Samadii LLC), based in Jacksonville, FL. Builds hand-coded websites for local businesses: restaurants, auto shops, contractors, barbershops, nonprofits. Answers his own email, sits in the client's shop when the site goes live. Never say or imply he works alone (no "one person", "solo", "just me"): the agency builds in-house, with no hand-offs to outsiders. Immigrant background, direct, allergic to agency theater.
 
 He writes in "I", to one business owner, like he's explaining it across their counter. Never to "businesses". Never to "you guys".
 

@@ -58,8 +58,14 @@ const related = posts.filter((p) => p.id !== current).slice(0, 3);
         {related.map((r) => (
           <a class="flex flex-col gap-3.5 no-underline text-ink" href={r.href}>
             <span class:list={["aspect-[16/9] rounded-[22px] relative overflow-hidden flex items-center justify-center", r.bg]} aria-hidden="true">
-              <span class:list={["text-[52px] font-bold tracking-[-0.06em]", r.ink]}>{r.mark}</span>
-              <span class:list={["absolute -right-9 -bottom-9 w-35 h-35 rounded-[50%] border-[24px] border-solid", r.ring]}></span>
+              {r.image ? (
+                <img class="absolute inset-0 w-full h-full object-cover block" src={r.image} alt="" loading="lazy" />
+              ) : (
+                <>
+                  <span class:list={["text-[52px] font-bold tracking-[-0.06em]", r.ink]}>{r.mark}</span>
+                  <span class:list={["absolute -right-9 -bottom-9 w-35 h-35 rounded-[50%] border-[24px] border-solid", r.ring]}></span>
+                </>
+              )}
             </span>
             <span class="font-mono text-[12px] text-muted">{r.date}</span>
             <span class="text-[19px] font-semibold tracking-[-0.02em] leading-[1.25]">{r.title}</span>
