@@ -22,8 +22,8 @@ import {
   hr,
   label,
   main,
+  MessageText,
   mutedText,
-  paragraph,
   subheading,
   textLink,
   value,
@@ -106,9 +106,7 @@ export default function ContactFormEmail({
 
           <Text style={label}>Message</Text>
           <Section style={messageBox}>
-            <Text style={{ ...paragraph, margin: 0, whiteSpace: "pre-wrap" }}>
-              {message}
-            </Text>
+            <MessageText text={message} />
           </Section>
 
           <Hr style={hr} />

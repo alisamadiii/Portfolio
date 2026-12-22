@@ -24,8 +24,8 @@ import {
   label,
   main,
   messageBox,
+  MessageText,
   mutedText,
-  paragraph,
   subheading,
 } from "./components/shared";
 
@@ -73,7 +73,7 @@ export default function QuoteRequestEmail({
 
           <Text style={{ ...label, margin: "0 0 4px" }}>Project details</Text>
           <Section style={messageBox}>
-            <Text style={{ ...paragraph, margin: 0, whiteSpace: "pre-wrap" }}>{message}</Text>
+            <MessageText text={message} />
           </Section>
 
           <Section style={buttonSection}>

@@ -15,8 +15,7 @@ export const renderText = async (component: ReactElement) => {
 
 /**
  * HTML + plain-text bodies for sendEmail, from one React Email template.
- * Not prettified: pretty() indents the markup, and white-space: pre-wrap
- * cells (multi-line messages) would show that indentation.
+ * Not prettified: smaller HTML.
  */
 export const renderEmailParts = async (component: ReactElement) => ({
   html: await render(component),

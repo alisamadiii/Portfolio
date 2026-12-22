@@ -68,7 +68,7 @@ export function EmailHeader({ logoUrl }: { logoUrl?: string | null } = {}) {
 }
 
 /**
- * Multi-line text (a review, a reply) without `white-space: pre-wrap`, which
+ * Multi-line text (a form message, a chat turn) without `white-space: pre-wrap`, which
  * mobile mail apps render with stray indentation and gaps. Blank lines start a
  * new paragraph, single line breaks become <br />.
  */
@@ -278,7 +278,7 @@ export function Details({ rows }: { rows: DetailRow[] }) {
               {row.value}
             </Link>
           ) : (
-            <Text style={{ ...value, whiteSpace: "pre-wrap" }}>{row.value}</Text>
+            <MessageText text={row.value} style={value} />
           )}
         </Section>
       ))}
