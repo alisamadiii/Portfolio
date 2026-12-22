@@ -5,10 +5,30 @@ import preact from "@astrojs/preact";
 import node from "@astrojs/node";
 import site from "./_site.json";
 
+// Every link inside a blog post (src/content/blog) opens in a new tab, so readers keep the post open.
+// Same-page anchors (#...) stay in the tab.
+function blogLinksNewTab() {
+  /** @param {any} node */
+  const walk = (node) => {
+    if (node.type === "element" && node.tagName === "a") {
+      const href = String(node.properties?.href ?? "");
+      if (href && !href.startsWith("#")) {
+        node.properties.target = "_blank";
+        node.properties.rel = "noopener";
+      }
+    }
+    node.children?.forEach(walk);
+  };
+  /** @param {any} tree @param {any} file */
+  return (tree, file) => {
+    if (String(file.path ?? file.history?.[0] ?? "").includes("/src/content/blog/")) walk(tree);
+  };
+}
+
 export default defineConfig({
   site: site.seo.site.url,
   // Code blocks in the docs guides (src/content/docs) use a light theme to sit on the white article.
-  markdown: { shikiConfig: { theme: "github-light" } },
+  markdown: { shikiConfig: { theme: "github-light" }, rehypePlugins: [blogLinksNewTab] },
   // Self-hosted on Coolify (Dockerfile + server.mjs). Pages are prerendered; only the /showcase routes and
   // sitemap.xml (prerender = false) run on demand in the @astrojs/node standalone server.
   output: "static",
@@ -24,6 +44,13 @@ export default defineConfig({
     "/lead-generation": { status: 301, destination: "/services" },
     "/quote": { status: 301, destination: "/contact" },
     "/services/custom-web-apps": { status: 301, destination: "/services/custom-software" },
+    "/services/ecommerce": { status: 301, destination: "/ecommerce" },
+    "/websites": { status: 301, destination: "/" },
+    // Dead URLs Google still crawls (Search Console, 2026-12-22).
+    "/blog/amazon-ses-vs-resend": { status: 301, destination: "/blog" },
+    "/blog/services": { status: 301, destination: "/services" },
+    // The Feedback app left Client Hub (2026-11-28); the guide is gone.
+    "/docs/client-hub/feedback": { status: 301, destination: "/docs/client-hub/apps" },
     // Leads + AI chat Conversations became one Inbox (2026-12-06).
     "/docs/client-hub/leads": { status: 301, destination: "/docs/client-hub/inbox" },
     // Google reviews moved to Javably (2026-12-09); the guide is gone.
@@ -34,6 +61,7 @@ export default defineConfig({
     "/docs/client-hub/doordash": { status: 301, destination: "/docs/client-hub/apps" },
     "/docs/client-hub/grubhub": { status: 301, destination: "/docs/client-hub/apps" },
     // Jacksonville only (2026-12-13): the homepage is the Jacksonville page, the city pages are gone.
+    // Any other city (older sites had more) is caught by src/pages/locations/[...slug].ts.
     "/locations": { status: 301, destination: "/" },
     "/locations/jacksonville": { status: 301, destination: "/" },
     "/locations/miami": { status: 301, destination: "/" },
