@@ -19,6 +19,7 @@ import {
   Megaphone,
   MonitorSmartphone,
   Plug,
+  Server,
   Settings,
   Settings2,
   Stamp,
@@ -212,6 +213,14 @@ export const MEMBERS_NAV: NavItem = {
   icon: Users,
   path: "settings/members",
 };
+/** The website's hosting: deploys and domains, or how to publish it (back 2026-12-22). */
+export const HOSTING_NAV: NavItem = {
+  id: "hosting",
+  label: "Hosting",
+  icon: Server,
+  path: "hosting",
+};
+
 /** Connect Claude / ChatGPT / Gemini to the Content Pilot MCP server for this project; lists the apps that can edit it. */
 export const MCP_SERVERS_NAV: NavItem = {
   id: "mcp-servers",
@@ -308,15 +317,16 @@ export const projectNav = ({
   (
     [
       // Grow and Tools are gone (Ali, 2026-12-08): their pages are plain
-      // rows under the core pages. Hosting and the Neon Database app were
-      // removed; Ads stays routable but hidden. Javably is a row again
-      // (2026-12-19, the app is framed inside the hub).
+      // rows under the core pages. The Neon Database app was removed;
+      // Hosting came back (2026-12-22). Ads stays routable but hidden.
+      // Javably is a row again (2026-12-19, the app is framed inside the hub).
       {
         id: "core",
         items: [
           ...projectCoreNav({ website }),
           // Its own row, in no group (Ali, 2026-12-17).
           appNav("analytics"),
+          ...(website ? [HOSTING_NAV] : []),
           ...(javably ? [JAVABLY_NAV] : []),
           LOYALTY_NAV,
           appNav("google-ads", { hidden: true }),

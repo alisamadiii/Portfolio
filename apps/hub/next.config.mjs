@@ -100,12 +100,10 @@ const nextConfig = {
       { source: "/reviews-ai", destination: "/javably", permanent: false },
       { source: "/google", destination: "/javably", permanent: false },
       { source: "/google/:path*", destination: "/javably", permanent: false },
-      // Hosting pages removed (2026-12-08); old publish notifications link
-      // to /hosting/deployments.
-      { source: "/vercel", destination: "/", permanent: false },
-      { source: "/vercel/:path*", destination: "/", permanent: false },
-      { source: "/hosting", destination: "/", permanent: false },
-      { source: "/hosting/:path*", destination: "/", permanent: false },
+      // Hosting (2026-12-04): the Vercel pages were renamed. Removed
+      // 2026-12-08, back 2026-12-22.
+      { source: "/vercel", destination: "/hosting", permanent: false },
+      { source: "/vercel/:path*", destination: "/hosting/:path*", permanent: false },
       // No more installing apps (2026-12-04). The Sell apps were removed
       // (2026-12-17); old links land on Home.
       { source: "/apps", destination: "/", permanent: false },
