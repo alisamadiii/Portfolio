@@ -1,18 +1,19 @@
 ---
-// Floating intro from Ali, bottom-left (the AI chat launcher is bottom-right) on every page except /docs, /blog and /journal. A muted
-// 8 s loop sits in a small bubble; clicking it opens the full intro with sound and a CTA. The X
+// Floating intro from Ali, bottom-left (the AI chat launcher is bottom-right) on every page except /docs, /blog and /journal. A small
+// 16:9 bubble shows the poster (plus a muted loop when PREVIEW is set); clicking it opens the full 16:9 intro with sound and a CTA. The X
 // hides it for 3 days (timestamp in localStorage). Nothing is requested during render: media
 // URLs live in data attributes and are attached after the window load event + an idle moment,
 // and the full video only loads on click. Waits for PromoPopup to close so both never overlap.
-const CDN = "https://cdn.alisamadii.com/marketing/introduction-ali-samadi-agency";
-const POSTER = `${CDN}-poster-2.jpg`;
-const PREVIEW = `${CDN}-preview.mp4`;
-const MAIN = `${CDN}.mp4`;
+const POSTER = "https://cdn.alisamadii.com/marketing/ali-samadi-agency-main-poster-wide.jpg";
+const PREVIEW = "";
+const MAIN = "https://cdn.alisamadii.com/marketing/Ali-Samadi-Agency-Main-Video.mp4";
 ---
 <div class="group fixed bottom-4 left-4 md:bottom-6 md:left-6 z-40 font-sans text-ink antialiased opacity-0 [transform:translateY(16px)] [transition:opacity_.35s_cubic-bezier(.2,.7,.2,1),transform_.35s_cubic-bezier(.2,.7,.2,1)] data-open:opacity-100 data-open:[transform:none] motion-reduce:transition-none" hidden data-intro-video data-poster={POSTER} data-preview={PREVIEW} data-main={MAIN}>
   <div class="relative group-data-expanded:hidden">
-    <button class="relative block w-[96px] h-[170px] md:w-[132px] md:h-[234px] p-0 rounded-[20px] overflow-hidden border-2 border-white bg-ink shadow-[0_12px_32px_rgba(34,31,28,.25)] cursor-pointer [transition:transform_.2s] hover:[transform:translateY(-2px)] motion-reduce:transition-none" type="button" aria-label="Play a short intro from Ali" data-intro-open>
+    <button class="relative block w-[176px] md:w-[240px] aspect-video p-0 rounded-[16px] overflow-hidden border-2 border-white bg-ink shadow-[0_12px_32px_rgba(34,31,28,.25)] cursor-pointer [transition:transform_.2s] hover:[transform:translateY(-2px)] motion-reduce:transition-none" type="button" aria-label="Play a short intro from Ali" data-intro-open>
       <video class="absolute inset-0 w-full h-full object-cover" muted loop playsinline preload="none" data-intro-preview></video>
+      <span class="absolute left-1/2 top-1/2 w-[120%] aspect-square rounded-full bg-white pointer-events-none opacity-0 animate-[intro-ripple_2.4s_cubic-bezier(.2,.7,.2,1)_infinite] motion-reduce:hidden" aria-hidden="true"></span>
+      <span class="absolute left-1/2 top-1/2 w-[120%] aspect-square rounded-full bg-white pointer-events-none opacity-0 animate-[intro-ripple_2.4s_cubic-bezier(.2,.7,.2,1)_1.2s_infinite] motion-reduce:hidden" aria-hidden="true"></span>
       <span class="absolute inset-x-0 top-0 flex flex-col gap-0.5 pt-2 pb-8 px-2 bg-linear-to-b from-ink/80 to-transparent text-left text-white whitespace-nowrap">
         <span class="flex items-center gap-1.5 text-[10px] md:text-[12px] font-medium leading-tight">
           <span class="shrink-0 w-[18px] h-[18px] rounded-full bg-white/90 text-ink hidden md:flex items-center justify-center" aria-hidden="true">
@@ -26,8 +27,8 @@ const MAIN = `${CDN}.mp4`;
       <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
     </button>
   </div>
-  <div class="hidden group-data-expanded:flex flex-col gap-2.5 w-[min(300px,calc(100vw-32px))] p-2.5 rounded-[24px] bg-white border border-line shadow-[0_20px_50px_rgba(34,31,28,.28)]">
-    <div class="relative rounded-[18px] overflow-hidden bg-ink aspect-[9/16] max-h-[calc(100dvh-150px)]">
+  <div class="hidden group-data-expanded:flex flex-col gap-2.5 w-[min(560px,calc(100vw-32px))] p-2.5 rounded-[24px] bg-white border border-line shadow-[0_20px_50px_rgba(34,31,28,.28)]">
+    <div class="relative rounded-[18px] overflow-hidden bg-ink aspect-video">
       <video class="absolute inset-0 w-full h-full object-cover" controls playsinline preload="none" data-intro-main></video>
       <button class="absolute top-2 right-2 w-8 h-8 rounded-full border-0 bg-ink/60 text-white cursor-pointer flex items-center justify-center [transition:background_.2s] hover:bg-ink" type="button" aria-label="Hide video" data-intro-close>
         <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
@@ -81,7 +82,7 @@ const MAIN = `${CDN}.mp4`;
     const show = () => {
       if (hiddenRecently()) return;
       preview.poster = poster;
-      if (!reducedMotion() && !slowNetwork()) { preview.src = previewSrc; preview.load(); playPreview(); }
+      if (previewSrc && !reducedMotion() && !slowNetwork()) { preview.src = previewSrc; preview.load(); playPreview(); }
       root.hidden = false;
       requestAnimationFrame(() => requestAnimationFrame(() => root.setAttribute("data-open", "")));
     };
