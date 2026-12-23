@@ -33,6 +33,8 @@ const blog = defineCollection({
     heroFit: z.enum(["cover", "contain"]).default("cover"),
     heroCredit: z.object({ name: z.string(), url: z.string(), pexelsUrl: z.string() }).optional(),
     tags: z.array(z.string()).default([]),
+    /** The post's social video (vertical reel), shown as "Prefer to watch?" above the table of contents. seconds = length, for the VideoObject schema */
+    video: z.object({ src: z.string(), poster: z.string(), title: z.string(), seconds: z.number() }).optional(),
   }),
 });
 

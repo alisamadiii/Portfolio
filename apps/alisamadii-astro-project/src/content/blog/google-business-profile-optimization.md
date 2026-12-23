@@ -11,6 +11,11 @@ author:
   avatar: "https://cdn.alisamadii.com/avatar.jpeg"
   url: "https://www.alisamadii.com/"
 tags: ["google business profile", "local seo", "checklist"]
+video:
+  src: "https://cdn.alisamadii.com/blogs/Ali-Samadi-Agency-Google-Profile-Tips-Reel.mp4"
+  poster: "/blog/gbp-optimization-reel-poster.webp"
+  title: "Google Business Profile tips"
+  seconds: 39
 ---
 
 A Google Business Profile is free, which might be why so many of them look like nobody has opened them since the day they were verified. (Google has never once charged a setup fee. Agencies have made up for it.)

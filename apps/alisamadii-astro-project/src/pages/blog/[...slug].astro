@@ -5,7 +5,7 @@ import Layout from "../../layouts/Layout.astro";
 import PostHero from "../../components/PostHero.astro";
 import PostEnd from "../../components/PostEnd.astro";
 import { articleSchema, breadcrumbSchema } from "../../data/seo";
-import { site } from "../../data/site";
+import { seo, site } from "../../data/site";
 import { postCard } from "../../data/posts";
 
 export async function getStaticPaths() {
@@ -28,6 +28,9 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 const schema = [
   { ...articleSchema({ title: data.title, description: data.description, path, date: iso(data.publishDate), image: data.heroImage }), ...(data.updatedDate ? { dateModified: iso(data.updatedDate) } : {}), keywords: data.keyword },
   breadcrumbSchema([{ name: "Blog", path: "/blog" }, { name: data.title, path }]),
+  ...(data.video
+    ? [{ "@type": "VideoObject", name: data.video.title, description: data.description, thumbnailUrl: new URL(data.video.poster, seo.site.url).href, uploadDate: iso(data.publishDate), contentUrl: data.video.src, duration: `PT${data.video.seconds}S` }]
+    : []),
 ];
 ---
 <Layout page={`post-${post.id}`} title={`${data.title} | ${site.name}`} description={data.description} bodyClass="bg-paper" schema={schema}>
@@ -49,6 +52,15 @@ const schema = [
 
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] flex flex-wrap gap-14 pb-24 items-start">
   <aside class="flex-[1_1_220px] max-w-[280px] flex flex-col gap-5 self-stretch">
+    {data.video && (
+      <figure class="m-0 flex flex-col gap-2.5 px-3">
+        <figcaption class="flex flex-col gap-0.5">
+          <span class="font-mono text-[12px] tracking-[.06em] text-muted">PREFER TO WATCH?</span>
+          <span class="text-[14px] leading-[1.35] text-ink">{data.video.title} · {data.video.seconds} sec</span>
+        </figcaption>
+        <video class="block w-full max-w-[240px] aspect-[9/16] h-auto rounded-[18px] border border-ink/8 bg-ink object-cover" src={data.video.src} poster={data.video.poster} controls playsinline preload="none" width="1080" height="1920"></video>
+      </figure>
+    )}
     <nav class="sticky top-6 flex flex-col gap-0.5" aria-label="On this page">
       <span class="font-mono text-[12px] tracking-[.06em] text-muted pt-0 px-3 pb-2">ON THIS PAGE</span>
       {toc.map((h) => (
