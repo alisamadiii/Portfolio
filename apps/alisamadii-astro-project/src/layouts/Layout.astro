@@ -86,7 +86,7 @@ const preloadFonts = [geistLatin, geistMonoLatin];
     <slot />
     <Footer />
     {page !== "free-preview" && <PromoPopup />}
-    <IntroVideo />
+    {page !== "home" && <IntroVideo />}
     <script>
       // Partner links (?ref=CODE): verified once, then sent with every form (src/lib/send-form.ts).
       import { initPartnerRef } from "../lib/send-form";

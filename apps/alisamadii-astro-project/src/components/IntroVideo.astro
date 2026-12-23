@@ -1,12 +1,12 @@
 ---
-// Floating intro from Ali, bottom-left (the AI chat launcher is bottom-right) on every page except /docs, /blog and /journal. A small
+// Floating intro from Ali, bottom-left (the AI chat launcher is bottom-right) on every page except Home (the video is in its hero), /docs, /blog and /journal. A small
 // 16:9 bubble shows the poster (plus a muted loop when PREVIEW is set); clicking it opens the full 16:9 intro with sound and a CTA. The X
 // hides it for 3 days (timestamp in localStorage). Nothing is requested during render: media
 // URLs live in data attributes and are attached after the window load event + an idle moment,
 // and the full video only loads on click. Waits for PromoPopup to close so both never overlap.
-const POSTER = "https://cdn.alisamadii.com/marketing/ali-samadi-agency-main-poster-wide.jpg";
+import { INTRO_POSTER as POSTER, INTRO_VIDEO as MAIN } from "../data/intro-video";
+
 const PREVIEW = "";
-const MAIN = "https://cdn.alisamadii.com/marketing/Ali-Samadi-Agency-Main-Video.mp4";
 ---
 <div class="group fixed bottom-4 left-4 md:bottom-6 md:left-6 z-40 font-sans text-ink antialiased opacity-0 [transform:translateY(16px)] [transition:opacity_.35s_cubic-bezier(.2,.7,.2,1),transform_.35s_cubic-bezier(.2,.7,.2,1)] data-open:opacity-100 data-open:[transform:none] motion-reduce:transition-none" hidden data-intro-video data-poster={POSTER} data-preview={PREVIEW} data-main={MAIN}>
   <div class="relative group-data-expanded:hidden">
