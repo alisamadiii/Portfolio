@@ -9,6 +9,7 @@ import {
   Gauge,
   Handshake,
   ImageIcon,
+  Link2,
   Megaphone,
   Package,
   Users,
@@ -44,6 +45,7 @@ const groups = [
       { label: "Agency clients", href: "/agency-clients", icon: Megaphone },
       { label: "Partners", href: "/partners", icon: Handshake },
       { label: "Media", href: "/media", icon: ImageIcon },
+      { label: "Links", href: "/links", icon: Link2 },
     ],
   },
   {

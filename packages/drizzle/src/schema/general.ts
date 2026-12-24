@@ -11,6 +11,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { user } from "./auth";
+
 export const source = pgTable("source", {
   id: uuid("id")
     .primaryKey()
@@ -48,6 +50,10 @@ export const sourceFile = pgTable("source_file", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Short links on the agency site: alisamadii.com/<slug> → url (+ the link's
+// utm_*), managed in the admin app (router `shortLinks`). `clicks` counts
+// people only; previews and scanners are logged as bots. `notify` = the
+// "Notify me" switch: an open posts to Discord (lib/short-links/discord.ts).
 export const shortLink = pgTable("short_link", {
   id: uuid("id")
     .primaryKey()
@@ -55,11 +61,41 @@ export const shortLink = pgTable("short_link", {
 
   slug: text("slug").notNull().unique(),
   url: text("url").notNull(),
+  title: text("title"),
+  recipient: text("recipient"),
+  notify: boolean("notify").notNull().default(false),
+  utmSource: text("utm_source"),
+  utmMedium: text("utm_medium"),
+  utmCampaign: text("utm_campaign"),
+  utmContent: text("utm_content"),
+  utmTerm: text("utm_term"),
   clicks: integer("clicks").notNull().default(0),
+  lastOpenedAt: timestamp("last_opened_at", { withTimezone: true }),
+  lastNotifiedAt: timestamp("last_notified_at", { withTimezone: true }),
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
+  createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
 
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+export const shortLinkClick = pgTable(
+  "short_link_click",
+  {
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    linkId: uuid("link_id")
+      .notNull()
+      .references(() => shortLink.id, { onDelete: "cascade" }),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    referrer: text("referrer"),
+    device: text("device"),
+    country: text("country"),
+    isBot: boolean("is_bot").notNull().default(false),
+  },
+  (t) => [index("idx_short_link_click_link_at").on(t.linkId, t.at)]
+);
 
 // Written by the uptime-monitor Worker (apps/monitor/src/dblog.ts) via raw
 // SQL on failing/near-miss runs only — full check snapshot + deep sub-probes

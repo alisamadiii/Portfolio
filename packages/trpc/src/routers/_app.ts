@@ -29,6 +29,7 @@ import { projectRouter } from "./project";
 import { notificationsRouter } from "./notifications";
 import { ownerAppRouter } from "./owner-app";
 import { workspaceRouter } from "./workspace";
+import { shortLinksRouter } from "./short-links";
 import { siteMonitorRouter } from "./site-monitor";
 import { sourcesRouter } from "./sources";
 import { statsRouter } from "./stats";
@@ -70,6 +71,7 @@ export const appRouter = createTRPCRouter({
   inspiration: inspirationRouter,
   loyalty: loyaltyRouter,
   ownerApp: ownerAppRouter,
+  shortLinks: shortLinksRouter,
   siteMonitor: siteMonitorRouter,
   mcp: mcpRouter,
   vercel: vercelRouter,

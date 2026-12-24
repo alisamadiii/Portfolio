@@ -1,0 +1,39 @@
+---
+// Short links: alisamadii.com/<slug> → the link's target (+ its utm_*), made
+// in admin.alisamadii.com › Links. On demand, so it resolves at request time.
+// Real pages (/about, /pricing, …) win over this catch-all; the admin refuses
+// slugs that match one (RESERVED_SHORT_SLUGS in packages/trpc lib/short-links).
+// The api resolves the slug, logs the click and pings Discord for "Notify me"
+// links. 307, not 301: browsers cache 301s and the opens would stop counting.
+// noindex keeps the links out of Google; they're never in the sitemap.
+// A page (not a .ts endpoint) so an unknown slug gets the real 404 page.
+export const prerender = false;
+
+const API = import.meta.env.PUBLIC_FORMS_API ?? (import.meta.env.DEV ? "http://localhost:3000" : "https://api.alisamadii.com");
+
+const NO_INDEX = { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" };
+
+const slug = Astro.params.slug?.toLowerCase();
+if (slug && /^[a-z0-9-]{2,60}$/.test(slug)) {
+  try {
+    const h = Astro.request.headers;
+    const res = await fetch(`${API}/api/links/resolve/${encodeURIComponent(slug)}`, {
+      headers: {
+        "x-visitor-user-agent": h.get("user-agent") ?? "",
+        "x-visitor-method": Astro.request.method,
+        "x-visitor-referer": h.get("referer") ?? "",
+        "x-visitor-country": h.get("cf-ipcountry") ?? "",
+      },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (res.ok) {
+      const { url } = (await res.json()) as { url: string | null };
+      if (url) return new Response(null, { status: 307, headers: { Location: url, ...NO_INDEX } });
+    }
+  } catch {
+    // any resolver error → the 404 page
+  }
+}
+// Unknown or archived → the real 404 page (same as /showcase/[slug]).
+return new Response(null, { status: 404, headers: NO_INDEX });
+---

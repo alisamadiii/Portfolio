@@ -4,7 +4,7 @@ Marketing site for **Ali Samadi Agency** (Ali Samadii LLC, Jacksonville, FL): cu
 businesses (pest control, handyman, restaurants, barbershops), with online stores, newsletters and iOS apps
 as add-ons. Every project is quoted; the site shows **no prices**.
 
-Stack: **Astro 5** (static pages; `/showcase/*` and `sitemap.xml` run on demand via `@astrojs/node` standalone), **Tailwind CSS v4** (CSS-first, no config file), **Preact** for a few
+Stack: **Astro 5** (static pages; `/showcase/*`, `sitemap.xml` and short links `/[slug]` run on demand via `@astrojs/node` standalone), **Tailwind CSS v4** (CSS-first, no config file), **Preact** for a few
 interactive islands, self-hosted **Geist / Geist Mono** via `@fontsource-variable`. Self-hosted on **Coolify**: `Dockerfile` (build context = monorepo root, turbo prune `alisamadii-site`) runs `server.mjs` (adds security headers) on port 4321.
 
 ## Commands
@@ -35,6 +35,7 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
 | `src/lib/showcase.ts` | `/showcase` data from the private `client-websites` R2 bucket (server only, needs `SHOWCASE_R2_*` env vars in `.env` / the Coolify service). Public URL = folder name without the Place ID (`/showcase/jose-artigas-handyman-services`); old `--<PlaceID>` links 301. |
 | `src/pages/showcase/site/[slug]/[...path].ts` | Trial: serves a showcase site's own files for the live laptop/phone iframes (`frame-ancestors 'self'`, noindex, scrollbar hidden, every html/css/js stamped with the © notice + `ASA-…` fingerprint from `fingerprint()`). `_meta.json`/`presentation.html` never served. `src/middleware.ts` sends root-absolute asset requests back into the site's folder. |
 | `public/og/` + `scripts/og.ts` | **Share images (1200x630), one per page**: `<page-key>.png` (Layout uses `/og/<page>.png` by default). Made by `npm run og` (satori + sharp, templates in `src/lib/og/cards.ts`, colors read from the `@theme` tokens, card copy per page in the `COPY` map in `scripts/og.ts`). Re-run and commit after adding a page, post or guide. **Showcase cards are never files**: `/showcase/og/<path>.jpg` and `/showcase/og/index.jpg` are drawn on request from R2 (`src/pages/showcase/og/`, cached in memory), so new previews get one automatically. |
+| `src/pages/[slug].astro` | **Short links** `alisamadii.com/<slug>` (made in admin.alisamadii.com › Links): on demand, asks the api, 307 + noindex, unknown → 404 page. Real pages win; a new top-level page or `public/` folder must be added to `RESERVED_SHORT_SLUGS` in `packages/trpc/src/lib/short-links/shared.ts` (its test checks). |
 | `astro.config.mjs` `redirects` | 301s from old URLs (e.g. `/services/seo-analytics` → `/services/seo-aeo`). |
 | `src/styles/global.css` | Tailwind import, **`@theme` design tokens** (every color, fonts), base resets, page keyframes. |
 | `src/layouts/Layout.astro` | `<html>`/`<head>` (SEO, Open Graph, JSON-LD, fonts, ClientRouter, the hub AI chat widget `chat-widget.js`), Header, Footer. The widget's `#agency-chat` is moved into each new page on `astro:before-swap`. |
