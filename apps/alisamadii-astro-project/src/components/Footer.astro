@@ -7,7 +7,7 @@ const { footer, socials } = site;
   <div class="max-w-[1440px] mx-auto pt-18 px-[clamp(20px,4vw,40px)] pb-8 box-border flex flex-col gap-14">
     <div class="flex flex-wrap gap-12 justify-between">
       <div class="flex-[1_1_280px] flex flex-col gap-4.5 max-w-[340px] items-start">
-        <a class="text-[26px] font-bold tracking-[-0.04em] text-paper no-underline" href="/">{site.short}<span class="text-coral">.</span></a>
+        <a class="text-[26px] font-bold tracking-[-0.04em] text-paper no-underline" href="/">{site.name}<span class="text-coral">.</span></a>
         <p class="m-0 text-[15px] leading-[1.6] text-stone">{site.tagline}</p>
         <span class="inline-flex items-center gap-2 py-2 px-3.5 rounded-full bg-coral/14 text-blush text-[13px]"><span class="w-[7px] h-[7px] rounded-[50%] bg-coral"></span>{footer.status}</span>
         <div class="flex flex-wrap gap-2">
@@ -27,7 +27,6 @@ const { footer, socials } = site;
         ))}
       </div>
     </div>
-    <div class="text-[clamp(64px,15.5vw,220px)] font-bold tracking-[-0.065em] leading-[.8] text-ink-2 whitespace-nowrap overflow-hidden" aria-hidden="true">{site.short}<span class="text-coral">.</span></div>
     <div class="flex flex-wrap justify-between gap-4 text-[13px] text-taupe pt-6 border-t border-paper/10">
       <span>© {new Date().getFullYear()} {site.legalName} · {site.address.city}, {site.address.region}</span>
       <span class="flex gap-6">
