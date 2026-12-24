@@ -6,7 +6,7 @@ import { projectSlug } from "../project-slug-shared";
 // next to this file reads the Astro pages, public/ and the config redirects and
 // fails when a new one is missing from RESERVED_SHORT_SLUGS.
 
-export const SHORT_LINK_HOST = "alisamadii.com";
+export const SHORT_LINK_HOST = "www.alisamadii.com";
 export const SHORT_SLUG_MAX = 60;
 
 /** "Bunny's Donut Shop" -> "bunnys-donut-shop". */
