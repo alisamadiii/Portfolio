@@ -96,6 +96,11 @@ const preloadFonts = [geistLatin, geistMonoLatin];
         const chat = document.getElementById("agency-chat");
         if (chat) e.newDocument.body.append(chat);
       });
+      // Videos written in the HTML (blog reels, docs, journal) come in through the router's parsed document,
+      // where Chrome marks them "source not supported" before they join the page. Reload them after each swap.
+      document.addEventListener("astro:after-swap", () => {
+        document.querySelectorAll<HTMLVideoElement>("video[src], video:has(source)").forEach((v) => v.load());
+      });
     </script>
   </body>
 </html>
