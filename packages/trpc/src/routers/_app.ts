@@ -17,6 +17,7 @@ import { deployRouter } from "./deploy";
 import { emailsRouter } from "./emails";
 import { inspirationRouter } from "./inspiration";
 import { integrationsRouter } from "./integrations/index";
+import { leadTrackerRouter } from "./lead-tracker";
 import { leadsRouter } from "./leads";
 import { loyaltyRouter } from "./loyalty";
 import { mcpRouter } from "./mcp";
@@ -64,6 +65,7 @@ export const appRouter = createTRPCRouter({
   project: projectRouter,
   workspace: workspaceRouter,
   websites: websitesRouter,
+  leadTracker: leadTrackerRouter,
   leads: leadsRouter,
   agency: agencyRouter,
   clientUpdates: clientUpdatesRouter,

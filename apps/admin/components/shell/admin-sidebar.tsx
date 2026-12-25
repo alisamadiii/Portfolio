@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   ArrowUpRight,
   Code2,
+  Contact,
   ExternalLink,
   Gauge,
   Handshake,
@@ -43,6 +44,7 @@ const groups = [
       { label: "Users", href: "/users", icon: Users },
       { label: "Products", href: "/products", icon: Package },
       { label: "Agency clients", href: "/agency-clients", icon: Megaphone },
+      { label: "Clients", href: "/clients", icon: Contact },
       { label: "Partners", href: "/partners", icon: Handshake },
       { label: "Media", href: "/media", icon: ImageIcon },
       { label: "Links", href: "/links", icon: Link2 },

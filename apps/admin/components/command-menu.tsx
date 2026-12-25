@@ -8,6 +8,7 @@ import { Command } from "cmdk";
 import {
   ArrowUpRight,
   Code2,
+  Contact,
   Copy,
   Gauge,
   Handshake,
@@ -47,6 +48,7 @@ const pages = [
   { label: "Overview", href: "/", icon: Gauge },
   { label: "Users", href: "/users", icon: Users },
   { label: "Products", href: "/products", icon: Package },
+  { label: "Clients", href: "/clients", icon: Contact },
   { label: "Partners", href: "/partners", icon: Handshake },
   { label: "Media", href: "/media", icon: ImageIcon },
   { label: "Code", href: "/code", icon: Code2 },
