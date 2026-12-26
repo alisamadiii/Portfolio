@@ -35,8 +35,6 @@ export const apps: Tile[] = [
     href: "https://www.trybarnameh.com/dirplay",
     img: "/apps/dirplay.png",
   },
-  // Refocus — Screen Time app and website blocker. In progress.
-  { name: "Refocus", status: "building", img: "/apps/refocus.png" },
 ];
 
 // Companies I've built for. Logo SVGs live in components/icons/clients.tsx.

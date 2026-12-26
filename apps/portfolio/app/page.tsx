@@ -3,12 +3,14 @@ import Link from "next/link";
 import { company, logos, urls } from "@workspace/ui/lib/company";
 
 import { AnimatedQuote } from "@/components/animated-quote";
+import { RepoCard } from "@/components/repo-card";
 import { apps, clients, nonprofits, type Tile } from "@/lib/work";
 
 // Curated for now — just the live products.
 const websites: Tile[] = [
   { name: "Agency", img: logos.default, href: urls.agency },
-  { name: "Client Hub", img: logos.purple, href: urls.cms },
+  // Javably — Google review management SaaS.
+  { name: "Javably", img: "/javably.png", href: "https://www.javably.com/" },
 ];
 
 // One entry per social platform (company.social lists two X accounts).
@@ -57,6 +59,8 @@ export default function Home() {
 
         <AnimatedQuote />
       </header>
+
+      <RepoCard />
 
       <Section title="Websites I'm building" items={websites} />
       <Section title="Apps" items={apps} />
