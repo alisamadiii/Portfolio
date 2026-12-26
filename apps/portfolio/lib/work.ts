@@ -18,6 +18,8 @@ export type Tile = {
   fg?: string;
   /** Monogram text override (e.g. "HCO"); defaults to the name's initial. */
   label?: string;
+  /** Icon already has its own shape (macOS app icon): no tile frame. */
+  plain?: boolean;
 };
 
 // Native apps — built, in progress, or planned. All under the Barnameh studio.
@@ -34,6 +36,52 @@ export const apps: Tile[] = [
     name: "Dirplay",
     href: "https://www.trybarnameh.com/dirplay",
     img: "/apps/dirplay.png",
+  },
+];
+
+// Apps I use every day. Icons extracted from each app's own macOS .icns.
+export const tools: Tile[] = [
+  {
+    name: "Claude",
+    href: "https://claude.ai/",
+    img: "/tools/claude.png",
+    plain: true,
+  },
+  {
+    name: "VS Code",
+    href: "https://code.visualstudio.com/",
+    img: "/tools/vscode.png",
+    plain: true,
+  },
+  {
+    name: "Ghostty",
+    href: "https://ghostty.org/",
+    img: "/tools/ghostty.png",
+    plain: true,
+  },
+  {
+    name: "Dia",
+    href: "https://www.diabrowser.com/",
+    img: "/tools/dia.png",
+    plain: true,
+  },
+  {
+    name: "Chrome",
+    href: "https://www.google.com/chrome/",
+    img: "/tools/chrome.png",
+    plain: true,
+  },
+  {
+    name: "Wispr Flow",
+    href: "https://wisprflow.ai/",
+    img: "/tools/wispr-flow.png",
+    plain: true,
+  },
+  // Web app, no macOS icon: higgsfield.ai's own icon, framed like the others.
+  {
+    name: "Higgsfield",
+    href: "https://higgsfield.ai/",
+    img: "/tools/higgsfield.png",
   },
 ];
 

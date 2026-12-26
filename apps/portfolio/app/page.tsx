@@ -2,9 +2,10 @@ import Link from "next/link";
 
 import { company, logos, urls } from "@workspace/ui/lib/company";
 
+import { apps, clients, nonprofits, tools, type Tile } from "@/lib/work";
+
 import { AnimatedQuote } from "@/components/animated-quote";
 import { RepoCard } from "@/components/repo-card";
-import { apps, clients, nonprofits, type Tile } from "@/lib/work";
 
 // Curated for now — just the live products.
 const websites: Tile[] = [
@@ -66,6 +67,7 @@ export default function Home() {
       <Section title="Apps" items={apps} />
       <Section title="Web Clients" items={clients} />
       <Section title="Nonprofit Projects" items={nonprofits} />
+      <Section title="Tools I use every day" items={tools} />
     </main>
   );
 }
@@ -111,9 +113,19 @@ function AppTile({ item, index }: { item: Tile; index: number }) {
     "motion-opacity-in-0 motion-blur-in-[6px] motion-translate-y-in-[16px] motion-duration-500 motion-ease-out";
   const delay = { animationDelay: `${index * 70}ms` };
 
-  const inner = (
+  // macOS icons carry their own shape + ~10% transparent margin: no frame,
+  // scaled so the visible icon matches the framed tiles.
+  const inner = item.plain ? (
+    <div className="relative aspect-square w-full transition duration-300 group-hover:-translate-y-1">
+      <img
+        src={item.img}
+        alt={item.name}
+        className="absolute inset-0 size-full scale-[1.2] object-contain drop-shadow-[0_4px_10px_rgb(0_0_0/0.18)]"
+      />
+    </div>
+  ) : (
     <div
-      className="relative aspect-square w-full overflow-hidden rounded-[21%] bg-white shadow-[0_4px_14px_rgb(0_0_0/0.14)] ring-1 ring-black/10 ring-inset transition duration-300 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[42%] group-hover:-translate-y-1 group-hover:shadow-[0_12px_30px_rgb(0_0_0/0.22)] dark:bg-neutral-900 dark:ring-white/15"
+      className="relative aspect-square w-full overflow-hidden rounded-[21%] bg-white shadow-[0_4px_14px_rgb(0_0_0/0.14)] ring-1 ring-black/10 transition duration-300 [corner-shape:squircle] ring-inset group-hover:-translate-y-1 group-hover:shadow-[0_12px_30px_rgb(0_0_0/0.22)] supports-[corner-shape:squircle]:rounded-[42%] dark:bg-neutral-900 dark:ring-white/15"
       style={tileStyle}
     >
       {item.bg && (
