@@ -5,17 +5,17 @@ import IosVisual from "../../components/service/visuals/IosVisual.astro";
 import { seo } from "../../data/site";
 import { serviceSchema, breadcrumbSchema } from "../../data/seo";
 
-const path = "/services/ios-apps";
+const path = "/services/iphone-app-development";
 const schema = [
-  serviceSchema({ name: "iOS apps", description: seo.pages["service-ios-apps"].description, path }),
+  serviceSchema({ name: "iPhone app development", description: seo.pages["service-ios-apps"].description, path, area: { type: "City", name: "Jacksonville" } }),
   breadcrumbSchema([
     { name: "Services", path: "/services" },
-    { name: "iOS apps", path },
+    { name: "iPhone app development", path },
   ]),
 ];
 ---
 <Layout page="service-ios-apps" nav="Services" bodyClass="bg-paper" schema={schema}>
-  <ServiceBody service="ios-apps">
+  <ServiceBody service="iphone-app-development">
     <IosVisual slot="visual" />
   </ServiceBody>
 </Layout>

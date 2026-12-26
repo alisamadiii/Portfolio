@@ -5,17 +5,17 @@ import WebAppsVisual from "../../components/service/visuals/WebAppsVisual.astro"
 import { seo } from "../../data/site";
 import { serviceSchema, breadcrumbSchema } from "../../data/seo";
 
-const path = "/services/custom-software";
+const path = "/services/business-process-automation";
 const schema = [
-  serviceSchema({ name: "Custom software", description: seo.pages["service-custom-software"].description, path }),
+  serviceSchema({ name: "Business process automation", description: seo.pages["service-business-process-automation"].description, path, area: { type: "City", name: "Jacksonville" } }),
   breadcrumbSchema([
     { name: "Services", path: "/services" },
-    { name: "Custom software", path },
+    { name: "Business process automation", path },
   ]),
 ];
 ---
-<Layout page="service-custom-software" nav="Services" bodyClass="bg-paper" schema={schema}>
-  <ServiceBody service="custom-software">
+<Layout page="service-business-process-automation" nav="Services" bodyClass="bg-paper" schema={schema}>
+  <ServiceBody service="business-process-automation">
     <WebAppsVisual slot="visual" />
   </ServiceBody>
 </Layout>

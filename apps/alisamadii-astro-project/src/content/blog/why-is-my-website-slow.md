@@ -105,7 +105,7 @@ A rebuild earns its cost when the site actually matters to your revenue: when cu
 
 ---
 
-So if your site feels slow, the answer usually isn't a mystery. It's a checklist. Start with the images, look hard at your hosting, and open the thing on your phone like a customer would. If you'd rather someone just build you one that's fast from the first day, that's the job: my [web design and development](/services/web-development) page covers how I work, or [build a quote](/pricing) and get a written price after a free call. Fast shouldn't be a premium. It should be the floor.
+So if your site feels slow, the answer usually isn't a mystery. It's a checklist. Start with the images, look hard at your hosting, and open the thing on your phone like a customer would. If you'd rather someone just build you one that's fast from the first day, that's the job: my [web design and development](/services/web-design) page covers how I work, or [build a quote](/pricing) and get a written price after a free call. Fast shouldn't be a premium. It should be the floor.
 
 ---
 

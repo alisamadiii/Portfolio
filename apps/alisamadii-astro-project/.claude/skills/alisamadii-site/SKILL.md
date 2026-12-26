@@ -24,7 +24,7 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 | Privacy / Terms text | `src/components/legal/LegalDoc.astro` (both documents; `/privacy` and `/terms` are thin wrappers) |
 | "Follow the journey" signup logic | `src/scripts/journey-signup.ts` |
 | "Keep reading" cards under blog posts | `src/data/posts.ts` |
-| Service pages copy (all 7 under `/services/*`) | `src/data/services.ts` (one entry per service) |
+| Service pages copy (under `/services/*`) | `src/data/services.ts` (one entry per service) |
 | Service page layout (switcher, sections) | `src/components/service/ServiceBody.astro` |
 | A service page's hero picture | `src/components/service/visuals/<Name>Visual.astro` |
 | Partner program rate/text, partners site link | `_site.json` → `variables.partnerProgram`, `variables.links.partners` |
@@ -38,7 +38,7 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 |---|---|---|
 | `/` | `src/pages/index.astro` (hero island: `src/components/home/`) | `home` |
 | `/services` | `services.astro` | `services` |
-| `/services/<slug>` | `services/<slug>.astro`, 7 thin pages: web-development, ui-ux-design, brand-identity, seo-aeo, website-management, custom-web-apps, ios-apps | `service-<slug>` |
+| `/services/<slug>` | `services/<slug>.astro`, thin pages named after the Google Business Profile services: web-design, website-redesign, ui-ux-design, website-management-hosting, software-development, application-development, business-process-automation, iphone-app-development, plus brand-identity and seo-aeo (page keys of the renamed ones kept their old names, see `services.ts` `page`); `ecommerce-website-development` is a bespoke page with page key `ecommerce` | `service-<slug>` |
 | `/pricing` | `pricing.astro` (quote builder, **no prices**) | `pricing` |
 | `/work` | `work.astro` | `work` |
 | `/about` | `about.astro` | `about` |
@@ -48,7 +48,7 @@ Read `AGENTS.md` first for the stack and the rules. This file is the map: **whic
 | `/free-preview` | `free-preview.astro` (ad landing page: pitch + `StepForm`, phone required, Jacksonville copy) | `free-preview` |
 | `/app` | `app.astro` (Client Hub for iPhone: invite only, no public TestFlight link: "Ask for an invite" buttons are a mailto to `site.email`, install steps, FAQ; no form) | `app` |
 | `/showcase/jose-artigas-…` | `showcase/jose-artigas-handyman-services--ChIJaVer_JnN5YgR0XOdaqClZD8.astro` (preview template; every showcase preview is listed in the sitemap on purpose, see `sitemap.xml.ts`) | `showcase-item` |
-| `/ecommerce`, `/newsletter` | one file each | same as route |
+| `/newsletter` | one file | same as route |
 | `/blog` | `blog.astro` | `blog` |
 | `/blog/why-is-my-website-slow` | `blog/why-is-my-website-slow.astro` (post template) | `post-why-slow` |
 | `/docs` | `docs.astro` (search overlay script) | `docs` |

@@ -7,7 +7,7 @@ import { serviceSchema, breadcrumbSchema } from "../../data/seo";
 
 const path = "/services/ui-ux-design";
 const schema = [
-  serviceSchema({ name: "UI/UX design", description: seo.pages["service-ui-ux-design"].description, path }),
+  serviceSchema({ name: "UI/UX design", description: seo.pages["service-ui-ux-design"].description, path, area: { type: "City", name: "Jacksonville" } }),
   breadcrumbSchema([
     { name: "Services", path: "/services" },
     { name: "UI/UX design", path },

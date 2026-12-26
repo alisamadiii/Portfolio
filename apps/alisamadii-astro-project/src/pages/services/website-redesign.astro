@@ -5,17 +5,17 @@ import WebDevVisual from "../../components/service/visuals/WebDevVisual.astro";
 import { seo } from "../../data/site";
 import { serviceSchema, breadcrumbSchema } from "../../data/seo";
 
-const path = "/services/web-development";
+const path = "/services/website-redesign";
 const schema = [
-  serviceSchema({ name: "Web development", description: seo.pages["service-web-development"].description, path }),
+  serviceSchema({ name: "Website redesign", description: seo.pages["service-website-redesign"].description, path, area: { type: "City", name: "Jacksonville" } }),
   breadcrumbSchema([
     { name: "Services", path: "/services" },
-    { name: "Web development", path },
+    { name: "Website redesign", path },
   ]),
 ];
 ---
-<Layout page="service-web-development" nav="Services" bodyClass="bg-paper" schema={schema}>
-  <ServiceBody service="web-development">
+<Layout page="service-website-redesign" nav="Services" bodyClass="bg-paper" schema={schema}>
+  <ServiceBody service="website-redesign">
     <WebDevVisual slot="visual" />
   </ServiceBody>
 </Layout>

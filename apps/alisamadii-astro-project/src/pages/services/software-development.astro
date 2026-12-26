@@ -1,0 +1,21 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ServiceBody from "../../components/service/ServiceBody.astro";
+import WebAppsVisual from "../../components/service/visuals/WebAppsVisual.astro";
+import { seo } from "../../data/site";
+import { serviceSchema, breadcrumbSchema } from "../../data/seo";
+
+const path = "/services/software-development";
+const schema = [
+  serviceSchema({ name: "Software development", description: seo.pages["service-custom-software"].description, path, area: { type: "City", name: "Jacksonville" } }),
+  breadcrumbSchema([
+    { name: "Services", path: "/services" },
+    { name: "Software development", path },
+  ]),
+];
+---
+<Layout page="service-custom-software" nav="Services" bodyClass="bg-paper" schema={schema}>
+  <ServiceBody service="software-development">
+    <WebAppsVisual slot="visual" />
+  </ServiceBody>
+</Layout>

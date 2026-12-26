@@ -86,9 +86,9 @@
         "path": "/app"
       },
       "ecommerce": {
-        "title": "Custom Shopify, Wix & Square Stores | Ali Samadi Agency",
-        "description": "Your platform keeps handling products, inventory and checkout. We replace the theme your customers see with a storefront designed for you.",
-        "path": "/ecommerce"
+        "title": "E-commerce Website Development in Jacksonville, FL | Ali Samadi Agency",
+        "description": "E-commerce website development for stores in Jacksonville, FL. We build a custom storefront on your Shopify, Wix or Square store. You keep your products, inventory and secure checkout, and customers get a fast site designed for your brand.",
+        "path": "/services/ecommerce-website-development"
       },
       "newsletter": {
         "title": "Managed Newsletter for Local Businesses | Ali Samadi Agency",
@@ -111,9 +111,9 @@
         "path": "/docs"
       },
       "service-web-development": {
-        "title": "Custom Web Development | Ali Samadi Agency",
-        "description": "Hand-coded sites for small businesses: quick to load, easy for Google and AI to understand, and 100% yours.",
-        "path": "/services/web-development"
+        "title": "Web Design for Small Businesses | Ali Samadi Agency",
+        "description": "Web design for small businesses in Jacksonville, FL. Custom, hand-coded websites that load fast on every phone and are easy for Google to read. You own the code, the domain and the content.",
+        "path": "/services/web-design"
       },
       "privacy": {
         "title": "Privacy Policy | Ali Samadi Agency",
@@ -151,8 +151,8 @@
         "path": "/terms"
       },
       "service-ui-ux-design": {
-        "title": "UI/UX Design for Websites & Apps | Ali Samadi Agency",
-        "description": "Websites and apps designed around what customers came to do: call, book or order. Reviewed on your phone before anything is built.",
+        "title": "UI/UX Design in Jacksonville, FL | Ali Samadi Agency",
+        "description": "UI/UX design for websites and apps in Jacksonville, FL. We design each screen around what customers came to do: call, book or order. You review a clickable prototype on your own phone before anything is built.",
         "path": "/services/ui-ux-design"
       },
       "service-brand-identity": {
@@ -166,19 +166,34 @@
         "path": "/services/seo-aeo"
       },
       "service-website-management": {
-        "title": "Website Management & Care Plans | Ali Samadi Agency",
-        "description": "Hosting, updates and 24/7 uptime monitoring for your website, and a real person to call when something looks off.",
-        "path": "/services/website-management"
+        "title": "Website Management & Hosting in Jacksonville, FL | Ali Samadi Agency",
+        "description": "Website management and hosting for small businesses in Jacksonville, FL. Hosting, SSL, updates and 24/7 uptime monitoring, plus edits on request. Change text and photos yourself in Client Hub, and call the people who built your site when you need help.",
+        "path": "/services/website-management-hosting"
       },
       "service-custom-software": {
-        "title": "Custom Software for Small Businesses | Ali Samadi Agency",
-        "description": "Custom systems that fix a specific problem in your business: client portals, dashboards and automations that replace spreadsheets and busywork.",
-        "path": "/services/custom-software"
+        "title": "Software Development in Jacksonville, FL | Ali Samadi Agency",
+        "description": "Software development for small businesses in Jacksonville, FL. We build custom software around one problem: messy spreadsheets, double data entry, tools that don't talk to each other. We map how you work first, and you own the code.",
+        "path": "/services/software-development"
       },
       "service-ios-apps": {
-        "title": "iOS App Development (Add-on) | Ali Samadi Agency",
-        "description": "Native iPhone apps for rewards, ordering and booking. An add-on for businesses whose customers come back often.",
-        "path": "/services/ios-apps"
+        "title": "iPhone App Development in Jacksonville, FL | Ali Samadi Agency",
+        "description": "iPhone app development for businesses in Jacksonville, FL. Native apps for rewards, ordering and booking, in your brand colors. We handle the design, the build and App Store publishing.",
+        "path": "/services/iphone-app-development"
+      },
+      "service-website-redesign": {
+        "title": "Website Redesign in Jacksonville, FL | Ali Samadi Agency",
+        "description": "Website redesign for small businesses in Jacksonville, FL. We rebuild your current site so it loads fast and reads well on phones, keep the pages that work, and redirect every old address to its new page. You review the new site before it replaces the old one.",
+        "path": "/services/website-redesign"
+      },
+      "service-application-development": {
+        "title": "Application Development in Jacksonville, FL | Ali Samadi Agency",
+        "description": "Application development for businesses in Jacksonville, FL. Client portals, booking tools and dashboards that run in the browser on any device, with secure logins and payments. We build in small steps, so you use it early.",
+        "path": "/services/application-development"
+      },
+      "service-business-process-automation": {
+        "title": "Business Process Automation in Jacksonville, FL | Ali Samadi Agency",
+        "description": "Business process automation for small businesses in Jacksonville, FL. Software does the repeat work: syncing orders, sending reports, moving leads between tools, generating documents. Your team stops typing the same data twice.",
+        "path": "/services/business-process-automation"
       },
       "partners": {
         "title": "Partner Program: Refer a Business, Earn 20% | Ali Samadi Agency",
@@ -313,7 +328,7 @@
           "links": [
             {
               "label": "Websites",
-              "href": "/services/web-development"
+              "href": "/services/web-design"
             },
             {
               "label": "Client Hub",
@@ -321,19 +336,19 @@
             },
             {
               "label": "Online stores",
-              "href": "/ecommerce"
+              "href": "/services/ecommerce-website-development"
             },
             {
               "label": "Newsletter",
               "href": "/newsletter"
             },
             {
-              "label": "iOS apps (add-on)",
-              "href": "/services/ios-apps"
+              "label": "iPhone apps (add-on)",
+              "href": "/services/iphone-app-development"
             },
             {
-              "label": "Custom software",
-              "href": "/services/custom-software"
+              "label": "Software development",
+              "href": "/services/software-development"
             }
           ]
         },

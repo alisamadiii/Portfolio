@@ -43,8 +43,14 @@ export default defineConfig({
     "/services/google-ads": { status: 301, destination: "/services" },
     "/lead-generation": { status: 301, destination: "/services" },
     "/quote": { status: 301, destination: "/contact" },
-    "/services/custom-web-apps": { status: 301, destination: "/services/custom-software" },
-    "/services/ecommerce": { status: 301, destination: "/ecommerce" },
+    // Service pages renamed to the Google Business Profile service names (2026-12-26).
+    "/services/web-development": { status: 301, destination: "/services/web-design" },
+    "/services/website-management": { status: 301, destination: "/services/website-management-hosting" },
+    "/services/custom-software": { status: 301, destination: "/services/software-development" },
+    "/services/custom-web-apps": { status: 301, destination: "/services/software-development" },
+    "/services/ios-apps": { status: 301, destination: "/services/iphone-app-development" },
+    "/ecommerce": { status: 301, destination: "/services/ecommerce-website-development" },
+    "/services/ecommerce": { status: 301, destination: "/services/ecommerce-website-development" },
     "/websites": { status: 301, destination: "/" },
     // Dead URLs Google still crawls (Search Console, 2026-12-22).
     "/blog/amazon-ses-vs-resend": { status: 301, destination: "/blog" },

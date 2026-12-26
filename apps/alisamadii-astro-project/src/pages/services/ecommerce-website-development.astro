@@ -1,15 +1,20 @@
 ---
 import { Image } from "astro:assets";
-import Layout from "../layouts/Layout.astro";
-import { project } from "../data/projects";
-import Faq from "../components/Faq.astro";
-import CtaBand from "../components/CtaBand.astro";
-import { serviceSchema } from "../data/seo";
-import { seo } from "../data/site";
-import { contactFor } from "../data/contact";
+import Layout from "../../layouts/Layout.astro";
+import { project } from "../../data/projects";
+import Faq from "../../components/Faq.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { serviceSchema, breadcrumbSchema } from "../../data/seo";
+import { seo } from "../../data/site";
+import { contactFor } from "../../data/contact";
 
+const path = "/services/ecommerce-website-development";
 const schema = [
-  serviceSchema({ name: "Custom Shopify, Wix and Square storefronts", description: seo.pages.ecommerce.description, path: "/ecommerce" }),
+  serviceSchema({ name: "E-commerce website development", description: seo.pages.ecommerce.description, path, area: { type: "City", name: "Jacksonville" } }),
+  breadcrumbSchema([
+    { name: "Services", path: "/services" },
+    { name: "E-commerce website development", path },
+  ]),
 ];
 
 // Storefront demo: each product swatch carries its two looks as full class strings.
@@ -66,13 +71,16 @@ const morph = "[transition:background-color_.5s,color_.5s,border-radius_.5s,font
 const btn = "inline-flex items-center justify-center gap-2.5 min-h-13.5 px-6.5 rounded-full no-underline text-[16px] font-medium cursor-pointer [transition:transform_.2s] hover:[transform:translateY(-1px)]";
 // Theme look applies when the demo is switched: group-data-[state=theme]/sf:…
 ---
-<Layout page="ecommerce" bodyClass="bg-paper" schema={schema}>
+<Layout page="ecommerce" nav="Services" bodyClass="bg-paper" schema={schema}>
 <div class="w-full font-sans text-ink bg-paper overflow-x-hidden antialiased">
 <!-- hero -->
 <section class="max-w-[1440px] mx-auto px-[clamp(20px,4vw,40px)] pt-14 pb-26 flex flex-wrap gap-14 items-center">
   <div class="flex-[1_1_440px] flex flex-col gap-6 items-start">
-    <span class="font-mono text-[13px] tracking-[.06em] uppercase text-muted">Shopify storefronts</span>
-    <h1 class="m-0 text-[clamp(44px,5.2vw,76px)] leading-none font-semibold tracking-[-0.045em]">A unique website for your Shopify store.</h1>
+    <!-- One H1: the small line is the Google Business Profile service name and the place, the big line is the headline. -->
+    <h1 class="m-0 flex flex-col gap-6 items-start">
+      <span class="font-mono text-[13px] leading-[1.4] font-normal tracking-[.06em] uppercase text-muted">E-commerce website development in Jacksonville, FL</span>
+      <span class="text-[clamp(44px,5.2vw,76px)] leading-none font-semibold tracking-[-0.045em]">A unique website for your Shopify store.</span>
+    </h1>
     <p class="m-0 text-[19px] leading-[1.55] text-body">Shopify keeps handling products, inventory and secure checkout. We replace the theme your customers see with a storefront designed just for you.</p>
     <div class="flex flex-wrap gap-2">
       <span class="py-[9px] px-3.5 rounded-full bg-sand text-[14px]">Fixed quote in writing</span>

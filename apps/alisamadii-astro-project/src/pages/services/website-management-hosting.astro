@@ -5,17 +5,17 @@ import ManageVisual from "../../components/service/visuals/ManageVisual.astro";
 import { seo } from "../../data/site";
 import { serviceSchema, breadcrumbSchema } from "../../data/seo";
 
-const path = "/services/website-management";
+const path = "/services/website-management-hosting";
 const schema = [
-  serviceSchema({ name: "Website management", description: seo.pages["service-website-management"].description, path }),
+  serviceSchema({ name: "Website management & hosting", description: seo.pages["service-website-management"].description, path, area: { type: "City", name: "Jacksonville" } }),
   breadcrumbSchema([
     { name: "Services", path: "/services" },
-    { name: "Website management", path },
+    { name: "Website management & hosting", path },
   ]),
 ];
 ---
 <Layout page="service-website-management" nav="Services" bodyClass="bg-paper" schema={schema}>
-  <ServiceBody service="website-management">
+  <ServiceBody service="website-management-hosting">
     <ManageVisual slot="visual" />
   </ServiceBody>
 </Layout>

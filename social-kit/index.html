@@ -69,7 +69,7 @@
   </nav>
   <section id="basics"><h2>Business info</h2><p class="lead">Must match character for character everywhere (Google checks this).</p><div class="grid" id="basics-grid"></div></section>
   <section id="bios"><h2>Bios</h2><p class="lead">One voice everywhere: first person, plain, what you do, where, and the free preview as the next step.</p><div class="grid" id="bios-grid"></div></section>
-  <section id="services"><h2>Services</h2><p class="lead">Price type: Free for the preview, No price for everything else (every project gets a written quote). Descriptions fit Google's 300-character limit.</p><div id="services-list"></div></section>
+  <section id="services"><h2>Services</h2><p class="lead">Price type: Free for the preview, No price for everything else (every project gets a written quote). Descriptions fit Google's 300-character limit and follow one formula: what the service is, where we do it, the benefit.</p><div id="services-list"></div></section>
   <section id="setup"><h2>Platform setup</h2><p class="lead">Where each piece goes.</p><div class="grid" id="setup-grid"></div></section>
   <section id="assets"><h2>Images</h2><p class="lead">Same photo and same banner everywhere. YouTube keeps text inside the center 1546×423 so it shows on every device.</p><div class="grid" id="assets-grid"></div></section>
 </div>
@@ -95,7 +95,7 @@ const DATA = {
   bios: [
     { platform: "Instagram", fields: [
       { label: "Name field (searchable, 30)", text: "Ali Samadi | Websites & Apps", limit: 30 },
-      { label: "Bio (150)", text: "websites, apps and custom software for small businesses. one guy in jacksonville, fl. i post as i build.\nfree website preview 👇", limit: 150 },
+      { label: "Bio (150)", text: "websites, apps and custom software for small businesses. built in jacksonville, fl. we post as we build.\nfree website preview 👇", limit: 150 },
       { label: "Link", text: utm("instagram") },
     ] },
     { platform: "TikTok", fields: [
@@ -103,7 +103,7 @@ const DATA = {
       { label: "Link", text: utm("tiktok") },
     ] },
     { platform: "YouTube", fields: [
-      { label: "Channel description (1000)", text: "I'm Ali, a one-person web agency in Jacksonville, FL. I build websites, iPhone apps and custom software for small businesses, and I post the builds here: real client sites, how they were made, and quick web development tips in under a minute.\n\nWhat I do:\n• Custom websites that load fast and are 100% yours\n• Custom software that fixes how your business runs\n• SEO and Google Business Profile setup\n• iPhone apps for businesses with regulars\n\nWant to see your new website before you pay anything? Get a free preview: alisamadii.com/free-preview\n\nBusiness: a@alisamadii.com · (904) 274-2126", limit: 1000 },
+      { label: "Channel description (1000)", text: "I'm Ali, founder of Ali Samadi Agency, a web agency in Jacksonville, FL. We build websites, iPhone apps and custom software for small businesses, and I post the builds here: real client sites, how they were made, and quick web development tips in under a minute.\n\nWhat we do:\n• Custom websites that load fast and are 100% yours\n• Custom software that fixes how your business runs\n• SEO and Google Business Profile setup\n• iPhone apps for businesses with regulars\n\nWant to see your new website before you pay anything? Get a free preview: alisamadii.com/free-preview\n\nBusiness: a@alisamadii.com · (904) 274-2126", limit: 1000 },
       { label: "Link title + URL", text: "Free website preview\n" + utm("youtube") },
     ] },
     { platform: "Facebook", fields: [
@@ -112,50 +112,50 @@ const DATA = {
       { label: "Link", text: utm("facebook") },
     ] },
     { platform: "X", fields: [
-      { label: "Bio (160)", text: "websites, apps and custom software for small businesses. one guy in jacksonville, fl. posting the builds as i go.", limit: 160 },
+      { label: "Bio (160)", text: "websites, apps and custom software for small businesses. built in jacksonville, fl. posting the builds as we go.", limit: 160 },
       { label: "Link", text: utm("x") },
     ] },
     { platform: "LinkedIn", fields: [
       { label: "Headline (220)", text: "Founder, Ali Samadi Agency | Websites and custom software for small businesses | Jacksonville, FL", limit: 220 },
-      { label: "About (2600)", text: "I run Ali Samadi Agency, a one-person web design and development studio in Jacksonville, FL.\n\nI build custom websites for small businesses: hand-coded, fast on every phone, easy for Google and AI to understand, and 100% owned by the client. When a business outgrows spreadsheets and disconnected tools, I build custom software for it: client portals, dashboards and automations that fit how the business actually works. I also build native iPhone apps and handle SEO and Google Business Profile setup.\n\nYou work with the same person from the first call to launch and after. Every project gets a written quote before any work starts.\n\nWant to see your new website before you pay anything? Request a free preview at alisamadii.com/free-preview, or email a@alisamadii.com.", limit: 2600 },
+      { label: "About (2600)", text: "I run Ali Samadi Agency, a web design and development agency in Jacksonville, FL.\n\nWe build custom websites for small businesses: hand-coded, fast on every phone, easy for Google and AI to understand, and 100% owned by the client. When a business outgrows spreadsheets and disconnected tools, we build custom software for it: client portals, dashboards and automations that fit how the business actually works. We also build native iPhone apps and handle SEO and Google Business Profile setup.\n\nYou work with the people who build your site, from the first call to launch and after. Every project gets a written quote before any work starts.\n\nWant to see your new website before you pay anything? Request a free preview at alisamadii.com/free-preview, or email a@alisamadii.com.", limit: 2600 },
     ] },
     { platform: "Google Business Profile", fields: [
-      { label: "Description (750)", text: "Ali Samadi Agency is a web design and development agency based in Jacksonville, FL. We build custom websites for small businesses that load fast on every phone, are easy for Google and AI search to read, and are 100% yours: your code, your domain, your content. We also build custom software that solves specific business problems, like client portals, dashboards and automations that replace spreadsheets and busywork, plus iPhone apps, SEO and Google Business Profile setup. You work with one developer from the first call to launch, and every project gets a written quote before work starts. Not sure yet? Request a free website preview and see your new site before you pay anything.", limit: 750 },
+      { label: "Description (750)", text: "Ali Samadi Agency is a web design and development agency based in Jacksonville, FL. We build custom websites for small businesses that load fast on every phone, are easy for Google and AI search to read, and are 100% yours: your code, your domain, your content. We also build custom software that solves specific business problems, like client portals, dashboards and automations that replace spreadsheets and busywork, plus iPhone apps, SEO and Google Business Profile setup. You work directly with the people who build your site, from the first call to launch, and every project gets a written quote before work starts. Not sure yet? Request a free website preview and see your new site before you pay anything.", limit: 750 },
       { label: "Website link", text: `${SITE}/?utm_source=google&utm_medium=organic&utm_campaign=gbp` },
     ] },
     { platform: "Yelp", fields: [
       { label: "Specialties", text: "Ali Samadi Agency builds custom websites and custom software for small businesses in Jacksonville and across Florida. Websites are hand-coded, fast on phones, easy to edit and fully owned by you. Custom software fixes the problems templates can't: client portals, dashboards, booking tools and automations. We also do SEO, Google Business Profile setup, logos and branding, online stores and iPhone apps. Every project starts with a free 20-minute call and a written quote. Want proof first? Ask for a free website preview.", limit: 1500 },
-      { label: "History", text: "Ali Samadi started building websites for local businesses in Jacksonville and grew it into a one-person agency. Clients include an auto repair shop, a family donut shop, nonprofits and contractors. You work directly with the developer who designs, builds and supports your site.", limit: 1500 },
-      { label: "Meet the business owner", text: "I'm Ali, a developer in Jacksonville. I design and code every site and system myself, so nothing gets lost between a salesperson, a designer and a developer. Call or text me any time.", limit: 1500 },
+      { label: "History", text: "Ali Samadi started building websites for local businesses in Jacksonville and grew it into an agency. Clients include an auto repair shop, a family donut shop, nonprofits and contractors. You work directly with the people who design, build and support your site.", limit: 1500 },
+      { label: "Meet the business owner", text: "I'm Ali, a developer in Jacksonville. We design and code every site and system in-house, so nothing gets lost between a salesperson, a designer and a developer. Call or text me any time.", limit: 1500 },
     ] },
   ],
 
   categories: [
     { name: "Website designer", note: "Primary category on Google", services: [
-      { name: "Web design", price: "No price", line: "Custom websites, fast and 100% yours", path: "/services/web-development",
-        desc: "Custom, hand-coded websites for small businesses. Fast on every phone, easy for Google and AI to read, and 100% yours: your code, your domain, your content. Simple sites go live in about a day. Written quote after a free 20-minute call." },
+      { name: "Web design", price: "No price", line: "Custom websites, fast and 100% yours", path: "/services/web-design",
+        desc: "Web design for small businesses in Jacksonville, FL. Custom, hand-coded websites that load fast on every phone and are easy for Google to read. You own the code, the domain and the content." },
       { name: "Free website preview", price: "Free", line: "See your new site before you pay", path: "/free-preview",
-        desc: "Tell us about your business and we design a preview of your new website, usually within a few days. Like it? We finish it and set it up in your own accounts. Not for you? No charge, nothing to cancel." },
-      { name: "Website redesign", price: "No price", line: "Old site rebuilt to bring in calls", path: "/services/web-development",
-        desc: "Your current site, rebuilt to load fast, look right on phones and turn visitors into calls. We keep what works, fix what slows people down, and move your domain over without losing your Google rankings." },
-      { name: "E-commerce website development", price: "No price", line: "Custom storefronts for Shopify, Wix, Square", path: "/ecommerce",
-        desc: "A custom storefront for your Shopify, Wix or Square store. You keep your products, inventory and secure checkout; we replace the theme customers see with a fast site designed just for your brand." },
+        desc: "A free website preview for businesses in Jacksonville, FL. Tell us about your business and we design a preview of your new site, usually within a few days. Like it? We finish it and set it up in your own accounts. Not for you? No charge, nothing to cancel." },
+      { name: "Website redesign", price: "No price", line: "Your old site rebuilt, same domain", path: "/services/website-redesign",
+        desc: "Website redesign for small businesses in Jacksonville, FL. We rebuild your current site so it loads fast and reads well on phones, keep the pages that work, and redirect every old address to its new page. You review the new site before it replaces the old one." },
+      { name: "E-commerce website development", price: "No price", line: "Custom storefronts for Shopify, Wix, Square", path: "/services/ecommerce-website-development",
+        desc: "E-commerce website development for stores in Jacksonville, FL. We build a custom storefront on your Shopify, Wix or Square store. You keep your products, inventory and secure checkout, and customers get a fast site designed for your brand." },
       { name: "UI/UX design", price: "No price", line: "Screens that make the next step obvious", path: "/services/ui-ux-design",
-        desc: "Websites and apps designed around what customers came to do: call, book or order. Mobile-first wireframes and a clickable prototype you review on your own phone before anything is built." },
-      { name: "Website management & hosting", price: "No price", line: "Hosting, updates and 24/7 monitoring", path: "/services/website-management",
-        desc: "Hosting, SSL, updates and 24/7 uptime monitoring, plus edits on request. Change text and photos yourself in Client Hub, and call the developer who built your site when you need help." },
+        desc: "UI/UX design for websites and apps in Jacksonville, FL. We design each screen around what customers came to do: call, book or order. You review a clickable prototype on your own phone before anything is built." },
+      { name: "Website management & hosting", price: "No price", line: "Hosting, updates and 24/7 monitoring", path: "/services/website-management-hosting",
+        desc: "Website management and hosting for small businesses in Jacksonville, FL. Hosting, SSL, updates and 24/7 uptime monitoring, plus edits on request. Change text and photos yourself in Client Hub, and call the people who built your site when you need help." },
     ] },
-    { name: "Software company", note: "Add as a second category", services: [
-      { name: "Software development", isNew: true, price: "No price", line: "Custom software that fixes your problem", path: "/services/custom-software",
-        desc: "Custom software built to fix a specific problem in your business: messy spreadsheets, double data entry, tools that don't talk to each other. We map how you work, then build a system that fits it. You own the code." },
-      { name: "Application development", price: "No price", line: "Client portals, dashboards, booking tools", path: "/services/custom-software",
-        desc: "Client portals, booking tools, dashboards and internal tools that run in the browser on any device. Secure logins, payments and connections to tools you already use. Built in small steps so you use it early." },
-      { name: "Business process automation", isNew: true, price: "No price", line: "Software that does the busywork for you", path: "/services/custom-software",
-        desc: "Repetitive work handled by software: syncing orders, sending reports, moving leads between tools, generating documents. We find the hours your team loses each week and automate them." },
-      { name: "iPhone app development", price: "No price", line: "Native iPhone apps for your regulars", path: "/services/ios-apps",
-        desc: "Native iPhone apps for rewards, ordering and booking, in your brand colors. An add-on for businesses whose customers come back often. We handle design, build and App Store publishing." },
+    { name: "Software company", note: "Second category on Google", services: [
+      { name: "Software development", price: "No price", line: "Custom software that fixes your problem", path: "/services/software-development",
+        desc: "Software development for small businesses in Jacksonville, FL. We build custom software around one problem: messy spreadsheets, double data entry, tools that don't talk to each other. We map how you work first, and you own the code." },
+      { name: "Application development", price: "No price", line: "Client portals, dashboards, booking tools", path: "/services/application-development",
+        desc: "Application development for businesses in Jacksonville, FL. Client portals, booking tools and dashboards that run in the browser on any device, with secure logins and payments. We build in small steps, so you use it early." },
+      { name: "Business process automation", price: "No price", line: "Software that does the busywork for you", path: "/services/business-process-automation",
+        desc: "Business process automation for small businesses in Jacksonville, FL. Software does the repeat work: syncing orders, sending reports, moving leads between tools, generating documents. Your team stops typing the same data twice." },
+      { name: "iPhone app development", price: "No price", line: "Native iPhone apps for your regulars", path: "/services/iphone-app-development",
+        desc: "iPhone app development for businesses in Jacksonville, FL. Native apps for rewards, ordering and booking, in your brand colors. We handle the design, the build and App Store publishing." },
     ] },
-    { name: "Internet marketing service", note: "Add as a third category", services: [
+    { name: "Internet marketing service", note: "Not on the Google profile yet", services: [
       { name: "Small business SEO", price: "No price", line: "Technical SEO done right", path: "/services/seo-aeo",
         desc: "Technical SEO done right: Search Console, sitemap, schema, fast pages and the same name, address and phone everywhere. We fix what's in our control so nothing technical holds your site back on Google." },
       { name: "Google Business Profile setup", price: "No price", line: "Show up on Google Maps", path: "/services/seo-aeo",
@@ -165,7 +165,7 @@ const DATA = {
       { name: "Email newsletter", price: "No price", line: "Email customers from your own domain", path: "/newsletter",
         desc: "Email your customers from your own domain. We set up templates and import your contacts; you write in a simple editor, or send us the news and we write and send it for you." },
     ] },
-    { name: "Graphic designer", note: "Add as a fourth category", services: [
+    { name: "Graphic designer", note: "Not on the Google profile yet", services: [
       { name: "Logo & brand identity", price: "No price", line: "Logo, colors and fonts that fit your trade", path: "/services/brand-identity",
         desc: "Logo, colors and fonts that fit your trade, so your sign, truck and website all look like the same business. You get every file plus a one-page guide, and you own all of it." },
       { name: "Print design", price: "No price", line: "Cards, menus and signs that match", path: "/services/brand-identity",
@@ -175,7 +175,8 @@ const DATA = {
 
   setup: [
     { platform: "Google Business Profile", notes: [
-      "Primary category stays Website designer. Add Software company, Internet marketing service, Graphic designer. No others: unrelated categories dilute ranking.",
+      "Categories: Website designer (primary) and Software company. No others for now: unrelated categories dilute ranking.",
+      "Every service description follows one formula: what the service is, where (Jacksonville, FL), the benefit. The service name is also the name of its page on the website (the Link under each service), so Google sees the same words in both places.",
       "Under each category, add the services listed for it. Use Google's suggested name when it appears (Software development, Application development, Web design).",
       "Price: Free website preview = Free. Everything else = No price.",
       "Cover photo: google-cover-1024x576.png. Logo: logo-512.png.",
