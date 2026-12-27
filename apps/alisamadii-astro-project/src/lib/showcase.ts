@@ -169,6 +169,13 @@ const readMeta = async (slug: string) => {
   }
 };
 
+const words = (slug: string) => slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+// some folders only carry the folder name as their name ("chowder-teds--ChIJ…"): drop the Place ID, show it as words
+const displayName = (name: string) => {
+  const base = name.split("--")[0]!;
+  return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(base) ? words(base) : name;
+};
+
 const toProject = (slug: string, meta: Record<string, unknown>, keys: Set<string>, createdAt: string | null): ShowcaseProject | null => {
   const business = obj(meta.business);
   const showcase = obj(meta.showcase);
@@ -179,7 +186,7 @@ const toProject = (slug: string, meta: Record<string, unknown>, keys: Set<string
     slug,
     path: slug,
     // last resort: the folder's name part, "jose-artigas-handyman" -> "Jose Artigas Handyman" (never the Place ID)
-    name: str(business.name) ?? str(meta.name) ?? slug.split("--")[0]!.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" "),
+    name: displayName(str(business.name) ?? str(meta.name) ?? words(slug.split("--")[0]!)),
     category,
     industry: industryOf(str(showcase.industry), category),
     address,

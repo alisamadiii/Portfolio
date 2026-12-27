@@ -14,14 +14,10 @@ const poster = async (p: ShowcaseProject, w: number, h: number) => {
   return imageData(Buffer.from(await res.arrayBuffer()), w, h);
 };
 
-// some folders only carry a slug-like name ("hidden-fields"): show it as words
-const displayName = (name: string) =>
-  /^[a-z0-9]+(-[a-z0-9]+)+$/.test(name) ? name.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") : name;
-
 export const showcaseOg = async (p: ShowcaseProject) =>
   renderOg(
     showcaseCard({
-      name: displayName(p.name),
+      name: p.name,
       meta: [p.category, p.city].filter(Boolean).join(" · "),
       rating: p.rating,
       reviewCount: p.reviewCount,
