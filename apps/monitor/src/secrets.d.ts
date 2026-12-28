@@ -6,7 +6,9 @@ interface Env {
   DISCORD_WEBHOOK_URL: string;
   AWS_ACCESS_KEY_ID: string;
   AWS_SECRET_ACCESS_KEY: string;
-  /** Portfolio Neon connection string (packages/drizzle DATABASE_URL) —
-   *  failing runs are logged to its monitor_log table (src/dblog.ts). */
-  MONITOR_LOG_DB_URL: string;
+  /** Same value as the api's MONITOR_LOG_SECRET — failing runs are POSTed to
+   *  MONITOR_LOG_URL, which writes the monitor_log table (src/dblog.ts). */
+  MONITOR_LOG_SECRET: string;
+  /** wrangler.jsonc var (add it after `wrangler types` regenerates Env). */
+  MONITOR_LOG_URL: string;
 }

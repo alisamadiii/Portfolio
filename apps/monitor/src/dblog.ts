@@ -1,13 +1,13 @@
-import { neon } from "@neondatabase/serverless";
 import type { CheckResult } from "./types.js";
 
 // Failing runs are persisted to the `monitor_log` table in the portfolio
-// Neon (packages/drizzle DATABASE_URL — schema: packages/drizzle/src/schema/
-// general.ts `monitorLog`) so intermittent flaps leave queryable evidence —
+// Postgres (schema: packages/drizzle/src/schema/general.ts `monitorLog`) via
+// the api's POST /api/monitor/log — the DB is private on the Coolify network
+// — so intermittent flaps leave queryable evidence —
 // the KV status key only keeps the latest run. Quiet runs are NOT logged.
 
 // newsletter.empowerher-initiative.org flaps with ~10s latency while the
-// container, VPS, Traefik and Neon all look healthy. These sub-probes split
+// container, VPS, Traefik and Postgres all look healthy. These sub-probes split
 // the request path so the next flap shows WHICH hop is slow:
 //   /                    redirect only (middleware, no SSR body)
 //   /login               SSR page — server-side self-fetches /api/auth/providers
@@ -23,8 +23,6 @@ const DEEP_CHECK_ID = "http:EmpowerHer usesend";
 // The flap shows as latency hovering around the 10s timeout — a 9s "pass" is
 // evidence too, so near-misses on the newsletter check also trigger logging.
 const NEAR_MISS_LATENCY_MS = 5_000;
-
-const RETENTION_DAYS = 30;
 
 export interface DeepProbe {
   path: string;
@@ -76,23 +74,21 @@ export async function logRunToDb(
   checks: CheckResult[],
   probes: DeepProbe[]
 ): Promise<void> {
-  const sql = neon(env.MONITOR_LOG_DB_URL);
   const rows = checks.map((c) => ({
-    check_id: c.id,
+    checkId: c.id,
     name: c.name,
     url: c.url ?? null,
     ok: c.ok,
-    http_status: c.httpStatus ?? null,
-    latency_ms: c.latencyMs ?? null,
+    httpStatus: c.httpStatus ?? null,
+    latencyMs: c.latencyMs ?? null,
     detail: c.detail ?? null,
     probes: c.id === DEEP_CHECK_ID ? probes : null,
   }));
-  await sql.query(
-    `insert into monitor_log (check_id, name, url, ok, http_status, latency_ms, detail, probes)
-     select x.check_id, x.name, x.url, x.ok, x.http_status, x.latency_ms, x.detail, x.probes
-     from jsonb_to_recordset($1::jsonb)
-       as x(check_id text, name text, url text, ok boolean, http_status int, latency_ms int, detail text, probes jsonb)`,
-    [JSON.stringify(rows)]
-  );
-  await sql.query(`delete from monitor_log where run_at < now() - interval '${RETENTION_DAYS} days'`);
+  const res = await fetch(env.MONITOR_LOG_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${env.MONITOR_LOG_SECRET}` },
+    body: JSON.stringify({ rows }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`monitor log POST ${res.status}`);
 }
