@@ -26,7 +26,10 @@
     "api:key": "pnpm --filter api admin:key",
     "sync:plans": "tsx packages/auth/scripts/sync-plans.ts",
     "webhooks:check": "tsx packages/auth/scripts/check-webhooks.ts",
-    "system-map": "tsx scripts/system-map.ts"
+    "system-map": "tsx scripts/system-map.ts",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down",
+    "db:pull-prod": "sh scripts/docker/pull-prod.sh"
   },
   "devDependencies": {
     "@clack/prompts": "^1.7.0",

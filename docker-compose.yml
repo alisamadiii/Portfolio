@@ -1,0 +1,26 @@
+# Local Postgres for dev + tests (prod = portfolio-db on Coolify, Portfolio › production).
+#   pnpm db:up        start it
+#   pnpm db:migrate   apply packages/drizzle/drizzle
+#   pnpm db:pull-prod copy prod data in (needs PROD_DATABASE_URL)
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: portfolio-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: portfolio
+    ports:
+      - "5432:5432"
+    volumes:
+      - portfolio-pg:/var/lib/postgresql/data
+      - ./scripts/docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d portfolio"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  portfolio-pg:

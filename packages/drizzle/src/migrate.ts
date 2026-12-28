@@ -1,9 +1,11 @@
 /**
  * Applies pending SQL migrations from ./drizzle to DATABASE_URL.
  *
- * Runs in the api app's Docker build on Coolify (build script:
- * `pnpm --filter @workspace/drizzle migrate && next build`), so deploying
- * migrates the target DB — no SQL editor. Local workflow stays: edit schema
+ * Runs when the api container starts on Coolify: the api build bundles this
+ * file (`bundle:migrate` -> dist/migrate.mjs) and the Dockerfile CMD runs it
+ * before the server, so deploying migrates the target DB — no SQL editor. Not
+ * at build time: the DB is private on the Coolify network, which docker
+ * build can't reach. Local workflow stays: edit schema
  * -> `pnpm db:generate` -> `pnpm db:migrate` (against the testing
  * DATABASE_URL) -> commit the generated drizzle/ files.
  *

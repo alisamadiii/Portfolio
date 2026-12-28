@@ -11,7 +11,8 @@
   },
   "scripts": {
     "migrate": "tsx src/migrate.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "bundle:migrate": "esbuild src/migrate.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/migrate.mjs --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\""
   },
   "keywords": [],
   "author": "",
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.9",
+    "esbuild": "0.25.12",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   }

@@ -29,5 +29,9 @@ COPY --from=builder /app/apps/api/.next/standalone ./
 COPY --from=builder /app/apps/api/.next/static ./apps/api/.next/static
 # Standalone output excludes public/ — copy it so static files (leads.js, contact.js) serve.
 COPY --from=builder /app/apps/api/public ./apps/api/public
+# Migrations run at start, not build: the DB is private on the Coolify network.
+# A failed migration stops the container, so Coolify keeps the old one serving.
+COPY --from=builder /app/packages/drizzle/dist/migrate.mjs ./packages/drizzle/dist/migrate.mjs
+COPY --from=builder /app/packages/drizzle/drizzle ./packages/drizzle/drizzle
 EXPOSE 3000
-CMD ["node", "apps/api/server.js"]
+CMD ["sh", "-c", "node packages/drizzle/dist/migrate.mjs && exec node apps/api/server.js"]

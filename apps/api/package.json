@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
-    "build": "pnpm --filter @workspace/drizzle migrate && pnpm --filter @workspace/trpc stripe:sync-plans && pnpm --filter @workspace/trpc stripe:sync-loyalty && next build",
+    "build": "pnpm --filter @workspace/drizzle bundle:migrate && pnpm --filter @workspace/trpc stripe:sync-plans && pnpm --filter @workspace/trpc stripe:sync-loyalty && next build",
     "start": "next start",
     "lint": "next lint",
     "lint:fix": "next lint --fix",

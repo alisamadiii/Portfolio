@@ -7,7 +7,7 @@ Ali's personal monorepo — a **Turborepo** workspace containing all of his publ
 ## Deployment
 
 - **Host:** Vercel (per-app deployments)
-- **DB:** Neon (PostgreSQL, serverless) — shared via `@workspace/drizzle`
+- **DB:** PostgreSQL 17 — prod `portfolio-db` on Coolify (Portfolio › production, private on the `coolify` network), local Docker (`pnpm db:up`) — shared via `@workspace/drizzle`
 - **Package manager:** pnpm (workspace)
 - **Build system:** Turborepo
 
@@ -43,7 +43,7 @@ packages/
 | API           | tRPC 11                         |
 | Data fetching | TanStack React Query 5          |
 | ORM           | Drizzle ORM                     |
-| Database      | Neon PostgreSQL                 |
+| Database      | PostgreSQL 17 (Coolify / Docker) |
 | Auth          | Better Auth                     |
 | Validation    | Zod 4                           |
 | Forms         | React Hook Form                 |
