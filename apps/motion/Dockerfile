@@ -17,10 +17,12 @@ COPY --from=pruner /app/out/json/ .
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --ignore-scripts
 COPY --from=pruner /app/out/full/ .
-# `motion` build runs script/get-codes.ts which reads sources from Postgres,
-# so DATABASE_URL must be present at BUILD time (Coolify: mark it "Build Variable").
-ARG DATABASE_URL
-ENV DATABASE_URL=$DATABASE_URL
+# `motion` build runs script/get-codes.ts which fetches sources from the api
+# (/api/motion/sources), so both must be present at BUILD time (Coolify: mark
+# them "Build Variable").
+ARG NEXT_PUBLIC_API_URL
+ARG MOTION_BUILD_SECRET
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL MOTION_BUILD_SECRET=$MOTION_BUILD_SECRET
 RUN --mount=type=cache,id=turbo-motion,target=/app/.turbo \
     --mount=type=cache,id=next-motion,target=/app/apps/motion/.next/cache \
     pnpm turbo build --filter=motion

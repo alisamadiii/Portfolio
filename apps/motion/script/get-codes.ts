@@ -2,50 +2,35 @@ import fs from "fs/promises";
 import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import { config } from "dotenv";
-import { asc, desc, eq } from "drizzle-orm";
 
 config({
   path: resolve(dirname(fileURLToPath(import.meta.url)), "../.env"),
 });
 
-const getCodes = async () => {
-  const { db } = await import("@workspace/drizzle/index");
-  const { source, sourceFile } = await import("@workspace/drizzle/schema");
+type SourceFile = { id: string; filename: string; content: string };
+type Source = {
+  id: string;
+  title: string;
+  description: string | null;
+  imageUrl: string | null;
+  darkImageUrl: string | null;
+  isPrivate: boolean | null;
+  from: string | null;
+  files: SourceFile[];
+};
 
-  const rows = await db
-    .select({
-      source,
-      file: sourceFile,
-    })
-    .from(source)
-    .leftJoin(sourceFile, eq(sourceFile.sourceId, source.id))
-    .orderBy(asc(source.isPrivate), desc(source.createdAt));
-
-  const filesBySourceId = new Map<string, (typeof sourceFile.$inferSelect)[]>();
-  const sourcesOrder: (typeof source.$inferSelect)[] = [];
-  const seenSourceIds = new Set<string>();
-  const seenFileIds = new Map<string, Set<string>>();
-  const seenMediaIds = new Map<string, Set<string>>();
-
-  for (const row of rows) {
-    const id = row.source.id;
-    if (!seenSourceIds.has(id)) {
-      seenSourceIds.add(id);
-      sourcesOrder.push(row.source);
-      seenFileIds.set(id, new Set());
-      seenMediaIds.set(id, new Set());
-    }
-    if (row.file && !seenFileIds.get(id)!.has(row.file.id)) {
-      seenFileIds.get(id)!.add(row.file.id);
-      if (!filesBySourceId.has(id)) filesBySourceId.set(id, []);
-      filesBySourceId.get(id)!.push(row.file);
-    }
-  }
-
-  return sourcesOrder.map((s) => ({
-    ...s,
-    files: filesBySourceId.get(s.id) ?? [],
-  }));
+// Sources live in the api's private Postgres; the api serves them at build
+// time behind MOTION_BUILD_SECRET (apps/api/app/api/motion/sources).
+const getCodes = async (): Promise<Source[]> => {
+  const api = process.env.NEXT_PUBLIC_API_URL;
+  const secret = process.env.MOTION_BUILD_SECRET;
+  if (!api || !secret) throw new Error("NEXT_PUBLIC_API_URL and MOTION_BUILD_SECRET must be set");
+  const res = await fetch(`${api.replace(/\/$/, "")}/api/motion/sources`, {
+    headers: { authorization: `Bearer ${secret}` },
+  });
+  if (!res.ok) throw new Error(`GET /api/motion/sources failed: ${res.status}`);
+  const { sources } = (await res.json()) as { sources: Source[] };
+  return sources;
 };
 
 function slug(title: string) {
