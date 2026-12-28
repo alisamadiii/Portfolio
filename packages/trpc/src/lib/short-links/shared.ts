@@ -104,6 +104,36 @@ export function withUtm(target: string, utm: Utm): string {
   return changed ? url.toString() : target;
 }
 
+// Opens are confirmed on the target page, not at the redirect: link previews
+// follow the 307 too but never run scripts. The redirect adds ?sl=<click id> to
+// targets on the agency site, whose Layout script (src/lib/short-link-open.ts)
+// strips it and beacons api /api/links/open. Other hosts can't run that script,
+// so their opens are never confirmed or notified.
+export const SHORT_LINK_OPEN_PARAM = "sl";
+
+const CONFIRMABLE_HOSTS = new Set(["alisamadii.com", "www.alisamadii.com"]);
+
+/** Whether the target page runs the agency site's Layout (and so can confirm an open). */
+export function isConfirmableTarget(target: string): boolean {
+  try {
+    const url = new URL(target);
+    return url.protocol === "https:" && CONFIRMABLE_HOSTS.has(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** The target with ?sl=<click id> added (replaces one already there). */
+export function withOpenParam(target: string, clickId: string): string {
+  try {
+    const url = new URL(target);
+    url.searchParams.set(SHORT_LINK_OPEN_PARAM, clickId);
+    return url.toString();
+  } catch {
+    return target;
+  }
+}
+
 /** One-click destinations under "Goes to" in Admin › Links. */
 export const SUGGESTED_TARGETS = [
   { label: "Homepage", title: "Ali Samadi Agency", url: "https://www.alisamadii.com" },

@@ -1,16 +1,34 @@
-import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/index";
 import { shortLink, shortLinkClick } from "@workspace/drizzle/schema";
 
-import { deviceOf, isBotRequest, shortLinkUrl, withUtm, type Device } from "./shared";
+import {
+  deviceOf,
+  isBotRequest,
+  isConfirmableTarget,
+  shortLinkUrl,
+  withOpenParam,
+  withUtm,
+  type Device,
+} from "./shared";
 
 // Server half of the short links: the public resolver (api
-// /api/links/resolve/<slug>, called by the agency site's [slug].ts) and the
-// Discord ping for links with "Notify me" on.
+// /api/links/resolve/<slug>, called by the agency site's [slug].astro), the
+// open confirm (api /api/links/open) and the Discord ping for links with
+// "Notify me" on.
+//
+// A redirect is never an open: link previews (iMessage, WhatsApp, mail
+// scanners) follow it too, some with a browser user agent. Every hit is logged
+// as is_bot = true; the target page's script (agency site Layout, ?sl=<click id>)
+// runs only when a browser shows it and confirms the open, which counts it and
+// notifies.
 
 /** One Discord message per link per 30 min, so a client clicking around doesn't spam the channel. */
 const NOTIFY_EVERY_MS = 30 * 60 * 1000;
+
+/** The target page confirms within seconds; an older click id is ignored. */
+const CONFIRM_WITHIN_MS = 10 * 60 * 1000;
 
 export type ShortLinkRequest = {
   ua: string | null;
@@ -21,7 +39,7 @@ export type ShortLinkRequest = {
 
 type Link = typeof shortLink.$inferSelect;
 
-/** The target url (with utm_*) for a live slug, or null. Every hit on a live link is logged; bots never count as opens. */
+/** The target url (with utm_*, and ?sl=<click id> when its page can confirm the open) for a live slug, or null. Logs the hit as unconfirmed; it never counts or notifies. */
 export async function resolveShortLink(slug: string, req: ShortLinkRequest): Promise<string | null> {
   const [link] = await db
     .select()
@@ -30,32 +48,51 @@ export async function resolveShortLink(slug: string, req: ShortLinkRequest): Pro
     .limit(1);
   if (!link) return null;
 
-  const isBot = isBotRequest(req.ua, req.method);
-  const device = deviceOf(req.ua);
   const country = req.country && /^[A-Z]{2}$/.test(req.country) && req.country !== "XX" ? req.country : null;
 
-  await db.insert(shortLinkClick).values({
-    linkId: link.id,
-    referrer: req.referrer?.slice(0, 500) || null,
-    device,
-    country,
-    isBot,
-  });
+  const [click] = await db
+    .insert(shortLinkClick)
+    .values({
+      linkId: link.id,
+      referrer: req.referrer?.slice(0, 500) || null,
+      device: deviceOf(req.ua),
+      country,
+      isBot: true,
+    })
+    .returning({ id: shortLinkClick.id });
 
-  if (!isBot) {
-    const [updated] = await db
-      .update(shortLink)
-      .set({ clicks: sql`${shortLink.clicks} + 1`, lastOpenedAt: new Date() })
-      .where(eq(shortLink.id, link.id))
-      .returning({ clicks: shortLink.clicks });
-    if (link.notify) void notifyOpen(link, { opens: updated?.clicks ?? link.clicks + 1, device, country });
+  const target = withUtm(link.url, link);
+  if (isBotRequest(req.ua, req.method) || !isConfirmableTarget(target)) return target;
+  return withOpenParam(target, click!.id);
+}
+
+/** The target page ran in a browser: mark the hit human (once), count it, ping Discord. Never throws. */
+export async function confirmShortLinkOpen(clickId: string): Promise<void> {
+  const [click] = await db
+    .update(shortLinkClick)
+    .set({ isBot: false })
+    .where(
+      and(
+        eq(shortLinkClick.id, clickId),
+        eq(shortLinkClick.isBot, true),
+        gt(shortLinkClick.at, new Date(Date.now() - CONFIRM_WITHIN_MS))
+      )
+    )
+    .returning({ linkId: shortLinkClick.linkId, device: shortLinkClick.device, country: shortLinkClick.country });
+  if (!click) return;
+
+  const [link] = await db
+    .update(shortLink)
+    .set({ clicks: sql`${shortLink.clicks} + 1`, lastOpenedAt: new Date() })
+    .where(eq(shortLink.id, click.linkId))
+    .returning();
+  if (link?.notify) {
+    await notifyOpen(link, { opens: link.clicks, device: (click.device as Device | null) ?? null, country: click.country });
   }
-
-  return withUtm(link.url, link);
 }
 
 /** Claims the 30-min slot atomically, then posts to Discord. Never throws. */
-async function notifyOpen(link: Link, open: { opens: number; device: Device; country: string | null }) {
+async function notifyOpen(link: Link, open: { opens: number; device: Device | null; country: string | null }) {
   const webhook = process.env.SHORT_LINK_DISCORD_WEBHOOK;
   if (!webhook) return;
   try {

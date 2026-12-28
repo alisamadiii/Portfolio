@@ -88,9 +88,12 @@ const preloadFonts = [geistLatin, geistMonoLatin];
     {page !== "free-preview" && <PromoPopup />}
     {page !== "home" && <IntroVideo />}
     <script>
-      // Partner links (?ref=CODE): verified once, then sent with every form (src/lib/send-form.ts).
       import { initPartnerRef } from "../lib/send-form";
+      import { initShortLinkOpen } from "../lib/short-link-open";
+      // Partner links (?ref=CODE): verified once, then sent with every form (src/lib/send-form.ts).
       document.addEventListener("astro:page-load", initPartnerRef);
+      // Short links (?sl=<click id>): confirms the open once a browser shows the page (src/lib/short-link-open.ts).
+      document.addEventListener("astro:page-load", initShortLinkOpen);
       // The AI chat widget mounts on <body> once; carry it into each swapped page.
       document.addEventListener("astro:before-swap", (e) => {
         const chat = document.getElementById("agency-chat");

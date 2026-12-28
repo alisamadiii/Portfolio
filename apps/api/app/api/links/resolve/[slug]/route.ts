@@ -5,7 +5,8 @@ import { resolveShortLink } from "@workspace/trpc/lib/short-links/server";
 // Public resolver for the short links (alisamadii.com/<slug>). The agency
 // site's on-demand [slug] route calls this server-to-server, forwarding the
 // visitor's user agent, referrer and country, then sends the 307 on its own
-// domain. Logs the click and pings Discord when the link has "Notify me" on.
+// domain. Logs the hit as unconfirmed: the target page confirms a real open
+// via /api/links/open (?sl=<click id>), which counts it and pings Discord.
 // Returns { url } or 404 { url: null }.
 
 const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };

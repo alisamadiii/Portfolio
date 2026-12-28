@@ -33,6 +33,7 @@ import {
   SHORT_LINK_HOST,
   SUGGESTED_TARGETS,
   UTM_PRESETS,
+  isConfirmableTarget,
   shortLinkUrl,
   shortSlug,
   withUtm,
@@ -381,6 +382,11 @@ function LinkDialog({
               <p className="text-muted-foreground mt-0.5 text-xs">
                 Message on Discord when someone opens it (once per 30 min).
               </p>
+              {form.url && !isConfirmableTarget(form.url) && (
+                <p className="text-muted-foreground mt-1 text-xs">
+                  Only works for alisamadii.com pages. Opens of other sites can&apos;t be confirmed.
+                </p>
+              )}
             </div>
             <Switch id="link-notify" checked={form.notify} onCheckedChange={(notify) => set({ notify })} />
           </div>

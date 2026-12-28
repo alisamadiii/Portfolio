@@ -8,9 +8,11 @@ import {
   RESERVED_SHORT_SLUGS,
   deviceOf,
   isBotRequest,
+  isConfirmableTarget,
   isShortSlug,
   randomShortSlug,
   shortSlug,
+  withOpenParam,
   withUtm,
 } from "./shared";
 
@@ -125,5 +127,24 @@ describe("RESERVED_SHORT_SLUGS", () => {
     const sources = [...block.matchAll(/["']\/([a-z0-9-]+)/g)].map((m) => m[1]!);
     expect(sources.length).toBeGreaterThan(0);
     expect([...new Set(sources)].filter((s) => !RESERVED_SHORT_SLUGS.has(s))).toEqual([]);
+  });
+});
+
+describe("open param", () => {
+  it("only agency-site https pages can confirm an open", () => {
+    expect(isConfirmableTarget("https://www.alisamadii.com/showcase/minute-movers")).toBe(true);
+    expect(isConfirmableTarget("https://alisamadii.com/")).toBe(true);
+    expect(isConfirmableTarget("http://www.alisamadii.com/")).toBe(false);
+    expect(isConfirmableTarget("https://cal.com/alisamadii")).toBe(false);
+    expect(isConfirmableTarget("https://alisamadii.com.evil.test/")).toBe(false);
+    expect(isConfirmableTarget("not a url")).toBe(false);
+  });
+
+  it("adds sl next to the query and keeps the hash", () => {
+    const id = "7e85312a-fb62-4e59-919b-59bd7913569a";
+    expect(withOpenParam("https://www.alisamadii.com/work?utm_source=email#top", id)).toBe(
+      `https://www.alisamadii.com/work?utm_source=email&sl=${id}#top`
+    );
+    expect(withOpenParam("https://www.alisamadii.com/?sl=old", id)).toBe(`https://www.alisamadii.com/?sl=${id}`);
   });
 });
