@@ -24,7 +24,7 @@ ARG NEXT_PUBLIC_API_URL
 ARG MOTION_BUILD_SECRET
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL MOTION_BUILD_SECRET=$MOTION_BUILD_SECRET
 RUN --mount=type=cache,id=turbo-motion,target=/app/.turbo \
-    --mount=type=cache,id=next-motion,target=/app/apps/motion/.next/cache \
+    --mount=type=cache,id=next-motion-v2,target=/app/apps/motion/.next/cache \
     pnpm turbo build --filter=motion
 
 # 3. Minimal runtime from Next standalone output
