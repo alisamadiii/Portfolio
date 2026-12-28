@@ -15,6 +15,7 @@
         "VITE_API_BASE",
         "GITHUB_WEBHOOK_URL_BASE",
         "DATABASE_URL",
+        "MOTION_BUILD_SECRET",
         "BETTER_AUTH_SECRET",
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",
