@@ -9,31 +9,26 @@ import type {
 } from "./mercury-shared";
 
 // ─── Mercury API client (server) ─────────────────────────────────
-// A Custom API token with recipients (read + invite) and transactions (read)
-// scopes only: nothing here can move money. MERCURY_API_BASE points local
-// runs at the sandbox (https://api-sandbox.mercury.com/api/v1).
+// One token, MERCURY_API_TOKEN, for partner payouts (recipients, invites,
+// transactions) and client invoices (accounts, AR). Invoicing needs a Read
+// and Write token bound to allowlisted IPs (the api server's); scopes can't
+// be added to an existing token, so a payouts-only token simply leaves
+// invoicing off (isMercuryInvoicingConfigured finds no account).
+// MERCURY_API_BASE points local runs at the sandbox
+// (https://api-sandbox.mercury.com/api/v1).
 // Tokens unused for 45 days are deleted by Mercury; approvals keep it alive.
-//
-// Invoicing uses its own token, MERCURY_INVOICE_TOKEN: creating invoices
-// needs a Read & Write token bound to allowlisted IPs (the api server's), so
-// the payouts token above stays read/invite only. MERCURY_INVOICE_ACCOUNT_ID
-// is the checking account invoices pay into.
 
 const BASE = () => (process.env.MERCURY_API_BASE || "https://api.mercury.com/api/v1").replace(/\/$/, "");
 
 export const isMercuryConfigured = () => Boolean(process.env.MERCURY_API_TOKEN);
 
-export const isMercuryInvoicingConfigured = () =>
-  Boolean(process.env.MERCURY_INVOICE_TOKEN?.trim() && process.env.MERCURY_INVOICE_ACCOUNT_ID?.trim());
-
-type TokenEnv = "MERCURY_API_TOKEN" | "MERCURY_INVOICE_TOKEN";
 
 /** Mercury wants the "secret-token:" prefix in the header; the dashboard shows the token with it, people paste it without. */
 const bearer = (token: string) => (token.startsWith("secret-token:") ? token : `secret-token:${token}`);
 
-async function mercuryFetch<T>(path: string, init?: RequestInit, tokenEnv: TokenEnv = "MERCURY_API_TOKEN"): Promise<T> {
-  const token = process.env[tokenEnv]?.trim();
-  if (!token) throw new Error(`${tokenEnv} is not set`);
+async function mercuryFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = process.env.MERCURY_API_TOKEN?.trim();
+  if (!token) throw new Error("MERCURY_API_TOKEN is not set");
   const res = await fetch(`${BASE()}${path}`, {
     ...init,
     headers: {
@@ -86,7 +81,33 @@ export const getTransaction = (transactionId: string) =>
 
 // ─── Invoicing ───────────────────────────────────────────────────
 
-const ar = <T>(path: string, init?: RequestInit) => mercuryFetch<T>(path, init, "MERCURY_INVOICE_TOKEN");
+type MercuryAccount = { id: string; kind: string; status: string; name: string };
+
+// The checking account invoices pay into, found once per process. A token
+// without the accounts scope (403) means invoicing is off; retried after
+// 5 minutes so a new token is picked up without a restart.
+let account: { id: string | null; at: number } | null = null;
+const ACCOUNT_RETRY_MS = 5 * 60_000;
+
+async function invoiceAccountId(): Promise<string | null> {
+  if (!isMercuryConfigured()) return null;
+  if (account && (account.id || Date.now() - account.at < ACCOUNT_RETRY_MS)) return account.id;
+  try {
+    const { accounts } = await mercuryFetch<{ accounts: MercuryAccount[] }>("/accounts");
+    const live = accounts.filter((a) => a.status === "active");
+    const id = (live.find((a) => a.kind === "checking") ?? null)?.id ?? null;
+    account = { id, at: Date.now() };
+  } catch (error) {
+    console.warn("[mercury] invoicing off:", error instanceof Error ? error.message : error);
+    account = { id: null, at: Date.now() };
+  }
+  return account.id;
+}
+
+/** Invoicing works when the token can read accounts and there is an active checking account. */
+export const isMercuryInvoicingConfigured = async () => Boolean(await invoiceAccountId());
+
+const ar = mercuryFetch;
 
 export const createArCustomer = (input: { name: string; email: string }) =>
   ar<MercuryArCustomer>("/ar/customers", { method: "POST", body: JSON.stringify(input) });
@@ -96,7 +117,7 @@ export const createArCustomer = (input: { name: string; email: string }) =>
  * invoice later, so this is only called after the admin confirms. ACH debit
  * and bank transfer only (card would need Stripe connected inside Mercury).
  */
-export const createArInvoice = (input: {
+export const createArInvoice = async (input: {
   customerId: string;
   invoiceNumber: string;
   invoiceDate: string;
@@ -108,7 +129,7 @@ export const createArInvoice = (input: {
     method: "POST",
     body: JSON.stringify({
       ...input,
-      destinationAccountId: process.env.MERCURY_INVOICE_ACCOUNT_ID?.trim(),
+      destinationAccountId: await invoiceAccountId(),
       ccEmails: [],
       creditCardEnabled: false,
       achDebitEnabled: true,

@@ -89,15 +89,15 @@ async function billingContact(projectId: string) {
 
 const total = (lines: Line[]) => lines.reduce((sum, line) => sum + line.amount * line.quantity, 0);
 
-const assertConfigured = () => {
-  if (!isMercuryInvoicingConfigured()) {
+const assertConfigured = async () => {
+  if (!(await isMercuryInvoicingConfigured())) {
     throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Mercury invoicing is not connected." });
   }
 };
 
 /** What the confirm step shows. Nothing is created. */
 export async function previewInvoice(input: { projectId: string; items: OfferItems; dueDate: string }) {
-  assertConfigured();
+  await assertConfigured();
   const [{ oneTime, monthly }, contact] = await Promise.all([
     splitOfferItems(input.items),
     billingContact(input.projectId),
@@ -125,7 +125,7 @@ async function sendInvoice(input: {
   note: string;
   createdBy: string;
 }) {
-  assertConfigured();
+  await assertConfigured();
   if (input.lines.length === 0) throw badRequest("Add a one-time item to invoice.");
   const contact = await billingContact(input.projectId);
 
@@ -185,7 +185,7 @@ async function sendInvoice(input: {
  * first: it sends nothing, so a failed invoice can simply be retried.
  */
 export async function createOfferWithInvoice(input: OfferInput & { dueDate: string }) {
-  assertConfigured();
+  await assertConfigured();
   const { monthly, oneTime } = await splitOfferItems(input.items);
   if (oneTime.length === 0) throw badRequest("Add a one-time item to invoice, or bill with Stripe.");
 
@@ -225,7 +225,7 @@ const SYNC_EVERY_MS = 60_000;
  * Mercury transaction webhook). `stale` skips rows checked in the last minute.
  */
 export async function syncOpenInvoices(opts: { projectId?: string; stale?: boolean } = {}) {
-  if (!isMercuryInvoicingConfigured()) return [];
+  if (!(await isMercuryInvoicingConfigured())) return [];
   const rows = await db
     .select()
     .from(projectInvoices)
@@ -296,7 +296,7 @@ export async function listInvoices(projectId: string, opts: { openOnly?: boolean
 
 /** Cancels an unpaid invoice in Mercury (can't be undone). */
 export async function cancelInvoice(projectId: string, invoiceId: string) {
-  assertConfigured();
+  await assertConfigured();
   const [row] = await db
     .select()
     .from(projectInvoices)

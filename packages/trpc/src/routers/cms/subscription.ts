@@ -200,7 +200,7 @@ export const subscriptionRouter = createTRPCRouter({
     .input(z.object({ projectId: z.string().uuid() }))
     .query(async ({ input, ctx }) => {
       assertAdmin(ctx.session.user);
-      const configured = isMercuryInvoicingConfigured();
+      const configured = await isMercuryInvoicingConfigured();
       return { configured, invoices: configured ? await listInvoices(input.projectId) : [] };
     }),
 
@@ -209,7 +209,7 @@ export const subscriptionRouter = createTRPCRouter({
     .input(z.object({ projectId: z.string().uuid() }))
     .query(async ({ input, ctx }) => {
       await assertRepoAccessByProjectId(ctx.session.user, input.projectId);
-      if (!isMercuryInvoicingConfigured()) return [];
+      if (!(await isMercuryInvoicingConfigured())) return [];
       return listInvoices(input.projectId, { openOnly: true });
     }),
 

@@ -63,7 +63,7 @@ Read all context files before starting any task.
 ## Mercury invoices (2026-12-29)
 - Billing › Client plan builder: one-time items (setup, build, custom work) can go out as a **Mercury invoice** (ACH / bank transfer, no card); the tier + monthly items stay a Stripe Payment Link (Mercury has no recurring invoices, and the Stripe sub is what unlocks apps). `lib/payment/mercury-invoices.ts`, table `project_invoice` + `hub_project.mercury_customer_id` (0116), procedures `cms.subscription.invoices / openInvoices / invoicePreview / createOfferWithInvoice / cancelInvoice`.
 - Mercury emails the client the moment an invoice is created (an unsent one can't be sent later), so the builder always shows a "Send this invoice?" preview first. Never create one in tests against a real client.
-- Own envs on the api: `MERCURY_INVOICE_TOKEN` (Read & Write, IP-allowlisted to the api server) + `MERCURY_INVOICE_ACCOUNT_ID`; the payouts `MERCURY_API_TOKEN` stays read/invite only. Unset = the option is hidden.
+- One token for partners and invoices: `MERCURY_API_TOKEN` must be **Read and Write** (IP-allowlisted to the api server), since Custom scopes can't be added later. The checking account is found via `GET /accounts`; a token without that scope (403) just hides the option.
 - No invoice webhook: status is re-read on every Mercury transaction event (`/api/webhook/mercury`) and when Billing opens; paid → `billing.invoice_paid` bell. A paid invoice with a "Website Setup" item unlocks Source Code like a paid offer (`hasWebsiteSetup`).
 
 ## Business info removed (2026-12-19)
