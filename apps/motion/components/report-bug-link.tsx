@@ -22,7 +22,7 @@ function getSystemInfo(): string {
 }
 
 function buildIssueUrl(animationName: string, includeBody: boolean): string {
-  const url = new URL("https://github.com/alisamadiii/Portfolio/issues/new");
+  const url = new URL("https://github.com/alisamadiii/ali-samadi-agency/issues/new");
   url.searchParams.set("title", animationName);
   if (includeBody) {
     const body = getSystemInfo();

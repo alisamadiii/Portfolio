@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Github } from "@workspace/ui/icons/social";
 
-const REPO = "alisamadiii/Portfolio";
+const REPO = "alisamadiii/ali-samadi-agency";
 
 const stats = [
   { value: "14", label: "apps" },

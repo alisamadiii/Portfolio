@@ -5,6 +5,7 @@ import { company, logos, urls } from "@workspace/ui/lib/company";
 import { apps, clients, nonprofits, tools, type Tile } from "@/lib/work";
 
 import { AnimatedQuote } from "@/components/animated-quote";
+import { IntroVideo } from "@/components/intro-video";
 import { RepoCard } from "@/components/repo-card";
 
 // Curated for now — just the live products.
@@ -60,6 +61,8 @@ export default function Home() {
 
         <AnimatedQuote />
       </header>
+
+      <IntroVideo />
 
       <RepoCard />
 
