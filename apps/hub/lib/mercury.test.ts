@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  invoiceNumberFor,
+  invoiceStatusFrom,
+  isoDate,
   isOutgoingToRecipient,
   matchPayoutReferral,
   MERCURY_SIGNATURE_MAX_AGE_MS,
   signMercuryPayload,
+  toMercuryLineItems,
   verifyMercurySignature,
 } from "@workspace/trpc/lib/mercury-shared";
 import {
@@ -129,5 +133,37 @@ describe("mercury transaction helpers", () => {
     expect(mercuryAmountToCents(-194.14)).toBe(19_414);
     expect(mercuryAmountToCents(135.69)).toBe(13_569);
     expect(mercuryAmountToCents(0.1 + 0.2)).toBe(30);
+  });
+});
+
+describe("Mercury invoicing helpers", () => {
+  it("sends dollars with cents and keeps names and quantities", () => {
+    expect(
+      toMercuryLineItems([
+        { name: "Website setup", amount: 69900, quantity: 1 },
+        { name: "Extra page", amount: 12550, quantity: 3 },
+      ])
+    ).toEqual([
+      { name: "Website setup", unitPrice: 699, quantity: 1 },
+      { name: "Extra page", unitPrice: 125.5, quantity: 3 },
+    ]);
+  });
+
+  it("derives a stable invoice number from the row id", () => {
+    const id = "1a2b3c4d-5e6f-7a8b-9c0d-ef1234567890";
+    expect(invoiceNumberFor(id)).toBe("ASA-1A2B3C4D");
+    expect(invoiceNumberFor(id)).toBe(invoiceNumberFor(id));
+  });
+
+  it("maps Mercury statuses onto ours", () => {
+    expect(invoiceStatusFrom("Unpaid")).toBe("unpaid");
+    expect(invoiceStatusFrom("Processing")).toBe("processing");
+    expect(invoiceStatusFrom("Paid")).toBe("paid");
+    expect(invoiceStatusFrom("Cancelled")).toBe("canceled");
+  });
+
+  it("formats due dates as UTC calendar days", () => {
+    expect(isoDate(0, Date.UTC(2026, 11, 29, 23, 30))).toBe("2026-12-29");
+    expect(isoDate(7, Date.UTC(2026, 11, 29))).toBe("2027-01-05");
   });
 });

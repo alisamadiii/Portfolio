@@ -1,4 +1,5 @@
 import { handleMercuryTransactionEvent } from "@workspace/trpc/lib/partners";
+import { syncOpenInvoices } from "@workspace/trpc/lib/payment/mercury-invoices";
 import { verifyMercurySignature, type MercuryWebhookEvent } from "@workspace/trpc/lib/mercury-shared";
 
 export const maxDuration = 30;
@@ -8,6 +9,10 @@ export const maxDuration = 30;
 // posts transaction.created / transaction.updated here and the handler
 // matches the transfer to the owed referral. The payload only identifies
 // the transaction; it is re-read from the API.
+//
+// Client invoices (Billing › Client plan): Mercury has no invoice event, so
+// any transaction event re-reads the open invoices; a paid one notifies the
+// project (hub bell).
 //
 // Created once in the Mercury dashboard (Settings -> Webhooks) with
 // transaction.created + transaction.updated; the secret shown on creation
@@ -48,6 +53,8 @@ export async function POST(request: Request) {
   try {
     const result = await handleMercuryTransactionEvent(event.resourceId);
     if (result.matched) console.log("[mercury] payout recorded", result);
+    const changed = await syncOpenInvoices();
+    if (changed.length) console.log("[mercury] invoices updated", changed.map((row) => `${row.invoiceNumber}:${row.status}`));
   } catch (error) {
     // 500 makes Mercury retry (10 tries over a day); the handler is safe to run twice.
     console.error("[mercury] event failed", event.id, error);

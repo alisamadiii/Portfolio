@@ -148,6 +148,17 @@ export const notificationTemplates = {
       dedupeKey: `invoice:${p.invoiceId}`,
     })
   ),
+  "billing.invoice_paid": template(
+    "billing.invoice_paid",
+    "Mercury invoice paid",
+    { invoiceId: "00000000-0000-0000-0000-000000000000", amountCents: 69900, currency: "usd", number: "ASA-1A2B3C4D" },
+    (p: { invoiceId: string; amountCents: number; currency: string; number: string }) => ({
+      title: `Payment received: ${money(p.amountCents, p.currency)}`,
+      body: `Invoice ${p.number}`,
+      href: "/settings/plan",
+      dedupeKey: `mercury-invoice:${p.invoiceId}:paid`,
+    })
+  ),
 
   // ─── Publish + usage ───────────────────────────────────────────
   "publish.done": template(

@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  date,
   index,
   integer,
   jsonb,
@@ -199,6 +200,43 @@ export const projectOffers = pgTable(
     uqProjectOfferOpen: uniqueIndex("uq_project_offer_open")
       .on(table.projectId)
       .where(sql`${table.status} = 'open'`),
+  })
+);
+
+// Mercury invoices for a project's one-time charges (setup, build, custom
+// work), sent from Billing › Client plan. Mercury emails the client and hosts
+// the pay page (ACH / bank transfer); monthly plans stay on Stripe. Status is
+// re-read from Mercury (no invoice webhook): on any Mercury transaction event
+// and when Billing is opened. offerId = the Stripe link built in the same go.
+export const projectInvoices = pgTable(
+  "project_invoice",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id").notNull(),
+    offerId: uuid("offer_id"),
+    // Null only between our insert and Mercury's answer.
+    mercuryInvoiceId: text("mercury_invoice_id").unique(),
+    invoiceNumber: text("invoice_number").notNull(),
+    email: text("email").notNull(),
+    items: jsonb("items")
+      .$type<{ name: string; amount: number; quantity: number; interval: string }[]>()
+      .notNull()
+      .default([]),
+    amount: integer("amount").notNull(), // cents
+    currency: text("currency").notNull().default("usd"),
+    dueDate: date("due_date").notNull(),
+    status: text("status", { enum: ["unpaid", "processing", "paid", "canceled"] })
+      .notNull()
+      .default("unpaid"),
+    paymentPageUrl: text("payment_page_url"),
+    pdfUrl: text("pdf_url"),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    paidAt: timestamp("paid_at"),
+    checkedAt: timestamp("checked_at"),
+  },
+  (table) => ({
+    idxProjectInvoiceProject: index("idx_project_invoice_project").on(table.projectId),
   })
 );
 

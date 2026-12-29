@@ -118,3 +118,39 @@ export function matchPayoutReferral(
   );
   return owed.length === 1 ? owed[0]! : null;
 }
+
+// ─── Invoicing (accounts receivable) ─────────────────────────────
+// One-time client charges go out as Mercury invoices (ACH / bank transfer,
+// no card fees); monthly plans stay on Stripe. https://docs.mercury.com/docs/invoicing
+
+export type MercuryArCustomer = { id: string; name: string; email: string };
+
+export type MercuryArInvoiceStatus = "Unpaid" | "Processing" | "Paid" | "Cancelled";
+
+export type MercuryArInvoice = {
+  id: string;
+  invoiceNumber: string | null;
+  status: MercuryArInvoiceStatus;
+  amount: number; // dollars
+  dueDate: string;
+  /** Public page where the client views and pays. Null once cancelled. */
+  paymentPageUrl: string | null;
+  pdfUrl: string | null;
+};
+
+/** Our status for a Mercury one (lowercase, "canceled" like the rest of billing). */
+export const invoiceStatusFrom = (status: MercuryArInvoiceStatus) =>
+  status === "Cancelled" ? "canceled" : (status.toLowerCase() as "unpaid" | "processing" | "paid");
+
+/** Mercury wants dollars with cents (unitPrice multipleOf 0.01); we store cents. */
+export const toMercuryLineItems = (lines: { name: string; amount: number; quantity: number }[]) =>
+  lines.map((line) => ({ name: line.name, unitPrice: line.amount / 100, quantity: line.quantity }));
+
+/**
+ * The invoice number Mercury shows the client. Derived from our row id, so a
+ * retried create reuses it and Mercury refuses the duplicate.
+ */
+export const invoiceNumberFor = (invoiceId: string) => `ASA-${invoiceId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+
+/** YYYY-MM-DD in UTC, `days` from `now`. */
+export const isoDate = (days = 0, now = Date.now()) => new Date(now + days * 86_400_000).toISOString().slice(0, 10);

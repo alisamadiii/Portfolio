@@ -30,6 +30,13 @@ import {
   publicOffer,
 } from "@workspace/trpc/lib/payment/offers";
 import {
+  cancelInvoice,
+  createOfferWithInvoice,
+  listInvoices,
+  previewInvoice,
+} from "@workspace/trpc/lib/payment/mercury-invoices";
+import { isMercuryInvoicingConfigured } from "@workspace/trpc/lib/mercury";
+import {
   PLANS,
   planLabel,
   TIER_PLANS,
@@ -66,6 +73,25 @@ const mapInvoice = (inv: Stripe.Invoice) => ({
     quantity: line.quantity,
   })),
 });
+
+const assertAdmin = (sessionUser: Parameters<typeof isAdminUser>[0]) => {
+  if (!isAdminUser(sessionUser)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Admins only." });
+  }
+};
+
+const offerInput = z.object({
+  projectId: z.string().uuid(),
+  name: z.string().trim().min(1).max(120),
+  tier: offerTierSchema,
+  items: offerItemsSchema,
+});
+
+// Mercury wants YYYY-MM-DD; not in the past (UTC, a day of slack).
+const dueDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((value) => Date.parse(value) >= Date.now() - 86_400_000, "Pick a due date from today on.");
 
 // Billing portal return URL: only back to one of our own apps.
 const isOwnUrl = (value: string) => {
@@ -165,6 +191,54 @@ export const subscriptionRouter = createTRPCRouter({
       } catch (error) {
         throw toTRPCError(error);
       }
+    }),
+
+  // ─── Mercury invoices (one-time items, see lib/payment/mercury-invoices) ──
+
+  // Admin: is Mercury invoicing connected + this project's invoices.
+  invoices: authenticatedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ input, ctx }) => {
+      assertAdmin(ctx.session.user);
+      const configured = isMercuryInvoicingConfigured();
+      return { configured, invoices: configured ? await listInvoices(input.projectId) : [] };
+    }),
+
+  // The client's unpaid Mercury invoices, shown on Billing with "Pay invoice".
+  openInvoices: authenticatedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ input, ctx }) => {
+      await assertRepoAccessByProjectId(ctx.session.user, input.projectId);
+      if (!isMercuryInvoicingConfigured()) return [];
+      return listInvoices(input.projectId, { openOnly: true });
+    }),
+
+  // Admin: the confirm step before sending (who gets it, what's on it).
+  invoicePreview: authenticatedProcedure
+    .input(offerInput.extend({ dueDate }))
+    .mutation(async ({ input, ctx }) => {
+      assertAdmin(ctx.session.user);
+      return previewInvoice(input);
+    }),
+
+  // Admin: Stripe link for the monthly part (if any) + Mercury invoice for the
+  // one-time part. Mercury emails the client the moment this runs.
+  createOfferWithInvoice: authenticatedProcedure
+    .input(offerInput.extend({ dueDate }))
+    .mutation(async ({ input, ctx }) => {
+      assertAdmin(ctx.session.user);
+      try {
+        return await createOfferWithInvoice({ ...input, createdBy: ctx.session.user.id });
+      } catch (error) {
+        throw error instanceof TRPCError ? error : toTRPCError(error);
+      }
+    }),
+
+  cancelInvoice: authenticatedProcedure
+    .input(z.object({ projectId: z.string().uuid(), invoiceId: z.string().uuid() }))
+    .mutation(async ({ input, ctx }) => {
+      assertAdmin(ctx.session.user);
+      return cancelInvoice(input.projectId, input.invoiceId);
     }),
 
   cancelOffer: authenticatedProcedure

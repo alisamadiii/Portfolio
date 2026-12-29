@@ -813,6 +813,13 @@
       "when": 1798542459424,
       "tag": "0115_project_full_access",
       "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1798579868576,
+      "tag": "0116_mercury_invoices",
+      "breakpoints": true
     }
   ]
 }

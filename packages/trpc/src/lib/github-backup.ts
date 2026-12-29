@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { and, eq, sql } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/index";
-import { hubProject, projectOffers } from "@workspace/drizzle/schema";
+import { hubProject, projectInvoices, projectOffers } from "@workspace/drizzle/schema";
 
 // Agency-hosted projects (every upload) live in a private repo in
 // GITHUB_BACKUP_ORG, linked to a Vercel project (see ensureHosted). The hub
@@ -70,20 +70,28 @@ async function githubJson<T>(path: string, token: string): Promise<T | null> {
   return (await res.json()) as T;
 }
 
-/** The project paid a client plan that includes "Website Setup" (they own the code). */
+/**
+ * The project paid a client plan that includes "Website Setup" (they own the
+ * code): on the Stripe link, or on a Mercury invoice (one-time items).
+ */
 export async function hasWebsiteSetup(projectId: string): Promise<boolean> {
-  const [row] = await db
-    .select({ id: projectOffers.id })
-    .from(projectOffers)
-    .where(
-      and(
-        eq(projectOffers.projectId, projectId),
-        eq(projectOffers.status, "paid"),
-        sql`exists (select 1 from jsonb_array_elements(${projectOffers.items}) as item where lower(trim(item->>'name')) = 'website setup')`
+  const setupItem = (items: typeof projectOffers.items | typeof projectInvoices.items) =>
+    sql`exists (select 1 from jsonb_array_elements(${items}) as item where lower(trim(item->>'name')) = 'website setup')`;
+  const [offer, invoice] = await Promise.all([
+    db
+      .select({ id: projectOffers.id })
+      .from(projectOffers)
+      .where(and(eq(projectOffers.projectId, projectId), eq(projectOffers.status, "paid"), setupItem(projectOffers.items)))
+      .limit(1),
+    db
+      .select({ id: projectInvoices.id })
+      .from(projectInvoices)
+      .where(
+        and(eq(projectInvoices.projectId, projectId), eq(projectInvoices.status, "paid"), setupItem(projectInvoices.items))
       )
-    )
-    .limit(1);
-  return Boolean(row);
+      .limit(1),
+  ]);
+  return offer.length > 0 || invoice.length > 0;
 }
 
 /**

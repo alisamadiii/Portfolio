@@ -211,6 +211,9 @@ export const hubProject = pgTable(
     // its own; null = off. fullAccessBy = the admin's user id.
     fullAccessUntil: timestamp("full_access_until", { withTimezone: true }),
     fullAccessBy: text("full_access_by"),
+    // The project's customer in Mercury invoicing (Billing › Client plan),
+    // created on its first invoice. Mercury can't look customers up by email.
+    mercuryCustomerId: text("mercury_customer_id"),
     // Hidden row: an upload reserved but not yet finalized (legacy: old
     // delete tombstones). Every project listing filters hidden=false.
     hidden: boolean("hidden").notNull().default(false),

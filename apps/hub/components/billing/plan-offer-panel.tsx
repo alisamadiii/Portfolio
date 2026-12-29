@@ -7,6 +7,8 @@ import {
   Check,
   Copy,
   ExternalLink,
+  FileText,
+  Landmark,
   Lock,
   Plus,
   Sparkles,
@@ -27,9 +29,10 @@ import { useTRPC } from "@workspace/trpc/client";
 import { useCurrentUser } from "@workspace/auth/hooks/use-user";
 
 import { formatCurrency } from "@/components/billing/shared";
-import { Badge } from "@/components/ds/ui/badge";
+import { Badge, type BadgeTone } from "@/components/ds/ui/badge";
 import { Button, ButtonAnchor, buttonClass, IconButton } from "@/components/ds/ui/button";
 import { Card, CardHeader } from "@/components/ds/ui/card";
+import { ConfirmDialog } from "@/components/ds/ui/confirm-dialog";
 import { Field, Input, Select } from "@/components/ds/ui/field";
 import { PAID_NAV } from "@/lib/apps";
 import { isAdminUser } from "@/lib/authz-shared";
@@ -42,11 +45,14 @@ import { isAdminUser } from "@/lib/authz-shared";
 export function PlanOfferPanel({ projectId }: { projectId: string }) {
   const trpc = useTRPC();
   const offer = useQuery(trpc.cms.subscription.offer.queryOptions({ projectId }));
+  const invoices = useQuery(trpc.cms.subscription.openInvoices.queryOptions({ projectId }));
 
   if (offer.isPending) return null;
   const data = offer.data;
+  const openInvoices = invoices.data?.length ? <OpenInvoices invoices={invoices.data} /> : null;
 
   if (!data) {
+    if (openInvoices) return openInvoices;
     return (
       <Card className="flex flex-col items-start gap-3 p-6">
         <h2 className="text-base font-semibold">No plan yet</h2>
@@ -65,6 +71,7 @@ export function PlanOfferPanel({ projectId }: { projectId: string }) {
   const dueToday = data.amount + (data.setupAmount ?? 0);
 
   return (
+    <div className="flex flex-col gap-4">
     <Card className="overflow-hidden">
       <div className="grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* What they get */}
@@ -158,6 +165,83 @@ export function PlanOfferPanel({ projectId }: { projectId: string }) {
         </div>
       </div>
     </Card>
+    {openInvoices}
+    </div>
+  );
+}
+
+type InvoiceView = {
+  id: string;
+  number: string;
+  email: string;
+  items: { name: string; amount: number; quantity: number }[];
+  amount: number;
+  currency: string;
+  dueDate: string;
+  status: "unpaid" | "processing" | "paid" | "canceled";
+  paymentPageUrl: string | null;
+  pdfUrl: string | null;
+};
+
+const INVOICE_STATUS: Record<InvoiceView["status"], { label: string; tone: BadgeTone }> = {
+  unpaid: { label: "Unpaid", tone: "amber" },
+  processing: { label: "Processing", tone: "info" },
+  paid: { label: "Paid", tone: "success" },
+  canceled: { label: "Canceled", tone: "neutral" },
+};
+
+// "2027-01-05" is a calendar date: format it without a timezone shift.
+const formatDue = (date: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+/** The client's unpaid Mercury invoices (one-time charges), paid on Mercury's page. */
+function OpenInvoices({ invoices }: { invoices: InvoiceView[] }) {
+  return (
+    <Card>
+      <CardHeader title={invoices.length > 1 ? "Invoices to pay" : "Invoice to pay"} />
+      <ul className="flex flex-col divide-y divide-line px-6 pb-2">
+        {invoices.map((invoice) => (
+          <li key={invoice.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="text-sm font-semibold">
+                {invoice.items.map((line) => line.name).join(", ")}
+              </span>
+              <span className="text-[13px] text-dim">
+                {invoice.number} · Due {formatDue(invoice.dueDate)}
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-base font-semibold tabular-nums">
+                {formatCurrency(invoice.amount, invoice.currency)}
+              </span>
+              {invoice.status === "processing" ? (
+                <Badge tone="info">Processing</Badge>
+              ) : invoice.paymentPageUrl ? (
+                <ButtonAnchor
+                  size="sm"
+                  variant="primary"
+                  href={invoice.paymentPageUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  trailingIcon={<ArrowRight className="size-4" />}
+                >
+                  Pay invoice
+                </ButtonAnchor>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="flex items-center gap-1.5 px-6 pb-6 text-[13px] text-dim">
+        <Landmark className="size-3.5" />
+        Pay by bank transfer or ACH on Mercury&apos;s secure page.
+      </p>
+    </Card>
   );
 }
 
@@ -195,6 +279,15 @@ const blankLine = (kind: Line["kind"]): Line => ({
 
 const toCents = (dollars: string) => Math.round(Number(dollars) * 100);
 
+/** YYYY-MM-DD, `days` from today in the admin's own calendar. */
+const localDate = (days: number) => {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join("-");
+};
+
 /**
  * Admin only: the project's "Payment" button. Build the client's plan from
  * Stripe catalog products and custom items (one-time or monthly), like the
@@ -212,7 +305,22 @@ function AdminOffer({ projectId }: { projectId: string }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const offer = useQuery(trpc.cms.subscription.offer.queryOptions({ projectId }));
+  const invoices = useQuery(trpc.cms.subscription.invoices.queryOptions({ projectId }));
+  const mercury = invoices.data?.configured ?? false;
   const [open, setOpen] = useState(false);
+  const [canceling, setCanceling] = useState<{ id: string; number: string } | null>(null);
+
+  const cancelInvoice = useMutation(
+    trpc.cms.subscription.cancelInvoice.mutationOptions({
+      onSuccess: () => {
+        toast.success("Invoice canceled in Mercury.");
+        void queryClient.invalidateQueries({
+          queryKey: trpc.cms.subscription.invoices.queryKey({ projectId }),
+        });
+      },
+      onError: (error) => toast.error(error.message),
+    })
+  );
 
   const cancel = useMutation(
     trpc.cms.subscription.cancelOffer.mutationOptions({
@@ -226,9 +334,9 @@ function AdminOffer({ projectId }: { projectId: string }) {
     })
   );
 
-  const copy = async (url: string) => {
+  const copy = async (url: string, what = "Checkout link") => {
     await navigator.clipboard.writeText(url);
-    toast.success("Checkout link copied.");
+    toast.success(`${what} copied.`);
   };
 
   return (
@@ -245,6 +353,7 @@ function AdminOffer({ projectId }: { projectId: string }) {
         <p className="text-sm text-dim">
           Admin only. Build this website&apos;s plan from your products and custom items, then send
           the checkout link. Apps unlock once a monthly item is paid.
+          {mercury && " One-time items can go out as a Mercury invoice instead (ACH, no card fees)."}
         </p>
         {offer.data && (
           <div className="flex flex-col gap-3 rounded-control border border-line bg-canvas p-4">
@@ -290,7 +399,77 @@ function AdminOffer({ projectId }: { projectId: string }) {
             </div>
           </div>
         )}
+        {(invoices.data?.invoices.length ?? 0) > 0 && (
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-semibold">Mercury invoices</span>
+            <ul className="flex flex-col divide-y divide-line rounded-control border border-line bg-canvas">
+              {invoices.data!.invoices.map((invoice) => (
+                <li key={invoice.id} className="flex flex-col gap-2 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="flex items-center gap-2 text-sm font-semibold">
+                      {invoice.number}
+                      <Badge tone={INVOICE_STATUS[invoice.status].tone}>
+                        {INVOICE_STATUS[invoice.status].label}
+                      </Badge>
+                    </span>
+                    <span className="text-[13px] text-dim">
+                      {formatCurrency(invoice.amount, invoice.currency)} · Due{" "}
+                      {formatDue(invoice.dueDate)} · {invoice.email}
+                    </span>
+                  </div>
+                  <p className="text-[13px] text-dim">
+                    {invoice.items
+                      .map((line) => `${line.quantity > 1 ? `${line.quantity} × ` : ""}${line.name}`)
+                      .join(", ")}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {invoice.paymentPageUrl && (
+                      <Button
+                        size="sm"
+                        icon={<Copy className="size-3.5" />}
+                        onClick={() => void copy(invoice.paymentPageUrl!, "Pay link")}
+                      >
+                        Copy pay link
+                      </Button>
+                    )}
+                    {invoice.pdfUrl && (
+                      <ButtonAnchor
+                        size="sm"
+                        href={invoice.pdfUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        icon={<FileText className="size-3.5" />}
+                      >
+                        PDF
+                      </ButtonAnchor>
+                    )}
+                    {invoice.status === "unpaid" && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={cancelInvoice.isPending}
+                        onClick={() => setCanceling({ id: invoice.id, number: invoice.number })}
+                      >
+                        Cancel invoice
+                      </Button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
+      <ConfirmDialog
+        open={canceling !== null}
+        onOpenChange={(next) => !next && setCanceling(null)}
+        title={`Cancel ${canceling?.number ?? "invoice"}?`}
+        description="Mercury cancels it and the pay link stops working. This can't be undone."
+        confirmLabel="Cancel invoice"
+        cancelLabel="Keep it"
+        danger
+        onConfirm={() => canceling && cancelInvoice.mutate({ projectId, invoiceId: canceling.id })}
+      />
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto md:max-w-2xl">
           <DialogHeader>
@@ -300,7 +479,7 @@ function AdminOffer({ projectId }: { projectId: string }) {
               {offer.data ? "Creating it replaces the current link." : ""}
             </DialogDescription>
           </DialogHeader>
-          <OfferForm projectId={projectId} onCreated={() => setOpen(false)} />
+          <OfferForm projectId={projectId} mercury={mercury} onCreated={() => setOpen(false)} />
         </DialogContent>
       </Dialog>
     </Card>
@@ -319,7 +498,16 @@ const offerSummary = (offer: {
     .filter(Boolean)
     .join(" + ");
 
-function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () => void }) {
+function OfferForm({
+  projectId,
+  mercury,
+  onCreated,
+}: {
+  projectId: string;
+  /** Mercury invoicing is connected: one-time items can go out as an invoice. */
+  mercury: boolean;
+  onCreated: () => void;
+}) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const catalog = useQuery(trpc.cms.subscription.offerCatalog.queryOptions());
@@ -334,6 +522,8 @@ function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () 
   // Setup fee and extras next to the plan.
   const [lines, setLines] = useState<Line[]>([{ ...blankLine("custom"), name: "Website setup", interval: "one_time" }]);
   const tierAmount = tiers.data?.find((t) => t.plan === tier)?.amount ?? 0;
+  const [invoiceOneTime, setInvoiceOneTime] = useState(true);
+  const [dueDate, setDueDate] = useState(() => localDate(7));
 
   const update = (key: number, patch: Partial<Line>) =>
     setLines((all) => all.map((line) => (line.key === key ? { ...line, ...patch } : line)));
@@ -351,6 +541,38 @@ function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () 
     })
   );
 
+  const refresh = () => {
+    void queryClient.invalidateQueries({
+      queryKey: trpc.cms.subscription.offer.queryKey({ projectId }),
+    });
+    void queryClient.invalidateQueries({
+      queryKey: trpc.cms.subscription.invoices.queryKey({ projectId }),
+    });
+  };
+  const preview = useMutation(
+    trpc.cms.subscription.invoicePreview.mutationOptions({
+      onError: (error) => toast.error(error.message),
+    })
+  );
+  const send = useMutation(
+    trpc.cms.subscription.createOfferWithInvoice.mutationOptions({
+      onSuccess: (result) => {
+        toast.success(
+          result.offer
+            ? `Invoice ${result.invoice.number} sent. The checkout link for the monthly part is ready too.`
+            : `Invoice ${result.invoice.number} sent to ${result.invoice.email}.`
+        );
+        refresh();
+        onCreated();
+      },
+      onError: (error) => {
+        toast.error(error.message);
+        // The Stripe part may exist even when Mercury failed.
+        refresh();
+      },
+    })
+  );
+
   const intervalOf = (line: Line) =>
     line.kind === "custom"
       ? line.interval
@@ -363,6 +585,8 @@ function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () 
   const monthly =
     tierAmount + lines.filter((l) => intervalOf(l) === "month").reduce((s, l) => s + lineTotal(l), 0);
   const today = tierAmount + lines.reduce((s, l) => s + lineTotal(l), 0);
+  const hasOneTime = lines.some((l) => intervalOf(l) === "one_time");
+  const viaMercury = mercury && invoiceOneTime && hasOneTime;
 
   const problems = [
     !name.trim() && "Name the plan.",
@@ -378,10 +602,10 @@ function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () 
               ? "Quantity is 1 to 99."
               : null
     ),
+    viaMercury && !dueDate && "Pick a due date.",
   ].filter(Boolean) as string[];
 
-  const submit = () =>
-    create.mutate({
+  const payload = () => ({
       projectId,
       name: name.trim(),
       tier: (tiers.data?.find((t) => t.plan === tier)?.plan ?? null),
@@ -402,6 +626,63 @@ function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () 
             }
       ),
     });
+
+  const submit = () => {
+    if (viaMercury) preview.mutate({ ...payload(), dueDate });
+    else create.mutate(payload());
+  };
+
+  // Mercury emails the invoice the moment it's created: one last look first.
+  if (preview.data) {
+    const invoice = preview.data;
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <span className="text-base font-semibold">Send this invoice?</span>
+          <p className="text-sm text-dim">
+            Mercury emails it to <span className="font-medium text-ink">{invoice.email}</span> as
+            soon as you send it, with reminders around the due date. It can be canceled while
+            unpaid, but not unsent.
+          </p>
+        </div>
+        <ul className="flex flex-col gap-2 rounded-card border border-line p-4">
+          {invoice.lines.map((line, i) => (
+            <li key={i} className="flex items-baseline justify-between gap-4 text-sm">
+              <span className="min-w-0">
+                {line.name}
+                {line.quantity > 1 && <span className="text-dim"> × {line.quantity}</span>}
+              </span>
+              <span className="shrink-0 tabular-nums">
+                {formatCurrency(line.amount * line.quantity)}
+              </span>
+            </li>
+          ))}
+          <li className="flex items-baseline justify-between gap-4 border-t border-line pt-2 text-sm font-semibold">
+            <span>Total · Due {formatDue(invoice.dueDate)}</span>
+            <span className="tabular-nums">{formatCurrency(invoice.total)}</span>
+          </li>
+        </ul>
+        <p className="text-[13px] text-dim">
+          {invoice.hasMonthly || tier
+            ? "The monthly part becomes a Stripe checkout link, replacing the current one."
+            : "One-time only: the current checkout link, if any, stays as it is."}{" "}
+          Paid by ACH or bank transfer to Mercury, no card.
+        </p>
+        <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+          <Button disabled={send.isPending} onClick={() => preview.reset()}>
+            Back
+          </Button>
+          <Button
+            variant="primary"
+            disabled={send.isPending}
+            onClick={() => send.mutate({ ...payload(), dueDate })}
+          >
+            {send.isPending ? "Sending…" : "Send invoice"}
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -531,6 +812,36 @@ function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () 
         </div>
       </div>
 
+      {mercury && hasOneTime && (
+        <div className="flex flex-col gap-3 rounded-card border border-line p-3">
+          <label className="flex items-start gap-2.5 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-coral"
+              checked={invoiceOneTime}
+              onChange={(e) => setInvoiceOneTime(e.target.checked)}
+            />
+            <span>
+              <span className="font-medium">Bill one-time items by Mercury invoice</span>
+              <span className="block text-[13px] text-dim">
+                ACH or bank transfer, no card fees. Monthly items stay on the Stripe link.
+              </span>
+            </span>
+          </label>
+          {invoiceOneTime && (
+            <Field label="Due date">
+              <Input
+                type="date"
+                className="w-44"
+                min={localDate(0)}
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+              />
+            </Field>
+          )}
+        </div>
+      )}
+
       {monthly === 0 && lines.length > 0 && (
         <p className="text-[13px] text-dim">
           No monthly item: the client pays once and apps stay locked.
@@ -544,11 +855,17 @@ function OfferForm({ projectId, onCreated }: { projectId: string; onCreated: () 
         </p>
         <Button
           variant="primary"
-          disabled={problems.length > 0 || create.isPending}
+          disabled={problems.length > 0 || create.isPending || preview.isPending}
           title={problems[0]}
           onClick={submit}
         >
-          {create.isPending ? "Generating…" : "Generate link"}
+          {viaMercury
+            ? preview.isPending
+              ? "Checking…"
+              : "Review invoice"
+            : create.isPending
+              ? "Generating…"
+              : "Generate link"}
         </Button>
       </div>
     </div>
