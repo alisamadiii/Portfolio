@@ -1,6 +1,7 @@
 import { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 
 import { createTRPCRouter } from "../init";
+import { adminProjectsRouter } from "./admin-projects";
 import { agencyRouter } from "./agency";
 import { aiChatRouter } from "./ai-chat";
 import { homeRouter } from "./home";
@@ -74,6 +75,7 @@ export const appRouter = createTRPCRouter({
   loyalty: loyaltyRouter,
   ownerApp: ownerAppRouter,
   shortLinks: shortLinksRouter,
+  adminProjects: adminProjectsRouter,
   siteMonitor: siteMonitorRouter,
   mcp: mcpRouter,
   vercel: vercelRouter,

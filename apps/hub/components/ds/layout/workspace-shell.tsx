@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@workspace/trpc/client";
 
 import { AppShell } from "@/components/ds/layout/app-shell";
+import { FullAccessBanner } from "@/components/ds/layout/full-access-banner";
 import { siteName, TopBar } from "@/components/ds/layout/top-bar";
 import { WorkspaceSidebar } from "@/components/ds/layout/workspace-sidebar";
 import { useEntitlement } from "@/hooks/use-plans";
@@ -48,6 +49,9 @@ export function WorkspaceShell({
           project={projectId ? { projectId, name, plan: mounted ? entitlement?.label : undefined } : undefined}
           editorHref={projectId && hasWebsite ? "/website" : undefined}
         />
+      }
+      banner={
+        mounted && entitlement?.fullAccessUntil ? <FullAccessBanner until={entitlement.fullAccessUntil} /> : undefined
       }
       sidebar={
         <WorkspaceSidebar

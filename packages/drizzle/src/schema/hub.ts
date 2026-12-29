@@ -205,6 +205,12 @@ export const hubProject = pgTable(
     shortBio: text("short_bio"),
     description: text("description"),
     serviceArea: text("service_area"),
+    // Timed full access an admin gives for a demo (admin › Projects): until
+    // this moment the project gets every website feature (website:managed),
+    // whatever it pays. Checked at read time in getEntitlement, so it ends on
+    // its own; null = off. fullAccessBy = the admin's user id.
+    fullAccessUntil: timestamp("full_access_until", { withTimezone: true }),
+    fullAccessBy: text("full_access_by"),
     // Hidden row: an upload reserved but not yet finalized (legacy: old
     // delete tombstones). Every project listing filters hidden=false.
     hidden: boolean("hidden").notNull().default(false),

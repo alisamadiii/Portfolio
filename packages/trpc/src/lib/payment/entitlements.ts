@@ -3,7 +3,7 @@ import "server-only";
 import { eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "@workspace/drizzle/index";
-import { subscriptions } from "@workspace/drizzle/schema";
+import { hubProject, subscriptions } from "@workspace/drizzle/schema";
 
 import { type AppId, planAllowsApp } from "../apps";
 import { createHttpError, toTRPCError } from "../cms/errors";
@@ -34,26 +34,38 @@ const subscriptionColumns = {
   metaPlan: sql<string | null>`${subscriptions.metadata} ->> 'plan'`,
 };
 
+// Admin demo grants (admin › Projects): the end time per project. Only uuids
+// can match hub_project.id; other ids (legacy keys) simply have no grant.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const fullAccessGrants = async (projectIds: string[]): Promise<Map<string, Date>> => {
+  const ids = projectIds.filter((id) => UUID.test(id));
+  if (!ids.length) return new Map();
+  const rows = await db
+    .select({ id: hubProject.id, until: hubProject.fullAccessUntil })
+    .from(hubProject)
+    .where(inArray(hubProject.id, ids));
+  return new Map(rows.flatMap((row) => (row.until ? [[row.id, row.until] as const] : [])));
+};
+
 /** Entitlements for many projects in one query (missing row = website:free). */
 const getEntitlements = async (projectIds: string[]): Promise<Entitlement[]> => {
   if (!projectIds.length) return [];
-  const rows = await db
-    .select(subscriptionColumns)
-    .from(subscriptions)
-    .where(inArray(metaProjectId, projectIds));
+  const [rows, grants] = await Promise.all([
+    db.select(subscriptionColumns).from(subscriptions).where(inArray(metaProjectId, projectIds)),
+    fullAccessGrants(projectIds),
+  ]);
   const byProject = new Map(rows.map((row) => [row.projectId, row]));
   return projectIds.map((projectId) =>
-    entitlementFor(projectId, byProject.get(projectId) ?? null)
+    entitlementFor(projectId, byProject.get(projectId) ?? null, grants.get(projectId))
   );
 };
 
 const getEntitlement = async (projectId: string): Promise<Entitlement> => {
-  const [row] = await db
-    .select(subscriptionColumns)
-    .from(subscriptions)
-    .where(eq(metaProjectId, projectId))
-    .limit(1);
-  return entitlementFor(projectId, row ?? null);
+  const [[row], grants] = await Promise.all([
+    db.select(subscriptionColumns).from(subscriptions).where(eq(metaProjectId, projectId)).limit(1),
+    fullAccessGrants([projectId]),
+  ]);
+  return entitlementFor(projectId, row ?? null, grants.get(projectId));
 };
 
 /**

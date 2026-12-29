@@ -12,6 +12,7 @@ import {
   ImageIcon,
   Link2,
   Megaphone,
+  FolderKanban,
   Package,
   Users,
 } from "lucide-react";
@@ -42,6 +43,7 @@ const groups = [
     items: [
       { label: "Overview", href: "/", icon: Gauge },
       { label: "Users", href: "/users", icon: Users },
+      { label: "Projects", href: "/projects", icon: FolderKanban },
       { label: "Products", href: "/products", icon: Package },
       { label: "Agency clients", href: "/agency-clients", icon: Megaphone },
       { label: "Clients", href: "/clients", icon: Contact },

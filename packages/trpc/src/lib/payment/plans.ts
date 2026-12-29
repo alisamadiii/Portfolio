@@ -246,6 +246,8 @@ export type Entitlement = {
   cancelAtPeriodEnd: boolean;
   features: Feature[];
   limits: Limits;
+  /** ISO time an admin's demo grant ends; set only while it is active. */
+  fullAccessUntil: string | null;
 };
 
 export const FREE_PLAN = "website:free" satisfies PlanKey;
@@ -360,6 +362,15 @@ export const planLabel = (plan: PlanKey): string => {
   return product === "website" ? tier.label : `${PLANS[product].label} · ${tier.label}`;
 };
 
+/** The tier an admin's timed full-access grant unlocks (every website feature). */
+export const FULL_ACCESS_PLAN = "website:managed" satisfies PlanKey;
+
+/** Whether a full-access grant is still running at `now`. */
+export const fullAccessActive = (
+  until: Date | string | null | undefined,
+  now = Date.now()
+): boolean => !!until && new Date(until).getTime() > now;
+
 /**
  * Resolves a project's entitlement from its subscription row (or none).
  * The row's metadata plan decides the tier when set (admin-built client
@@ -374,24 +385,30 @@ export const entitlementFor = (
     priceId: string | null;
     cancelAtPeriodEnd: boolean;
     metaPlan?: string | null;
-  } | null
+  } | null,
+  // An admin's demo grant (hub_project.full_access_until): while it runs the
+  // project gets FULL_ACCESS_PLAN; the Stripe state below stays the real one.
+  fullAccessUntil?: Date | string | null
 ): Entitlement => {
   const live = row && LIVE_STATUSES.includes(row.status);
-  const plan =
-    // metadata.plan first: an admin-built client plan can include a catalog
-    // price (e.g. Website Management) yet grants its own tier.
-    (live && (asPlanKey(row.metaPlan) ?? planForPrice(row.priceId))) || FREE_PLAN;
+  const granted = fullAccessActive(fullAccessUntil);
+  const plan = granted
+    ? FULL_ACCESS_PLAN
+    : // metadata.plan first: an admin-built client plan can include a catalog
+      // price (e.g. Website Management) yet grants its own tier.
+      (live && (asPlanKey(row.metaPlan) ?? planForPrice(row.priceId))) || FREE_PLAN;
   const tier = tierDef(plan);
   return {
     projectId,
     plan,
     product: plan.split(":")[0] as ProductId,
-    label: planLabel(plan),
+    label: granted ? "Full access" : planLabel(plan),
     status: row?.status ?? null,
     priceId: row?.priceId ?? null,
     cancelAtPeriodEnd: row?.cancelAtPeriodEnd ?? false,
     features: [...tier.features],
     limits: { ...NO_LIMITS, ...tier.limits },
+    fullAccessUntil: granted ? new Date(fullAccessUntil!).toISOString() : null,
   };
 };
 

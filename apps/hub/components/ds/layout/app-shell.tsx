@@ -19,12 +19,15 @@ export const useNavDrawer = () => useContext(NavDrawerContext);
  */
 export function AppShell({
   topBar,
+  banner,
   sidebar,
   children,
   wide,
   bleed,
 }: {
   topBar: ReactNode;
+  /** Full-width strip under the top bar (e.g. FullAccessBanner). */
+  banner?: ReactNode;
   sidebar: ReactNode;
   children: ReactNode;
   /** Home uses the full width. */
@@ -46,6 +49,7 @@ export function AppShell({
         )}
       >
         {topBar}
+        {banner}
         <div className={cn("flex flex-1", bleed && "min-h-0")}>
           <div className="hidden w-[264px] shrink-0 md:flex">{sidebar}</div>
           {bleed ? (
