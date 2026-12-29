@@ -293,6 +293,28 @@
         "href": "https://github.com/alisamadiii"
       }
     ],
+    "listings": [
+      {
+        "label": "Google",
+        "icon": "google",
+        "href": "https://www.google.com/maps/place/?q=place_id:ChIJT5scynmXKyIRlwFotSc8Yqc"
+      },
+      {
+        "label": "Yelp",
+        "icon": "yelp",
+        "href": "https://www.yelp.com/biz/ali-samadi-agency-jacksonville"
+      },
+      {
+        "label": "Nextdoor",
+        "icon": "nextdoor",
+        "href": "https://nextdoor.com/pages/ali-samadi-agency-jacksonville-fl/"
+      },
+      {
+        "label": "Bing Maps",
+        "icon": "bing",
+        "href": "https://www.bing.com/maps/search?setlang=en&mkt=en-us&ss=id.ypid%3AYN78B226252D399D77&cp=30.340000%7E-81.680000&lvl=13&style=r"
+      }
+    ],
     "nav": [
       {
         "key": "Services",

@@ -79,6 +79,7 @@
 const SITE = "https://www.alisamadii.com";
 const utm = (src, path = "/free-preview") => `${SITE}${path}?utm_source=${src}&utm_medium=social&utm_campaign=profile`;
 
+const GBP_DESC = "Ali Samadi Agency is a web design and development agency based in Jacksonville, FL. We build custom websites for small businesses that load fast on every phone, are easy for Google and AI search to read, and are 100% yours: your code, your domain, your content. We also build custom software that solves specific business problems, like client portals, dashboards and automations that replace spreadsheets and busywork, plus iPhone apps, SEO and Google Business Profile setup. You work directly with the people who build your site, from the first call to launch, and every project gets a written quote before work starts. Not sure yet? Request a free website preview and see your new site before you pay anything.";
 const DATA = {
   basics: [
     { label: "Business name", text: "Ali Samadi Agency" },
@@ -120,8 +121,17 @@ const DATA = {
       { label: "About (2600)", text: "I run Ali Samadi Agency, a web design and development agency in Jacksonville, FL.\n\nWe build custom websites for small businesses: hand-coded, fast on every phone, easy for Google and AI to understand, and 100% owned by the client. When a business outgrows spreadsheets and disconnected tools, we build custom software for it: client portals, dashboards and automations that fit how the business actually works. We also build native iPhone apps and handle SEO and Google Business Profile setup.\n\nYou work with the people who build your site, from the first call to launch and after. Every project gets a written quote before any work starts.\n\nWant to see your new website before you pay anything? Request a free preview at alisamadii.com/free-preview, or email a@alisamadii.com.", limit: 2600 },
     ] },
     { platform: "Google Business Profile", fields: [
-      { label: "Description (750)", text: "Ali Samadi Agency is a web design and development agency based in Jacksonville, FL. We build custom websites for small businesses that load fast on every phone, are easy for Google and AI search to read, and are 100% yours: your code, your domain, your content. We also build custom software that solves specific business problems, like client portals, dashboards and automations that replace spreadsheets and busywork, plus iPhone apps, SEO and Google Business Profile setup. You work directly with the people who build your site, from the first call to launch, and every project gets a written quote before work starts. Not sure yet? Request a free website preview and see your new site before you pay anything.", limit: 750 },
+      { label: "Description (750)", text: GBP_DESC, limit: 750 },
       { label: "Website link", text: `${SITE}/?utm_source=google&utm_medium=organic&utm_campaign=gbp` },
+    ] },
+    { platform: "Nextdoor", fields: [
+      { label: "Description (same words as Google)", text: GBP_DESC, limit: 750 },
+      { label: "Owner spotlight: name", text: "Ali Samadi, Founder" },
+      { label: "Owner spotlight: story", text: "I'm Ali, founder of Ali Samadi Agency. I started out building websites for local businesses here in Jacksonville, and it grew into an agency. Our clients include an auto repair shop, a family donut shop, nonprofits and contractors. We design and code every site in-house, so nothing gets lost between a salesperson, a designer and a developer, and you talk to the people who build your site. Call or text any time: (904) 274-2126." },
+      { label: "License fields", text: "Leave both empty (web design needs no state or contractor license)." },
+      { label: "Categories", text: "Web designer\nSoftware company" },
+      { label: "Website link", text: utm("nextdoor", "/") },
+      { label: "First post (intro to neighbors)", text: "Hi neighbors! We're Ali Samadi Agency, a web design and development team here in Jacksonville (32216). We build websites for local businesses that load fast on phones, show up on Google and are 100% yours, plus custom software when spreadsheets stop keeping up.\n\nIf you run a business nearby and your website needs work, we'll design a free preview of your new site so you can see it before you pay anything: alisamadii.com/free-preview\n\nQuestions? Call or text (904) 274-2126." },
     ] },
     { platform: "Yelp", fields: [
       { label: "Specialties", text: "Ali Samadi Agency builds custom websites and custom software for small businesses in Jacksonville and across Florida. Websites are hand-coded, fast on phones, easy to edit and fully owned by you. Custom software fixes the problems templates can't: client portals, dashboards, booking tools and automations. We also do SEO, Google Business Profile setup, logos and branding, online stores and iPhone apps. Every project starts with a free 20-minute call and a written quote. Want proof first? Ask for a free website preview.", limit: 1500 },
@@ -181,6 +191,15 @@ const DATA = {
       "Price: Free website preview = Free. Everything else = No price.",
       "Cover photo: google-cover-1024x576.png. Logo: logo-512.png.",
     ] },
+    { platform: "Nextdoor", notes: [
+      "Name, phone, email and website exactly as Business info. Hours exactly as Google.",
+      "Address: Jacksonville, FL 32216 with the street hidden (service-area business, same as Google). Service area: Jacksonville neighborhoods.",
+      "Categories (Nextdoor allows 10): Web designer + Software company, the same two as Google. If Software company is not in the list, use the closest software match. Add nothing else until Google has it too.",
+      "Description: paste the Nextdoor description from Bios (word for word the Google one).",
+      "Services or keywords field, if shown: the service names from Website designer and Software company, nothing else.",
+      "Logo: logo-512.png. Cover: nextdoor-cover-2400x1100.jpg (sized for Nextdoor's wide frame). Same profile photo as everywhere.",
+      "Ask clients who left a Google review to also Fave the business on Nextdoor.",
+    ] },
     { platform: "Yelp", notes: [
       "Categories: Web Design (primary), Software Development, Marketing, Graphic Design.",
       "Paste Specialties, History and Meet the business owner from Bios.",
@@ -213,6 +232,7 @@ const DATA = {
     { name: "LinkedIn banner", file: "assets/linkedin-banner-1584x396.png", meta: "1584×396" },
     { name: "X header", file: "assets/x-header-1500x500.png", meta: "1500×500" },
     { name: "Google cover", file: "assets/google-cover-1024x576.png", meta: "1024×576" },
+    { name: "Nextdoor cover", file: "assets/nextdoor-cover-2400x1100.jpg", meta: "2400×1100 · keep the bottom-left clear for the logo" },
   ],
 };
 

@@ -22,7 +22,7 @@ export const businessSchema = () => {
     areaServed: site.areaServed.map((a) => ({ "@type": a.type, name: a.name })),
     founder: { "@type": "Person", "@id": id("founder"), name: site.founder, jobTitle: "Founder", url: new URL("/about", url).href },
     knowsAbout: site.knowsAbout,
-    sameAs: seo.site.sameAs,
+    sameAs: [...new Set([...seo.site.sameAs, ...site.listings.map((l) => l.href)])],
     ...(a.street
       ? { address: { "@type": "PostalAddress", streetAddress: a.street, addressLocality: a.city, addressRegion: a.region, postalCode: a.zip, addressCountry: a.country } }
       : { address: { "@type": "PostalAddress", addressLocality: a.city, addressRegion: a.region, ...(a.zip ? { postalCode: a.zip } : {}), addressCountry: a.country } }),

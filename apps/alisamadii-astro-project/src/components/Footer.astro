@@ -1,7 +1,7 @@
 ---
 import { site } from "../data/site";
 import { socialIcons } from "../data/social-icons";
-const { footer, socials } = site;
+const { footer, socials, listings, rating } = site;
 ---
 <footer class="w-full bg-ink text-paper font-sans">
   <div class="max-w-[1440px] mx-auto pt-18 px-[clamp(20px,4vw,40px)] pb-8 box-border flex flex-col gap-14">
@@ -27,11 +27,24 @@ const { footer, socials } = site;
         ))}
       </div>
     </div>
+    <div class="flex flex-col gap-4 pt-8 border-t border-paper/10">
+      <span class="font-mono text-[12px] tracking-[.06em] uppercase text-taupe">Find us on</span>
+      <div class="flex flex-wrap gap-2.5">
+        {listings.map((l) => (
+          <a class="[transition:background-color_.2s,color_.2s,border-color_.2s] inline-flex items-center gap-2.5 h-11 px-4 rounded-[10px] border border-paper/16 text-paper text-[14px] font-medium no-underline hover:bg-paper hover:text-ink hover:border-paper" href={l.href} target="_blank" rel="noopener me">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d={socialIcons[l.icon]}></path></svg>
+            {l.label}
+            {l.icon === "google" && <span class="text-coral font-semibold">★ {rating.value}</span>}
+          </a>
+        ))}
+      </div>
+    </div>
     <div class="flex flex-wrap justify-between gap-4 text-[13px] text-taupe pt-6 border-t border-paper/10">
       <span>© {new Date().getFullYear()} {site.legalName} · {site.address.city}, {site.address.region}</span>
-      <span class="flex gap-6">
+      <span class="flex flex-wrap gap-x-6 gap-y-2">
         {footer.legal.map((l) => <a class="text-stone no-underline" href={l.href}>{l.label}</a>)}
         <a class="text-stone no-underline" href={site.tel}>{site.phone}</a>
+        <a class="text-stone no-underline" href={`mailto:${site.email}`}>{site.email}</a>
         <a class="text-stone no-underline" href={site.links.booking} target="_blank" rel="noopener">Book a call</a>
       </span>
     </div>

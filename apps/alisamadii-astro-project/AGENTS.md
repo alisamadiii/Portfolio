@@ -81,7 +81,8 @@ npm run preview   # serve dist/ (use this, not dev, to judge fonts and page swap
   Vedra) are plain text only. We still take clients elsewhere by video call; say so, don't target it.
 - Schema/JSON-LD states facts only. One business entity (Jacksonville); Home adds a `Service` with
   Jacksonville as `areaServed`, never a second LocalBusiness. `seo.site.sameAs` includes the Google Business
-  Profile link. The street address and hours stay empty in `_site.json` (home-based
+  Profile link; every `variables.listings` entry (Google, Yelp, Nextdoor, Bing Maps; Apple Maps once approved) is added to
+  `sameAs` automatically and shown as a chip in the footer's "Find us on" row, so a new listing = one entry there (+ its icon in `src/data/social-icons.ts`). The street address and hours stay empty in `_site.json` (home-based
   business); don't add `AggregateRating`/`Review` markup unless real reviews are on the page.
 
 ## Before launch (open items)
