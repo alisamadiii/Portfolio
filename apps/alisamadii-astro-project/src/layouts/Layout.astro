@@ -78,6 +78,9 @@ const preloadFonts = [geistLatin, geistMonoLatin];
     <slot name="head" />
     <ClientRouter />
     <!-- Ali Samadi Agency · AI chat -->
+    <!-- Live Google rating, count and reviews from Javably: fills every [data-reviews-*] on the page
+         (hero line, footer chip, homepage reviews). _site.json `rating` is the no-JS fallback. -->
+    <script is:inline src="https://www.javably.com/reviews.js" data-id="ali-samadi-agency" data-limit="12" defer></script>
     <script is:inline src="https://api.alisamadii.com/chat-widget.js" data-key="46fcf77a-5308-4518-abb3-8a6245a2dc56" async></script>
   </head>
   <body class={bodyClass} data-box={boxSizing === "content" ? "content" : undefined}>

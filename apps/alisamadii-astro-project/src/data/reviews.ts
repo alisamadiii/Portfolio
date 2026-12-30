@@ -4,6 +4,12 @@ export type Review = { name: string; org: string; href: string; text: string };
 
 export const reviews: Review[] = [
   {
+    name: "Alitech",
+    org: "Call center notes page",
+    href: "https://www.google.com/maps/place/?q=place_id:ChIJT5scynmXKyIRlwFotSc8Yqc",
+    text: "I work at a call center and I receive a lot of calls everyday. I wanted to be able to take notes effectively and at the end turn it into an organized summary. Ali made a web page for me that has made my job at the call center way easy! Thank you Ali!!",
+  },
+  {
     name: "Bunny’s Donut Shop",
     org: "Khai, owner, Jacksonville",
     href: "https://share.google/KDErojPIDB9PjWiL0",
