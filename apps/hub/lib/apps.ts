@@ -194,15 +194,19 @@ export const LOYALTY_NAV: NavItem = {
   addedAt: "2026-12-08",
 };
 
+/** Javably's own app. The hub only links to it (2026-12-29): no frame, no shared sign-in. */
+export const JAVABLY_APP_URL = "https://www.javably.com/app";
+
 /**
- * Javably (Google reviews, www.javably.com) inside the hub (Ali, 2026-12-19): its own row again,
- * opening /javably (the framed app). Free with every plan, so not `paid`.
+ * Javably (Google reviews, www.javably.com): a free core row that opens Javably in a new tab
+ * (Ali, 2026-12-29; it was framed inside the hub from 2026-12-19). Not `paid`.
  */
 export const JAVABLY_NAV: NavItem = {
   id: "javably",
   label: "Javably",
   logo: JavablyTile,
-  path: "javably",
+  path: JAVABLY_APP_URL,
+  external: true,
   addedAt: "2026-12-19",
 };
 
@@ -319,7 +323,7 @@ export const projectNav = ({
       // Grow and Tools are gone (Ali, 2026-12-08): their pages are plain
       // rows under the core pages. The Neon Database app was removed;
       // Hosting came back (2026-12-22). Ads stays routable but hidden.
-      // Javably is a row again (2026-12-19, the app is framed inside the hub).
+      // Javably is a row again (2026-12-19); since 2026-12-29 it opens javably.com in a new tab.
       {
         id: "core",
         items: [

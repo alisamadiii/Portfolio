@@ -94,12 +94,14 @@ describe("Javably row (2026-12-09)", () => {
     expect(APP_IDS as readonly string[]).not.toContain("google-reviews");
     expect(appById("javably")).toBeUndefined();
   });
-  it("is a free core row opening /javably with the Javably mark", () => {
+  it("is a free core row opening javably.com in a new tab, with the Javably mark", () => {
     // DELIBERATE CHANGE (2026-12-13): the Javably row left the sidebar (promo cards link to /javably instead).
     // DELIBERATE CHANGE (2026-12-19): the row is back, Javably is framed inside the hub.
     // DELIBERATE CHANGE (2026-12-19): Javably is the owner's only row, so these calls pass javably: true.
     const row = projectNav({ members: false, javably: true }).flatMap((g) => g.items).find((i) => i.id === "javably");
-    expect(row?.path).toBe("javably");
+    // DELIBERATE CHANGE (2026-12-29): no framed page anymore, the row is a plain link to Javably's app.
+    expect(row?.path).toBe("https://www.javably.com/app");
+    expect(row?.external).toBe(true);
     expect(row?.logo).toBeDefined();
     expect(row?.paid).toBeFalsy();
     expect(paidNavFor("/javably")).toBeUndefined();
@@ -616,11 +618,12 @@ describe("SEO group (2026-12-13)", () => {
 
 describe("Javably promo instead of a sidebar row (2026-12-13)", () => {
   // DELIBERATE CHANGE (2026-12-19): every role's sidebar lists /javably again (once).
-  it("every role's sidebar lists /javably once", () => {
+  it("every role's sidebar lists Javably once", () => {
     for (const members of [true, false]) {
       // DELIBERATE CHANGE (2026-12-19): only the owner's sidebar (javably: true) has it.
       const paths = projectNav({ members, projectSettings: true, sourceCode: true, javably: true }).flatMap((g) => g.items).map((i) => i.path);
-      expect(paths.filter((p) => p === "javably")).toHaveLength(1);
+      // DELIBERATE CHANGE (2026-12-29): the row links to javably.com.
+      expect(paths.filter((p) => p === "https://www.javably.com/app")).toHaveLength(1);
     }
   });
 });

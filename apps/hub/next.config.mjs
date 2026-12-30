@@ -93,13 +93,15 @@ const nextConfig = {
       { source: "/p/:projectId/reports", destination: "/p/:projectId", permanent: false },
       { source: "/p/:projectId/settings/danger", destination: "/p/:projectId/billing", permanent: false },
       { source: "/p/:projectId/settings/:section(billing|domain|speed)", destination: "/p/:projectId/:section", permanent: false },
-      // Google reviews moved to Javably (2026-12-09): the old Reviews, Review
-      // replies and Google pages (and the links in old notifications) land on
-      // the hub's Javably page.
-      { source: "/google-reviews", destination: "/javably", permanent: false },
-      { source: "/reviews-ai", destination: "/javably", permanent: false },
-      { source: "/google", destination: "/javably", permanent: false },
-      { source: "/google/:path*", destination: "/javably", permanent: false },
+      // Google reviews moved to Javably (2026-12-09), and the hub's own Javably
+      // page is gone (2026-12-29): that page, the old Reviews, Review replies
+      // and Google pages (and the links in old notifications and the iOS app)
+      // go to Javably itself.
+      { source: "/javably", destination: "https://www.javably.com/app", permanent: false },
+      { source: "/google-reviews", destination: "https://www.javably.com/app", permanent: false },
+      { source: "/reviews-ai", destination: "https://www.javably.com/app", permanent: false },
+      { source: "/google", destination: "https://www.javably.com/app", permanent: false },
+      { source: "/google/:path*", destination: "https://www.javably.com/app", permanent: false },
       // Hosting (2026-12-04): the Vercel pages were renamed. Removed
       // 2026-12-08, back 2026-12-22.
       { source: "/vercel", destination: "/hosting", permanent: false },

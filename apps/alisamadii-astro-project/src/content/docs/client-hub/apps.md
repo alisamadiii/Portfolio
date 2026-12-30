@@ -39,8 +39,8 @@ person. See [Inbox](/docs/client-hub/inbox) and
 
 Your Google reviews live in **Javably**, a separate app by Ali Samadi that
 connects to your Google Business Profile, brings in every review you ever got
-and writes a reply to each one in your voice. The **Javably** page in your
-Client Hub explains it and takes you to the sign-up. Sign up with the same
+and writes a reply to each one in your voice. The **Javably** link in your
+Client Hub opens it in a new tab. Sign up there with the same
 email you use here: the Single plan is free while your Client Hub plan is
 active.
 

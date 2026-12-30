@@ -90,7 +90,8 @@ export function WorkspaceSidebar({
 }) {
   const isActive = useIsActive();
   const isAdmin = isAdminUser(useCurrentUser().data?.user);
-  const url = (p: string) => `/${p}`;
+  // External rows (Javably) carry a full address.
+  const url = (p: string) => (/^https?:\/\//.test(p) ? p : `/${p}`);
   // No monthly plan: paid rows get a lock (the page shows LockedFeature). Not
   // while plans load, so a paying project never flashes locks.
   const projectId = useProjectId();

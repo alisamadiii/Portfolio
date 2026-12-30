@@ -12,7 +12,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
   // Edge to edge, scrolling inside: the Source Code browser, a client
   // website preview, Analytics (full-height charts), the
   // Inbox (three panes, own slim bar) and Loyalty (header + member list |
-  // member, settings | preview), Javably (its app in an iframe), Hosting
+  // member, settings | preview), Hosting
   // (own nav column | page).
   const bleed =
     pathname === "/inbox" ||
@@ -21,7 +21,6 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
     pathname.startsWith("/loyalty/") ||
     pathname.endsWith("/source-code") ||
     pathname === "/analytics" ||
-    pathname === "/javably" ||
     pathname === "/hosting" ||
     pathname.startsWith("/hosting/") ||
     /^\/client-websites\/[^/]+/.test(pathname);

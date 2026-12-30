@@ -22,12 +22,8 @@ export interface PostHogEvents {
   form_submitted: { project_id: string; script: Exclude<ScriptName, "chat-widget"> };
   /** A hub user sent a message in the editor AI chat. */
   editor_message_sent: { project_id: string; surface: "hub" };
-  /** A hub user clicked "Sign up on Javably" on the hub's Javably page. */
-  javably_signup_clicked: { project_id: string };
-  /** A hub user clicked a Javably promo card (Home or the sidebar), which opens the hub's Javably page. */
+  /** A hub user clicked the Javably tile on Home, which opens javably.com in a new tab. */
   javably_promo_clicked: { project_id: string; surface: "home" | "sidebar" };
-  /** A hub user opened Javably inside the hub (/javably iframe signed them in). */
-  javably_opened: { project_id: string };
   /** A hub user opened Stripe Checkout for a Loyalty plan. */
   loyalty_checkout_started: { project_id: string; tier: "basic" | "pro" | "business" };
   /** A hub user published the Loyalty card / sign-up form design. */
@@ -70,4 +66,4 @@ export type ServerEventName =
   | "loyalty_wallet_added"
   | "loyalty_message_sent";
 /** Sent from the hub browser (signed-in users). */
-export type HubEventName = "editor_message_sent" | "javably_signup_clicked" | "javably_promo_clicked" | "javably_opened";
+export type HubEventName = "editor_message_sent" | "javably_promo_clicked";

@@ -15,6 +15,7 @@ import { ButtonAnchor, ButtonLink } from "@/components/ds/ui/button";
 import { Card } from "@/components/ds/ui/card";
 import { useProject } from "@/hooks/use-project";
 import { useProjectId } from "@/hooks/use-repo";
+import { JAVABLY_APP_URL } from "@/lib/apps";
 import { track } from "@/lib/posthog";
 
 import { hostOf } from "../site-preview";
@@ -98,8 +99,11 @@ function ToolTile({
   text,
   status,
   onClick,
+  external,
 }: {
   href: string;
+  /** Opens in a new tab (Javably). */
+  external?: boolean;
   icon: ReactNode;
   name: string;
   text: string;
@@ -109,6 +113,8 @@ function ToolTile({
   return (
     <Link
       href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
       onClick={onClick}
       className="flex min-w-0 items-center gap-3 rounded-card border border-line px-4 py-3 transition-colors hover:border-line-hover hover:bg-surface"
     >
@@ -153,7 +159,8 @@ export function YourTools({ showLoyalty, loyaltyPublished }: { showLoyalty: bool
         />
         {showJavably && (
           <ToolTile
-            href="/javably"
+            href={JAVABLY_APP_URL}
+            external
             onClick={() => projectId && track("javably_promo_clicked", { project_id: projectId, surface: "home" })}
             icon={<JavablyTile className="size-5 rounded" />}
             name="Javably"
