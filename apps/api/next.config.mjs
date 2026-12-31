@@ -7,17 +7,11 @@ const nextConfig = {
   // workspace deps land in the bundle.
   output: "standalone",
   outputFileTracingRoot: path.join(import.meta.dirname, "../../"),
-  // The rewards link-preview image reads its fonts from disk at request time.
-  outputFileTracingIncludes: {
-    "/api/loyalty/og/[projectId]": ["./assets/fonts/*.woff"],
-  },
   // Client website previews (app/client-websites) need "/<slug>/" kept: relative
   // links in the designs resolve against it. The route redirects itself.
   skipTrailingSlashRedirect: true,
   // Shared tRPC routers use the "use cache" directive.
   cacheComponents: true,
-  // Apple Wallet passes (lib/loyalty/apple-pass.ts): node-forge signing, keep it out of the bundle.
-  serverExternalPackages: ["passkit-generator"],
   transpilePackages: [
     "@workspace/ui",
     "@workspace/auth",
@@ -33,7 +27,6 @@ const nextConfig = {
     const widgetCache = [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=86400" }];
     return [
       { source: "/chat-widget.js", headers: widgetCache },
-      { source: "/loyalty-widget.js", headers: widgetCache },
       // Sites that pasted the original snippet keep working.
       { source: "/widget.js", headers: widgetCache },
     ];

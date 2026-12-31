@@ -27,7 +27,6 @@ export function useHomeAlerts({ ninetyDay }: { ninetyDay?: number[] }) {
   const project = useProject();
   const agency = useAgencyOptional();
   const role = project?.role ?? null;
-  const fullAccess = role == null || role === "full-access";
   const canAnswer = role == null || roleAtLeast(role, "content-editor");
   const canBill = project?.ownerOrAdmin ?? false;
   const on = Boolean(projectId && project);
@@ -109,15 +108,6 @@ export function useHomeAlerts({ ninetyDay }: { ninetyDay?: number[] }) {
       setup,
       firstGoogleLeadAt: signals.data?.firstGoogleLeadAt ?? null,
       bestWeek: ninetyDay ? bestWeek(ninetyDay) : false,
-      newApp:
-        fullAccess && signals.data && !signals.data.loyaltyPublished
-          ? {
-              id: "loyalty",
-              title: "Loyalty cards in Apple Wallet",
-              body: "Give customers a stamp card they keep on their phone, so they come back more often.",
-              href: "/loyalty",
-            }
-          : null,
     },
     state.data ?? {}
   );
@@ -133,9 +123,6 @@ export function useHomeAlerts({ ninetyDay }: { ninetyDay?: number[] }) {
     setup: { done: setupShown.filter((s) => s.done).length, total: setupShown.length },
     /** Ready to show (avoids the To do card flashing "all caught up"). */
     ready: state.isFetched && signals.isFetched,
-    /** The announcement was dismissed: the app then lives in Your tools. */
-    announcementDismissed: Boolean(state.data?.["new_app:loyalty"]?.dismissedAt),
-    loyaltyPublished: signals.data?.loyaltyPublished ?? false,
     inboxAllowed: signals.data?.inbox ?? false,
     monitor: monitored,
     site,

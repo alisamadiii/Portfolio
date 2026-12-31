@@ -6,8 +6,8 @@ import { Sparkles } from "lucide-react";
 
 /**
  * Strip under the top bar while an admin's demo grant runs (Admin › Projects,
- * hub_project.full_access_until): says until when everything but Loyalty is
- * free. Hides itself the minute the grant ends, before the plan refetches.
+ * hub_project.full_access_until): says until when every feature is free.
+ * Hides itself the minute the grant ends, before the plan refetches.
  */
 export function FullAccessBanner({ until }: { until: string }) {
   const end = new Date(until);
@@ -26,8 +26,8 @@ export function FullAccessBanner({ until }: { until: string }) {
           <Sparkles className="size-3.5" aria-hidden />
         </span>
         <p className="min-w-0 flex-1 text-[13px] text-ink-2">
-          <span className="font-semibold text-coral-deep">Full access is on.</span> Every feature except Loyalty is
-          free until <span className="font-medium text-ink">{when}</span>.
+          <span className="font-semibold text-coral-deep">Full access is on.</span> Every feature is free
+          until <span className="font-medium text-ink">{when}</span>.
         </p>
         <span className="text-xs text-dim">{formatDistanceToNowStrict(end)} left</span>
       </div>

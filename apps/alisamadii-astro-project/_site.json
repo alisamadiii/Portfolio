@@ -80,11 +80,6 @@
         "description": "See a preview of your new custom website before you pay anything. For Jacksonville, FL businesses. Like it, keep it. Not for you, no problem.",
         "path": "/free-preview"
       },
-      "app": {
-        "title": "Client Hub for iPhone (clients only) | Ali Samadi Agency",
-        "description": "The Client Hub app for business owners: your Google review link, your loyalty stamp cards and your members, on your iPhone. Free for clients, by invite through TestFlight.",
-        "path": "/app"
-      },
       "ecommerce": {
         "title": "E-commerce Website Development in Jacksonville, FL | Ali Samadi Agency",
         "description": "E-commerce website development in Jacksonville, FL. A custom storefront on your Shopify, Wix or Square store: same products, inventory and secure checkout.",
@@ -433,10 +428,6 @@
             {
               "label": "Docs",
               "href": "/docs"
-            },
-            {
-              "label": "iPhone app",
-              "href": "/app"
             },
             {
               "label": "Contact",

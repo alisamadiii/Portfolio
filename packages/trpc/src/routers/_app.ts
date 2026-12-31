@@ -19,7 +19,6 @@ import { inspirationRouter } from "./inspiration";
 import { integrationsRouter } from "./integrations/index";
 import { leadTrackerRouter } from "./lead-tracker";
 import { leadsRouter } from "./leads";
-import { loyaltyRouter } from "./loyalty";
 import { mcpRouter } from "./mcp";
 import { partnersRouter } from "./partners";
 import { paymentsRouter } from "./payments";
@@ -28,7 +27,6 @@ import { usageRouter } from "./usage";
 import { productsRouter } from "./products";
 import { projectRouter } from "./project";
 import { notificationsRouter } from "./notifications";
-import { ownerAppRouter } from "./owner-app";
 import { workspaceRouter } from "./workspace";
 import { shortLinksRouter } from "./short-links";
 import { siteMonitorRouter } from "./site-monitor";
@@ -70,8 +68,6 @@ export const appRouter = createTRPCRouter({
   clientUpdates: clientUpdatesRouter,
   clientWebsites: clientWebsitesRouter,
   inspiration: inspirationRouter,
-  loyalty: loyaltyRouter,
-  ownerApp: ownerAppRouter,
   shortLinks: shortLinksRouter,
   adminProjects: adminProjectsRouter,
   siteMonitor: siteMonitorRouter,

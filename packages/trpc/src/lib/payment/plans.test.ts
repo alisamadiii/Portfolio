@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { FREE_LOYALTY_LIMITS } from "../loyalty/plans";
 import { FEATURES, FREE_PLAN, FULL_ACCESS_PLAN, canUse, entitlementFor, fullAccessActive, type Feature } from "./plans";
 
 describe("no admin bypass on plans (2026-12-13)", () => {
@@ -12,10 +11,6 @@ describe("no admin bypass on plans (2026-12-13)", () => {
       expect(canUse(free, feature)).toBe(free.features.includes(feature));
     }
     expect(canUse.length).toBe(2);
-  });
-
-  it("a project without a Loyalty plan gets the free Loyalty limits (no messages, 5 members)", () => {
-    expect(FREE_LOYALTY_LIMITS).toMatchObject({ members: 5, messages: false, geo: false });
   });
 });
 

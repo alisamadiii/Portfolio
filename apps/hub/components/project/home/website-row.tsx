@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
-import { ArrowUpRight, Bot, Globe, Sparkles, Stamp } from "lucide-react";
+import { ArrowUpRight, Bot, Globe, Sparkles } from "lucide-react";
 
 import { useTRPC } from "@workspace/trpc/client";
 import type { SitewatchSite, SitewatchUptime } from "@workspace/trpc/lib/sitewatch-shared";
@@ -129,7 +129,7 @@ function ToolTile({
 }
 
 /** Quiet tiles for the tools this client has. Replaces the gradient promo banners. */
-export function YourTools({ showLoyalty, loyaltyPublished }: { showLoyalty: boolean; loyaltyPublished: boolean }) {
+export function YourTools() {
   const trpc = useTRPC();
   const projectId = useProjectId();
   // Javably is for the project's own owner only (2026-12-19).
@@ -140,7 +140,7 @@ export function YourTools({ showLoyalty, loyaltyPublished }: { showLoyalty: bool
   return (
     <section className="flex flex-col gap-2.5">
       <h2 className="text-[13px] text-dim">Your tools</h2>
-      <div className={cn("grid gap-3", (showJavably || showLoyalty) && "md:grid-cols-2", showJavably && showLoyalty && "lg:grid-cols-3")}>
+      <div className={cn("grid gap-3", showJavably && "md:grid-cols-2")}>
         <ToolTile
           href="/mcp-servers"
           icon={<Bot className="size-4" aria-hidden />}
@@ -166,24 +166,6 @@ export function YourTools({ showLoyalty, loyaltyPublished }: { showLoyalty: bool
             name="Javably"
             text="Answer every Google review in your voice"
             status={<span className="text-dim">Free with your plan</span>}
-          />
-        )}
-        {showLoyalty && (
-          <ToolTile
-            href="/loyalty"
-            icon={<Stamp className="size-4" aria-hidden />}
-            name="Loyalty cards"
-            text="A stamp card in Apple Wallet"
-            status={
-              loyaltyPublished ? (
-                <span className="inline-flex items-center gap-1.5 text-success-text">
-                  <span className="size-1.5 rounded-full bg-success" aria-hidden />
-                  Live
-                </span>
-              ) : (
-                <span className="text-dim">Not set up</span>
-              )
-            }
           />
         )}
       </div>

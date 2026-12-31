@@ -98,10 +98,10 @@ describe("buildHomeAlerts", () => {
   });
 
   it("announcement disappears for good once dismissed", () => {
-    const newApp = { id: "loyalty", title: "Loyalty cards in Apple Wallet", body: "", href: "/loyalty" };
-    expect(buildHomeAlerts({ newApp }, {}, now).announcement?.id).toBe("new_app:loyalty");
-    expect(buildHomeAlerts({ newApp }, { "new_app:loyalty": { dismissedAt: hoursAgo(1) } }, now).announcement).toBeNull();
-    expect(isDismissable("new_app:loyalty")).toBe(true);
+    const newApp = { id: "example", title: "A new app", body: "", href: "/example" };
+    expect(buildHomeAlerts({ newApp }, {}, now).announcement?.id).toBe("new_app:example");
+    expect(buildHomeAlerts({ newApp }, { "new_app:example": { dismissedAt: hoursAgo(1) } }, now).announcement).toBeNull();
+    expect(isDismissable("new_app:example")).toBe(true);
   });
 });
 

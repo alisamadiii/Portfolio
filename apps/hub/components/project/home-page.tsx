@@ -218,10 +218,7 @@ export function HomePage() {
         />
       )}
 
-      <YourTools
-        showLoyalty={alerts.announcementDismissed || alerts.loyaltyPublished}
-        loyaltyPublished={alerts.loyaltyPublished}
-      />
+      <YourTools />
     </div>
   );
 }

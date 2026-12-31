@@ -337,7 +337,8 @@ describe("grouped sidebar, no installs (2026-12-04)", () => {
     // DELIBERATE CHANGE (2026-12-13): the Email (Resend) row is gone.
     // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): Analytics is its own core row, in no group.
     // DELIBERATE CHANGE (2026-12-19): the Javably row is back, after Analytics.
-    expect(groups.core).toEqual(["home", "inbox", "website", "site-monitor", "analytics", "javably", "loyalty", "google-ads", "mcp-servers", "source-code"]);
+    // DELIBERATE CHANGE (2026-12-30): Loyalty moved to Javably, its row is gone.
+    expect(groups.core).toEqual(["home", "inbox", "website", "site-monitor", "analytics", "javably", "google-ads", "mcp-servers", "source-code"]);
     expect(groups.search).toBeUndefined();
     expect(groups.sell).toBeUndefined();
     expect(groups.grow).toBeUndefined();
@@ -470,13 +471,14 @@ describe("hidden sidebar rows (2026-12-06)", () => {
   it("Grow and Tools still have visible rows", () => {
     // DELIBERATE CHANGE (2026-12-08, Hosting + Neon removed, Grow + Tools flattened): the visible Grow and Tools rows are core rows now.
     const visible = (id: string) => full.find((g) => g.id === id)!.items.filter((i) => !i.hidden).map((i) => i.id);
-    // DELIBERATE CHANGE (2026-12-09): Google → Javably; Loyalty (2026-12-08) sits after it.
+    // DELIBERATE CHANGE (2026-12-09): Google → Javably.
     // DELIBERATE CHANGE (2026-12-13): Analytics moved to the SEO group, Javably left the sidebar.
     // DELIBERATE CHANGE (2026-12-13): the Email (Resend) row is gone.
     // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): Analytics is back in core.
     // DELIBERATE CHANGE (2026-12-19): the Javably row is back, after Analytics.
     // DELIBERATE CHANGE (2026-12-19): the Website row is hidden, so the slice starts one earlier.
-    expect(visible("core").slice(3)).toEqual(["analytics", "javably", "loyalty", "mcp-servers", "source-code"]);
+    // DELIBERATE CHANGE (2026-12-30): Loyalty moved to Javably, its row is gone.
+    expect(visible("core").slice(3)).toEqual(["analytics", "javably", "mcp-servers", "source-code"]);
   });
 });
 
@@ -562,15 +564,16 @@ describe("flat sidebar, Hosting + Neon removed (2026-12-08)", () => {
   const core = (o: Parameters<typeof projectNav>[0]) =>
     projectNav(o).find((g) => g.id === "core")!.items.filter((i) => !i.hidden).map((i) => i.id);
 
-  it("lists Analytics, Javably, Loyalty, Email, MCP Servers (and Source Code when allowed) as core rows", () => {
-    // DELIBERATE CHANGE (2026-12-09): Google → Javably; Loyalty added 2026-12-08.
+  it("lists Analytics, Javably, Email, MCP Servers (and Source Code when allowed) as core rows", () => {
+    // DELIBERATE CHANGE (2026-12-09): Google → Javably.
     // DELIBERATE CHANGE (2026-12-13): Analytics moved to the SEO group, the Javably row is gone.
     // DELIBERATE CHANGE (2026-12-13): the Email (Resend) row is gone.
     // DELIBERATE CHANGE (2026-12-17, hub = web agency only: Sell apps, Local Rank and Ranking removed): Analytics is back in core.
     // DELIBERATE CHANGE (2026-12-19): the Javably row is back, after Analytics.
     // DELIBERATE CHANGE (2026-12-19): the Website row left the sidebar.
     // DELIBERATE CHANGE (2026-12-19): Javably is the owner's only row, so these calls pass javably: true.
-    expect(core({ members: false, javably: true })).toEqual(["home", "inbox", "site-monitor", "analytics", "javably", "loyalty", "mcp-servers"]);
+    // DELIBERATE CHANGE (2026-12-30): Loyalty moved to Javably, its row is gone.
+    expect(core({ members: false, javably: true })).toEqual(["home", "inbox", "site-monitor", "analytics", "javably", "mcp-servers"]);
     expect(core({ members: true, sourceCode: true }).at(-1)).toBe("source-code");
   });
 

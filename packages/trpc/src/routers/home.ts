@@ -3,7 +3,7 @@ import { and, asc, eq, isNull, ne, or, sql } from "drizzle-orm";
 import z from "zod";
 
 import { db } from "@workspace/drizzle/pool";
-import { agencyLead, hubAlertState, hubChatConversation, hubLoyaltySettings } from "@workspace/drizzle/schema";
+import { agencyLead, hubAlertState, hubChatConversation } from "@workspace/drizzle/schema";
 
 import { cmsProcedure, createTRPCRouter } from "../init";
 import { isDismissable, isSnoozable, SNOOZE_MS } from "../lib/home/alerts-shared";
@@ -38,10 +38,10 @@ export const homeRouter = createTRPCRouter({
 
   /**
    * Server-side signals: contacts waiting for a reply (with when they started
-   * waiting), the first lead from Google, whether Loyalty is in use.
+   * waiting) and the first lead from Google.
    */
   signals: cmsProcedure.query(async ({ ctx }) => {
-    const [inbox, firstGoogle, loyalty] = await Promise.all([
+    const [inbox, firstGoogle] = await Promise.all([
       inboxAllowed(ctx.user, ctx.projectId),
       db
         .select({ at: agencyLead.createdAt })
@@ -58,10 +58,6 @@ export const homeRouter = createTRPCRouter({
         )
         .orderBy(asc(agencyLead.createdAt))
         .limit(1),
-      db.query.hubLoyaltySettings.findFirst({
-        where: eq(hubLoyaltySettings.projectId, ctx.projectId),
-        columns: { publishedAt: true },
-      }),
     ]);
 
     let waitingLeads: { key: string; name: string | null; since: string }[] = [];
@@ -100,7 +96,6 @@ export const homeRouter = createTRPCRouter({
       inbox,
       waitingLeads,
       firstGoogleLeadAt: firstGoogle[0]?.at.toISOString() ?? null,
-      loyaltyPublished: loyalty?.publishedAt != null,
     };
   }),
 

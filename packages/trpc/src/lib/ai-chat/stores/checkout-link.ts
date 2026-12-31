@@ -3,7 +3,7 @@ import "server-only";
 import { readAccountToken, sealAccountToken } from "@workspace/auth/tokens";
 
 import { signScopedToken, verifyScopedToken } from "../../cms/edit-token";
-import { API_URL } from "../../loyalty/token";
+import { API_URL } from "../../api-url";
 import { wixResumeCheckout, type WixCheckoutUrls } from "./wix";
 
 // The Checkout button for a Wix store. Wix's hosted checkout URL carries a

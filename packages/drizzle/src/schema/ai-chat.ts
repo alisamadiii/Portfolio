@@ -427,8 +427,6 @@ export const CONTACT_EVENT_TYPES = [
   "not_spam",
   "chat_linked",
   "chat_need",
-  // Loyalty app: joined the stamp card (lib/loyalty/members.ts).
-  "loyalty_joined",
 ] as const;
 export type ContactEventType = (typeof CONTACT_EVENT_TYPES)[number];
 

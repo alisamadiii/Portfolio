@@ -73,6 +73,8 @@ export default defineConfig({
     "/locations/miami": { status: 301, destination: "/" },
     "/locations/orlando": { status: 301, destination: "/" },
     "/locations/tampa": { status: 301, destination: "/" },
+    // The Client Hub iPhone app was retired (2026-12-30); its page is gone.
+    "/app": { status: 301, destination: "/" },
   },
   compressHTML: true,
   prefetch: { prefetchAll: true, defaultStrategy: "viewport" },

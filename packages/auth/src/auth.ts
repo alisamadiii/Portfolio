@@ -4,7 +4,6 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import {
   admin,
-  bearer,
   emailOTP,
   magicLink,
 } from "better-auth/plugins";
@@ -23,8 +22,6 @@ import {
 import { email as emailService } from "@workspace/email";
 import MagicLink from "@workspace/email/emails/magic-link";
 import ResetPassword from "@workspace/email/emails/reset-password";
-import SignInCode from "@workspace/email/emails/sign-in-code";
-import { reviewCodeFor } from "./review-sign-in";
 import VerifyEmail from "@workspace/email/emails/verify-email";
 
 type Referral = { code: string; partnerId: string; at: string };
@@ -192,10 +189,6 @@ export const auth = betterAuth({
   },
   plugins: [
     expo(),
-    // Owner app (iOS): the session token travels as `Authorization: Bearer`
-    // (read from the `set-auth-token` response header after sign-in). URLSession
-    // sends no cookie or Origin, so the CSRF origin check does not apply.
-    bearer(),
     admin(),
     magicLink({
       sendMagicLink: async ({ email, url }) => {
@@ -214,26 +207,12 @@ export const auth = betterAuth({
       // Account page: a new email is set only after its code is verified
       // (authClient.emailOtp.requestEmailChange + changeEmail).
       changeEmail: { enabled: true },
-      // Code sign-in exists for the owner app (iOS) only and never creates an
-      // account: unknown emails get the same 200 and no email (no probing).
-      // 10 minutes, 5 tries, like the handoff.
+      // No code sign-in (the hub signs in by magic link): sign-in codes are
+      // never sent, and a code can never create an account.
       disableSignUp: true,
-      expiresIn: 600,
-      allowedAttempts: 5,
-      // Beta App Review: OWNER_APP_REVIEW_EMAIL gets OWNER_APP_REVIEW_CODE and no
-      // email (review-sign-in.ts). `undefined` = Better Auth's random code.
-      generateOTP: ({ email, type }) => reviewCodeFor(email, type) ?? undefined,
       async sendVerificationOTP({ email, otp, type }) {
         if (type === "sign-in") {
-          if (reviewCodeFor(email, type)) return;
-          const { error: sendError } = await emailService.send({
-            to: email,
-            subject: `${otp} is your Client Hub sign-in code`,
-            react: SignInCode({ code: otp }),
-          });
-          if (sendError) {
-            throw new APIError(403, { message: sendError });
-          }
+          // Code sign-in is off (it served the iOS owner app, removed 2026-12-30).
         } else if (type === "email-verification" || type === "change-email") {
           const { error: sendError } = await emailService.send({
             to: email,

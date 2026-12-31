@@ -27,19 +27,12 @@ export function useNameCheck(name: string, projectId?: string) {
   return { slug, taken: current && check.data?.free === false, checking: !!slug && (!current || check.isPending) };
 }
 
-/** Under the name field: where the rewards page will live, or that the name is taken. */
+/** Under the name field: says when the name is already taken. */
 export function NameLinkHint({ check }: { check: ReturnType<typeof useNameCheck> }) {
-  if (!check.slug) return null;
-  if (check.taken) {
-    return (
-      <p role="alert" className="mt-1.5 text-[13px] text-danger">
-        {NAME_TAKEN_MESSAGE}
-      </p>
-    );
-  }
+  if (!check.slug || !check.taken) return null;
   return (
-    <p className="mt-1.5 text-[13px] text-dim">
-      Your rewards link: <span className="break-all text-ink">app.alisamadii.com/{check.slug}</span>
+    <p role="alert" className="mt-1.5 text-[13px] text-danger">
+      {NAME_TAKEN_MESSAGE}
     </p>
   );
 }

@@ -73,7 +73,7 @@ export default async function OpengraphImage() {
               Client Hub
             </div>
             <div style={{ marginTop: 22, fontSize: 30, color: T.dim, lineHeight: 1.35, maxWidth: 440 }}>
-              Your website, leads, analytics and loyalty cards in one place.
+              Your website, leads and analytics in one place.
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", fontSize: 22, fontWeight: 600, color: T.ink2 }}>

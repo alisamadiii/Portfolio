@@ -22,7 +22,6 @@ import {
   Server,
   Settings,
   Settings2,
-  Stamp,
   User,
   Users,
 } from "lucide-react";
@@ -182,18 +181,6 @@ const appNav = (id: AppId, extra?: Partial<NavItem>): NavItem => {
   return { id, label: app.name, icon: app.icon, path: app.path, paid: true, description: app.description, ...extra };
 };
 
-/**
- * Loyalty stamp cards in Apple / Google Wallet. Its own subscription
- * (Basic / Pro / Business), so not `paid`: the page shows its own plan cards.
- */
-export const LOYALTY_NAV: NavItem = {
-  id: "loyalty",
-  label: "Loyalty",
-  icon: Stamp,
-  path: "loyalty",
-  addedAt: "2026-12-08",
-};
-
 /** Javably's own app. The hub only links to it (2026-12-29): no frame, no shared sign-in. */
 export const JAVABLY_APP_URL = "https://www.javably.com/app";
 
@@ -332,7 +319,6 @@ export const projectNav = ({
           appNav("analytics"),
           ...(website ? [HOSTING_NAV] : []),
           ...(javably ? [JAVABLY_NAV] : []),
-          LOYALTY_NAV,
           appNav("google-ads", { hidden: true }),
           MCP_SERVERS_NAV,
           ...(sourceCode ? [SOURCE_CODE_NAV] : []),

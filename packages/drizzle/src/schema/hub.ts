@@ -160,8 +160,8 @@ export const hubProject = pgTable(
     // the repo slug everywhere a site is named (projectDisplayName).
     name: text("name"),
     // URL name, unique like the id: the display name lowercased with dashes
-    // (lib/project-slug.ts). The public rewards page lives at /<slug>. A
-    // rename moves the old one to hub_project_slug_history, which redirects.
+    // (lib/project-slug.ts). It keeps project names unique. A rename moves
+    // the old one to hub_project_slug_history, which keeps it reserved.
     slug: text("slug").notNull(),
     // Hostnames the project's embed scripts (lead form / booking / contact) may
     // run on. One list per project, managed from both the website Domain card and
@@ -190,8 +190,7 @@ export const hubProject = pgTable(
     logoKey: text("logo_key"),
     // Business details, the one copy every app reads: edited in project
     // Settings (General), auto-filled (empties only) by the create
-    // wizard's place pick. Maps + write-review URLs derive from the place id;
-    // Local Rank centers on the place, Loyalty passes link to the review URL.
+    // wizard's place pick. Maps + write-review URLs derive from the place id.
     phone: text("phone"),
     address: text("address"),
     // Multiline, as typed (one line per day works best).

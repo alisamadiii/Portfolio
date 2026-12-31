@@ -1,10 +1,11 @@
 import { slugify } from "./inspiration-shared";
 
 // Pure half of the project slug (hub_project.slug): safe for client bundles.
-// The slug is the project's URL name, unique like its id. The public rewards
-// page lives at app.alisamadii.com/<slug>, so a slug can never equal a hub
-// route. The test next to this file reads apps/hub/app and fails when a new
-// top-level page is missing from RESERVED_SLUGS.
+// The slug is the project's URL name, unique like its id: it is what makes
+// project names unique. It can never equal a hub route (it was the public
+// rewards page URL until Loyalty moved to Javably, 2026-12-30, and stays
+// reserved that way). The test next to this file reads apps/hub/app and fails
+// when a new top-level page is missing from RESERVED_SLUGS.
 
 export const PROJECT_SLUG_MAX = 60;
 

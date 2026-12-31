@@ -6,8 +6,8 @@ import { ThemeProvider } from "next-themes";
 import { Toaster } from "@workspace/ui/components/sonner";
 
 // The hub's light / dark theme. Mounted by the hub's own route trees only
-// ((main), (auth), create, onboarding, agency), never by the public loyalty
-// pages: those keep their own iOS look and must not get the .dark class.
+// ((main), (auth), create, onboarding, agency), never at the root, so routes
+// outside those trees don't get the .dark class.
 // The choice (Light / Dark / System) is saved per browser by next-themes.
 
 let mounted = 0;

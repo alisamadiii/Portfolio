@@ -24,20 +24,6 @@ export interface PostHogEvents {
   editor_message_sent: { project_id: string; surface: "hub" };
   /** A hub user clicked the Javably tile on Home, which opens javably.com in a new tab. */
   javably_promo_clicked: { project_id: string; surface: "home" | "sidebar" };
-  /** A hub user opened Stripe Checkout for a Loyalty plan. */
-  loyalty_checkout_started: { project_id: string; tier: "basic" | "pro" | "business" };
-  /** A hub user published the Loyalty card / sign-up form design. */
-  loyalty_form_published: { project_id: string };
-  /** A customer joined a project's loyalty card (embed or hosted page). */
-  loyalty_member_joined: { project_id: string; via: "embed" | "page" };
-  /** Staff added a stamp (scanner, or the hub Members tab). */
-  loyalty_stamp_added: { project_id: string; via?: "scanner" | "hub" };
-  /** Staff gave a customer their reward (scanner, or the hub Members tab). */
-  loyalty_reward_redeemed: { project_id: string; via?: "scanner" | "hub" };
-  /** A customer's iPhone registered the pass (Apple pass web service): the card is in Wallet. */
-  loyalty_wallet_added: { project_id: string };
-  /** A hub user sent a Wallet message (lock-screen notification) to every card in Wallet. */
-  loyalty_message_sent: { project_id: string; recipients: number };
   /** An MCP host (Claude / ChatGPT / Gemini) initialized a connection. content-pilot. */
   mcp_connected: { surface: "mcp"; client: string; project_id: null; project_ids: string[] };
   /** An MCP tool call. project_id from its projectId / sessionId arg; null for account-level tools (list_projects). content-pilot. */
@@ -57,13 +43,6 @@ export type PostHogEventName = keyof PostHogEvents;
 export type ServerEventName =
   | "script_loaded"
   | "chat_started"
-  | "form_submitted"
-  | "loyalty_checkout_started"
-  | "loyalty_form_published"
-  | "loyalty_member_joined"
-  | "loyalty_stamp_added"
-  | "loyalty_reward_redeemed"
-  | "loyalty_wallet_added"
-  | "loyalty_message_sent";
+  | "form_submitted";
 /** Sent from the hub browser (signed-in users). */
 export type HubEventName = "editor_message_sent" | "javably_promo_clicked";

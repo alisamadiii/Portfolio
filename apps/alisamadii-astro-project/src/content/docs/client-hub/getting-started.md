@@ -87,7 +87,7 @@ The left sidebar is the map of your site. It has three parts.
 
 **Apps**
 
-The apps you added to this site, like Analytics or Loyalty, followed
+The apps you added to this site, like Analytics or Inbox, followed
 by **Add apps**. See [Apps](/docs/client-hub/apps).
 
 **Settings group**

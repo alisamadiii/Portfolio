@@ -62,7 +62,6 @@ const COPY: Record<string, Copy> = {
   restaurants: { eyebrow: "Restaurants", title: "Websites for restaurants", sub: "Menu, hours and ordering, right where hungry people look.", icon: I.fork, theme: THEMES.food() },
   barbershops: { eyebrow: "Barbershops", title: "Websites for barbershops", sub: "Your cuts, your barbers, your booking link.", icon: I.scissors, theme: THEMES.barber() },
   "free-preview": { eyebrow: "Free preview", title: "See your new website before you decide", sub: "We design a preview for your business, free.", icon: I.eye },
-  app: { eyebrow: "Client Hub for iPhone", title: "Stamp cards and reviews, in your pocket", sub: "Only for Client Hub clients, by invite.", icon: I.phone },
   ecommerce: { eyebrow: "Online stores", title: "E-commerce website development", sub: "A store that looks like your brand, not a template.", icon: I.bag },
   newsletter: { eyebrow: "Newsletter", title: "A managed newsletter for your business", sub: "We set it up and send it. You stay in touch with customers.", icon: I.mail },
   blog: { eyebrow: "Blog", title: "Plain-English notes on websites", sub: "Speed, domains, design and what actually matters." },

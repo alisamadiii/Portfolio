@@ -117,7 +117,7 @@ export default function AdminProjectsPage() {
 
       <p className="text-muted-foreground mb-4 max-w-2xl text-sm">
         Full access gives a project every website feature until the time you pick, for everyone in it. It
-        turns itself off at that time. Loyalty keeps its own plan.
+        turns itself off at that time.
       </p>
 
       {isLoading ? (

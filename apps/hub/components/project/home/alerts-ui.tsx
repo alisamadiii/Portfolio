@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, ArrowRight, Check, Clock, Stamp, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, Clock, Sparkles, X } from "lucide-react";
 
 import { isSnoozable, type Alert } from "@workspace/trpc/lib/home/alerts-shared";
 import { cn } from "@workspace/ui/lib/utils";
@@ -154,7 +154,7 @@ export function AnnouncementCard({ alert, onDismiss }: { alert: Alert; onDismiss
   return (
     <Card className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-inner bg-coral-soft text-coral-deep">
-        <Stamp className="size-5" aria-hidden />
+        <Sparkles className="size-5" aria-hidden />
       </span>
       <div className="flex min-w-[220px] flex-1 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
